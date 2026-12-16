@@ -11511,7 +11511,7 @@ var require_jsx_runtime = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 }));
 // node_modules/framer-motion/dist/es/context/LayoutGroupContext.mjs
 var import_react$1 = /* @__PURE__ */ __toESM(require_react(), 1), import_react = /* @__PURE__ */ __toESM(require_react());
-var LayoutGroupContext = (0, import_react$1.createContext)({});
+var LayoutGroupContext = import_react$1.createContext({});
 // node_modules/framer-motion/dist/es/utils/use-constant.mjs
 /**
 * Creates a constant value over the lifecycle of a component.
@@ -11521,7 +11521,7 @@ var LayoutGroupContext = (0, import_react$1.createContext)({});
 * you can ensure that initialisers don't execute twice or more.
 */
 function useConstant(init) {
-	const ref = (0, import_react$1.useRef)(null);
+	const ref = import_react$1.useRef(null);
 	if (ref.current === null) ref.current = init();
 	return ref.current;
 }
@@ -11531,7 +11531,7 @@ var useIsomorphicLayoutEffect = typeof window !== "undefined" ? import_react$1.u
 /**
 * @public
 */
-var PresenceContext = /* @__PURE__ */ (0, import_react$1.createContext)(null);
+var PresenceContext = /* @__PURE__ */ import_react$1.createContext(null);
 // node_modules/motion-utils/dist/es/array.mjs
 function addUniqueItem(arr, item) {
 	if (arr.indexOf(item) === -1) arr.push(item);
@@ -18531,7 +18531,7 @@ var HTMLProjectionNode = createProjectionNode$1({
 /**
 * @public
 */
-var MotionConfigContext = (0, import_react$1.createContext)({
+var MotionConfigContext = import_react$1.createContext({
 	transformPagePoint: (p) => p,
 	isStatic: false,
 	reducedMotion: "never"
@@ -18561,14 +18561,14 @@ var MotionConfigContext = (0, import_react$1.createContext)({
 * @public
 */
 function usePresence(subscribe = true) {
-	const context = (0, import_react$1.useContext)(PresenceContext);
+	const context = import_react$1.useContext(PresenceContext);
 	if (context === null) return [true, null];
 	const { isPresent, onExitComplete, register } = context;
-	const id = (0, import_react$1.useId)();
-	(0, import_react$1.useEffect)(() => {
+	const id = import_react$1.useId();
+	import_react$1.useEffect(() => {
 		if (subscribe) return register(id);
 	}, [subscribe]);
-	const safeToRemove = (0, import_react$1.useCallback)(() => subscribe && onExitComplete && onExitComplete(id), [
+	const safeToRemove = import_react$1.useCallback(() => subscribe && onExitComplete && onExitComplete(id), [
 		id,
 		onExitComplete,
 		subscribe
@@ -18576,7 +18576,7 @@ function usePresence(subscribe = true) {
 	return !isPresent && onExitComplete ? [false, safeToRemove] : [true];
 }
 // node_modules/framer-motion/dist/es/context/LazyContext.mjs
-var LazyContext = (0, import_react$1.createContext)({ strict: false });
+var LazyContext = import_react$1.createContext({ strict: false });
 // node_modules/framer-motion/dist/es/motion/features/definitions.mjs
 var featureProps = {
 	animation: [
@@ -18741,7 +18741,7 @@ function filterProps(props, isDom, forwardMotionProps) {
 	return filteredProps;
 }
 // node_modules/framer-motion/dist/es/context/MotionContext/index.mjs
-var MotionContext = /* @__PURE__ */ (0, import_react$1.createContext)({});
+var MotionContext = /* @__PURE__ */ import_react$1.createContext({});
 // node_modules/framer-motion/dist/es/context/MotionContext/utils.mjs
 function getCurrentTreeVariants(props, context) {
 	if (isControllingVariants(props)) {
@@ -18755,8 +18755,8 @@ function getCurrentTreeVariants(props, context) {
 }
 // node_modules/framer-motion/dist/es/context/MotionContext/create.mjs
 function useCreateMotionContext(props) {
-	const { initial, animate } = getCurrentTreeVariants(props, (0, import_react$1.useContext)(MotionContext));
-	return (0, import_react$1.useMemo)(() => ({
+	const { initial, animate } = getCurrentTreeVariants(props, import_react$1.useContext(MotionContext));
+	return import_react$1.useMemo(() => ({
 		initial,
 		animate
 	}), [variantLabelsAsDependency(initial), variantLabelsAsDependency(animate)]);
@@ -18776,7 +18776,7 @@ function copyRawValuesOnly(target, source, props) {
 	for (const key in source) if (!isMotionValue(source[key]) && !isForcedMotionValue(key, props)) target[key] = source[key];
 }
 function useInitialMotionValues({ transformTemplate }, visualState) {
-	return (0, import_react$1.useMemo)(() => {
+	return import_react$1.useMemo(() => {
 		const state = createHtmlRenderState();
 		buildHTMLStyles(state, visualState, transformTemplate);
 		return Object.assign({}, state.vars, state.style);
@@ -18811,7 +18811,7 @@ var createSvgRenderState = () => ({
 });
 // node_modules/framer-motion/dist/es/render/svg/use-props.mjs
 function useSVGProps(props, visualState, _isStatic, Component) {
-	const visualProps = (0, import_react$1.useMemo)(() => {
+	const visualProps = import_react$1.useMemo(() => {
 		const state = createSvgRenderState();
 		buildSVGAttrs(state, visualState, isSVGTag(Component), props.transformTemplate, props.style);
 		return {
@@ -18882,8 +18882,8 @@ function useRender(Component, props, ref, { latestValues }, isStatic, forwardMot
 	* will be handled by the onChange handler
 	*/
 	const { children } = props;
-	const renderedChildren = (0, import_react$1.useMemo)(() => isMotionValue(children) ? children.get() : children, [children]);
-	return (0, import_react$1.createElement)(Component, {
+	const renderedChildren = import_react$1.useMemo(() => isMotionValue(children) ? children.get() : children, [children]);
+	return import_react$1.createElement(Component, {
 		...elementProps,
 		children: renderedChildren
 	});
@@ -18934,8 +18934,8 @@ function makeLatestValues(props, context, presenceContext, scrapeMotionValues) {
 	return values;
 }
 var makeUseVisualState = (config) => (props, isStatic) => {
-	const context = (0, import_react$1.useContext)(MotionContext);
-	const presenceContext = (0, import_react$1.useContext)(PresenceContext);
+	const context = import_react$1.useContext(MotionContext);
+	const presenceContext = import_react$1.useContext(PresenceContext);
 	const make = () => makeState(config, props, context, presenceContext);
 	return isStatic ? make() : useConstant(make);
 };
@@ -18964,12 +18964,12 @@ function useMotionRef(visualState, visualElement, externalRef) {
 	* when using asChild - this would cause the callback to be recreated,
 	* triggering element remounts and breaking AnimatePresence exit animations.
 	*/
-	const externalRefContainer = (0, import_react$1.useRef)(externalRef);
-	(0, import_react$1.useInsertionEffect)(() => {
+	const externalRefContainer = import_react$1.useRef(externalRef);
+	import_react$1.useInsertionEffect(() => {
 		externalRefContainer.current = externalRef;
 	});
-	const refCleanup = (0, import_react$1.useRef)(null);
-	return (0, import_react$1.useCallback)((instance) => {
+	const refCleanup = import_react$1.useRef(null);
+	return import_react$1.useCallback((instance) => {
 		if (instance) visualState.onMount?.(instance);
 		if (visualElement) instance ? visualElement.mount(instance) : visualElement.unmount();
 		const ref = externalRefContainer.current;
@@ -18988,25 +18988,25 @@ function useMotionRef(visualState, visualElement, externalRef) {
 /**
 * Internal, exported only for usage in Framer
 */
-var SwitchLayoutGroupContext = (0, import_react$1.createContext)({});
+var SwitchLayoutGroupContext = import_react$1.createContext({});
 // node_modules/framer-motion/dist/es/utils/is-ref-object.mjs
 function isRefObject(ref) {
 	return ref && typeof ref === "object" && Object.prototype.hasOwnProperty.call(ref, "current");
 }
 // node_modules/framer-motion/dist/es/motion/utils/use-visual-element.mjs
 function useVisualElement(Component, visualState, props, createVisualElement, ProjectionNodeConstructor, isSVG) {
-	const { visualElement: parent } = (0, import_react$1.useContext)(MotionContext);
-	const lazyContext = (0, import_react$1.useContext)(LazyContext);
-	const presenceContext = (0, import_react$1.useContext)(PresenceContext);
-	const motionConfig = (0, import_react$1.useContext)(MotionConfigContext);
+	const { visualElement: parent } = import_react$1.useContext(MotionContext);
+	const lazyContext = import_react$1.useContext(LazyContext);
+	const presenceContext = import_react$1.useContext(PresenceContext);
+	const motionConfig = import_react$1.useContext(MotionConfigContext);
 	const reducedMotionConfig = motionConfig.reducedMotion;
 	const skipAnimations = motionConfig.skipAnimations;
-	const visualElementRef = (0, import_react$1.useRef)(null);
+	const visualElementRef = import_react$1.useRef(null);
 	/**
 	* Track whether the component has been through React's commit phase.
 	* Used to detect when LazyMotion features load after the component has mounted.
 	*/
-	const hasMountedOnce = (0, import_react$1.useRef)(false);
+	const hasMountedOnce = import_react$1.useRef(false);
 	/**
 	* If we haven't preloaded a renderer, check to see if we have one lazy-loaded
 	*/
@@ -19035,10 +19035,10 @@ function useVisualElement(Component, visualState, props, createVisualElement, Pr
 	* Load Motion gesture and animation features. These are rendered as renderless
 	* components so each feature can optionally make use of React lifecycle methods.
 	*/
-	const initialLayoutGroupConfig = (0, import_react$1.useContext)(SwitchLayoutGroupContext);
+	const initialLayoutGroupConfig = import_react$1.useContext(SwitchLayoutGroupContext);
 	if (visualElement && !visualElement.projection && ProjectionNodeConstructor && (visualElement.type === "html" || visualElement.type === "svg")) createProjectionNode(visualElementRef.current, props, ProjectionNodeConstructor, initialLayoutGroupConfig);
-	const isMounted = (0, import_react$1.useRef)(false);
-	(0, import_react$1.useInsertionEffect)(() => {
+	const isMounted = import_react$1.useRef(false);
+	import_react$1.useInsertionEffect(() => {
 		/**
 		* Check the component has already mounted before calling
 		* `update` unnecessarily. This ensures we skip the initial update.
@@ -19050,7 +19050,7 @@ function useVisualElement(Component, visualState, props, createVisualElement, Pr
 	* was present on initial render - it will be deleted after this.
 	*/
 	const optimisedAppearId = props[optimizedAppearDataAttribute];
-	const wantsHandoff = (0, import_react$1.useRef)(Boolean(optimisedAppearId) && typeof window !== "undefined" && !window.MotionHandoffIsComplete?.(optimisedAppearId) && window.MotionHasOptimisedAnimation?.(optimisedAppearId));
+	const wantsHandoff = import_react$1.useRef(Boolean(optimisedAppearId) && typeof window !== "undefined" && !window.MotionHandoffIsComplete?.(optimisedAppearId) && window.MotionHasOptimisedAnimation?.(optimisedAppearId));
 	useIsomorphicLayoutEffect(() => {
 		/**
 		* Track that this component has mounted. This is used to detect when
@@ -19074,7 +19074,7 @@ function useVisualElement(Component, visualState, props, createVisualElement, Pr
 		*/
 		if (wantsHandoff.current && visualElement.animationState) visualElement.animationState.animateChanges();
 	});
-	(0, import_react$1.useEffect)(() => {
+	import_react$1.useEffect(() => {
 		if (!visualElement) return;
 		if (!wantsHandoff.current && visualElement.animationState) visualElement.animationState.animateChanges();
 		if (wantsHandoff.current) {
@@ -19145,7 +19145,7 @@ function createMotionComponent(Component, { forwardMotionProps = false, type } =
 		*/
 		let MeasureLayout;
 		const configAndProps = {
-			...(0, import_react$1.useContext)(MotionConfigContext),
+			...import_react$1.useContext(MotionConfigContext),
 			...props,
 			layoutId: useLayoutId(props)
 		};
@@ -19168,25 +19168,25 @@ function createMotionComponent(Component, { forwardMotionProps = false, type } =
 		* The mount order and hierarchy is specific to ensure our element ref
 		* is hydrated by the time features fire their effects.
 		*/
-		return (0, import_jsx_runtime.jsxs)(MotionContext.Provider, {
+		return import_jsx_runtime.jsxs(MotionContext.Provider, {
 			value: context,
-			children: [MeasureLayout && context.visualElement ? (0, import_jsx_runtime.jsx)(MeasureLayout, {
+			children: [MeasureLayout && context.visualElement ? import_jsx_runtime.jsx(MeasureLayout, {
 				visualElement: context.visualElement,
 				...configAndProps
 			}) : null, useRender(Component, props, useMotionRef(visualState, context.visualElement, externalRef), visualState, isStatic, forwardMotionProps, isSVG)]
 		});
 	}
 	MotionDOMComponent.displayName = `motion.${typeof Component === "string" ? Component : `create(${Component.displayName ?? Component.name ?? ""})`}`;
-	const ForwardRefMotionComponent = (0, import_react$1.forwardRef)(MotionDOMComponent);
+	const ForwardRefMotionComponent = import_react$1.forwardRef(MotionDOMComponent);
 	ForwardRefMotionComponent[motionComponentSymbol] = Component;
 	return ForwardRefMotionComponent;
 }
 function useLayoutId({ layoutId }) {
-	const layoutGroupId = (0, import_react$1.useContext)(LayoutGroupContext).id;
+	const layoutGroupId = import_react$1.useContext(LayoutGroupContext).id;
 	return layoutGroupId && layoutId !== void 0 ? layoutGroupId + "-" + layoutId : layoutId;
 }
 function useStrictMode(configAndProps, preloadedFeatures) {
-	(0, import_react$1.useContext)(LazyContext).strict;
+	import_react$1.useContext(LazyContext).strict;
 }
 function getProjectionFunctionality(props) {
 	const { drag, layout } = getInitializedFeatureDefinitions();
@@ -20336,11 +20336,11 @@ var MeasureLayoutWithContext = class extends import_react$1.Component {
 };
 function MeasureLayout(props) {
 	const [isPresent, safeToRemove] = usePresence();
-	const layoutGroup = (0, import_react$1.useContext)(LayoutGroupContext);
-	return (0, import_jsx_runtime.jsx)(MeasureLayoutWithContext, {
+	const layoutGroup = import_react$1.useContext(LayoutGroupContext);
+	return import_jsx_runtime.jsx(MeasureLayoutWithContext, {
 		...props,
 		layoutGroup,
-		switchLayoutGroup: (0, import_react$1.useContext)(SwitchLayoutGroupContext),
+		switchLayoutGroup: import_react$1.useContext(SwitchLayoutGroupContext),
 		isPresent,
 		safeToRemove
 	});
@@ -20606,7 +20606,7 @@ var defaultAttributes = {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var Icon = (0, import_react.forwardRef)(({ color = "currentColor", size = 24, strokeWidth = 2, absoluteStrokeWidth, className = "", children, iconNode, ...rest }, ref) => (0, import_react.createElement)("svg", {
+var Icon = import_react.forwardRef(({ color = "currentColor", size = 24, strokeWidth = 2, absoluteStrokeWidth, className = "", children, iconNode, ...rest }, ref) => import_react.createElement("svg", {
 	ref,
 	...defaultAttributes,
 	width: size,
@@ -20616,7 +20616,7 @@ var Icon = (0, import_react.forwardRef)(({ color = "currentColor", size = 24, st
 	className: mergeClasses("lucide", className),
 	...!children && !hasA11yProp(rest) && { "aria-hidden": "true" },
 	...rest
-}, [...iconNode.map(([tag, attrs]) => (0, import_react.createElement)(tag, attrs)), ...Array.isArray(children) ? children : [children]]));
+}, [...iconNode.map(([tag, attrs]) => import_react.createElement(tag, attrs)), ...Array.isArray(children) ? children : [children]]));
 // node_modules/lucide-react/dist/esm/createLucideIcon.js
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -20625,7 +20625,7 @@ var Icon = (0, import_react.forwardRef)(({ color = "currentColor", size = 24, st
 * See the LICENSE file in the root directory of this source tree.
 */
 var createLucideIcon = (iconName, iconNode) => {
-	const Component = (0, import_react.forwardRef)(({ className, ...props }, ref) => (0, import_react.createElement)(Icon, {
+	const Component = import_react.forwardRef(({ className, ...props }, ref) => import_react.createElement(Icon, {
 		ref,
 		iconNode,
 		className: mergeClasses(`lucide-${toKebabCase(toPascalCase(iconName))}`, `lucide-${iconName}`, className),
@@ -20678,6 +20678,26 @@ var Compass = createLucideIcon("compass", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Download = createLucideIcon("download", [
+	["path", {
+		d: "M12 15V3",
+		key: "m9g1x1"
+	}],
+	["path", {
+		d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4",
+		key: "ih7n3h"
+	}],
+	["path", {
+		d: "m7 10 5 5 5-5",
+		key: "brsn70"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Eye = createLucideIcon("eye", [["path", {
 	d: "M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0",
 	key: "1nclc0"
@@ -20687,6 +20707,30 @@ var Eye = createLucideIcon("eye", [["path", {
 	r: "3",
 	key: "1v7zrd"
 }]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var FileJson = createLucideIcon("file-json", [
+	["path", {
+		d: "M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z",
+		key: "1rqfz7"
+	}],
+	["path", {
+		d: "M14 2v4a2 2 0 0 0 2 2h4",
+		key: "tnqrlb"
+	}],
+	["path", {
+		d: "M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1",
+		key: "1oajmo"
+	}],
+	["path", {
+		d: "M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1",
+		key: "mpwhp6"
+	}]
+]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -20709,6 +20753,41 @@ var Footprints = createLucideIcon("footprints", [
 	["path", {
 		d: "M4 13h4",
 		key: "1bwh8b"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var PackagePlus = createLucideIcon("package-plus", [
+	["path", {
+		d: "M16 16h6",
+		key: "100bgy"
+	}],
+	["path", {
+		d: "M19 13v6",
+		key: "85cyf1"
+	}],
+	["path", {
+		d: "M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14",
+		key: "e7tb2h"
+	}],
+	["path", {
+		d: "m7.5 4.27 9 5.15",
+		key: "1c824w"
+	}],
+	["polyline", {
+		points: "3.29 7 12 12 20.71 7",
+		key: "ousv84"
+	}],
+	["line", {
+		x1: "12",
+		x2: "12",
+		y1: "22",
+		y2: "12",
+		key: "a4e8g8"
 	}]
 ]);
 /**
@@ -20998,90 +21077,90 @@ var User = createLucideIcon("user", [["path", {
 }]]);
 // src/components/WorldCard.tsx
 function AstralThroneFallbackArt() {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("svg", {
 		viewBox: "0 0 400 260",
 		className: "h-full w-full object-cover",
 		"aria-hidden": "true",
 		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("defs", { children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
+			/* @__PURE__ */ import_jsx_runtime.jsxs("defs", { children: [
+				/* @__PURE__ */ import_jsx_runtime.jsxs("linearGradient", {
 					id: "astralSky",
 					x1: "0",
 					y1: "0",
 					x2: "0",
 					y2: "1",
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("stop", {
 							offset: "0%",
 							stopColor: "#080b16"
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("stop", {
 							offset: "60%",
 							stopColor: "#0f1529"
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("stop", {
 							offset: "100%",
 							stopColor: "#070911"
 						})
 					]
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("radialGradient", {
+				/* @__PURE__ */ import_jsx_runtime.jsxs("radialGradient", {
 					id: "astralMoon",
 					cx: "50%",
 					cy: "40%",
 					r: "45%",
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("stop", {
 							offset: "0%",
 							stopColor: "#ffffff",
 							stopOpacity: "0.95"
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("stop", {
 							offset: "35%",
 							stopColor: "#f5d77f",
 							stopOpacity: "0.45"
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("stop", {
 							offset: "100%",
 							stopColor: "#d4af37",
 							stopOpacity: "0"
 						})
 					]
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
+				/* @__PURE__ */ import_jsx_runtime.jsxs("linearGradient", {
 					id: "goldGate",
 					x1: "0",
 					y1: "0",
 					x2: "0",
 					y2: "1",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("stop", {
 						offset: "0%",
 						stopColor: "#f7e29c"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("stop", {
 						offset: "100%",
 						stopColor: "#9c7a1c"
 					})]
 				})
 			] }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+			/* @__PURE__ */ import_jsx_runtime.jsx("rect", {
 				width: "400",
 				height: "260",
 				fill: "url(#astralSky)"
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+			/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
 				cx: "200",
 				cy: "96",
 				r: "78",
 				fill: "url(#astralMoon)"
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+			/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
 				cx: "200",
 				cy: "96",
 				r: "24",
 				fill: "#ffffff",
 				fillOpacity: "0.9"
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+			/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
 				cx: "200",
 				cy: "96",
 				r: "46",
@@ -21090,7 +21169,7 @@ function AstralThroneFallbackArt() {
 				strokeOpacity: "0.45",
 				strokeWidth: "1"
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+			/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
 				cx: "200",
 				cy: "96",
 				r: "64",
@@ -21100,72 +21179,72 @@ function AstralThroneFallbackArt() {
 				strokeDasharray: "3 5",
 				strokeWidth: "1"
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("g", {
+			/* @__PURE__ */ import_jsx_runtime.jsxs("g", {
 				fill: "#ffffff",
 				fillOpacity: "0.7",
 				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+					/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
 						cx: "52",
 						cy: "44",
 						r: "1.3"
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+					/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
 						cx: "114",
 						cy: "28",
 						r: "1"
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+					/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
 						cx: "310",
 						cy: "38",
 						r: "1.4"
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+					/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
 						cx: "356",
 						cy: "76",
 						r: "1.1"
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+					/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
 						cx: "76",
 						cy: "118",
 						r: "1"
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+					/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
 						cx: "332",
 						cy: "126",
 						r: "1.2"
 					})
 				]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+			/* @__PURE__ */ import_jsx_runtime.jsx("path", {
 				d: "M0 210 Q105 182 200 198 T400 186 L400 260 L0 260 Z",
 				fill: "#090c18"
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+			/* @__PURE__ */ import_jsx_runtime.jsx("path", {
 				d: "M135 205 L152 146 L166 154 L166 205 Z",
 				fill: "#13192e",
 				stroke: "#d4af37",
 				strokeOpacity: "0.4",
 				strokeWidth: "0.9"
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+			/* @__PURE__ */ import_jsx_runtime.jsx("path", {
 				d: "M265 205 L248 146 L234 154 L234 205 Z",
 				fill: "#13192e",
 				stroke: "#d4af37",
 				strokeOpacity: "0.4",
 				strokeWidth: "0.9"
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+			/* @__PURE__ */ import_jsx_runtime.jsx("path", {
 				d: "M174 206 L174 132 Q200 108 226 132 L226 206",
 				fill: "none",
 				stroke: "url(#goldGate)",
 				strokeWidth: "2.4"
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+			/* @__PURE__ */ import_jsx_runtime.jsx("path", {
 				d: "M188 206 L188 148 Q200 132 212 148 L212 206",
 				fill: "#d4af37",
 				fillOpacity: "0.14"
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("line", {
+			/* @__PURE__ */ import_jsx_runtime.jsx("line", {
 				x1: "200",
 				y1: "120",
 				x2: "200",
@@ -21178,75 +21257,75 @@ function AstralThroneFallbackArt() {
 	});
 }
 function WorldCard({ world, characterName, isSelected, onSelect }) {
-	const [imageError, setImageError] = (0, import_react$1.useState)(false);
+	const [imageError, setImageError] = import_react$1.useState(false);
 	const isComingSoon = world.status === "coming_soon";
 	const hasRegistered = Boolean(characterName && characterName.trim().length > 0);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 		type: "button",
 		onClick: () => onSelect(world),
 		"aria-pressed": isSelected,
 		className: `group relative flex flex-col overflow-hidden rounded-xl border text-right transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d77f] ${isSelected ? "border-[#f5d77f] bg-[#0a0d17]/90 shadow-[0_0_28px_rgba(212,175,55,0.28)] -translate-y-0.5" : "border-[#d4af37]/30 bg-[#070912]/80 hover:border-[#f5d77f]/70 hover:bg-[#0a0d17]/88 hover:-translate-y-0.5"}`,
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 			className: "relative aspect-[16/10] w-full overflow-hidden border-b border-[#d4af37]/20 bg-[#090c17]",
 			children: [
-				world.imageSrc && !imageError ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+				world.imageSrc && !imageError ? /* @__PURE__ */ import_jsx_runtime.jsx("img", {
 					src: world.imageSrc,
 					alt: world.nameAr,
 					referrerPolicy: "no-referrer",
 					onError: () => setImageError(true),
 					className: `h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 ${isComingSoon ? "opacity-65 saturate-75" : "opacity-95"}`
-				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 					className: isComingSoon ? "h-full w-full opacity-75" : "h-full w-full",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AstralThroneFallbackArt, {})
+					children: /* @__PURE__ */ import_jsx_runtime.jsx(AstralThroneFallbackArt, {})
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 					className: "pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070912] via-[#070912]/25 to-transparent",
 					"aria-hidden": "true"
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "pointer-events-none absolute top-3 right-3 text-xs font-medium tracking-wide text-white/85 drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]",
 					children: ["0", world.order]
 				}),
-				isComingSoon && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				isComingSoon && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 					className: "pointer-events-none absolute top-3 left-3 border-b border-[#f5d77f]/75 bg-[#05070d]/80 px-2.5 py-0.5 text-xs font-bold tracking-wide text-[#f5d77f]",
 					children: "قريباً"
 				})
 			]
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 			className: "flex flex-1 flex-col justify-between gap-3 p-4",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "space-y-1.5",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex items-baseline justify-between gap-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
 						className: "text-lg font-bold tracking-tight text-white transition-colors group-hover:text-[#f5d77f]",
 						children: world.nameAr
-					}), world.nameEn && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					}), world.nameEn && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 						className: "font-display-karins shrink-0 text-xs font-bold tracking-[0.18em] text-[#d4af37]",
 						children: world.nameEn
 					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 					className: "line-clamp-2 text-sm leading-relaxed text-white/75",
 					children: world.description
 				})]
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "flex items-center justify-between border-t border-white/10 pt-2.5 text-xs",
-				children: [hasRegistered ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				children: [hasRegistered ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex items-center gap-1.5 font-medium text-[#f5d77f]",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserCheck, {
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(UserCheck, {
 						className: "h-3.5 w-3.5 shrink-0 text-[#d4af37]",
 						"aria-hidden": "true"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 						className: "truncate",
 						children: characterName
 					})]
-				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				}) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex items-center gap-1.5 text-white/60",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserX, {
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(UserX, {
 						className: "h-3.5 w-3.5 shrink-0 text-[#d4af37]/75",
 						"aria-hidden": "true"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "لم يتم التسجيل" })]
-				}), isSelected && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "لم يتم التسجيل" })]
+				}), isSelected && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 					className: "font-semibold text-[#f5d77f]",
 					children: "مُختار"
 				})]
@@ -21486,7 +21565,11 @@ function sanitizeCharacterConfig(raw) {
 			"flowing",
 			"ponytail",
 			"bob",
-			"crowned"
+			"crowned",
+			"twin_tails",
+			"samurai_knot",
+			"wolf_cut",
+			"royal_braid"
 		].includes(String(r.hairStyle)) ? r.hairStyle : base.hairStyle,
 		hairColor: isValidHexColor(r.hairColor, base.hairColor),
 		eyeStyle: [
@@ -21505,7 +21588,11 @@ function sanitizeCharacterConfig(raw) {
 			"shadow_hunter",
 			"aura_mage",
 			"fortress_knight",
-			"rune_ranger"
+			"rune_ranger",
+			"cyber_ronin",
+			"celestial_valkyrie",
+			"crimson_shogun",
+			"astral_scholar"
 		].includes(String(r.outfitStyle)) ? r.outfitStyle : base.outfitStyle,
 		outfitPrimaryColor: isValidHexColor(r.outfitPrimaryColor, base.outfitPrimaryColor),
 		outfitSecondaryColor: isValidHexColor(r.outfitSecondaryColor, base.outfitSecondaryColor),
@@ -21515,6 +21602,9 @@ function sanitizeCharacterConfig(raw) {
 			"aura_staff",
 			"golden_spear",
 			"rune_bow",
+			"katana_blade",
+			"twin_chakrams",
+			"greatsword",
 			"none"
 		].includes(String(r.weaponStyle)) ? r.weaponStyle : base.weaponStyle,
 		accessory: [
@@ -21522,6 +21612,10 @@ function sanitizeCharacterConfig(raw) {
 			"halo_crown",
 			"pauldrons",
 			"hunter_cloak",
+			"energy_wings",
+			"oni_horns",
+			"floating_orbs",
+			"visor_mask",
 			"none"
 		].includes(String(r.accessory)) ? r.accessory : base.accessory,
 		bodyBuild: [
@@ -39589,6 +39683,82 @@ function testPoint(point, index, localThresholdSq, matrixWorld, raycaster, inter
 		});
 	}
 }
+/**
+* Creates a texture based on data in compressed form.
+*
+* These texture are usually loaded with {@link CompressedTextureLoader}.
+*
+* @augments Texture
+*/
+var CompressedTexture = class extends Texture {
+	/**
+	* Constructs a new compressed texture.
+	*
+	* @param {Array<Object>} [mipmaps=[]] - This array holds for all mipmaps (including the bases mip)
+	* the data and dimensions.
+	* @param {number} width - The width of the texture.
+	* @param {number} height - The height of the texture.
+	* @param {number} [format=RGBAFormat] - The texture format.
+	* @param {number} [type=UnsignedByteType] - The texture type.
+	* @param {number} [mapping=Texture.DEFAULT_MAPPING] - The texture mapping.
+	* @param {number} [wrapS=ClampToEdgeWrapping] - The wrapS value.
+	* @param {number} [wrapT=ClampToEdgeWrapping] - The wrapT value.
+	* @param {number} [magFilter=LinearFilter] - The mag filter value.
+	* @param {number} [minFilter=LinearMipmapLinearFilter] - The min filter value.
+	* @param {number} [anisotropy=Texture.DEFAULT_ANISOTROPY] - The anisotropy value.
+	* @param {string} [colorSpace=NoColorSpace] - The color space.
+	*/
+	constructor(mipmaps = [], width, height, format, type, mapping, wrapS, wrapT, magFilter, minFilter, anisotropy, colorSpace) {
+		super(null, mapping, wrapS, wrapT, magFilter, minFilter, format, type, anisotropy, colorSpace);
+		/**
+		* This flag can be used for type testing.
+		*
+		* @type {boolean}
+		* @readonly
+		* @default true
+		*/
+		this.isCompressedTexture = true;
+		/**
+		* The image property of a compressed texture just defines its dimensions.
+		*
+		* @type {{width:number,height:number}}
+		*/
+		this.image = {
+			width,
+			height
+		};
+		/**
+		* This array holds for all mipmaps (including the bases mip) the data and dimensions.
+		*
+		* @type {Array<Object>}
+		*/
+		this.mipmaps = mipmaps;
+		/**
+		* If set to `true`, the texture is flipped along the vertical axis when
+		* uploaded to the GPU.
+		*
+		* Overwritten and set to `false` by default since it is not possible to
+		* flip compressed textures.
+		*
+		* @type {boolean}
+		* @default false
+		* @readonly
+		*/
+		this.flipY = false;
+		/**
+		* Whether to generate mipmaps (if possible) for a texture.
+		*
+		* Overwritten and set to `false` by default since it is not
+		* possible to generate mipmaps for compressed data. Mipmaps
+		* must be embedded in the compressed texture file.
+		*
+		* @type {boolean}
+		* @default false
+		* @readonly
+		*/
+		this.generateMipmaps = false;
+	}
+};
 /**
 * Creates a cube texture made up of six images.
 *
@@ -62646,6 +62816,331 @@ function interceptControlUp(event) {
 		});
 	}
 }
+// src/data/studioAssetCatalog.ts
+var STUDIO_ASSET_CATALOG = [
+	{
+		id: "char_celine",
+		category: "character",
+		nameAr: "سيلين — فالكيري السماء",
+		descriptionAr: "شخصية مقاتلة بأجنحة طاقة سماوية ودرع أبيض مذهب وسيف عظيم.",
+		badgeColor: "#56ccf2",
+		characterPreset: {
+			id: "studio_celine",
+			nameAr: "سيلين",
+			roleAr: "فالكيري السماء",
+			description: "فالكيري السماء من أصول الاستوديو المدمج.",
+			basePresetId: "lyra",
+			isCustom: true,
+			skinColor: "#fae0ce",
+			hairStyle: "royal_braid",
+			hairColor: "#eef2ff",
+			eyeStyle: "mystic",
+			eyeColor: "#56ccf2",
+			expression: "confident",
+			outfitStyle: "celestial_valkyrie",
+			outfitPrimaryColor: "#eef2fb",
+			outfitSecondaryColor: "#1b2c52",
+			accentColor: "#f5d77f",
+			weaponStyle: "greatsword",
+			accessory: "energy_wings",
+			bodyBuild: "balanced",
+			heightScale: 1,
+			updatedAt: 1
+		}
+	},
+	{
+		id: "char_raiden",
+		category: "character",
+		nameAr: "رايدن — رونين السايبر",
+		descriptionAr: "ساموراي مستقبلي بعقدة شعر تقليدية وقناع طيفي وسيف كاتانا متوهج.",
+		badgeColor: "#e85d75",
+		characterPreset: {
+			id: "studio_raiden",
+			nameAr: "رايدن",
+			roleAr: "رونين الظل",
+			description: "ساموراي مستقبلي من أصول الاستوديو المدمج.",
+			basePresetId: "kyle",
+			isCustom: true,
+			skinColor: "#e7be9f",
+			hairStyle: "samurai_knot",
+			hairColor: "#141926",
+			eyeStyle: "sharp",
+			eyeColor: "#e85d75",
+			expression: "serious",
+			outfitStyle: "cyber_ronin",
+			outfitPrimaryColor: "#151b2b",
+			outfitSecondaryColor: "#3b1c2e",
+			accentColor: "#e85d75",
+			weaponStyle: "katana_blade",
+			accessory: "visor_mask",
+			bodyBuild: "agile",
+			heightScale: 1.03,
+			updatedAt: 1
+		}
+	},
+	{
+		id: "char_kazuma",
+		category: "character",
+		nameAr: "كازوما — شوغون الجمر",
+		descriptionAr: "محارب بقرون أثيرية ودرع الشوغون القرمزي وحلقات شاكرام مزدوجة.",
+		badgeColor: "#ff8a4c",
+		characterPreset: {
+			id: "studio_kazuma",
+			nameAr: "كازوما",
+			roleAr: "شوغون الجمر",
+			description: "محارب الشوغون من أصول الاستوديو المدمج.",
+			basePresetId: "zain",
+			isCustom: true,
+			skinColor: "#f1ccb3",
+			hairStyle: "wolf_cut",
+			hairColor: "#7a1f2e",
+			eyeStyle: "determined",
+			eyeColor: "#ff9f43",
+			expression: "confident",
+			outfitStyle: "crimson_shogun",
+			outfitPrimaryColor: "#3b1c2e",
+			outfitSecondaryColor: "#191f2e",
+			accentColor: "#d4af37",
+			weaponStyle: "twin_chakrams",
+			accessory: "oni_horns",
+			bodyBuild: "armored",
+			heightScale: 1.05,
+			updatedAt: 1
+		}
+	},
+	{
+		id: "char_iris",
+		category: "character",
+		nameAr: "آيريس — باحثة النجوم",
+		descriptionAr: "ساحرة بذيلين جانبيين وكرات طاقة عائمة ومعطف الباحث الفلكي.",
+		badgeColor: "#6ee7b7",
+		characterPreset: {
+			id: "studio_iris",
+			nameAr: "آيريس",
+			roleAr: "باحثة النجوم",
+			description: "باحثة فلكية من أصول الاستوديو المدمج.",
+			basePresetId: "akira",
+			isCustom: true,
+			skinColor: "#f7d8c4",
+			hairStyle: "twin_tails",
+			hairColor: "#4e397a",
+			eyeStyle: "gentle",
+			eyeColor: "#6ee7b7",
+			expression: "smile",
+			outfitStyle: "astral_scholar",
+			outfitPrimaryColor: "#21263a",
+			outfitSecondaryColor: "#1a3833",
+			accentColor: "#6ee7b7",
+			weaponStyle: "aura_staff",
+			accessory: "floating_orbs",
+			bodyBuild: "agile",
+			heightScale: .95,
+			updatedAt: 1
+		}
+	},
+	{
+		id: "hair_twin_tails",
+		category: "hair",
+		nameAr: "تسريحة ذيلان جانبيان",
+		descriptionAr: "تسريحة أنمي ثنائية متدلية تتحرك بانسيابية مع الجري والقفز.",
+		badgeColor: "#b88cff",
+		hairStyle: "twin_tails"
+	},
+	{
+		id: "hair_samurai_knot",
+		category: "hair",
+		nameAr: "عقدة الساموراي",
+		descriptionAr: "تسريحة محارب مرفوعة مع ربطة ذهبية وخصلات جانبية حادة.",
+		badgeColor: "#f5d77f",
+		hairStyle: "samurai_knot"
+	},
+	{
+		id: "hair_wolf_cut",
+		category: "hair",
+		nameAr: "قصة الذئب المتدرجة",
+		descriptionAr: "تسريحة أنمي عصرية بخصلات أمامية وخلفية متداخلة.",
+		badgeColor: "#ff9f43",
+		hairStyle: "wolf_cut"
+	},
+	{
+		id: "hair_royal_braid",
+		category: "hair",
+		nameAr: "الضفيرة الملكية",
+		descriptionAr: "ضفيرة طويلة منسدلة خلف الظهر مع تاج شعر خفيف.",
+		badgeColor: "#60d6ff",
+		hairStyle: "royal_braid"
+	},
+	{
+		id: "outfit_cyber_ronin",
+		category: "outfit",
+		nameAr: "درع الرونين المستقبلي",
+		descriptionAr: "سترة تكتيكية مزدوجة الطبقات بخطوط طاقة متوهجة.",
+		badgeColor: "#e85d75",
+		outfitStyle: "cyber_ronin"
+	},
+	{
+		id: "outfit_celestial_valkyrie",
+		category: "outfit",
+		nameAr: "درع فالكيري السماوي",
+		descriptionAr: "درع صدري منحوت مع تنورة قتالية وشارات ذهبية.",
+		badgeColor: "#56ccf2",
+		outfitStyle: "celestial_valkyrie"
+	},
+	{
+		id: "outfit_crimson_shogun",
+		category: "outfit",
+		nameAr: "رداء الشوغون القرمزي",
+		descriptionAr: "درع ساموراي عريض الألواح وحزام عريض مزخرف.",
+		badgeColor: "#d4af37",
+		outfitStyle: "crimson_shogun"
+	},
+	{
+		id: "outfit_astral_scholar",
+		category: "outfit",
+		nameAr: "معطف الباحث الفلكي",
+		descriptionAr: "معطف أنيق طويل مزوّد بوشاح كتف ورموز فلكية.",
+		badgeColor: "#6ee7b7",
+		outfitStyle: "astral_scholar"
+	},
+	{
+		id: "weapon_katana_blade",
+		category: "weapon",
+		nameAr: "سيف الكاتانا المتوهج",
+		descriptionAr: "نصل رفيع طويل بقبضة يابانية ومقبض ذهبي.",
+		badgeColor: "#e85d75",
+		weaponStyle: "katana_blade"
+	},
+	{
+		id: "weapon_twin_chakrams",
+		category: "weapon",
+		nameAr: "حلقات الشاكرام المزدوجة",
+		descriptionAr: "حلقتا طاقة دائريتان متوهجتان في كلتا اليدين.",
+		badgeColor: "#ff9f43",
+		weaponStyle: "twin_chakrams"
+	},
+	{
+		id: "weapon_greatsword",
+		category: "weapon",
+		nameAr: "السيف العظيم المذهب",
+		descriptionAr: "سيف عريض مهيب بنواة بلورية متوهجة.",
+		badgeColor: "#f5d77f",
+		weaponStyle: "greatsword"
+	},
+	{
+		id: "acc_energy_wings",
+		category: "accessory",
+		nameAr: "أجنحة الطاقة الأثيرية",
+		descriptionAr: "جناحان أثيريان مضيئان يرتفعان خلف الظهر.",
+		badgeColor: "#56ccf2",
+		accessory: "energy_wings"
+	},
+	{
+		id: "acc_oni_horns",
+		category: "accessory",
+		nameAr: "قرون الأوني الذهبية",
+		descriptionAr: "قرنان منحنيان على الجبهة بطابع محاربي الأساطير.",
+		badgeColor: "#ff9f43",
+		accessory: "oni_horns"
+	},
+	{
+		id: "acc_floating_orbs",
+		category: "accessory",
+		nameAr: "كرات الطاقة العائمة",
+		descriptionAr: "أربع كرات طاقة تحيط بالكتفين والظهر وتدور باستمرار.",
+		badgeColor: "#6ee7b7",
+		accessory: "floating_orbs"
+	},
+	{
+		id: "acc_visor_mask",
+		category: "accessory",
+		nameAr: "القناع الطيفي التكتيكي",
+		descriptionAr: "واقي عيون ضوئي عصري على الوجه.",
+		badgeColor: "#e85d75",
+		accessory: "visor_mask"
+	}
+];
+var INSTALLED_ASSETS_KEY = "karins_installed_studio_assets_v1";
+function loadInstalledStudioAssetIds() {
+	try {
+		const raw = window.localStorage.getItem(INSTALLED_ASSETS_KEY);
+		if (!raw) return [];
+		const parsed = JSON.parse(raw);
+		if (!Array.isArray(parsed)) return [];
+		return parsed.filter((x) => typeof x === "string");
+	} catch {
+		return [];
+	}
+}
+function installStudioAsset(assetId) {
+	const item = STUDIO_ASSET_CATALOG.find((a) => a.id === assetId);
+	if (!item) return loadInstalledStudioAssetIds();
+	const current = new Set(loadInstalledStudioAssetIds());
+	current.add(assetId);
+	const next = Array.from(current);
+	try {
+		window.localStorage.setItem(INSTALLED_ASSETS_KEY, JSON.stringify(next));
+	} catch {}
+	if (item.characterPreset) {
+		saveCharacterConfig(item.characterPreset);
+		const relatedIds = STUDIO_ASSET_CATALOG.filter((a) => a.hairStyle && a.hairStyle === item.characterPreset?.hairStyle || a.outfitStyle && a.outfitStyle === item.characterPreset?.outfitStyle || a.weaponStyle && a.weaponStyle === item.characterPreset?.weaponStyle || a.accessory && a.accessory === item.characterPreset?.accessory).map((a) => a.id);
+		if (relatedIds.length > 0) {
+			relatedIds.forEach((id) => current.add(id));
+			const merged = Array.from(current);
+			try {
+				window.localStorage.setItem(INSTALLED_ASSETS_KEY, JSON.stringify(merged));
+			} catch {}
+			return merged;
+		}
+	}
+	return next;
+}
+function installAllStudioAssets() {
+	const allIds = STUDIO_ASSET_CATALOG.map((a) => a.id);
+	try {
+		window.localStorage.setItem(INSTALLED_ASSETS_KEY, JSON.stringify(allIds));
+	} catch {}
+	for (const item of STUDIO_ASSET_CATALOG) if (item.characterPreset) saveCharacterConfig(item.characterPreset);
+	return allIds;
+}
+function isHairInstalled(style, installedIds) {
+	if ([
+		"spiky",
+		"flowing",
+		"ponytail",
+		"bob",
+		"crowned"
+	].includes(style)) return true;
+	return STUDIO_ASSET_CATALOG.some((a) => a.hairStyle === style && installedIds.includes(a.id));
+}
+function isOutfitInstalled(style, installedIds) {
+	if ([
+		"shadow_hunter",
+		"aura_mage",
+		"fortress_knight",
+		"rune_ranger"
+	].includes(style)) return true;
+	return STUDIO_ASSET_CATALOG.some((a) => a.outfitStyle === style && installedIds.includes(a.id));
+}
+function isWeaponInstalled(style, installedIds) {
+	if ([
+		"dual_daggers",
+		"aura_staff",
+		"golden_spear",
+		"rune_bow",
+		"none"
+	].includes(style)) return true;
+	return STUDIO_ASSET_CATALOG.some((a) => a.weaponStyle === style && installedIds.includes(a.id));
+}
+function isAccessoryInstalled(style, installedIds) {
+	if ([
+		"dark_scarf",
+		"halo_crown",
+		"pauldrons",
+		"hunter_cloak",
+		"none"
+	].includes(style)) return true;
+	return STUDIO_ASSET_CATALOG.some((a) => a.accessory === style && installedIds.includes(a.id));
+}
 // node_modules/three/examples/jsm/utils/BufferGeometryUtils.js
 /**
 * Converts the given geometry to the `TrianglesDrawMode` draw mode, which
@@ -62808,13 +63303,13 @@ var GLTFLoader = class extends Loader {
 		this.meshoptDecoder = null;
 		this.pluginCallbacks = [];
 		this.register(function(parser) {
-			return new GLTFMaterialsClearcoatExtension(parser);
+			return new GLTFMaterialsClearcoatExtension$1(parser);
 		});
 		this.register(function(parser) {
 			return new GLTFMaterialsDiffuseRoughnessExtension(parser);
 		});
 		this.register(function(parser) {
-			return new GLTFMaterialsDispersionExtension(parser);
+			return new GLTFMaterialsDispersionExtension$1(parser);
 		});
 		this.register(function(parser) {
 			return new GLTFTextureBasisUExtension(parser);
@@ -62826,31 +63321,31 @@ var GLTFLoader = class extends Loader {
 			return new GLTFTextureAVIFExtension(parser);
 		});
 		this.register(function(parser) {
-			return new GLTFMaterialsSheenExtension(parser);
+			return new GLTFMaterialsSheenExtension$1(parser);
 		});
 		this.register(function(parser) {
-			return new GLTFMaterialsTransmissionExtension(parser);
+			return new GLTFMaterialsTransmissionExtension$1(parser);
 		});
 		this.register(function(parser) {
-			return new GLTFMaterialsVolumeExtension(parser);
+			return new GLTFMaterialsVolumeExtension$1(parser);
 		});
 		this.register(function(parser) {
-			return new GLTFMaterialsIorExtension(parser);
+			return new GLTFMaterialsIorExtension$1(parser);
 		});
 		this.register(function(parser) {
-			return new GLTFMaterialsEmissiveStrengthExtension(parser);
+			return new GLTFMaterialsEmissiveStrengthExtension$1(parser);
 		});
 		this.register(function(parser) {
-			return new GLTFMaterialsSpecularExtension(parser);
+			return new GLTFMaterialsSpecularExtension$1(parser);
 		});
 		this.register(function(parser) {
-			return new GLTFMaterialsIridescenceExtension(parser);
+			return new GLTFMaterialsIridescenceExtension$1(parser);
 		});
 		this.register(function(parser) {
-			return new GLTFMaterialsAnisotropyExtension(parser);
+			return new GLTFMaterialsAnisotropyExtension$1(parser);
 		});
 		this.register(function(parser) {
-			return new GLTFMaterialsBumpExtension(parser);
+			return new GLTFMaterialsBumpExtension$1(parser);
 		});
 		this.register(function(parser) {
 			return new GLTFLightsExtension(parser);
@@ -62862,7 +63357,7 @@ var GLTFLoader = class extends Loader {
 			return new GLTFMeshoptCompression(parser, EXTENSIONS.KHR_MESHOPT_COMPRESSION);
 		});
 		this.register(function(parser) {
-			return new GLTFMeshGpuInstancing(parser);
+			return new GLTFMeshGpuInstancing$1(parser);
 		});
 	}
 	/**
@@ -63014,7 +63509,7 @@ var GLTFLoader = class extends Loader {
 			const extensionsRequired = json.extensionsRequired || [];
 			switch (extensionName) {
 				case EXTENSIONS.KHR_MATERIALS_UNLIT:
-					extensions[extensionName] = new GLTFMaterialsUnlitExtension();
+					extensions[extensionName] = new GLTFMaterialsUnlitExtension$1();
 					break;
 				case EXTENSIONS.KHR_DRACO_MESH_COMPRESSION:
 					extensions[extensionName] = new GLTFDracoMeshCompressionExtension(json, this.dracoLoader);
@@ -63184,7 +63679,7 @@ var GLTFLightsExtension = class {
 *
 * @private
 */
-var GLTFMaterialsUnlitExtension = class {
+var GLTFMaterialsUnlitExtension$1 = class {
 	constructor() {
 		this.name = EXTENSIONS.KHR_MATERIALS_UNLIT;
 	}
@@ -63214,7 +63709,7 @@ var GLTFMaterialsUnlitExtension = class {
 *
 * @private
 */
-var GLTFMaterialsEmissiveStrengthExtension = class {
+var GLTFMaterialsEmissiveStrengthExtension$1 = class {
 	constructor(parser) {
 		this.parser = parser;
 		this.name = EXTENSIONS.KHR_MATERIALS_EMISSIVE_STRENGTH;
@@ -63233,7 +63728,7 @@ var GLTFMaterialsEmissiveStrengthExtension = class {
 *
 * @private
 */
-var GLTFMaterialsClearcoatExtension = class {
+var GLTFMaterialsClearcoatExtension$1 = class {
 	constructor(parser) {
 		this.parser = parser;
 		this.name = EXTENSIONS.KHR_MATERIALS_CLEARCOAT;
@@ -63290,7 +63785,7 @@ var GLTFMaterialsDiffuseRoughnessExtension = class {
 *
 * @private
 */
-var GLTFMaterialsDispersionExtension = class {
+var GLTFMaterialsDispersionExtension$1 = class {
 	constructor(parser) {
 		this.parser = parser;
 		this.name = EXTENSIONS.KHR_MATERIALS_DISPERSION;
@@ -63312,7 +63807,7 @@ var GLTFMaterialsDispersionExtension = class {
 *
 * @private
 */
-var GLTFMaterialsIridescenceExtension = class {
+var GLTFMaterialsIridescenceExtension$1 = class {
 	constructor(parser) {
 		this.parser = parser;
 		this.name = EXTENSIONS.KHR_MATERIALS_IRIDESCENCE;
@@ -63340,7 +63835,7 @@ var GLTFMaterialsIridescenceExtension = class {
 *
 * @private
 */
-var GLTFMaterialsSheenExtension = class {
+var GLTFMaterialsSheenExtension$1 = class {
 	constructor(parser) {
 		this.parser = parser;
 		this.name = EXTENSIONS.KHR_MATERIALS_SHEEN;
@@ -63373,7 +63868,7 @@ var GLTFMaterialsSheenExtension = class {
 *
 * @private
 */
-var GLTFMaterialsTransmissionExtension = class {
+var GLTFMaterialsTransmissionExtension$1 = class {
 	constructor(parser) {
 		this.parser = parser;
 		this.name = EXTENSIONS.KHR_MATERIALS_TRANSMISSION;
@@ -63397,7 +63892,7 @@ var GLTFMaterialsTransmissionExtension = class {
 *
 * @private
 */
-var GLTFMaterialsVolumeExtension = class {
+var GLTFMaterialsVolumeExtension$1 = class {
 	constructor(parser) {
 		this.parser = parser;
 		this.name = EXTENSIONS.KHR_MATERIALS_VOLUME;
@@ -63428,7 +63923,7 @@ var GLTFMaterialsVolumeExtension = class {
 *
 * @private
 */
-var GLTFMaterialsIorExtension = class {
+var GLTFMaterialsIorExtension$1 = class {
 	constructor(parser) {
 		this.parser = parser;
 		this.name = EXTENSIONS.KHR_MATERIALS_IOR;
@@ -63451,7 +63946,7 @@ var GLTFMaterialsIorExtension = class {
 *
 * @private
 */
-var GLTFMaterialsSpecularExtension = class {
+var GLTFMaterialsSpecularExtension$1 = class {
 	constructor(parser) {
 		this.parser = parser;
 		this.name = EXTENSIONS.KHR_MATERIALS_SPECULAR;
@@ -63482,7 +63977,7 @@ var GLTFMaterialsSpecularExtension = class {
 *
 * @private
 */
-var GLTFMaterialsBumpExtension = class {
+var GLTFMaterialsBumpExtension$1 = class {
 	constructor(parser) {
 		this.parser = parser;
 		this.name = EXTENSIONS.EXT_MATERIALS_BUMP;
@@ -63506,7 +64001,7 @@ var GLTFMaterialsBumpExtension = class {
 *
 * @private
 */
-var GLTFMaterialsAnisotropyExtension = class {
+var GLTFMaterialsAnisotropyExtension$1 = class {
 	constructor(parser) {
 		this.parser = parser;
 		this.name = EXTENSIONS.KHR_MATERIALS_ANISOTROPY;
@@ -63654,7 +64149,7 @@ var GLTFMeshoptCompression = class {
 *
 * @private
 */
-var GLTFMeshGpuInstancing = class {
+var GLTFMeshGpuInstancing$1 = class {
 	constructor(parser) {
 		this.name = EXTENSIONS.EXT_MESH_GPU_INSTANCING;
 		this.parser = parser;
@@ -63664,7 +64159,7 @@ var GLTFMeshGpuInstancing = class {
 		const nodeDef = json.nodes[nodeIndex];
 		if (!nodeDef.extensions || !nodeDef.extensions[this.name] || nodeDef.mesh === void 0) return null;
 		const meshDef = json.meshes[nodeDef.mesh];
-		for (const primitive of meshDef.primitives) if (primitive.mode !== WEBGL_CONSTANTS.TRIANGLES && primitive.mode !== WEBGL_CONSTANTS.TRIANGLE_STRIP && primitive.mode !== WEBGL_CONSTANTS.TRIANGLE_FAN && primitive.mode !== void 0) return null;
+		for (const primitive of meshDef.primitives) if (primitive.mode !== WEBGL_CONSTANTS$1.TRIANGLES && primitive.mode !== WEBGL_CONSTANTS$1.TRIANGLE_STRIP && primitive.mode !== WEBGL_CONSTANTS$1.TRIANGLE_FAN && primitive.mode !== void 0) return null;
 		const attributesDef = nodeDef.extensions[this.name].attributes;
 		const pending = [];
 		const attributes = {};
@@ -63902,7 +64397,7 @@ var GLTFCubicSplineQuaternionInterpolant = class extends GLTFCubicSplineInterpol
 	}
 };
 /********** INTERNALS ************/
-var WEBGL_CONSTANTS = {
+var WEBGL_CONSTANTS$1 = {
 	FLOAT: 5126,
 	FLOAT_MAT3: 35675,
 	FLOAT_MAT4: 35676,
@@ -63964,7 +64459,7 @@ var ATTRIBUTES = {
 	WEIGHTS_0: "skinWeight",
 	JOINTS_0: "skinIndex"
 };
-var PATH_PROPERTIES = {
+var PATH_PROPERTIES$1 = {
 	scale: "scale",
 	translation: "position",
 	rotation: "quaternion",
@@ -64796,8 +65291,8 @@ var GLTFParser = class {
 				let geometryPromise;
 				if (primitive.extensions && primitive.extensions[EXTENSIONS.KHR_DRACO_MESH_COMPRESSION]) geometryPromise = createDracoPrimitive(primitive);
 				else geometryPromise = addPrimitiveAttributes(new BufferGeometry(), primitive, parser);
-				if (primitive.mode === WEBGL_CONSTANTS.TRIANGLE_STRIP) geometryPromise = geometryPromise.then((geometry) => toTrianglesDrawMode(geometry, 1));
-				else if (primitive.mode === WEBGL_CONSTANTS.TRIANGLE_FAN) geometryPromise = geometryPromise.then((geometry) => toTrianglesDrawMode(geometry, 2));
+				if (primitive.mode === WEBGL_CONSTANTS$1.TRIANGLE_STRIP) geometryPromise = geometryPromise.then((geometry) => toTrianglesDrawMode(geometry, 1));
+				else if (primitive.mode === WEBGL_CONSTANTS$1.TRIANGLE_FAN) geometryPromise = geometryPromise.then((geometry) => toTrianglesDrawMode(geometry, 2));
 				cache[cacheKey] = {
 					primitive,
 					promise: geometryPromise
@@ -64835,16 +65330,16 @@ var GLTFParser = class {
 				const primitive = primitives[i];
 				let mesh;
 				const material = materials[i];
-				if (primitive.mode === WEBGL_CONSTANTS.TRIANGLES || primitive.mode === WEBGL_CONSTANTS.TRIANGLE_STRIP || primitive.mode === WEBGL_CONSTANTS.TRIANGLE_FAN || primitive.mode === void 0) {
+				if (primitive.mode === WEBGL_CONSTANTS$1.TRIANGLES || primitive.mode === WEBGL_CONSTANTS$1.TRIANGLE_STRIP || primitive.mode === WEBGL_CONSTANTS$1.TRIANGLE_FAN || primitive.mode === void 0) {
 					const needsSkinning = meshDef.isSkinnedMesh === true;
 					const hasSkinningAttributes = geometry.hasAttribute("skinIndex") && geometry.hasAttribute("skinWeight");
 					if (needsSkinning && hasSkinningAttributes === false) console.warn("THREE.GLTFLoader: Missing skinIndex or skinWeight attributes. Skinning disabled.");
 					mesh = needsSkinning && hasSkinningAttributes ? new SkinnedMesh(geometry, material) : new Mesh(geometry, material);
 					if (mesh.isSkinnedMesh === true) mesh.normalizeSkinWeights();
-				} else if (primitive.mode === WEBGL_CONSTANTS.LINES) mesh = new LineSegments(geometry, material);
-				else if (primitive.mode === WEBGL_CONSTANTS.LINE_STRIP) mesh = new Line(geometry, material);
-				else if (primitive.mode === WEBGL_CONSTANTS.LINE_LOOP) mesh = new LineLoop(geometry, material);
-				else if (primitive.mode === WEBGL_CONSTANTS.POINTS) mesh = new Points(geometry, material);
+				} else if (primitive.mode === WEBGL_CONSTANTS$1.LINES) mesh = new LineSegments(geometry, material);
+				else if (primitive.mode === WEBGL_CONSTANTS$1.LINE_STRIP) mesh = new Line(geometry, material);
+				else if (primitive.mode === WEBGL_CONSTANTS$1.LINE_LOOP) mesh = new LineLoop(geometry, material);
+				else if (primitive.mode === WEBGL_CONSTANTS$1.POINTS) mesh = new Points(geometry, material);
 				else throw new Error("THREE.GLTFLoader: Primitive mode unsupported: " + primitive.mode);
 				if (Object.keys(mesh.geometry.morphAttributes).length > 0) updateMorphTargets(mesh, meshDef);
 				mesh.name = parser.createUniqueName(meshDef.name || "mesh_" + meshIndex);
@@ -65131,20 +65626,20 @@ var GLTFParser = class {
 		function collectMorphTargets(object) {
 			if (object.morphTargetInfluences) targetNames.push(object.name ? object.name : object.uuid);
 		}
-		if (PATH_PROPERTIES[target.path] === PATH_PROPERTIES.weights) {
+		if (PATH_PROPERTIES$1[target.path] === PATH_PROPERTIES$1.weights) {
 			collectMorphTargets(node);
 			if (node.isGroup) node.children.forEach(collectMorphTargets);
 		} else targetNames.push(targetName);
 		let TypedKeyframeTrack;
-		switch (PATH_PROPERTIES[target.path]) {
-			case PATH_PROPERTIES.weights:
+		switch (PATH_PROPERTIES$1[target.path]) {
+			case PATH_PROPERTIES$1.weights:
 				TypedKeyframeTrack = NumberKeyframeTrack;
 				break;
-			case PATH_PROPERTIES.rotation:
+			case PATH_PROPERTIES$1.rotation:
 				TypedKeyframeTrack = QuaternionKeyframeTrack;
 				break;
-			case PATH_PROPERTIES.translation:
-			case PATH_PROPERTIES.scale:
+			case PATH_PROPERTIES$1.translation:
+			case PATH_PROPERTIES$1.scale:
 				TypedKeyframeTrack = VectorKeyframeTrack;
 				break;
 			default: switch (outputAccessor.itemSize) {
@@ -65157,7 +65652,7 @@ var GLTFParser = class {
 		const interpolation = sampler.interpolation !== void 0 ? INTERPOLATION[sampler.interpolation] : InterpolateLinear;
 		const outputArray = this._getArrayFromAccessor(outputAccessor);
 		for (let j = 0, jl = targetNames.length; j < jl; j++) {
-			const track = new TypedKeyframeTrack(targetNames[j] + "." + PATH_PROPERTIES[target.path], inputAccessor.array, outputArray, interpolation);
+			const track = new TypedKeyframeTrack(targetNames[j] + "." + PATH_PROPERTIES$1[target.path], inputAccessor.array, outputArray, interpolation);
 			if (sampler.interpolation === "CUBICSPLINE") this._createCubicSplineTrackInterpolant(track);
 			tracks.push(track);
 		}
@@ -65501,6 +65996,52 @@ function addHairMeshes(head, config) {
 		swept.position.set(0, .08, -.13);
 		swept.rotation.x = -1.1;
 		hairBackGroup.add(swept);
+	} else if (config.hairStyle === "twin_tails") [-1, 1].forEach((side) => {
+		const tie = new Mesh(new TorusGeometry(.036, .01, 6, 14), makeMetalMaterial(config.accentColor, .25, .85));
+		tie.position.set(side * .16, .09, -.04);
+		tie.rotation.y = side * .5;
+		hairBackGroup.add(tie);
+		const tail = new Mesh(new ConeGeometry(.055, .42, 8), hairMat);
+		tail.position.set(side * .21, -.1, -.07);
+		tail.rotation.x = Math.PI * .92;
+		tail.rotation.z = side * .22;
+		tail.castShadow = true;
+		hairBackGroup.add(tail);
+	});
+	else if (config.hairStyle === "samurai_knot") {
+		const band = new Mesh(new CylinderGeometry(.042, .042, .04, 12), makeMetalMaterial(config.accentColor, .25, .88));
+		band.position.set(0, .21, -.04);
+		head.add(band);
+		const knot = new Mesh(new ConeGeometry(.068, .22, 8), hairMat);
+		knot.position.set(0, .28, -.08);
+		knot.rotation.x = -.65;
+		knot.castShadow = true;
+		head.add(knot);
+	} else if (config.hairStyle === "wolf_cut") {
+		const layer = new Mesh(new CylinderGeometry(.15, .21, .28, 12, 1, false, Math.PI * .5, Math.PI), hairMat);
+		layer.position.set(0, -.11, -.03);
+		hairBackGroup.add(layer);
+		[
+			-1,
+			0,
+			1
+		].forEach((s) => {
+			const tuft = new Mesh(new ConeGeometry(.045, .18, 6), hairMat);
+			tuft.position.set(s * .11, -.22, -.06);
+			tuft.rotation.x = Math.PI * .82;
+			hairBackGroup.add(tuft);
+		});
+	} else if (config.hairStyle === "royal_braid") {
+		for (let seg = 0; seg < 5; seg++) {
+			const bead = new Mesh(new SphereGeometry(.055 - seg * .007, 10, 8), hairMat);
+			bead.position.set(0, .02 - seg * .085, -.12 - seg * .012);
+			bead.castShadow = true;
+			hairBackGroup.add(bead);
+		}
+		const tip = new Mesh(new ConeGeometry(.03, .1, 6), hairMat);
+		tip.position.set(0, -.39, -.17);
+		tip.rotation.x = Math.PI;
+		hairBackGroup.add(tip);
 	}
 	return hairBackGroup;
 }
@@ -65571,6 +66112,48 @@ function addWeaponToHands(leftForearm, rightForearm, config) {
 		bowString.position.z = -.1;
 		bow.add(bowString);
 		leftForearm.add(bow);
+	} else if (config.weaponStyle === "katana_blade") {
+		const katana = new Group();
+		katana.position.set(0, -.24, .05);
+		katana.rotation.x = Math.PI * .44;
+		const hilt = new Mesh(new CylinderGeometry(.016, .016, .24, 8), darkGripMat);
+		hilt.position.y = -.02;
+		katana.add(hilt);
+		const tsuba = new Mesh(new CylinderGeometry(.045, .045, .016, 14), metalMat);
+		tsuba.position.y = .1;
+		katana.add(tsuba);
+		const blade = new Mesh(new BoxGeometry(.012, .96, .036), glowMat);
+		blade.position.y = .59;
+		blade.castShadow = true;
+		katana.add(blade);
+		rightForearm.add(katana);
+	} else if (config.weaponStyle === "twin_chakrams") [leftForearm, rightForearm].forEach((handParent) => {
+		const chakram = new Group();
+		chakram.position.set(0, -.24, .08);
+		chakram.rotation.y = Math.PI / 2;
+		const rim = new Mesh(new TorusGeometry(.16, .016, 8, 24), metalMat);
+		chakram.add(rim);
+		const innerGlow = new Mesh(new TorusGeometry(.13, .009, 8, 24), glowMat);
+		chakram.add(innerGlow);
+		handParent.add(chakram);
+	});
+	else if (config.weaponStyle === "greatsword") {
+		const gs = new Group();
+		gs.position.set(0, -.24, .06);
+		gs.rotation.x = Math.PI * .44;
+		const grip = new Mesh(new CylinderGeometry(.022, .02, .3, 10), darkGripMat);
+		gs.add(grip);
+		const cross = new Mesh(new BoxGeometry(.26, .04, .055), metalMat);
+		cross.position.y = .16;
+		gs.add(cross);
+		const blade = new Mesh(new BoxGeometry(.1, 1.18, .024), metalMat);
+		blade.position.y = .76;
+		blade.castShadow = true;
+		gs.add(blade);
+		const core = new Mesh(new BoxGeometry(.03, .98, .032), glowMat);
+		core.position.y = .72;
+		gs.add(core);
+		rightForearm.add(gs);
 	}
 	return auraRing;
 }
@@ -65638,8 +66221,40 @@ function buildStylizedAnimeCharacter(config) {
 		sash.position.set(0, .24, 0);
 		sash.rotation.z = .42;
 		torso.add(sash);
+	} else if (config.outfitStyle === "cyber_ronin") {
+		const collar = new Mesh(new CylinderGeometry(.19 * widthFactor, .17 * widthFactor, .14, 12, 1, true), secondaryMat);
+		collar.material.side = 2;
+		collar.position.set(0, .41, 0);
+		torso.add(collar);
+		const neonStrip = new Mesh(new BoxGeometry(.05, .4, .22), glowMat);
+		neonStrip.position.set(0, .23, .02);
+		torso.add(neonStrip);
+	} else if (config.outfitStyle === "celestial_valkyrie") {
+		const chestPlate = new Mesh(new BoxGeometry(.33 * widthFactor, .28, .23), accentMat);
+		chestPlate.position.set(0, .27, .01);
+		torso.add(chestPlate);
+		const battleSkirt = new Mesh(new CylinderGeometry(.17, .3, .42, 12, 1, true, Math.PI * .25, Math.PI * 1.5), secondaryMat);
+		battleSkirt.material.side = 2;
+		battleSkirt.position.set(0, -.16, -.01);
+		hips.add(battleSkirt);
+	} else if (config.outfitStyle === "crimson_shogun") {
+		const armorPlates = new Mesh(new BoxGeometry(.37 * widthFactor, .34, .26), secondaryMat);
+		armorPlates.position.set(0, .25, 0);
+		torso.add(armorPlates);
+		const crest = new Mesh(new OctahedronGeometry(.05, 0), accentMat);
+		crest.position.set(0, .34, .14);
+		torso.add(crest);
+	} else if (config.outfitStyle === "astral_scholar") {
+		const longCoat = new Mesh(new CylinderGeometry(.17, .29, .56, 12, 1, true, Math.PI * .35, Math.PI * 1.3), primaryMat);
+		longCoat.material.side = 2;
+		longCoat.position.set(0, -.22, -.02);
+		hips.add(longCoat);
+		const astroRing = new Mesh(new TorusGeometry(.11, .012, 8, 22), accentMat);
+		astroRing.position.set(0, .26, .13);
+		torso.add(astroRing);
 	}
 	let capeOrScarf;
+	let extraAuraRing;
 	if (config.accessory === "dark_scarf" || config.accessory === "hunter_cloak") {
 		const collar = new Mesh(new TorusGeometry(.145, .042, 8, 18), secondaryMat);
 		collar.rotation.x = Math.PI / 2;
@@ -65662,6 +66277,35 @@ function buildStylizedAnimeCharacter(config) {
 		pauldron.castShadow = true;
 		torso.add(pauldron);
 	});
+	else if (config.accessory === "energy_wings") {
+		const wingsPivot = new Group();
+		wingsPivot.position.set(0, .36, -.14);
+		[-1, 1].forEach((side) => {
+			const wing = new Mesh(new BoxGeometry(.55, .22, .018), glowMat);
+			wing.position.set(side * .32, .14, -.06);
+			wing.rotation.z = side * .42;
+			wing.rotation.y = -side * .28;
+			wingsPivot.add(wing);
+			const lowerWing = new Mesh(new BoxGeometry(.38, .14, .016), accentMat);
+			lowerWing.position.set(side * .24, -.06, -.05);
+			lowerWing.rotation.z = side * .18;
+			lowerWing.rotation.y = -side * .28;
+			wingsPivot.add(lowerWing);
+		});
+		torso.add(wingsPivot);
+		capeOrScarf = wingsPivot;
+	} else if (config.accessory === "floating_orbs") {
+		const orbGroup = new Group();
+		orbGroup.position.set(0, .36, -.04);
+		for (let i = 0; i < 4; i++) {
+			const a = i * Math.PI / 2;
+			const orb = new Mesh(new OctahedronGeometry(.052, 0), glowMat);
+			orb.position.set(Math.cos(a) * .38, Math.sin(a) * .22, -.12);
+			orbGroup.add(orb);
+		}
+		torso.add(orbGroup);
+		extraAuraRing = orbGroup;
+	}
 	const neck = new Mesh(new CylinderGeometry(.055, .062, .1, 10), skinMat);
 	neck.position.set(0, .47, 0);
 	torso.add(neck);
@@ -65693,6 +66337,17 @@ function buildStylizedAnimeCharacter(config) {
 		halo.position.set(0, .36, -.05);
 		halo.rotation.x = Math.PI * .38;
 		head.add(halo);
+	} else if (config.accessory === "oni_horns") [-1, 1].forEach((side) => {
+		const horn = new Mesh(new ConeGeometry(.032, .16, 8), accentMat);
+		horn.position.set(side * .09, .28, .1);
+		horn.rotation.set(.32, 0, -side * .38);
+		horn.castShadow = true;
+		head.add(horn);
+	});
+	else if (config.accessory === "visor_mask") {
+		const visor = new Mesh(new CylinderGeometry(.184, .184, .072, 16, 1, true, -Math.PI * .34, Math.PI * .68), glowMat);
+		visor.position.set(0, .16, .01);
+		head.add(visor);
 	}
 	const hairBack = addHairMeshes(head, config);
 	const buildArm = (side) => {
@@ -65767,7 +66422,7 @@ function buildStylizedAnimeCharacter(config) {
 			rightShin: rightLeg.shinJoint,
 			capeOrScarf,
 			hairBack,
-			auraRing
+			auraRing: auraRing ?? extraAuraRing
 		},
 		clips: [],
 		isExternalModel: false,
@@ -66363,6 +67018,2146 @@ function disposeMaterial(material) {
 	}
 	material.dispose();
 }
+// node_modules/three/examples/jsm/exporters/GLTFExporter.js
+/**
+* The KHR_mesh_quantization extension allows these extra attribute component types
+*
+* @see https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Khronos/KHR_mesh_quantization/README.md#extending-mesh-attributes
+*/
+var KHR_mesh_quantization_ExtraAttrTypes = {
+	POSITION: [
+		"byte",
+		"byte normalized",
+		"unsigned byte",
+		"unsigned byte normalized",
+		"short",
+		"short normalized",
+		"unsigned short",
+		"unsigned short normalized"
+	],
+	NORMAL: ["byte normalized", "short normalized"],
+	TANGENT: ["byte normalized", "short normalized"],
+	TEXCOORD: [
+		"byte",
+		"byte normalized",
+		"unsigned byte",
+		"short",
+		"short normalized",
+		"unsigned short"
+	]
+};
+/**
+* An exporter for `glTF` 2.0.
+*
+* glTF (GL Transmission Format) is an [open format specification](https://github.com/KhronosGroup/glTF/tree/master/specification/2.0)
+* for efficient delivery and loading of 3D content. Assets may be provided either in JSON (.gltf)
+* or binary (.glb) format. External files store textures (.jpg, .png) and additional binary
+* data (.bin). A glTF asset may deliver one or more scenes, including meshes, materials,
+* textures, skins, skeletons, morph targets, animations, lights, and/or cameras.
+*
+* GLTFExporter supports the [glTF 2.0 extensions](https://github.com/KhronosGroup/glTF/tree/master/extensions/):
+*
+* - KHR_lights_punctual
+* - KHR_materials_clearcoat
+* - KHR_materials_dispersion
+* - KHR_materials_emissive_strength
+* - KHR_materials_ior
+* - KHR_materials_iridescence
+* - KHR_materials_specular
+* - KHR_materials_sheen
+* - KHR_materials_transmission
+* - KHR_materials_unlit
+* - KHR_materials_volume
+* - KHR_mesh_quantization
+* - KHR_texture_transform
+* - EXT_materials_bump
+* - EXT_mesh_gpu_instancing
+* - EXT_texture_webp
+*
+* The following glTF 2.0 extension is supported by an external user plugin:
+*
+* - [KHR_materials_variants](https://github.com/takahirox/three-gltf-extensions)
+*
+* ```js
+* const exporter = new GLTFExporter();
+* const data = await exporter.parseAsync( scene, options );
+* ```
+*
+* @three_import import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+*/
+var GLTFExporter = class {
+	/**
+	* Constructs a new glTF exporter.
+	*/
+	constructor() {
+		/**
+		* A reference to a texture utils module.
+		*
+		* @type {?(WebGLTextureUtils|WebGPUTextureUtils)}
+		* @default null
+		*/
+		this.textureUtils = null;
+		this.pluginCallbacks = [];
+		this.register(function(writer) {
+			return new GLTFLightExtension(writer);
+		});
+		this.register(function(writer) {
+			return new GLTFMaterialsUnlitExtension(writer);
+		});
+		this.register(function(writer) {
+			return new GLTFMaterialsTransmissionExtension(writer);
+		});
+		this.register(function(writer) {
+			return new GLTFMaterialsVolumeExtension(writer);
+		});
+		this.register(function(writer) {
+			return new GLTFMaterialsIorExtension(writer);
+		});
+		this.register(function(writer) {
+			return new GLTFMaterialsSpecularExtension(writer);
+		});
+		this.register(function(writer) {
+			return new GLTFMaterialsClearcoatExtension(writer);
+		});
+		this.register(function(writer) {
+			return new GLTFMaterialsDispersionExtension(writer);
+		});
+		this.register(function(writer) {
+			return new GLTFMaterialsIridescenceExtension(writer);
+		});
+		this.register(function(writer) {
+			return new GLTFMaterialsSheenExtension(writer);
+		});
+		this.register(function(writer) {
+			return new GLTFMaterialsAnisotropyExtension(writer);
+		});
+		this.register(function(writer) {
+			return new GLTFMaterialsEmissiveStrengthExtension(writer);
+		});
+		this.register(function(writer) {
+			return new GLTFMaterialsBumpExtension(writer);
+		});
+		this.register(function(writer) {
+			return new GLTFMeshGpuInstancing(writer);
+		});
+	}
+	/**
+	* Registers a plugin callback. This API is internally used to implement the various
+	* glTF extensions but can also used by third-party code to add additional logic
+	* to the exporter.
+	*
+	* @param {function(writer:GLTFWriter)} callback - The callback function to register.
+	* @return {GLTFExporter} A reference to this exporter.
+	*/
+	register(callback) {
+		if (this.pluginCallbacks.indexOf(callback) === -1) this.pluginCallbacks.push(callback);
+		return this;
+	}
+	/**
+	* Unregisters a plugin callback.
+	*
+	* @param {Function} callback - The callback function to unregister.
+	* @return {GLTFExporter} A reference to this exporter.
+	*/
+	unregister(callback) {
+		if (this.pluginCallbacks.indexOf(callback) !== -1) this.pluginCallbacks.splice(this.pluginCallbacks.indexOf(callback), 1);
+		return this;
+	}
+	/**
+	* Sets the texture utils for this exporter. Only relevant when compressed textures have to be exported.
+	*
+	* Depending on whether you use {@link WebGLRenderer} or {@link WebGPURenderer}, you must inject the
+	* corresponding texture utils {@link module:WebGLTextureUtils} or {@link module:WebGPUTextureUtils}.
+	*
+	* @param {WebGLTextureUtils|WebGPUTextureUtils} utils - The texture utils.
+	* @return {GLTFExporter} A reference to this exporter.
+	*/
+	setTextureUtils(utils) {
+		this.textureUtils = utils;
+		return this;
+	}
+	/**
+	* Parses the given scenes and generates the glTF output.
+	*
+	* @param {Scene|Array<Scene>} input - A scene or an array of scenes.
+	* @param {GLTFExporter~OnDone} onDone - A callback function that is executed when the export has finished.
+	* @param {GLTFExporter~OnError} onError - A callback function that is executed when an error happens.
+	* @param {GLTFExporter~Options} options - options
+	*/
+	parse(input, onDone, onError, options) {
+		const writer = new GLTFWriter();
+		const plugins = [];
+		for (let i = 0, il = this.pluginCallbacks.length; i < il; i++) plugins.push(this.pluginCallbacks[i](writer));
+		writer.setPlugins(plugins);
+		writer.setTextureUtils(this.textureUtils);
+		writer.writeAsync(input, onDone, options).catch(onError);
+	}
+	/**
+	* Async version of {@link GLTFExporter#parse}.
+	*
+	* @param {Scene|Array<Scene>} input - A scene or an array of scenes.
+	* @param {GLTFExporter~Options} options - options.
+	* @return {Promise<ArrayBuffer|string>} A Promise that resolved with the exported glTF data.
+	*/
+	parseAsync(input, options) {
+		const scope = this;
+		return new Promise(function(resolve, reject) {
+			scope.parse(input, resolve, reject, options);
+		});
+	}
+};
+var WEBGL_CONSTANTS = {
+	POINTS: 0,
+	LINES: 1,
+	LINE_LOOP: 2,
+	LINE_STRIP: 3,
+	TRIANGLES: 4,
+	TRIANGLE_STRIP: 5,
+	TRIANGLE_FAN: 6,
+	BYTE: 5120,
+	UNSIGNED_BYTE: 5121,
+	SHORT: 5122,
+	UNSIGNED_SHORT: 5123,
+	INT: 5124,
+	UNSIGNED_INT: 5125,
+	FLOAT: 5126,
+	ARRAY_BUFFER: 34962,
+	ELEMENT_ARRAY_BUFFER: 34963,
+	NEAREST: 9728,
+	LINEAR: 9729,
+	NEAREST_MIPMAP_NEAREST: 9984,
+	LINEAR_MIPMAP_NEAREST: 9985,
+	NEAREST_MIPMAP_LINEAR: 9986,
+	LINEAR_MIPMAP_LINEAR: 9987,
+	CLAMP_TO_EDGE: 33071,
+	MIRRORED_REPEAT: 33648,
+	REPEAT: 10497
+};
+var KHR_MESH_QUANTIZATION = "KHR_mesh_quantization";
+var THREE_TO_WEBGL = {};
+THREE_TO_WEBGL[NearestFilter] = WEBGL_CONSTANTS.NEAREST;
+THREE_TO_WEBGL[NearestMipmapNearestFilter] = WEBGL_CONSTANTS.NEAREST_MIPMAP_NEAREST;
+THREE_TO_WEBGL[NearestMipmapLinearFilter] = WEBGL_CONSTANTS.NEAREST_MIPMAP_LINEAR;
+THREE_TO_WEBGL[LinearFilter] = WEBGL_CONSTANTS.LINEAR;
+THREE_TO_WEBGL[LinearMipmapNearestFilter] = WEBGL_CONSTANTS.LINEAR_MIPMAP_NEAREST;
+THREE_TO_WEBGL[LinearMipmapLinearFilter] = WEBGL_CONSTANTS.LINEAR_MIPMAP_LINEAR;
+THREE_TO_WEBGL[ClampToEdgeWrapping] = WEBGL_CONSTANTS.CLAMP_TO_EDGE;
+THREE_TO_WEBGL[RepeatWrapping] = WEBGL_CONSTANTS.REPEAT;
+THREE_TO_WEBGL[MirroredRepeatWrapping] = WEBGL_CONSTANTS.MIRRORED_REPEAT;
+var PATH_PROPERTIES = {
+	scale: "scale",
+	position: "translation",
+	quaternion: "rotation",
+	morphTargetInfluences: "weights"
+};
+var DEFAULT_SPECULAR_COLOR = new Color();
+var GLB_HEADER_BYTES = 12;
+var GLB_HEADER_MAGIC = 0x46546c67;
+var GLB_VERSION = 2;
+var GLB_CHUNK_PREFIX_BYTES = 8;
+var GLB_CHUNK_TYPE_JSON = 0x4e4f534a;
+var GLB_CHUNK_TYPE_BIN = 5130562;
+/**
+* Compare two arrays
+*
+* @private
+* @param {Array} array1 Array 1 to compare
+* @param {Array} array2 Array 2 to compare
+* @return {boolean}        Returns true if both arrays are equal
+*/
+function equalArray(array1, array2) {
+	return array1.length === array2.length && array1.every(function(element, index) {
+		return element === array2[index];
+	});
+}
+/**
+* Converts a string to an ArrayBuffer.
+*
+* @private
+* @param {string} text
+* @return {ArrayBuffer}
+*/
+function stringToArrayBuffer(text) {
+	return new TextEncoder().encode(text).buffer;
+}
+/**
+* Is identity matrix
+*
+* @private
+* @param {Matrix4} matrix
+* @returns {boolean} Returns true, if parameter is identity matrix
+*/
+function isIdentityMatrix(matrix) {
+	return equalArray(matrix.elements, [
+		1,
+		0,
+		0,
+		0,
+		0,
+		1,
+		0,
+		0,
+		0,
+		0,
+		1,
+		0,
+		0,
+		0,
+		0,
+		1
+	]);
+}
+/**
+* Get the min and max vectors from the given attribute
+*
+* @private
+* @param {BufferAttribute} attribute Attribute to find the min/max in range from start to start + count
+* @param {number} start Start index
+* @param {number} count Range to cover
+* @return {Object} Object containing the `min` and `max` values (As an array of attribute.itemSize components)
+*/
+function getMinMax(attribute, start, count) {
+	const output = {
+		min: new Array(attribute.itemSize).fill(Number.POSITIVE_INFINITY),
+		max: new Array(attribute.itemSize).fill(Number.NEGATIVE_INFINITY)
+	};
+	for (let i = start; i < start + count; i++) for (let a = 0; a < attribute.itemSize; a++) {
+		let value;
+		if (attribute.itemSize > 4) value = attribute.array[i * attribute.itemSize + a];
+		else {
+			if (a === 0) value = attribute.getX(i);
+			else if (a === 1) value = attribute.getY(i);
+			else if (a === 2) value = attribute.getZ(i);
+			else if (a === 3) value = attribute.getW(i);
+			if (attribute.normalized === true) value = MathUtils.normalize(value, attribute.array);
+		}
+		output.min[a] = Math.min(output.min[a], value);
+		output.max[a] = Math.max(output.max[a], value);
+	}
+	return output;
+}
+/**
+* Get the required size + padding for a buffer, rounded to the next 4-byte boundary.
+* https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#data-alignment
+*
+* @private
+* @param {number} bufferSize The size the original buffer. Should be an integer.
+* @returns {number} new buffer size with required padding as an integer.
+*
+*/
+function getPaddedBufferSize(bufferSize) {
+	return Math.ceil(bufferSize / 4) * 4;
+}
+/**
+* Returns a buffer aligned to 4-byte boundary.
+*
+* @private
+* @param {ArrayBuffer} arrayBuffer Buffer to pad
+* @param {number} [paddingByte=0] Should be an integer
+* @returns {ArrayBuffer} The same buffer if it's already aligned to 4-byte boundary or a new buffer
+*/
+function getPaddedArrayBuffer(arrayBuffer, paddingByte = 0) {
+	const paddedLength = getPaddedBufferSize(arrayBuffer.byteLength);
+	if (paddedLength !== arrayBuffer.byteLength) {
+		const array = new Uint8Array(paddedLength);
+		array.set(new Uint8Array(arrayBuffer));
+		if (paddingByte !== 0) for (let i = arrayBuffer.byteLength; i < paddedLength; i++) array[i] = paddingByte;
+		return array.buffer;
+	}
+	return arrayBuffer;
+}
+function getCanvas() {
+	if (typeof document === "undefined" && typeof OffscreenCanvas !== "undefined") return new OffscreenCanvas(1, 1);
+	return document.createElement("canvas");
+}
+function getToBlobPromise(canvas, mimeType) {
+	if (typeof OffscreenCanvas !== "undefined" && canvas instanceof OffscreenCanvas) {
+		let quality;
+		if (mimeType === "image/jpeg") quality = .92;
+		else if (mimeType === "image/webp") quality = .8;
+		return canvas.convertToBlob({
+			type: mimeType,
+			quality
+		});
+	} else return new Promise((resolve) => canvas.toBlob(resolve, mimeType));
+}
+/**
+* Writer
+*
+* @private
+*/
+var GLTFWriter = class {
+	constructor() {
+		this.plugins = [];
+		this.options = {};
+		this.pending = [];
+		this.buffers = [];
+		this.byteOffset = 0;
+		this.buffers = [];
+		this.nodeMap = /* @__PURE__ */ new Map();
+		this.skins = [];
+		this.extensionsUsed = {};
+		this.extensionsRequired = {};
+		this.uids = /* @__PURE__ */ new Map();
+		this.uid = 0;
+		this.json = { asset: {
+			version: "2.0",
+			generator: "THREE.GLTFExporter r187"
+		} };
+		this.cache = {
+			meshes: /* @__PURE__ */ new Map(),
+			attributes: /* @__PURE__ */ new Map(),
+			attributesNormalized: /* @__PURE__ */ new Map(),
+			materials: /* @__PURE__ */ new Map(),
+			textures: /* @__PURE__ */ new Map(),
+			images: /* @__PURE__ */ new Map(),
+			normalMaps: /* @__PURE__ */ new Map()
+		};
+		this.textureUtils = null;
+	}
+	setPlugins(plugins) {
+		this.plugins = plugins;
+	}
+	setTextureUtils(utils) {
+		this.textureUtils = utils;
+	}
+	/**
+	* Parse scenes and generate GLTF output
+	*
+	* @param {Scene|Array<Scene>} input Scene or Array of THREE.Scenes
+	* @param {Function} onDone Callback on completed
+	* @param {Object} options options
+	*/
+	async writeAsync(input, onDone, options = {}) {
+		this.options = Object.assign({
+			binary: false,
+			trs: false,
+			onlyVisible: true,
+			maxTextureSize: 1e400,
+			animations: [],
+			includeCustomExtensions: false,
+			copyright: null
+		}, options);
+		if (this.options.animations.length > 0) this.options.trs = true;
+		await this.processInputAsync(input);
+		await Promise.all(this.pending);
+		const writer = this;
+		const buffers = writer.buffers;
+		const json = writer.json;
+		options = writer.options;
+		const extensionsUsed = writer.extensionsUsed;
+		const extensionsRequired = writer.extensionsRequired;
+		const blob = new Blob(buffers, { type: "application/octet-stream" });
+		const extensionsUsedList = Object.keys(extensionsUsed);
+		const extensionsRequiredList = Object.keys(extensionsRequired);
+		if (extensionsUsedList.length > 0) json.extensionsUsed = extensionsUsedList;
+		if (extensionsRequiredList.length > 0) json.extensionsRequired = extensionsRequiredList;
+		if (json.buffers && json.buffers.length > 0) json.buffers[0].byteLength = blob.size;
+		if (options.copyright) json.asset.copyright = options.copyright;
+		if (options.binary === true) {
+			const reader = new FileReader();
+			reader.readAsArrayBuffer(blob);
+			reader.onloadend = function() {
+				const binaryChunk = getPaddedArrayBuffer(reader.result);
+				const binaryChunkPrefix = new DataView(new ArrayBuffer(GLB_CHUNK_PREFIX_BYTES));
+				binaryChunkPrefix.setUint32(0, binaryChunk.byteLength, true);
+				binaryChunkPrefix.setUint32(4, GLB_CHUNK_TYPE_BIN, true);
+				const jsonChunk = getPaddedArrayBuffer(stringToArrayBuffer(JSON.stringify(json)), 32);
+				const jsonChunkPrefix = new DataView(new ArrayBuffer(GLB_CHUNK_PREFIX_BYTES));
+				jsonChunkPrefix.setUint32(0, jsonChunk.byteLength, true);
+				jsonChunkPrefix.setUint32(4, GLB_CHUNK_TYPE_JSON, true);
+				const header = new ArrayBuffer(GLB_HEADER_BYTES);
+				const headerView = new DataView(header);
+				headerView.setUint32(0, GLB_HEADER_MAGIC, true);
+				headerView.setUint32(4, GLB_VERSION, true);
+				const totalByteLength = GLB_HEADER_BYTES + jsonChunkPrefix.byteLength + jsonChunk.byteLength + binaryChunkPrefix.byteLength + binaryChunk.byteLength;
+				headerView.setUint32(8, totalByteLength, true);
+				const glbBlob = new Blob([
+					header,
+					jsonChunkPrefix,
+					jsonChunk,
+					binaryChunkPrefix,
+					binaryChunk
+				], { type: "application/octet-stream" });
+				const glbReader = new FileReader();
+				glbReader.readAsArrayBuffer(glbBlob);
+				glbReader.onloadend = function() {
+					onDone(glbReader.result);
+				};
+			};
+		} else if (json.buffers && json.buffers.length > 0) {
+			const reader = new FileReader();
+			reader.readAsDataURL(blob);
+			reader.onloadend = function() {
+				const base64data = reader.result;
+				json.buffers[0].uri = base64data;
+				onDone(json);
+			};
+		} else onDone(json);
+	}
+	/**
+	* Serializes a userData.
+	*
+	* @param {THREE.Object3D|THREE.Material|THREE.BufferGeometry|THREE.AnimationClip} object
+	* @param {Object} objectDef
+	*/
+	serializeUserData(object, objectDef) {
+		if (Object.keys(object.userData).length === 0) return;
+		const options = this.options;
+		const extensionsUsed = this.extensionsUsed;
+		try {
+			const json = JSON.parse(JSON.stringify(object.userData));
+			if (options.includeCustomExtensions && json.gltfExtensions) {
+				if (objectDef.extensions === void 0) objectDef.extensions = {};
+				for (const extensionName in json.gltfExtensions) {
+					objectDef.extensions[extensionName] = json.gltfExtensions[extensionName];
+					extensionsUsed[extensionName] = true;
+				}
+				delete json.gltfExtensions;
+			}
+			if (Object.keys(json).length > 0) objectDef.extras = json;
+		} catch (error) {
+			console.warn("THREE.GLTFExporter: userData of '" + object.name + "' won't be serialized because of JSON.stringify error - " + error.message);
+		}
+	}
+	/**
+	* Returns ids for buffer attributes.
+	*
+	* @param {Object} attribute
+	* @param {boolean} [isRelativeCopy=false]
+	* @return {number} An integer
+	*/
+	getUID(attribute, isRelativeCopy = false) {
+		if (this.uids.has(attribute) === false) {
+			const uids = /* @__PURE__ */ new Map();
+			uids.set(true, this.uid++);
+			uids.set(false, this.uid++);
+			this.uids.set(attribute, uids);
+		}
+		return this.uids.get(attribute).get(isRelativeCopy);
+	}
+	/**
+	* Checks if normal attribute values are normalized.
+	*
+	* @param {BufferAttribute} normal
+	* @returns {boolean}
+	*/
+	isNormalizedNormalAttribute(normal) {
+		if (this.cache.attributesNormalized.has(normal)) return false;
+		const v = new Vector3();
+		for (let i = 0, il = normal.count; i < il; i++) if (Math.abs(v.fromBufferAttribute(normal, i).length() - 1) > 5e-4) return false;
+		return true;
+	}
+	/**
+	* Creates normalized normal buffer attribute.
+	*
+	* @param {BufferAttribute} normal
+	* @returns {BufferAttribute}
+	*
+	*/
+	createNormalizedNormalAttribute(normal) {
+		const cache = this.cache;
+		if (cache.attributesNormalized.has(normal)) return cache.attributesNormalized.get(normal);
+		const attribute = normal.clone();
+		const v = new Vector3();
+		for (let i = 0, il = attribute.count; i < il; i++) {
+			v.fromBufferAttribute(attribute, i);
+			if (v.x === 0 && v.y === 0 && v.z === 0) v.setX(1);
+			else v.normalize();
+			attribute.setXYZ(i, v.x, v.y, v.z);
+		}
+		cache.attributesNormalized.set(normal, attribute);
+		return attribute;
+	}
+	/**
+	* Applies a texture transform, if present, to the map definition. Requires
+	* the KHR_texture_transform extension.
+	*
+	* @param {Object} mapDef
+	* @param {THREE.Texture} texture
+	*/
+	applyTextureTransform(mapDef, texture) {
+		let didTransform = false;
+		const transformDef = {};
+		if (texture.offset.x !== 0 || texture.offset.y !== 0) {
+			transformDef.offset = texture.offset.toArray();
+			didTransform = true;
+		}
+		if (texture.rotation !== 0) {
+			transformDef.rotation = texture.rotation;
+			didTransform = true;
+		}
+		if (texture.repeat.x !== 1 || texture.repeat.y !== 1) {
+			transformDef.scale = texture.repeat.toArray();
+			didTransform = true;
+		}
+		if (didTransform) {
+			mapDef.extensions = mapDef.extensions || {};
+			mapDef.extensions["KHR_texture_transform"] = transformDef;
+			this.extensionsUsed["KHR_texture_transform"] = true;
+		}
+	}
+	async buildMetalRoughTextureAsync(metalnessMap, roughnessMap) {
+		if (metalnessMap === roughnessMap) return metalnessMap;
+		function getEncodingConversion(map) {
+			if (map.colorSpace === "srgb") return function SRGBToLinear(c) {
+				return c < .04045 ? c * .0773993808 : Math.pow(c * .9478672986 + .0521327014, 2.4);
+			};
+			return function LinearToLinear(c) {
+				return c;
+			};
+		}
+		if (metalnessMap instanceof CompressedTexture) metalnessMap = await this.decompressTextureAsync(metalnessMap);
+		if (roughnessMap instanceof CompressedTexture) roughnessMap = await this.decompressTextureAsync(roughnessMap);
+		const metalness = metalnessMap ? metalnessMap.image : null;
+		const roughness = roughnessMap ? roughnessMap.image : null;
+		const width = Math.max(metalness ? metalness.width : 0, roughness ? roughness.width : 0);
+		const height = Math.max(metalness ? metalness.height : 0, roughness ? roughness.height : 0);
+		const canvas = getCanvas();
+		canvas.width = width;
+		canvas.height = height;
+		const context = canvas.getContext("2d", { willReadFrequently: true });
+		context.fillStyle = "#00ffff";
+		context.fillRect(0, 0, width, height);
+		const composite = context.getImageData(0, 0, width, height);
+		if (metalness) {
+			context.drawImage(metalness, 0, 0, width, height);
+			const convert = getEncodingConversion(metalnessMap);
+			const data = context.getImageData(0, 0, width, height).data;
+			for (let i = 2; i < data.length; i += 4) composite.data[i] = convert(data[i] / 256) * 256;
+		}
+		if (roughness) {
+			context.drawImage(roughness, 0, 0, width, height);
+			const convert = getEncodingConversion(roughnessMap);
+			const data = context.getImageData(0, 0, width, height).data;
+			for (let i = 1; i < data.length; i += 4) composite.data[i] = convert(data[i] / 256) * 256;
+		}
+		context.putImageData(composite, 0, 0);
+		const texture = (metalnessMap || roughnessMap).clone();
+		texture.source = new TextureSource(canvas);
+		texture.colorSpace = "";
+		texture.channel = (metalnessMap || roughnessMap).channel;
+		if (metalnessMap && roughnessMap && metalnessMap.channel !== roughnessMap.channel) console.warn("THREE.GLTFExporter: UV channels for metalnessMap and roughnessMap textures must match.");
+		console.warn("THREE.GLTFExporter: Merged metalnessMap and roughnessMap textures.");
+		return texture;
+	}
+	/**
+	* Builds a copy of the given normal map with the red and/or green channels
+	* inverted (`color = 255 - color`). This is used to bake the sign of
+	* `material.normalScale` and the tangent-space convention into the texture,
+	* since glTF only supports OpenGL-style normal maps with a univariate,
+	* positive scale.
+	*
+	* @param {THREE.Texture} normalMap The source normal map.
+	* @param {boolean} flipX Whether to invert the red channel (normal X).
+	* @param {boolean} flipY Whether to invert the green channel (normal Y).
+	* @return {Promise<THREE.Texture>} The derived normal map texture.
+	*/
+	async buildNormalMapTextureAsync(normalMap, flipX, flipY) {
+		if (normalMap instanceof CompressedTexture) normalMap = await this.decompressTextureAsync(normalMap);
+		const image = normalMap.image;
+		const canvas = getCanvas();
+		canvas.width = image.width;
+		canvas.height = image.height;
+		const context = canvas.getContext("2d", { willReadFrequently: true });
+		context.drawImage(image, 0, 0, canvas.width, canvas.height);
+		const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+		const data = imageData.data;
+		for (let i = 0; i < data.length; i += 4) {
+			if (flipX) data[i + 0] = 255 - data[i + 0];
+			if (flipY) data[i + 1] = 255 - data[i + 1];
+		}
+		context.putImageData(imageData, 0, 0);
+		const texture = normalMap.clone();
+		texture.source = new TextureSource(canvas);
+		return texture;
+	}
+	async decompressTextureAsync(texture, maxTextureSize = 1e400) {
+		if (this.textureUtils === null) throw new Error("THREE.GLTFExporter: setTextureUtils() must be called to process compressed textures.");
+		return await this.textureUtils.decompress(texture, maxTextureSize);
+	}
+	/**
+	* Process a buffer to append to the default one.
+	* @param {ArrayBuffer} buffer
+	* @return {0}
+	*/
+	processBuffer(buffer) {
+		const json = this.json;
+		const buffers = this.buffers;
+		if (!json.buffers) json.buffers = [{ byteLength: 0 }];
+		buffers.push(buffer);
+		return 0;
+	}
+	/**
+	* Process and generate a BufferView
+	* @param {BufferAttribute} attribute
+	* @param {number} componentType
+	* @param {number} start
+	* @param {number} count
+	* @param {number} [target] Target usage of the BufferView
+	* @return {Object}
+	*/
+	processBufferView(attribute, componentType, start, count, target) {
+		const json = this.json;
+		if (!json.bufferViews) json.bufferViews = [];
+		let componentSize;
+		switch (componentType) {
+			case WEBGL_CONSTANTS.BYTE:
+			case WEBGL_CONSTANTS.UNSIGNED_BYTE:
+				componentSize = 1;
+				break;
+			case WEBGL_CONSTANTS.SHORT:
+			case WEBGL_CONSTANTS.UNSIGNED_SHORT:
+				componentSize = 2;
+				break;
+			default: componentSize = 4;
+		}
+		let byteStride = attribute.itemSize * componentSize;
+		if (target === WEBGL_CONSTANTS.ARRAY_BUFFER) byteStride = Math.ceil(byteStride / 4) * 4;
+		const byteLength = getPaddedBufferSize(count * byteStride);
+		const dataView = new DataView(new ArrayBuffer(byteLength));
+		let offset = 0;
+		for (let i = start; i < start + count; i++) {
+			for (let a = 0; a < attribute.itemSize; a++) {
+				let value;
+				if (attribute.itemSize > 4) value = attribute.array[i * attribute.itemSize + a];
+				else {
+					if (a === 0) value = attribute.getX(i);
+					else if (a === 1) value = attribute.getY(i);
+					else if (a === 2) value = attribute.getZ(i);
+					else if (a === 3) value = attribute.getW(i);
+					if (attribute.normalized === true) value = MathUtils.normalize(value, attribute.array);
+				}
+				if (componentType === WEBGL_CONSTANTS.FLOAT) dataView.setFloat32(offset, value, true);
+				else if (componentType === WEBGL_CONSTANTS.INT) dataView.setInt32(offset, value, true);
+				else if (componentType === WEBGL_CONSTANTS.UNSIGNED_INT) dataView.setUint32(offset, value, true);
+				else if (componentType === WEBGL_CONSTANTS.SHORT) dataView.setInt16(offset, value, true);
+				else if (componentType === WEBGL_CONSTANTS.UNSIGNED_SHORT) dataView.setUint16(offset, value, true);
+				else if (componentType === WEBGL_CONSTANTS.BYTE) dataView.setInt8(offset, value);
+				else if (componentType === WEBGL_CONSTANTS.UNSIGNED_BYTE) dataView.setUint8(offset, value);
+				offset += componentSize;
+			}
+			if (offset % byteStride !== 0) offset += byteStride - offset % byteStride;
+		}
+		const bufferViewDef = {
+			buffer: this.processBuffer(dataView.buffer),
+			byteOffset: this.byteOffset,
+			byteLength
+		};
+		if (target !== void 0) bufferViewDef.target = target;
+		if (target === WEBGL_CONSTANTS.ARRAY_BUFFER) bufferViewDef.byteStride = byteStride;
+		this.byteOffset += byteLength;
+		json.bufferViews.push(bufferViewDef);
+		return {
+			id: json.bufferViews.length - 1,
+			byteLength: 0
+		};
+	}
+	/**
+	* Process and generate a BufferView from an image Blob.
+	* @param {Blob} blob
+	* @return {Promise<number>} An integer
+	*/
+	processBufferViewImage(blob) {
+		const writer = this;
+		const json = writer.json;
+		if (!json.bufferViews) json.bufferViews = [];
+		return new Promise(function(resolve) {
+			const reader = new FileReader();
+			reader.readAsArrayBuffer(blob);
+			reader.onloadend = function() {
+				const buffer = getPaddedArrayBuffer(reader.result);
+				const bufferViewDef = {
+					buffer: writer.processBuffer(buffer),
+					byteOffset: writer.byteOffset,
+					byteLength: buffer.byteLength
+				};
+				writer.byteOffset += buffer.byteLength;
+				resolve(json.bufferViews.push(bufferViewDef) - 1);
+			};
+		});
+	}
+	/**
+	* Process attribute to generate an accessor
+	* @param {BufferAttribute} attribute Attribute to process
+	* @param {?BufferGeometry} [geometry] Geometry used for truncated draw range
+	* @param {number} [start=0]
+	* @param {number} [count=Infinity]
+	* @return {?number} Index of the processed accessor on the "accessors" array
+	*/
+	processAccessor(attribute, geometry, start, count) {
+		const json = this.json;
+		const types = {
+			1: "SCALAR",
+			2: "VEC2",
+			3: "VEC3",
+			4: "VEC4",
+			9: "MAT3",
+			16: "MAT4"
+		};
+		let componentType;
+		if (attribute.array.constructor === Float32Array) componentType = WEBGL_CONSTANTS.FLOAT;
+		else if (attribute.array.constructor === Int32Array) componentType = WEBGL_CONSTANTS.INT;
+		else if (attribute.array.constructor === Uint32Array) componentType = WEBGL_CONSTANTS.UNSIGNED_INT;
+		else if (attribute.array.constructor === Int16Array) componentType = WEBGL_CONSTANTS.SHORT;
+		else if (attribute.array.constructor === Uint16Array) componentType = WEBGL_CONSTANTS.UNSIGNED_SHORT;
+		else if (attribute.array.constructor === Int8Array) componentType = WEBGL_CONSTANTS.BYTE;
+		else if (attribute.array.constructor === Uint8Array) componentType = WEBGL_CONSTANTS.UNSIGNED_BYTE;
+		else throw new Error("THREE.GLTFExporter: Unsupported bufferAttribute component type: " + attribute.array.constructor.name);
+		if (start === void 0) start = 0;
+		if (count === void 0 || count === 1e400) count = attribute.count;
+		if (count === 0) return null;
+		const minMax = getMinMax(attribute, start, count);
+		let bufferViewTarget;
+		if (geometry !== void 0) bufferViewTarget = attribute === geometry.index ? WEBGL_CONSTANTS.ELEMENT_ARRAY_BUFFER : WEBGL_CONSTANTS.ARRAY_BUFFER;
+		const bufferView = this.processBufferView(attribute, componentType, start, count, bufferViewTarget);
+		const accessorDef = {
+			bufferView: bufferView.id,
+			byteOffset: bufferView.byteOffset,
+			componentType,
+			count,
+			max: minMax.max,
+			min: minMax.min,
+			type: types[attribute.itemSize]
+		};
+		if (attribute.normalized === true) accessorDef.normalized = true;
+		if (!json.accessors) json.accessors = [];
+		return json.accessors.push(accessorDef) - 1;
+	}
+	/**
+	* Process image
+	* @param {Image} image to process
+	* @param {number} format Identifier of the format (RGBAFormat)
+	* @param {boolean} flipY before writing out the image
+	* @param {string} mimeType export format
+	* @return {number}     Index of the processed texture in the "images" array
+	*/
+	processImage(image, format, flipY, mimeType = "image/png") {
+		if (image !== null) {
+			const writer = this;
+			const cache = writer.cache;
+			const json = writer.json;
+			const options = writer.options;
+			const pending = writer.pending;
+			if (!cache.images.has(image)) cache.images.set(image, {});
+			const cachedImages = cache.images.get(image);
+			const key = mimeType + ":flipY/" + flipY.toString();
+			if (cachedImages[key] !== void 0) return cachedImages[key];
+			if (!json.images) json.images = [];
+			const imageDef = { mimeType };
+			const canvas = getCanvas();
+			canvas.width = Math.min(image.width, options.maxTextureSize);
+			canvas.height = Math.min(image.height, options.maxTextureSize);
+			const ctx = canvas.getContext("2d", { willReadFrequently: true });
+			if (flipY === true) {
+				ctx.translate(0, canvas.height);
+				ctx.scale(1, -1);
+			}
+			if (image.data !== void 0) {
+				if (format !== 1023) console.error("GLTFExporter: Only RGBAFormat is supported.", format);
+				if (image.width > options.maxTextureSize || image.height > options.maxTextureSize) console.warn("GLTFExporter: Image size is bigger than maxTextureSize", image);
+				const data = new Uint8ClampedArray(image.height * image.width * 4);
+				for (let i = 0; i < data.length; i += 4) {
+					data[i + 0] = image.data[i + 0];
+					data[i + 1] = image.data[i + 1];
+					data[i + 2] = image.data[i + 2];
+					data[i + 3] = image.data[i + 3];
+				}
+				ctx.putImageData(new ImageData(data, image.width, image.height), 0, 0);
+			} else if (typeof HTMLImageElement !== "undefined" && image instanceof HTMLImageElement || typeof HTMLCanvasElement !== "undefined" && image instanceof HTMLCanvasElement || typeof ImageBitmap !== "undefined" && image instanceof ImageBitmap || typeof OffscreenCanvas !== "undefined" && image instanceof OffscreenCanvas) ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+			else throw new Error("THREE.GLTFExporter: Invalid image type. Use HTMLImageElement, HTMLCanvasElement, ImageBitmap or OffscreenCanvas.");
+			if (options.binary === true) pending.push(getToBlobPromise(canvas, mimeType).then((blob) => writer.processBufferViewImage(blob)).then((bufferViewIndex) => {
+				imageDef.bufferView = bufferViewIndex;
+			}));
+			else imageDef.uri = ImageUtils.getDataURL(canvas, mimeType);
+			const index = json.images.push(imageDef) - 1;
+			cachedImages[key] = index;
+			return index;
+		} else throw new Error("THREE.GLTFExporter: No valid image data found. Unable to process texture.");
+	}
+	/**
+	* Process sampler
+	* @param {Texture} map Texture to process
+	* @return {number}      Index of the processed texture in the "samplers" array
+	*/
+	processSampler(map) {
+		const json = this.json;
+		if (!json.samplers) json.samplers = [];
+		const samplerDef = {
+			magFilter: THREE_TO_WEBGL[map.magFilter],
+			minFilter: THREE_TO_WEBGL[map.minFilter],
+			wrapS: THREE_TO_WEBGL[map.wrapS],
+			wrapT: THREE_TO_WEBGL[map.wrapT]
+		};
+		return json.samplers.push(samplerDef) - 1;
+	}
+	/**
+	* Process texture
+	* @param {Texture} map Map to process
+	* @return {Promise<number>} Index of the processed texture in the "textures" array
+	*/
+	async processTextureAsync(map) {
+		const options = this.options;
+		const cache = this.cache;
+		const json = this.json;
+		if (cache.textures.has(map)) return cache.textures.get(map);
+		if (!json.textures) json.textures = [];
+		if (map instanceof CompressedTexture) map = await this.decompressTextureAsync(map, options.maxTextureSize);
+		const mimeType = map.userData.mimeType;
+		const imageIndex = this.processImage(map.image, map.format, map.flipY, mimeType);
+		const textureDef = { sampler: this.processSampler(map) };
+		if (mimeType === "image/webp") {
+			textureDef.extensions = textureDef.extensions || {};
+			textureDef.extensions["EXT_texture_webp"] = { source: imageIndex };
+			this.extensionsUsed["EXT_texture_webp"] = true;
+			this.extensionsRequired["EXT_texture_webp"] = true;
+		} else textureDef.source = imageIndex;
+		if (map.name) textureDef.name = map.name;
+		await this._invokeAllAsync(async function(ext) {
+			ext.writeTexture && await ext.writeTexture(map, textureDef);
+		});
+		const index = json.textures.push(textureDef) - 1;
+		cache.textures.set(map, index);
+		return index;
+	}
+	/**
+	* Process material
+	* @param {THREE.Material} material Material to process
+	* @param {THREE.BufferGeometry} [geometry] Geometry the material is used with.
+	* @return {Promise<?number>} Index of the processed material in the "materials" array
+	*/
+	async processMaterialAsync(material, geometry) {
+		const cache = this.cache;
+		const json = this.json;
+		const hasTangent = geometry !== void 0 && geometry.hasAttribute("tangent");
+		const cacheKey = material.normalMap ? material.uuid + ":" + hasTangent : material.uuid;
+		if (cache.materials.has(cacheKey)) return cache.materials.get(cacheKey);
+		if (material.isShaderMaterial) {
+			console.warn("GLTFExporter: THREE.ShaderMaterial not supported.");
+			return null;
+		}
+		if (!json.materials) json.materials = [];
+		const materialDef = { pbrMetallicRoughness: {} };
+		if (material.isMeshStandardMaterial !== true && material.isMeshBasicMaterial !== true) console.warn("GLTFExporter: Use MeshStandardMaterial or MeshBasicMaterial for best results.");
+		const color = material.color.toArray().concat([material.opacity]);
+		if (!equalArray(color, [
+			1,
+			1,
+			1,
+			1
+		])) materialDef.pbrMetallicRoughness.baseColorFactor = color;
+		if (material.isMeshStandardMaterial) {
+			materialDef.pbrMetallicRoughness.metallicFactor = material.metalness;
+			materialDef.pbrMetallicRoughness.roughnessFactor = material.roughness;
+		} else {
+			materialDef.pbrMetallicRoughness.metallicFactor = 0;
+			materialDef.pbrMetallicRoughness.roughnessFactor = 1;
+		}
+		if (material.metalnessMap || material.roughnessMap) {
+			const metalRoughTexture = await this.buildMetalRoughTextureAsync(material.metalnessMap, material.roughnessMap);
+			const metalRoughMapDef = {
+				index: await this.processTextureAsync(metalRoughTexture),
+				texCoord: metalRoughTexture.channel
+			};
+			this.applyTextureTransform(metalRoughMapDef, metalRoughTexture);
+			materialDef.pbrMetallicRoughness.metallicRoughnessTexture = metalRoughMapDef;
+		}
+		if (material.map) {
+			const baseColorMapDef = {
+				index: await this.processTextureAsync(material.map),
+				texCoord: material.map.channel
+			};
+			this.applyTextureTransform(baseColorMapDef, material.map);
+			materialDef.pbrMetallicRoughness.baseColorTexture = baseColorMapDef;
+		}
+		if (material.emissive) {
+			const emissive = material.emissive;
+			if (Math.max(emissive.r, emissive.g, emissive.b) > 0) materialDef.emissiveFactor = material.emissive.toArray();
+			if (material.emissiveMap) {
+				const emissiveMapDef = {
+					index: await this.processTextureAsync(material.emissiveMap),
+					texCoord: material.emissiveMap.channel
+				};
+				this.applyTextureTransform(emissiveMapDef, material.emissiveMap);
+				materialDef.emissiveTexture = emissiveMapDef;
+			}
+		}
+		if (material.normalMap) {
+			const normalScale = material.normalScale;
+			const flipX = normalScale.x < 0;
+			const flipY = hasTangent ? normalScale.y < 0 : normalScale.y > 0;
+			let normalMap = material.normalMap;
+			if (flipX || flipY) {
+				if (cache.normalMaps.has(material.normalMap) === false) cache.normalMaps.set(material.normalMap, {});
+				const cachedVariants = cache.normalMaps.get(material.normalMap);
+				const cacheKey = `${flipX}:${flipY}`;
+				if (cachedVariants[cacheKey] === void 0) cachedVariants[cacheKey] = await this.buildNormalMapTextureAsync(material.normalMap, flipX, flipY);
+				normalMap = cachedVariants[cacheKey];
+			}
+			const normalMapDef = {
+				index: await this.processTextureAsync(normalMap),
+				texCoord: material.normalMap.channel
+			};
+			if (Math.abs(normalScale.x) !== 1) normalMapDef.scale = Math.abs(normalScale.x);
+			this.applyTextureTransform(normalMapDef, material.normalMap);
+			materialDef.normalTexture = normalMapDef;
+		}
+		if (material.aoMap) {
+			const occlusionMapDef = {
+				index: await this.processTextureAsync(material.aoMap),
+				texCoord: material.aoMap.channel
+			};
+			if (material.aoMapIntensity !== 1) occlusionMapDef.strength = material.aoMapIntensity;
+			this.applyTextureTransform(occlusionMapDef, material.aoMap);
+			materialDef.occlusionTexture = occlusionMapDef;
+		}
+		if (material.transparent) materialDef.alphaMode = "BLEND";
+		else if (material.alphaTest > 0) {
+			materialDef.alphaMode = "MASK";
+			materialDef.alphaCutoff = material.alphaTest;
+		}
+		if (material.side === 2) materialDef.doubleSided = true;
+		if (material.name !== "") materialDef.name = material.name;
+		this.serializeUserData(material, materialDef);
+		await this._invokeAllAsync(async function(ext) {
+			ext.writeMaterialAsync && await ext.writeMaterialAsync(material, materialDef);
+		});
+		const index = json.materials.push(materialDef) - 1;
+		cache.materials.set(cacheKey, index);
+		return index;
+	}
+	/**
+	* Process mesh
+	* @param {THREE.Mesh} mesh Mesh to process
+	* @return {Promise<?number>} Index of the processed mesh in the "meshes" array
+	*/
+	async processMeshAsync(mesh) {
+		const cache = this.cache;
+		const json = this.json;
+		const meshCacheKeyParts = [mesh.geometry.uuid];
+		if (Array.isArray(mesh.material)) for (let i = 0, l = mesh.material.length; i < l; i++) meshCacheKeyParts.push(mesh.material[i].uuid);
+		else meshCacheKeyParts.push(mesh.material.uuid);
+		const meshCacheKey = meshCacheKeyParts.join(":");
+		if (cache.meshes.has(meshCacheKey)) return cache.meshes.get(meshCacheKey);
+		const geometry = mesh.geometry;
+		let mode;
+		if (mesh.isLineSegments) mode = WEBGL_CONSTANTS.LINES;
+		else if (mesh.isLineLoop) mode = WEBGL_CONSTANTS.LINE_LOOP;
+		else if (mesh.isLine) mode = WEBGL_CONSTANTS.LINE_STRIP;
+		else if (mesh.isPoints) mode = WEBGL_CONSTANTS.POINTS;
+		else mode = mesh.material.wireframe ? WEBGL_CONSTANTS.LINES : WEBGL_CONSTANTS.TRIANGLES;
+		const meshDef = {};
+		const attributes = {};
+		const primitives = [];
+		const targets = [];
+		const nameConversion = {
+			uv: "TEXCOORD_0",
+			uv1: "TEXCOORD_1",
+			uv2: "TEXCOORD_2",
+			uv3: "TEXCOORD_3",
+			color: "COLOR_0",
+			skinWeight: "WEIGHTS_0",
+			skinIndex: "JOINTS_0"
+		};
+		const originalNormal = geometry.getAttribute("normal");
+		if (originalNormal !== void 0 && !this.isNormalizedNormalAttribute(originalNormal)) {
+			console.warn("THREE.GLTFExporter: Creating normalized normal attribute from the non-normalized one.");
+			geometry.setAttribute("normal", this.createNormalizedNormalAttribute(originalNormal));
+		}
+		let modifiedAttribute = null;
+		for (let attributeName in geometry.attributes) {
+			if (attributeName.slice(0, 5) === "morph") continue;
+			const attribute = geometry.attributes[attributeName];
+			attributeName = nameConversion[attributeName] || attributeName.toUpperCase();
+			if (!/^(POSITION|NORMAL|TANGENT|TEXCOORD_\d+|COLOR_\d+|JOINTS_\d+|WEIGHTS_\d+)$/.test(attributeName) && !attributeName.startsWith("_")) attributeName = "_" + attributeName;
+			if (cache.attributes.has(this.getUID(attribute))) {
+				attributes[attributeName] = cache.attributes.get(this.getUID(attribute));
+				continue;
+			}
+			modifiedAttribute = null;
+			const array = attribute.array;
+			if (attributeName === "JOINTS_0" && !(array instanceof Uint16Array) && !(array instanceof Uint8Array)) {
+				console.warn("GLTFExporter: Attribute \"skinIndex\" converted to type UNSIGNED_SHORT.");
+				modifiedAttribute = GLTFExporter.Utils.toTypedBufferAttribute(attribute, Uint16Array);
+			} else if ((array instanceof Uint32Array || array instanceof Int32Array) && !attributeName.startsWith("_")) {
+				console.warn(`GLTFExporter: Attribute "${attributeName}" converted to type FLOAT.`);
+				modifiedAttribute = GLTFExporter.Utils.toTypedBufferAttribute(attribute, Float32Array);
+			}
+			const accessor = this.processAccessor(modifiedAttribute || attribute, geometry);
+			if (accessor !== null) {
+				if (!attributeName.startsWith("_")) this.detectMeshQuantization(attributeName, attribute);
+				attributes[attributeName] = accessor;
+				cache.attributes.set(this.getUID(attribute), accessor);
+			}
+		}
+		if (originalNormal !== void 0) geometry.setAttribute("normal", originalNormal);
+		if (Object.keys(attributes).length === 0) return null;
+		if (mesh.morphTargetInfluences !== void 0 && mesh.morphTargetInfluences.length > 0) {
+			const weights = [];
+			const targetNames = [];
+			const reverseDictionary = {};
+			if (mesh.morphTargetDictionary !== void 0) for (const key in mesh.morphTargetDictionary) reverseDictionary[mesh.morphTargetDictionary[key]] = key;
+			for (let i = 0; i < mesh.morphTargetInfluences.length; ++i) {
+				const target = {};
+				let warned = false;
+				for (const attributeName in geometry.morphAttributes) {
+					if (attributeName !== "position" && attributeName !== "normal") {
+						if (!warned) {
+							console.warn("GLTFExporter: Only POSITION and NORMAL morph are supported.");
+							warned = true;
+						}
+						continue;
+					}
+					const attribute = geometry.morphAttributes[attributeName][i];
+					const gltfAttributeName = attributeName.toUpperCase();
+					const baseAttribute = geometry.attributes[attributeName];
+					if (cache.attributes.has(this.getUID(attribute, true))) {
+						target[gltfAttributeName] = cache.attributes.get(this.getUID(attribute, true));
+						continue;
+					}
+					const relativeAttribute = attribute.clone();
+					if (!geometry.morphTargetsRelative) for (let j = 0, jl = attribute.count; j < jl; j++) for (let a = 0; a < attribute.itemSize; a++) {
+						if (a === 0) relativeAttribute.setX(j, attribute.getX(j) - baseAttribute.getX(j));
+						if (a === 1) relativeAttribute.setY(j, attribute.getY(j) - baseAttribute.getY(j));
+						if (a === 2) relativeAttribute.setZ(j, attribute.getZ(j) - baseAttribute.getZ(j));
+						if (a === 3) relativeAttribute.setW(j, attribute.getW(j) - baseAttribute.getW(j));
+					}
+					target[gltfAttributeName] = this.processAccessor(relativeAttribute, geometry);
+					cache.attributes.set(this.getUID(baseAttribute, true), target[gltfAttributeName]);
+				}
+				targets.push(target);
+				weights.push(mesh.morphTargetInfluences[i]);
+				if (mesh.morphTargetDictionary !== void 0) targetNames.push(reverseDictionary[i]);
+			}
+			meshDef.weights = weights;
+			if (targetNames.length > 0) {
+				meshDef.extras = {};
+				meshDef.extras.targetNames = targetNames;
+			}
+		}
+		const isMultiMaterial = Array.isArray(mesh.material);
+		if (isMultiMaterial && geometry.groups.length === 0) return null;
+		let didForceIndices = false;
+		if (isMultiMaterial && geometry.index === null) {
+			const indices = [];
+			for (let i = 0, il = geometry.attributes.position.count; i < il; i++) indices[i] = i;
+			geometry.setIndex(indices);
+			didForceIndices = true;
+		}
+		const materials = isMultiMaterial ? mesh.material : [mesh.material];
+		const groups = isMultiMaterial ? geometry.groups : [{
+			materialIndex: 0,
+			start: void 0,
+			count: void 0
+		}];
+		for (let i = 0, il = groups.length; i < il; i++) {
+			const primitive = {
+				mode,
+				attributes
+			};
+			this.serializeUserData(geometry, primitive);
+			if (targets.length > 0) primitive.targets = targets;
+			if (geometry.index !== null) {
+				let cacheKey = this.getUID(geometry.index);
+				if (groups[i].start !== void 0 || groups[i].count !== void 0) cacheKey += ":" + groups[i].start + ":" + groups[i].count;
+				if (cache.attributes.has(cacheKey)) primitive.indices = cache.attributes.get(cacheKey);
+				else {
+					primitive.indices = this.processAccessor(geometry.index, geometry, groups[i].start, groups[i].count);
+					cache.attributes.set(cacheKey, primitive.indices);
+				}
+				if (primitive.indices === null) delete primitive.indices;
+			}
+			const material = await this.processMaterialAsync(materials[groups[i].materialIndex], geometry);
+			if (material !== null) primitive.material = material;
+			primitives.push(primitive);
+		}
+		if (didForceIndices === true) geometry.setIndex(null);
+		meshDef.primitives = primitives;
+		if (!json.meshes) json.meshes = [];
+		await this._invokeAllAsync(function(ext) {
+			ext.writeMesh && ext.writeMesh(mesh, meshDef);
+		});
+		const index = json.meshes.push(meshDef) - 1;
+		cache.meshes.set(meshCacheKey, index);
+		return index;
+	}
+	/**
+	* If a vertex attribute with a
+	* [non-standard data type](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#meshes-overview)
+	* is used, it is checked whether it is a valid data type according to the
+	* [KHR_mesh_quantization](https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Khronos/KHR_mesh_quantization/README.md)
+	* extension.
+	* In this case the extension is automatically added to the list of used extensions.
+	*
+	* @param {string} attributeName
+	* @param {THREE.BufferAttribute} attribute
+	*/
+	detectMeshQuantization(attributeName, attribute) {
+		if (this.extensionsUsed[KHR_MESH_QUANTIZATION]) return;
+		let attrType = void 0;
+		switch (attribute.array.constructor) {
+			case Int8Array:
+				attrType = "byte";
+				break;
+			case Uint8Array:
+				attrType = "unsigned byte";
+				break;
+			case Int16Array:
+				attrType = "short";
+				break;
+			case Uint16Array:
+				attrType = "unsigned short";
+				break;
+			default: return;
+		}
+		if (attribute.normalized) attrType += " normalized";
+		const attrNamePrefix = attributeName.split("_", 1)[0];
+		if (KHR_mesh_quantization_ExtraAttrTypes[attrNamePrefix] && KHR_mesh_quantization_ExtraAttrTypes[attrNamePrefix].includes(attrType)) {
+			this.extensionsUsed[KHR_MESH_QUANTIZATION] = true;
+			this.extensionsRequired[KHR_MESH_QUANTIZATION] = true;
+		}
+	}
+	/**
+	* Process camera
+	* @param {THREE.Camera} camera Camera to process
+	* @return {number} Index of the processed mesh in the "camera" array
+	*/
+	processCamera(camera) {
+		const json = this.json;
+		if (!json.cameras) json.cameras = [];
+		const isOrtho = camera.isOrthographicCamera;
+		const cameraDef = { type: isOrtho ? "orthographic" : "perspective" };
+		if (isOrtho) cameraDef.orthographic = {
+			xmag: camera.right,
+			ymag: camera.top,
+			zfar: camera.far <= 0 ? .001 : camera.far,
+			znear: camera.near < 0 ? 0 : camera.near
+		};
+		else cameraDef.perspective = {
+			aspectRatio: camera.aspect,
+			yfov: MathUtils.degToRad(camera.fov),
+			zfar: camera.far <= 0 ? .001 : camera.far,
+			znear: camera.near < 0 ? 0 : camera.near
+		};
+		if (camera.name !== "") cameraDef.name = camera.type;
+		return json.cameras.push(cameraDef) - 1;
+	}
+	/**
+	* Creates glTF animation entry from AnimationClip object.
+	*
+	* Status:
+	* - Only properties listed in PATH_PROPERTIES may be animated.
+	*
+	* @param {THREE.AnimationClip} clip
+	* @param {THREE.Object3D} root
+	* @return {?number}
+	*/
+	processAnimation(clip, root) {
+		const json = this.json;
+		const nodeMap = this.nodeMap;
+		if (!json.animations) json.animations = [];
+		clip = GLTFExporter.Utils.mergeMorphTargetTracks(clip.clone(), root);
+		const tracks = clip.tracks;
+		const channels = [];
+		const samplers = [];
+		for (let i = 0; i < tracks.length; ++i) {
+			const track = tracks[i];
+			const trackBinding = PropertyBinding.parseTrackName(track.name);
+			let trackNode = PropertyBinding.findNode(root, trackBinding.nodeName);
+			const trackProperty = PATH_PROPERTIES[trackBinding.propertyName];
+			if (trackBinding.objectName === "bones") {
+				if (trackNode.isSkinnedMesh === true) trackNode = trackNode.skeleton.getBoneByName(trackBinding.objectIndex);
+				else trackNode = void 0;
+			}
+			if (!trackNode || !trackProperty) {
+				console.warn("THREE.GLTFExporter: Could not export animation track \"%s\".", track.name);
+				continue;
+			}
+			const inputItemSize = 1;
+			let outputItemSize = track.values.length / track.times.length;
+			if (trackProperty === PATH_PROPERTIES.morphTargetInfluences) outputItemSize /= trackNode.morphTargetInfluences.length;
+			let interpolation;
+			if (track.createInterpolant.isInterpolantFactoryMethodGLTFCubicSpline === true) {
+				interpolation = "CUBICSPLINE";
+				outputItemSize /= 3;
+			} else if (track.getInterpolation() === 2300) interpolation = "STEP";
+			else interpolation = "LINEAR";
+			samplers.push({
+				input: this.processAccessor(new BufferAttribute(track.times, inputItemSize)),
+				output: this.processAccessor(new BufferAttribute(track.values, outputItemSize)),
+				interpolation
+			});
+			channels.push({
+				sampler: samplers.length - 1,
+				target: {
+					node: nodeMap.get(trackNode),
+					path: trackProperty
+				}
+			});
+		}
+		const animationDef = {
+			name: clip.name || "clip_" + json.animations.length,
+			samplers,
+			channels
+		};
+		this.serializeUserData(clip, animationDef);
+		json.animations.push(animationDef);
+		return json.animations.length - 1;
+	}
+	/**
+	* @param {THREE.Object3D} object
+	* @return {?number}
+	*/
+	processSkin(object) {
+		const json = this.json;
+		const nodeMap = this.nodeMap;
+		const node = json.nodes[nodeMap.get(object)];
+		const skeleton = object.skeleton;
+		if (skeleton === void 0) return null;
+		const rootJoint = object.skeleton.bones[0];
+		if (rootJoint === void 0) return null;
+		const joints = [];
+		const inverseBindMatrices = new Float32Array(skeleton.bones.length * 16);
+		const temporaryBoneInverse = new Matrix4();
+		for (let i = 0; i < skeleton.bones.length; ++i) {
+			joints.push(nodeMap.get(skeleton.bones[i]));
+			temporaryBoneInverse.copy(skeleton.boneInverses[i]);
+			temporaryBoneInverse.multiply(object.bindMatrix).toArray(inverseBindMatrices, i * 16);
+		}
+		if (json.skins === void 0) json.skins = [];
+		json.skins.push({
+			inverseBindMatrices: this.processAccessor(new BufferAttribute(inverseBindMatrices, 16)),
+			joints,
+			skeleton: nodeMap.get(rootJoint)
+		});
+		return node.skin = json.skins.length - 1;
+	}
+	/**
+	* Process Object3D node
+	* @param {THREE.Object3D} object Object3D to processNodeAsync
+	* @return {Promise<number>} Index of the node in the nodes list
+	*/
+	async processNodeAsync(object) {
+		const json = this.json;
+		const options = this.options;
+		const nodeMap = this.nodeMap;
+		if (!json.nodes) json.nodes = [];
+		if (object.pivot !== null) return await this._processNodeWithPivotAsync(object);
+		const nodeDef = {};
+		if (options.trs) {
+			const rotation = object.quaternion.toArray();
+			const position = object.position.toArray();
+			const scale = object.scale.toArray();
+			if (!equalArray(rotation, [
+				0,
+				0,
+				0,
+				1
+			])) nodeDef.rotation = rotation;
+			if (!equalArray(position, [
+				0,
+				0,
+				0
+			])) nodeDef.translation = position;
+			if (!equalArray(scale, [
+				1,
+				1,
+				1
+			])) nodeDef.scale = scale;
+		} else {
+			if (object.matrixAutoUpdate) object.updateMatrix();
+			if (isIdentityMatrix(object.matrix) === false) nodeDef.matrix = object.matrix.elements;
+		}
+		if (object.name !== "") nodeDef.name = String(object.name);
+		this.serializeUserData(object, nodeDef);
+		if (object.isMesh || object.isLine || object.isPoints) {
+			const meshIndex = await this.processMeshAsync(object);
+			if (meshIndex !== null) nodeDef.mesh = meshIndex;
+		} else if (object.isCamera) nodeDef.camera = this.processCamera(object);
+		if (object.isSkinnedMesh) this.skins.push(object);
+		const nodeIndex = json.nodes.push(nodeDef) - 1;
+		nodeMap.set(object, nodeIndex);
+		if (object.children.length > 0) {
+			const children = [];
+			for (let i = 0, l = object.children.length; i < l; i++) {
+				const child = object.children[i];
+				if (child.visible || options.onlyVisible === false) {
+					const childNodeIndex = await this.processNodeAsync(child);
+					if (childNodeIndex !== null) children.push(childNodeIndex);
+				}
+			}
+			if (children.length > 0) nodeDef.children = children;
+		}
+		await this._invokeAllAsync(function(ext) {
+			ext.writeNode && ext.writeNode(object, nodeDef);
+		});
+		return nodeIndex;
+	}
+	/**
+	* Process Object3D node with pivot using container approach
+	* @param {THREE.Object3D} object Object3D with pivot
+	* @return {Promise<number>} Index of the container node
+	*/
+	async _processNodeWithPivotAsync(object) {
+		const json = this.json;
+		const options = this.options;
+		const nodeMap = this.nodeMap;
+		const pivot = object.pivot;
+		const containerDef = {};
+		const rotation = object.quaternion.toArray();
+		const position = [
+			object.position.x + pivot.x,
+			object.position.y + pivot.y,
+			object.position.z + pivot.z
+		];
+		const scale = object.scale.toArray();
+		if (!equalArray(rotation, [
+			0,
+			0,
+			0,
+			1
+		])) containerDef.rotation = rotation;
+		if (!equalArray(position, [
+			0,
+			0,
+			0
+		])) containerDef.translation = position;
+		if (!equalArray(scale, [
+			1,
+			1,
+			1
+		])) containerDef.scale = scale;
+		containerDef.extras = { pivot: pivot.toArray() };
+		if (object.name !== "") containerDef.name = String(object.name);
+		this.serializeUserData(object, containerDef);
+		const containerIndex = json.nodes.push(containerDef) - 1;
+		nodeMap.set(object, containerIndex);
+		const childDef = {};
+		const childPosition = [
+			-pivot.x,
+			-pivot.y,
+			-pivot.z
+		];
+		if (!equalArray(childPosition, [
+			0,
+			0,
+			0
+		])) childDef.translation = childPosition;
+		if (object.isMesh || object.isLine || object.isPoints) {
+			const meshIndex = await this.processMeshAsync(object);
+			if (meshIndex !== null) childDef.mesh = meshIndex;
+		} else if (object.isCamera) childDef.camera = this.processCamera(object);
+		if (object.isSkinnedMesh) this.skins.push(object);
+		const containerChildren = [json.nodes.push(childDef) - 1];
+		if (object.children.length > 0) {
+			const grandchildren = [];
+			for (let i = 0, l = object.children.length; i < l; i++) {
+				const child = object.children[i];
+				if (child.visible || options.onlyVisible === false) {
+					const childNodeIndex = await this.processNodeAsync(child);
+					if (childNodeIndex !== null) grandchildren.push(childNodeIndex);
+				}
+			}
+			if (grandchildren.length > 0) childDef.children = grandchildren;
+		}
+		containerDef.children = containerChildren;
+		await this._invokeAllAsync(function(ext) {
+			ext.writeNode && ext.writeNode(object, containerDef);
+		});
+		return containerIndex;
+	}
+	/**
+	* Process Scene
+	* @param {Scene} scene Scene to process
+	*/
+	async processSceneAsync(scene) {
+		const json = this.json;
+		const options = this.options;
+		if (!json.scenes) {
+			json.scenes = [];
+			json.scene = 0;
+		}
+		const sceneDef = {};
+		if (scene.name !== "") sceneDef.name = scene.name;
+		json.scenes.push(sceneDef);
+		const nodes = [];
+		for (let i = 0, l = scene.children.length; i < l; i++) {
+			const child = scene.children[i];
+			if (child.visible || options.onlyVisible === false) {
+				const nodeIndex = await this.processNodeAsync(child);
+				if (nodeIndex !== null) nodes.push(nodeIndex);
+			}
+		}
+		if (nodes.length > 0) sceneDef.nodes = nodes;
+		this.serializeUserData(scene, sceneDef);
+	}
+	/**
+	* Creates a Scene to hold a list of objects and parse it
+	* @param {Array<THREE.Object3D>} objects List of objects to process
+	*/
+	async processObjectsAsync(objects) {
+		const scene = new Scene();
+		scene.name = "AuxScene";
+		for (let i = 0; i < objects.length; i++) scene.children.push(objects[i]);
+		await this.processSceneAsync(scene);
+	}
+	/**
+	* @param {THREE.Object3D|Array<THREE.Object3D>} input
+	*/
+	async processInputAsync(input) {
+		const options = this.options;
+		input = input instanceof Array ? input : [input];
+		await this._invokeAllAsync(function(ext) {
+			ext.beforeParse && ext.beforeParse(input);
+		});
+		const objectsWithoutScene = [];
+		for (let i = 0; i < input.length; i++) if (input[i] instanceof Scene) await this.processSceneAsync(input[i]);
+		else objectsWithoutScene.push(input[i]);
+		if (objectsWithoutScene.length > 0) await this.processObjectsAsync(objectsWithoutScene);
+		for (let i = 0; i < this.skins.length; ++i) this.processSkin(this.skins[i]);
+		if (input.length === 1) for (let i = 0; i < options.animations.length; ++i) this.processAnimation(options.animations[i], input[0]);
+		else for (let i = 0; i < input.length; i++) {
+			const animations = options.animations[i] || [];
+			for (let j = 0; j < animations.length; ++j) this.processAnimation(animations[j], input[i]);
+		}
+		await this._invokeAllAsync(function(ext) {
+			ext.afterParse && ext.afterParse(input);
+		});
+	}
+	async _invokeAllAsync(func) {
+		for (let i = 0, il = this.plugins.length; i < il; i++) await func(this.plugins[i]);
+	}
+};
+/**
+* Punctual Lights Extension
+*
+* Specification: https://github.com/KhronosGroup/glTF/tree/master/extensions/2.0/Khronos/KHR_lights_punctual
+*
+* @private
+*/
+var GLTFLightExtension = class {
+	constructor(writer) {
+		this.writer = writer;
+		this.name = "KHR_lights_punctual";
+	}
+	writeNode(light, nodeDef) {
+		if (!light.isLight) return;
+		if (!light.isDirectionalLight && !light.isPointLight && !light.isSpotLight) {
+			console.warn("THREE.GLTFExporter: Only directional, point, and spot lights are supported.", light);
+			return;
+		}
+		const writer = this.writer;
+		const json = writer.json;
+		const extensionsUsed = writer.extensionsUsed;
+		const lightDef = {};
+		if (light.name) lightDef.name = light.name;
+		lightDef.color = light.color.toArray();
+		lightDef.intensity = light.intensity;
+		if (light.isDirectionalLight) lightDef.type = "directional";
+		else if (light.isPointLight) {
+			lightDef.type = "point";
+			if (light.distance > 0) lightDef.range = light.distance;
+		} else if (light.isSpotLight) {
+			lightDef.type = "spot";
+			if (light.distance > 0) lightDef.range = light.distance;
+			lightDef.spot = {};
+			lightDef.spot.innerConeAngle = (1 - light.penumbra) * light.angle;
+			lightDef.spot.outerConeAngle = light.angle;
+		}
+		if (light.decay !== void 0 && light.decay !== 2) console.warn("THREE.GLTFExporter: Light decay may be lost. glTF is physically-based, and expects light.decay=2.");
+		if (light.target && (light.target.parent !== light || light.target.position.x !== 0 || light.target.position.y !== 0 || light.target.position.z !== -1)) console.warn("THREE.GLTFExporter: Light direction may be lost. For best results, make light.target a child of the light with position 0,0,-1.");
+		if (!extensionsUsed[this.name]) {
+			json.extensions = json.extensions || {};
+			json.extensions[this.name] = { lights: [] };
+			extensionsUsed[this.name] = true;
+		}
+		const lights = json.extensions[this.name].lights;
+		lights.push(lightDef);
+		nodeDef.extensions = nodeDef.extensions || {};
+		nodeDef.extensions[this.name] = { light: lights.length - 1 };
+	}
+};
+/**
+* Unlit Materials Extension
+*
+* Specification: https://github.com/KhronosGroup/glTF/tree/master/extensions/2.0/Khronos/KHR_materials_unlit
+*
+* @private
+*/
+var GLTFMaterialsUnlitExtension = class {
+	constructor(writer) {
+		this.writer = writer;
+		this.name = "KHR_materials_unlit";
+	}
+	async writeMaterialAsync(material, materialDef) {
+		if (!material.isMeshBasicMaterial) return;
+		const extensionsUsed = this.writer.extensionsUsed;
+		materialDef.extensions = materialDef.extensions || {};
+		materialDef.extensions[this.name] = {};
+		extensionsUsed[this.name] = true;
+		materialDef.pbrMetallicRoughness.metallicFactor = 0;
+		materialDef.pbrMetallicRoughness.roughnessFactor = .9;
+	}
+};
+/**
+* Clearcoat Materials Extension
+*
+* Specification: https://github.com/KhronosGroup/glTF/tree/master/extensions/2.0/Khronos/KHR_materials_clearcoat
+*
+* @private
+*/
+var GLTFMaterialsClearcoatExtension = class {
+	constructor(writer) {
+		this.writer = writer;
+		this.name = "KHR_materials_clearcoat";
+	}
+	async writeMaterialAsync(material, materialDef) {
+		if (!material.isMeshPhysicalMaterial || material.clearcoat === 0) return;
+		const writer = this.writer;
+		const extensionsUsed = writer.extensionsUsed;
+		const extensionDef = {};
+		extensionDef.clearcoatFactor = material.clearcoat;
+		if (material.clearcoatMap) {
+			const clearcoatMapDef = {
+				index: await writer.processTextureAsync(material.clearcoatMap),
+				texCoord: material.clearcoatMap.channel
+			};
+			writer.applyTextureTransform(clearcoatMapDef, material.clearcoatMap);
+			extensionDef.clearcoatTexture = clearcoatMapDef;
+		}
+		extensionDef.clearcoatRoughnessFactor = material.clearcoatRoughness;
+		if (material.clearcoatRoughnessMap) {
+			const clearcoatRoughnessMapDef = {
+				index: await writer.processTextureAsync(material.clearcoatRoughnessMap),
+				texCoord: material.clearcoatRoughnessMap.channel
+			};
+			writer.applyTextureTransform(clearcoatRoughnessMapDef, material.clearcoatRoughnessMap);
+			extensionDef.clearcoatRoughnessTexture = clearcoatRoughnessMapDef;
+		}
+		if (material.clearcoatNormalMap) {
+			const clearcoatNormalMapDef = {
+				index: await writer.processTextureAsync(material.clearcoatNormalMap),
+				texCoord: material.clearcoatNormalMap.channel
+			};
+			if (material.clearcoatNormalScale.x !== 1) clearcoatNormalMapDef.scale = material.clearcoatNormalScale.x;
+			writer.applyTextureTransform(clearcoatNormalMapDef, material.clearcoatNormalMap);
+			extensionDef.clearcoatNormalTexture = clearcoatNormalMapDef;
+		}
+		materialDef.extensions = materialDef.extensions || {};
+		materialDef.extensions[this.name] = extensionDef;
+		extensionsUsed[this.name] = true;
+	}
+};
+/**
+* Materials dispersion Extension
+*
+* Specification: https://github.com/KhronosGroup/glTF/tree/master/extensions/2.0/Khronos/KHR_materials_dispersion
+*
+* @private
+*/
+var GLTFMaterialsDispersionExtension = class {
+	constructor(writer) {
+		this.writer = writer;
+		this.name = "KHR_materials_dispersion";
+	}
+	async writeMaterialAsync(material, materialDef) {
+		if (!material.isMeshPhysicalMaterial || material.dispersion === 0) return;
+		const extensionsUsed = this.writer.extensionsUsed;
+		const extensionDef = {};
+		extensionDef.dispersion = material.dispersion;
+		materialDef.extensions = materialDef.extensions || {};
+		materialDef.extensions[this.name] = extensionDef;
+		extensionsUsed[this.name] = true;
+	}
+};
+/**
+* Iridescence Materials Extension
+*
+* Specification: https://github.com/KhronosGroup/glTF/tree/master/extensions/2.0/Khronos/KHR_materials_iridescence
+*
+* @private
+*/
+var GLTFMaterialsIridescenceExtension = class {
+	constructor(writer) {
+		this.writer = writer;
+		this.name = "KHR_materials_iridescence";
+	}
+	async writeMaterialAsync(material, materialDef) {
+		if (!material.isMeshPhysicalMaterial || material.iridescence === 0) return;
+		const writer = this.writer;
+		const extensionsUsed = writer.extensionsUsed;
+		const extensionDef = {};
+		extensionDef.iridescenceFactor = material.iridescence;
+		if (material.iridescenceMap) {
+			const iridescenceMapDef = {
+				index: await writer.processTextureAsync(material.iridescenceMap),
+				texCoord: material.iridescenceMap.channel
+			};
+			writer.applyTextureTransform(iridescenceMapDef, material.iridescenceMap);
+			extensionDef.iridescenceTexture = iridescenceMapDef;
+		}
+		extensionDef.iridescenceIor = material.iridescenceIOR;
+		extensionDef.iridescenceThicknessMinimum = material.iridescenceThicknessMinimum;
+		extensionDef.iridescenceThicknessMaximum = material.iridescenceThicknessMaximum;
+		if (material.iridescenceThicknessMap) {
+			const iridescenceThicknessMapDef = {
+				index: await writer.processTextureAsync(material.iridescenceThicknessMap),
+				texCoord: material.iridescenceThicknessMap.channel
+			};
+			writer.applyTextureTransform(iridescenceThicknessMapDef, material.iridescenceThicknessMap);
+			extensionDef.iridescenceThicknessTexture = iridescenceThicknessMapDef;
+		}
+		materialDef.extensions = materialDef.extensions || {};
+		materialDef.extensions[this.name] = extensionDef;
+		extensionsUsed[this.name] = true;
+	}
+};
+/**
+* Transmission Materials Extension
+*
+* Specification: https://github.com/KhronosGroup/glTF/tree/master/extensions/2.0/Khronos/KHR_materials_transmission
+*
+* @private
+*/
+var GLTFMaterialsTransmissionExtension = class {
+	constructor(writer) {
+		this.writer = writer;
+		this.name = "KHR_materials_transmission";
+	}
+	async writeMaterialAsync(material, materialDef) {
+		if (!material.isMeshPhysicalMaterial || material.transmission === 0) return;
+		const writer = this.writer;
+		const extensionsUsed = writer.extensionsUsed;
+		const extensionDef = {};
+		extensionDef.transmissionFactor = material.transmission;
+		if (material.transmissionMap) {
+			const transmissionMapDef = {
+				index: await writer.processTextureAsync(material.transmissionMap),
+				texCoord: material.transmissionMap.channel
+			};
+			writer.applyTextureTransform(transmissionMapDef, material.transmissionMap);
+			extensionDef.transmissionTexture = transmissionMapDef;
+		}
+		materialDef.extensions = materialDef.extensions || {};
+		materialDef.extensions[this.name] = extensionDef;
+		extensionsUsed[this.name] = true;
+	}
+};
+/**
+* Materials Volume Extension
+*
+* Specification: https://github.com/KhronosGroup/glTF/tree/master/extensions/2.0/Khronos/KHR_materials_volume
+*
+* @private
+*/
+var GLTFMaterialsVolumeExtension = class {
+	constructor(writer) {
+		this.writer = writer;
+		this.name = "KHR_materials_volume";
+	}
+	async writeMaterialAsync(material, materialDef) {
+		if (!material.isMeshPhysicalMaterial || material.transmission === 0) return;
+		const writer = this.writer;
+		const extensionsUsed = writer.extensionsUsed;
+		const extensionDef = {};
+		extensionDef.thicknessFactor = material.thickness;
+		if (material.thicknessMap) {
+			const thicknessMapDef = {
+				index: await writer.processTextureAsync(material.thicknessMap),
+				texCoord: material.thicknessMap.channel
+			};
+			writer.applyTextureTransform(thicknessMapDef, material.thicknessMap);
+			extensionDef.thicknessTexture = thicknessMapDef;
+		}
+		if (material.attenuationDistance !== 1e400) extensionDef.attenuationDistance = material.attenuationDistance;
+		extensionDef.attenuationColor = material.attenuationColor.toArray();
+		materialDef.extensions = materialDef.extensions || {};
+		materialDef.extensions[this.name] = extensionDef;
+		extensionsUsed[this.name] = true;
+	}
+};
+/**
+* Materials ior Extension
+*
+* Specification: https://github.com/KhronosGroup/glTF/tree/master/extensions/2.0/Khronos/KHR_materials_ior
+*
+* @private
+*/
+var GLTFMaterialsIorExtension = class {
+	constructor(writer) {
+		this.writer = writer;
+		this.name = "KHR_materials_ior";
+	}
+	async writeMaterialAsync(material, materialDef) {
+		if (!material.isMeshPhysicalMaterial || material.ior === 1.5) return;
+		const extensionsUsed = this.writer.extensionsUsed;
+		const extensionDef = {};
+		extensionDef.ior = material.ior;
+		materialDef.extensions = materialDef.extensions || {};
+		materialDef.extensions[this.name] = extensionDef;
+		extensionsUsed[this.name] = true;
+	}
+};
+/**
+* Materials specular Extension
+*
+* Specification: https://github.com/KhronosGroup/glTF/tree/master/extensions/2.0/Khronos/KHR_materials_specular
+*
+* @private
+*/
+var GLTFMaterialsSpecularExtension = class {
+	constructor(writer) {
+		this.writer = writer;
+		this.name = "KHR_materials_specular";
+	}
+	async writeMaterialAsync(material, materialDef) {
+		if (!material.isMeshPhysicalMaterial || material.specularIntensity === 1 && material.specularColor.equals(DEFAULT_SPECULAR_COLOR) && !material.specularIntensityMap && !material.specularColorMap) return;
+		const writer = this.writer;
+		const extensionsUsed = writer.extensionsUsed;
+		const extensionDef = {};
+		if (material.specularIntensityMap) {
+			const specularIntensityMapDef = {
+				index: await writer.processTextureAsync(material.specularIntensityMap),
+				texCoord: material.specularIntensityMap.channel
+			};
+			writer.applyTextureTransform(specularIntensityMapDef, material.specularIntensityMap);
+			extensionDef.specularTexture = specularIntensityMapDef;
+		}
+		if (material.specularColorMap) {
+			const specularColorMapDef = {
+				index: await writer.processTextureAsync(material.specularColorMap),
+				texCoord: material.specularColorMap.channel
+			};
+			writer.applyTextureTransform(specularColorMapDef, material.specularColorMap);
+			extensionDef.specularColorTexture = specularColorMapDef;
+		}
+		extensionDef.specularFactor = material.specularIntensity;
+		extensionDef.specularColorFactor = material.specularColor.toArray();
+		materialDef.extensions = materialDef.extensions || {};
+		materialDef.extensions[this.name] = extensionDef;
+		extensionsUsed[this.name] = true;
+	}
+};
+/**
+* Sheen Materials Extension
+*
+* Specification: https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Khronos/KHR_materials_sheen
+*
+* @private
+*/
+var GLTFMaterialsSheenExtension = class {
+	constructor(writer) {
+		this.writer = writer;
+		this.name = "KHR_materials_sheen";
+	}
+	async writeMaterialAsync(material, materialDef) {
+		if (!material.isMeshPhysicalMaterial || material.sheen == 0) return;
+		const writer = this.writer;
+		const extensionsUsed = writer.extensionsUsed;
+		const extensionDef = {};
+		if (material.sheenRoughnessMap) {
+			const sheenRoughnessMapDef = {
+				index: await writer.processTextureAsync(material.sheenRoughnessMap),
+				texCoord: material.sheenRoughnessMap.channel
+			};
+			writer.applyTextureTransform(sheenRoughnessMapDef, material.sheenRoughnessMap);
+			extensionDef.sheenRoughnessTexture = sheenRoughnessMapDef;
+		}
+		if (material.sheenColorMap) {
+			const sheenColorMapDef = {
+				index: await writer.processTextureAsync(material.sheenColorMap),
+				texCoord: material.sheenColorMap.channel
+			};
+			writer.applyTextureTransform(sheenColorMapDef, material.sheenColorMap);
+			extensionDef.sheenColorTexture = sheenColorMapDef;
+		}
+		extensionDef.sheenRoughnessFactor = material.sheenRoughness;
+		extensionDef.sheenColorFactor = material.sheenColor.toArray();
+		materialDef.extensions = materialDef.extensions || {};
+		materialDef.extensions[this.name] = extensionDef;
+		extensionsUsed[this.name] = true;
+	}
+};
+/**
+* Anisotropy Materials Extension
+*
+* Specification: https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Khronos/KHR_materials_anisotropy
+*
+* @private
+*/
+var GLTFMaterialsAnisotropyExtension = class {
+	constructor(writer) {
+		this.writer = writer;
+		this.name = "KHR_materials_anisotropy";
+	}
+	async writeMaterialAsync(material, materialDef) {
+		if (!material.isMeshPhysicalMaterial || material.anisotropy == 0) return;
+		const writer = this.writer;
+		const extensionsUsed = writer.extensionsUsed;
+		const extensionDef = {};
+		if (material.anisotropyMap) {
+			const anisotropyMapDef = { index: await writer.processTextureAsync(material.anisotropyMap) };
+			writer.applyTextureTransform(anisotropyMapDef, material.anisotropyMap);
+			extensionDef.anisotropyTexture = anisotropyMapDef;
+		}
+		extensionDef.anisotropyStrength = material.anisotropy;
+		extensionDef.anisotropyRotation = material.anisotropyRotation;
+		materialDef.extensions = materialDef.extensions || {};
+		materialDef.extensions[this.name] = extensionDef;
+		extensionsUsed[this.name] = true;
+	}
+};
+/**
+* Materials Emissive Strength Extension
+*
+* Specification: https://github.com/KhronosGroup/glTF/blob/5768b3ce0ef32bc39cdf1bef10b948586635ead3/extensions/2.0/Khronos/KHR_materials_emissive_strength/README.md
+*
+* @private
+*/
+var GLTFMaterialsEmissiveStrengthExtension = class {
+	constructor(writer) {
+		this.writer = writer;
+		this.name = "KHR_materials_emissive_strength";
+	}
+	async writeMaterialAsync(material, materialDef) {
+		if (!material.isMeshStandardMaterial || material.emissiveIntensity === 1) return;
+		const extensionsUsed = this.writer.extensionsUsed;
+		const extensionDef = {};
+		extensionDef.emissiveStrength = material.emissiveIntensity;
+		materialDef.extensions = materialDef.extensions || {};
+		materialDef.extensions[this.name] = extensionDef;
+		extensionsUsed[this.name] = true;
+	}
+};
+/**
+* Materials bump Extension
+*
+* Specification: https://github.com/KhronosGroup/glTF/tree/master/extensions/2.0/Khronos/EXT_materials_bump
+*
+* @private
+*/
+var GLTFMaterialsBumpExtension = class {
+	constructor(writer) {
+		this.writer = writer;
+		this.name = "EXT_materials_bump";
+	}
+	async writeMaterialAsync(material, materialDef) {
+		if (!material.isMeshStandardMaterial || material.bumpScale === 1 && !material.bumpMap) return;
+		const writer = this.writer;
+		const extensionsUsed = writer.extensionsUsed;
+		const extensionDef = {};
+		if (material.bumpMap) {
+			const bumpMapDef = {
+				index: await writer.processTextureAsync(material.bumpMap),
+				texCoord: material.bumpMap.channel
+			};
+			writer.applyTextureTransform(bumpMapDef, material.bumpMap);
+			extensionDef.bumpTexture = bumpMapDef;
+		}
+		extensionDef.bumpFactor = material.bumpScale;
+		materialDef.extensions = materialDef.extensions || {};
+		materialDef.extensions[this.name] = extensionDef;
+		extensionsUsed[this.name] = true;
+	}
+};
+/**
+* GPU Instancing Extension
+*
+* Specification: https://github.com/KhronosGroup/glTF/tree/master/extensions/2.0/Vendor/EXT_mesh_gpu_instancing
+*
+* @private
+*/
+var GLTFMeshGpuInstancing = class {
+	constructor(writer) {
+		this.writer = writer;
+		this.name = "EXT_mesh_gpu_instancing";
+	}
+	writeNode(object, nodeDef) {
+		if (!object.isInstancedMesh) return;
+		const writer = this.writer;
+		const mesh = object;
+		const translationAttr = new Float32Array(mesh.count * 3);
+		const rotationAttr = new Float32Array(mesh.count * 4);
+		const scaleAttr = new Float32Array(mesh.count * 3);
+		const matrix = new Matrix4();
+		const position = new Vector3();
+		const quaternion = new Quaternion();
+		const scale = new Vector3();
+		for (let i = 0; i < mesh.count; i++) {
+			mesh.getMatrixAt(i, matrix);
+			matrix.decompose(position, quaternion, scale);
+			position.toArray(translationAttr, i * 3);
+			quaternion.toArray(rotationAttr, i * 4);
+			scale.toArray(scaleAttr, i * 3);
+		}
+		const attributes = {
+			TRANSLATION: writer.processAccessor(new BufferAttribute(translationAttr, 3)),
+			ROTATION: writer.processAccessor(new BufferAttribute(rotationAttr, 4)),
+			SCALE: writer.processAccessor(new BufferAttribute(scaleAttr, 3))
+		};
+		if (mesh.instanceColor) attributes._COLOR_0 = writer.processAccessor(mesh.instanceColor);
+		nodeDef.extensions = nodeDef.extensions || {};
+		nodeDef.extensions[this.name] = { attributes };
+		writer.extensionsUsed[this.name] = true;
+		writer.extensionsRequired[this.name] = true;
+	}
+};
+/**
+* Static utility functions
+*
+* @private
+*/
+GLTFExporter.Utils = {
+	insertKeyframe: function(track, time) {
+		const tolerance = .001;
+		const valueSize = track.getValueSize();
+		const times = new track.TimeBufferType(track.times.length + 1);
+		const values = new track.ValueBufferType(track.values.length + valueSize);
+		const interpolant = track.createInterpolant(new track.ValueBufferType(valueSize));
+		let index;
+		if (track.times.length === 0) {
+			times[0] = time;
+			for (let i = 0; i < valueSize; i++) values[i] = 0;
+			index = 0;
+		} else if (time < track.times[0]) {
+			if (Math.abs(track.times[0] - time) < tolerance) return 0;
+			times[0] = time;
+			times.set(track.times, 1);
+			values.set(interpolant.evaluate(time), 0);
+			values.set(track.values, valueSize);
+			index = 0;
+		} else if (time > track.times[track.times.length - 1]) {
+			if (Math.abs(track.times[track.times.length - 1] - time) < tolerance) return track.times.length - 1;
+			times[times.length - 1] = time;
+			times.set(track.times, 0);
+			values.set(track.values, 0);
+			values.set(interpolant.evaluate(time), track.values.length);
+			index = times.length - 1;
+		} else for (let i = 0; i < track.times.length; i++) {
+			if (Math.abs(track.times[i] - time) < tolerance) return i;
+			if (track.times[i] < time && track.times[i + 1] > time) {
+				times.set(track.times.slice(0, i + 1), 0);
+				times[i + 1] = time;
+				times.set(track.times.slice(i + 1), i + 2);
+				values.set(track.values.slice(0, (i + 1) * valueSize), 0);
+				values.set(interpolant.evaluate(time), (i + 1) * valueSize);
+				values.set(track.values.slice((i + 1) * valueSize), (i + 2) * valueSize);
+				index = i + 1;
+				break;
+			}
+		}
+		track.times = times;
+		track.values = values;
+		return index;
+	},
+	mergeMorphTargetTracks: function(clip, root) {
+		const tracks = [];
+		const mergedTracks = {};
+		const sourceTracks = clip.tracks;
+		for (let i = 0; i < sourceTracks.length; ++i) {
+			let sourceTrack = sourceTracks[i];
+			const sourceTrackBinding = PropertyBinding.parseTrackName(sourceTrack.name);
+			const sourceTrackNode = PropertyBinding.findNode(root, sourceTrackBinding.nodeName);
+			if (sourceTrackBinding.propertyName !== "morphTargetInfluences" || sourceTrackBinding.propertyIndex === void 0) {
+				tracks.push(sourceTrack);
+				continue;
+			}
+			if (sourceTrack.createInterpolant !== sourceTrack.InterpolantFactoryMethodDiscrete && sourceTrack.createInterpolant !== sourceTrack.InterpolantFactoryMethodLinear) {
+				if (sourceTrack.createInterpolant.isInterpolantFactoryMethodGLTFCubicSpline) throw new Error("THREE.GLTFExporter: Cannot merge tracks with glTF CUBICSPLINE interpolation.");
+				console.warn("THREE.GLTFExporter: Morph target interpolation mode not yet supported. Using LINEAR instead.");
+				sourceTrack = sourceTrack.clone();
+				sourceTrack.setInterpolation(InterpolateLinear);
+			}
+			const targetCount = sourceTrackNode.morphTargetInfluences.length;
+			const targetIndex = sourceTrackNode.morphTargetDictionary[sourceTrackBinding.propertyIndex];
+			if (targetIndex === void 0) throw new Error("THREE.GLTFExporter: Morph target name not found: " + sourceTrackBinding.propertyIndex);
+			let mergedTrack;
+			if (mergedTracks[sourceTrackNode.uuid] === void 0) {
+				mergedTrack = sourceTrack.clone();
+				const values = new mergedTrack.ValueBufferType(targetCount * mergedTrack.times.length);
+				for (let j = 0; j < mergedTrack.times.length; j++) values[j * targetCount + targetIndex] = mergedTrack.values[j];
+				mergedTrack.name = (sourceTrackBinding.nodeName || "") + ".morphTargetInfluences";
+				mergedTrack.values = values;
+				mergedTracks[sourceTrackNode.uuid] = mergedTrack;
+				tracks.push(mergedTrack);
+				continue;
+			}
+			const sourceInterpolant = sourceTrack.createInterpolant(new sourceTrack.ValueBufferType(1));
+			mergedTrack = mergedTracks[sourceTrackNode.uuid];
+			for (let j = 0; j < mergedTrack.times.length; j++) mergedTrack.values[j * targetCount + targetIndex] = sourceInterpolant.evaluate(mergedTrack.times[j]);
+			for (let j = 0; j < sourceTrack.times.length; j++) {
+				const keyframeIndex = this.insertKeyframe(mergedTrack, sourceTrack.times[j]);
+				mergedTrack.values[keyframeIndex * targetCount + targetIndex] = sourceTrack.values[j];
+			}
+		}
+		clip.tracks = tracks;
+		return clip;
+	},
+	toTypedBufferAttribute: function(srcAttribute, TypedArray) {
+		const dstAttribute = new BufferAttribute(new TypedArray(srcAttribute.count * srcAttribute.itemSize), srcAttribute.itemSize, false);
+		if (!srcAttribute.normalized && !srcAttribute.isInterleavedBufferAttribute) {
+			dstAttribute.array.set(srcAttribute.array);
+			return dstAttribute;
+		}
+		for (let i = 0, il = srcAttribute.count; i < il; i++) for (let j = 0; j < srcAttribute.itemSize; j++) dstAttribute.setComponent(i, j, srcAttribute.getComponent(i, j));
+		return dstAttribute;
+	}
+};
+// src/engine/studioExporter.ts
+function triggerBlobDownload(blob, filename) {
+	const url = URL.createObjectURL(blob);
+	const a = document.createElement("a");
+	a.href = url;
+	a.download = filename;
+	a.style.display = "none";
+	document.body.appendChild(a);
+	a.click();
+	document.body.removeChild(a);
+	window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+function safeFileSlug(name, fallback) {
+	return name.trim().replace(/[^\p{L}\p{N}_-]+/gu, "_").replace(/^_+|_+$/g, "") || fallback;
+}
+/**
+* Exports a built-in or customized KARINS 3D character (including its hairstyle,
+* outfit, weapons, and accessories) as a standard binary .glb file.
+*/
+async function exportCharacterAsGlb(config, customFilename) {
+	const asset = await loadCharacterModel(config);
+	const exporter = new GLTFExporter();
+	try {
+		const glbBuffer = await new Promise((resolve, reject) => {
+			exporter.parse(asset.root, (result) => {
+				if (result instanceof ArrayBuffer) resolve(result);
+				else {
+					const jsonText = JSON.stringify(result);
+					resolve(new TextEncoder().encode(jsonText).buffer);
+				}
+			}, (err) => reject(err instanceof Error ? err : new Error(String(err))), { binary: true });
+		});
+		const slug = customFilename ?? safeFileSlug(config.nameAr, config.id);
+		triggerBlobDownload(new Blob([glbBuffer], { type: "model/gltf-binary" }), `${slug}.glb`);
+	} finally {
+		disposeObject3D(asset.root);
+	}
+}
+/**
+* Exports a character configuration preset (hair, face, colors, outfit, weapons, accessories)
+* as an offline-shareable .karin.json file.
+*/
+function exportCharacterAsJson(config) {
+	const payload = JSON.stringify({
+		format: "karins-character-v1",
+		exportedAt: (/* @__PURE__ */ new Date()).toISOString(),
+		character: {
+			...config,
+			customModelId: void 0,
+			customModelName: void 0
+		}
+	}, null, 2);
+	const slug = safeFileSlug(config.nameAr, config.id);
+	triggerBlobDownload(new Blob([payload], { type: "application/json" }), `${slug}.karin.json`);
+}
 // src/components/CharacterStudioEditor.tsx
 var SKIN_SWATCHES = [
 	"#fae0ce",
@@ -66405,19 +69200,64 @@ var ACCENT_SWATCHES = [
 	"#6ee7b7",
 	"#c0c6d4"
 ];
-function CharacterStudioEditor({ initialCharacter, onSaveAndActivate, onEnterWorldWithCharacter, onDeleteCharacter, onBack }) {
-	const [draft, setDraft] = (0, import_react$1.useState)(() => ({ ...initialCharacter }));
-	const [activeTab, setActiveTab] = (0, import_react$1.useState)("appearance");
-	const [previewAnim, setPreviewAnim] = (0, import_react$1.useState)("idle");
-	const [statusNotice, setStatusNotice] = (0, import_react$1.useState)(null);
-	const [isLoadingModel, setIsLoadingModel] = (0, import_react$1.useState)(false);
-	const viewportRef = (0, import_react$1.useRef)(null);
-	const animatorRef = (0, import_react$1.useRef)(null);
-	const characterHolderRef = (0, import_react$1.useRef)(null);
-	const previewAnimRef = (0, import_react$1.useRef)("idle");
-	const fileInputRef = (0, import_react$1.useRef)(null);
+var ALL_HAIR_OPTIONS = [
+	["spiky", "شائك"],
+	["flowing", "منسدل"],
+	["ponytail", "ذيل"],
+	["bob", "قصير"],
+	["crowned", "متوّج"],
+	["twin_tails", "ذيلان"],
+	["samurai_knot", "ساموراي"],
+	["wolf_cut", "ذئبي"],
+	["royal_braid", "ضفيرة"]
+];
+var ALL_OUTFIT_OPTIONS = [
+	["shadow_hunter", "صياد الظل"],
+	["aura_mage", "ساحر الهالة"],
+	["fortress_knight", "فارس الحصن"],
+	["rune_ranger", "قناص الرونية"],
+	["cyber_ronin", "رونين سايبر"],
+	["celestial_valkyrie", "درع فالكيري"],
+	["crimson_shogun", "درع الشوغون"],
+	["astral_scholar", "معطف فلكي"]
+];
+var ALL_WEAPON_OPTIONS = [
+	["dual_daggers", "خناجر"],
+	["aura_staff", "عصا هالة"],
+	["golden_spear", "رمح"],
+	["rune_bow", "قوس"],
+	["katana_blade", "كاتانا"],
+	["twin_chakrams", "شاكرام"],
+	["greatsword", "سيف عظيم"],
+	["none", "بدون"]
+];
+var ALL_ACCESSORY_OPTIONS = [
+	["dark_scarf", "وشاح"],
+	["halo_crown", "هالة"],
+	["pauldrons", "أكتاف"],
+	["hunter_cloak", "عباءة"],
+	["energy_wings", "أجنحة"],
+	["oni_horns", "قرون"],
+	["floating_orbs", "كرات طاقة"],
+	["visor_mask", "قناع طيفي"],
+	["none", "بدون"]
+];
+function CharacterStudioEditor({ initialCharacter, initialTab = "appearance", onSaveAndActivate, onEnterWorldWithCharacter, onAssetPackInstalled, onDeleteCharacter, onBack }) {
+	const [draft, setDraft] = import_react$1.useState(() => ({ ...initialCharacter }));
+	const [activeTab, setActiveTab] = import_react$1.useState(initialTab);
+	const [assetFilter, setAssetFilter] = import_react$1.useState("all");
+	const [installedIds, setInstalledIds] = import_react$1.useState(() => loadInstalledStudioAssetIds());
+	const [isExporting, setIsExporting] = import_react$1.useState(false);
+	const [previewAnim, setPreviewAnim] = import_react$1.useState("idle");
+	const [statusNotice, setStatusNotice] = import_react$1.useState(null);
+	const [isLoadingModel, setIsLoadingModel] = import_react$1.useState(false);
+	const viewportRef = import_react$1.useRef(null);
+	const animatorRef = import_react$1.useRef(null);
+	const characterHolderRef = import_react$1.useRef(null);
+	const previewAnimRef = import_react$1.useRef("idle");
+	const fileInputRef = import_react$1.useRef(null);
 	previewAnimRef.current = previewAnim;
-	(0, import_react$1.useEffect)(() => {
+	import_react$1.useEffect(() => {
 		const container = viewportRef.current;
 		if (!container) return;
 		const scene = new Scene();
@@ -66530,7 +69370,7 @@ function CharacterStudioEditor({ initialCharacter, onSaveAndActivate, onEnterWor
 			animatorRef.current = null;
 		};
 	}, []);
-	(0, import_react$1.useEffect)(() => {
+	import_react$1.useEffect(() => {
 		let cancelled = false;
 		setIsLoadingModel(true);
 		loadCharacterModel(draft).then((asset) => {
@@ -66554,7 +69394,7 @@ function CharacterStudioEditor({ initialCharacter, onSaveAndActivate, onEnterWor
 			cancelled = true;
 		};
 	}, [draft]);
-	(0, import_react$1.useEffect)(() => {
+	import_react$1.useEffect(() => {
 		if (animatorRef.current) {
 			if (previewAnim === "land") animatorRef.current.triggerLanding();
 			else animatorRef.current.setState(previewAnim);
@@ -66571,6 +69411,25 @@ function CharacterStudioEditor({ initialCharacter, onSaveAndActivate, onEnterWor
 		const file = e.target.files?.[0];
 		if (!file) return;
 		try {
+			if (file.name.toLowerCase().endsWith(".json")) {
+				const text = await file.text();
+				const parsed = JSON.parse(text);
+				const clean = sanitizeCharacterConfig(typeof parsed === "object" && parsed !== null && "character" in parsed ? parsed.character : parsed);
+				if (!clean) {
+					setStatusNotice("ملف JSON لا يحتوي على بيانات شخصية صالحة.");
+					return;
+				}
+				const imported = {
+					...clean,
+					id: `imported_${Date.now()}`,
+					isCustom: true
+				};
+				setDraft(imported);
+				onSaveAndActivate(imported);
+				onAssetPackInstalled?.();
+				setStatusNotice(`تم استيراد الشخصية "${imported.nameAr}" بنجاح.`);
+				return;
+			}
 			const buffer = await file.arrayBuffer();
 			const modelId = `model_${draft.id}_${Date.now()}`;
 			await saveOfflineModelBinary(modelId, buffer);
@@ -66581,10 +69440,64 @@ function CharacterStudioEditor({ initialCharacter, onSaveAndActivate, onEnterWor
 			}));
 			setStatusNotice(`تم استيراد النموذج محلياً: ${file.name}`);
 		} catch {
-			setStatusNotice("تعذر قراءة ملف النموذج. تأكد من أنه ملف VRM أو GLB صالح.");
+			setStatusNotice("تعذر قراءة الملف. تأكد من أنه ملف VRM أو GLB أو JSON صالح.");
 		} finally {
 			e.target.value = "";
 		}
+	};
+	const applyStudioItemToDraft = (item) => {
+		if (item.characterPreset) {
+			setDraft({ ...item.characterPreset });
+			setStatusNotice(`تم تطبيق الشخصية "${item.characterPreset.nameAr}" على المعاينة.`);
+			return;
+		}
+		setDraft((prev) => ({
+			...prev,
+			hairStyle: item.hairStyle ?? prev.hairStyle,
+			outfitStyle: item.outfitStyle ?? prev.outfitStyle,
+			weaponStyle: item.weaponStyle ?? prev.weaponStyle,
+			accessory: item.accessory ?? prev.accessory
+		}));
+		setStatusNotice(`تم تطبيق "${item.nameAr}" على شخصيتك.`);
+	};
+	const handleInstallAndApplyAsset = (item) => {
+		const nextIds = installStudioAsset(item.id);
+		setInstalledIds(nextIds);
+		applyStudioItemToDraft(item);
+		onAssetPackInstalled?.();
+	};
+	const handleInstallAllAssets = () => {
+		const nextIds = installAllStudioAssets();
+		setInstalledIds(nextIds);
+		onAssetPackInstalled?.();
+		setStatusNotice("تم تنزيل وتثبيت جميع شخصيات وتسريحات وملابس وإضافات الاستوديو بنجاح.");
+	};
+	const handleDownloadAssetGlb = async (item) => {
+		setIsExporting(true);
+		try {
+			if (!item) {
+				await exportCharacterAsGlb(draft);
+				setStatusNotice(`تم تنزيل ملف 3D (${draft.nameAr}.glb) إلى جهازك.`);
+			} else {
+				await exportCharacterAsGlb(item.characterPreset ? item.characterPreset : {
+					...draft,
+					nameAr: item.nameAr,
+					hairStyle: item.hairStyle ?? draft.hairStyle,
+					outfitStyle: item.outfitStyle ?? draft.outfitStyle,
+					weaponStyle: item.weaponStyle ?? draft.weaponStyle,
+					accessory: item.accessory ?? draft.accessory
+				}, item.id);
+				setStatusNotice(`تم تنزيل ملف 3D (${item.id}.glb) من أصول الاستوديو.`);
+			}
+		} catch {
+			setStatusNotice("تعذر تصدير ملف GLB حالياً.");
+		} finally {
+			setIsExporting(false);
+		}
+	};
+	const handleDownloadCharacterJson = () => {
+		exportCharacterAsJson(draft);
+		setStatusNotice(`تم تنزيل ملف إعدادات الشخصية (${draft.nameAr}.karin.json).`);
 	};
 	const handleSaveCurrent = () => {
 		const cleanName = draft.nameAr.trim() || "صياد كارين";
@@ -66616,84 +69529,84 @@ function CharacterStudioEditor({ initialCharacter, onSaveAndActivate, onEnterWor
 			nameAr: cleanName
 		});
 	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 		className: "my-auto flex flex-col gap-4 py-1",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 			className: "flex flex-wrap items-center justify-between gap-3 border-b border-[#d4af37]/25 pb-3",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "flex items-center gap-2 text-xs font-medium text-[#d4af37]",
 				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "استوديو الشخصيات ثلاثي الأبعاد" }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "استوديو الشخصيات ثلاثي الأبعاد" }),
+					/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 						"aria-hidden": "true",
 						children: "·"
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 						className: "font-display-karins tracking-[0.14em]",
 						children: "KARIN STUDIO"
 					})
 				]
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
+			}), /* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
 				className: "text-lg font-bold text-white sm:text-xl",
-				children: ["تخصيص شخصية: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				children: ["تخصيص شخصية: ", /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 					className: "text-[#f5d77f]",
 					children: draft.nameAr || "بدون اسم"
 				})]
-			})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+			})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 				type: "button",
 				onClick: onBack,
 				className: "inline-flex items-center gap-2 rounded-lg border border-[#d4af37]/45 bg-[#070912]/85 px-4 py-2 text-sm font-medium text-white transition-colors hover:border-[#f5d77f] hover:text-[#f5d77f]",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, {
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx(ArrowRight, {
 					className: "h-4 w-4 text-[#d4af37]",
 					"aria-hidden": "true"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "رجوع لاختيار الشخصيات" })]
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "رجوع لاختيار الشخصيات" })]
 			})]
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 			className: "grid grid-cols-1 gap-5 lg:grid-cols-12",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "flex flex-col gap-3 lg:col-span-6",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "relative h-[340px] w-full overflow-hidden rounded-xl border border-[#d4af37]/40 bg-[#070b15] sm:h-[430px]",
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 							ref: viewportRef,
 							className: "h-full w-full"
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "pointer-events-none absolute top-3 right-3 rounded-md border border-[#d4af37]/35 bg-[#05070d]/90 px-3 py-1.5 text-xs",
 							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "font-bold text-[#f5d77f]",
 									children: draft.nameAr
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "mx-1.5 text-white/40",
 									children: "·"
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "text-white/80",
 									children: draft.roleAr
 								})
 							]
 						}),
-						isLoadingModel && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						isLoadingModel && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 							className: "pointer-events-none absolute bottom-3 left-3 rounded-md bg-[#05070d]/90 px-2.5 py-1 text-xs text-[#f5d77f]",
 							children: "جاري تجهيز المجسم..."
 						})
 					]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#d4af37]/25 bg-[#070912]/90 px-3 py-2.5",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 						className: "text-xs font-medium text-white/75",
 						children: "معاينة الحركة:"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 						className: "flex flex-wrap gap-1.5",
 						children: [
 							["idle", "سكون"],
 							["walk", "مشي"],
 							["run", "جري"],
 							["jump", "قفز"]
-						].map(([animKey, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						].map(([animKey, label]) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							onClick: () => setPreviewAnim(animKey),
 							className: `rounded-md px-3 py-1 text-xs font-bold transition-colors ${previewAnim === animKey ? "bg-[#d4af37] text-[#05070d]" : "border border-white/15 bg-[#0e1322] text-white/80 hover:border-[#d4af37]/60"}`,
@@ -66701,66 +69614,75 @@ function CharacterStudioEditor({ initialCharacter, onSaveAndActivate, onEnterWor
 						}, animKey))
 					})]
 				})]
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "flex flex-col justify-between gap-4 rounded-xl border border-[#d4af37]/30 bg-[#070912]/92 p-4 lg:col-span-6",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "space-y-4",
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "grid grid-cols-3 gap-2 border-b border-white/10 pb-3",
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "grid grid-cols-2 gap-2 border-b border-white/10 pb-3 sm:grid-cols-4",
 							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 									type: "button",
 									onClick: () => setActiveTab("identity"),
-									className: `flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition-colors sm:text-sm ${activeTab === "identity" ? "bg-[#d4af37] text-[#05070d]" : "bg-[#0e1322] text-white/80 hover:text-white"}`,
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(User, {
+									className: `flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition-colors ${activeTab === "identity" ? "bg-[#d4af37] text-[#05070d]" : "bg-[#0e1322] text-white/80 hover:text-white"}`,
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(User, {
 										className: "h-4 w-4",
 										"aria-hidden": "true"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "الهوية" })]
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "الهوية" })]
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 									type: "button",
 									onClick: () => setActiveTab("appearance"),
-									className: `flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition-colors sm:text-sm ${activeTab === "appearance" ? "bg-[#d4af37] text-[#05070d]" : "bg-[#0e1322] text-white/80 hover:text-white"}`,
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Palette, {
+									className: `flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition-colors ${activeTab === "appearance" ? "bg-[#d4af37] text-[#05070d]" : "bg-[#0e1322] text-white/80 hover:text-white"}`,
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Palette, {
 										className: "h-4 w-4",
 										"aria-hidden": "true"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "الوجه والشعر" })]
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "الوجه والشعر" })]
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 									type: "button",
 									onClick: () => setActiveTab("gear"),
-									className: `flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition-colors sm:text-sm ${activeTab === "gear" ? "bg-[#d4af37] text-[#05070d]" : "bg-[#0e1322] text-white/80 hover:text-white"}`,
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Shield, {
+									className: `flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition-colors ${activeTab === "gear" ? "bg-[#d4af37] text-[#05070d]" : "bg-[#0e1322] text-white/80 hover:text-white"}`,
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Shield, {
 										className: "h-4 w-4",
 										"aria-hidden": "true"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "الزي والسلاح" })]
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "الزي والسلاح" })]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => setActiveTab("assets"),
+									className: `flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition-colors ${activeTab === "assets" ? "bg-[#d4af37] text-[#05070d]" : "bg-[#0e1322] text-[#f5d77f] hover:text-white"}`,
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, {
+										className: "h-4 w-4",
+										"aria-hidden": "true"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "أصول الاستوديو" })]
 								})
 							]
 						}),
-						activeTab === "identity" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						activeTab === "identity" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "space-y-4",
 							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "grid grid-cols-1 gap-3 sm:grid-cols-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 										className: "space-y-1 text-xs",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 											className: "block text-white/75",
 											children: "اسم الشخصية"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 											type: "text",
 											maxLength: 24,
 											value: draft.nameAr,
 											onChange: (e) => updateField("nameAr", e.target.value),
 											className: "w-full rounded-lg border border-[#d4af37]/35 bg-[#0b101d] px-3 py-2 text-sm text-white focus:border-[#f5d77f] focus:outline-none"
 										})]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 										className: "space-y-1 text-xs",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 											className: "block text-white/75",
 											children: "اللقب / الفئة"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 											type: "text",
 											maxLength: 24,
 											value: draft.roleAr,
@@ -66769,14 +69691,14 @@ function CharacterStudioEditor({ initialCharacter, onSaveAndActivate, onEnterWor
 										})]
 									})]
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "space-y-1.5",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 										className: "block text-xs text-white/75",
 										children: "قالب أساسي سريع"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 										className: "grid grid-cols-4 gap-2",
-										children: PRESET_CHARACTER_CONFIGS.map((p) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										children: PRESET_CHARACTER_CONFIGS.map((p) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 											type: "button",
 											onClick: () => setDraft((prev) => ({
 												...p,
@@ -66789,35 +69711,35 @@ function CharacterStudioEditor({ initialCharacter, onSaveAndActivate, onEnterWor
 										}, p.id))
 									})]
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "grid grid-cols-1 gap-3 sm:grid-cols-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "space-y-1.5",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 											className: "block text-xs text-white/75",
 											children: "بنية الجسم"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 											className: "grid grid-cols-3 gap-1.5",
 											children: [
 												["agile", "رشيق"],
 												["balanced", "متوازن"],
 												["armored", "ضخم"]
-											].map(([val, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											].map(([val, label]) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 												type: "button",
 												onClick: () => updateField("bodyBuild", val),
 												className: `rounded-md py-1.5 text-xs font-bold ${draft.bodyBuild === val ? "bg-[#d4af37] text-[#05070d]" : "bg-[#0e1322] text-white/75"}`,
 												children: label
 											}, val))
 										})]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 										className: "space-y-1.5 text-xs",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 											className: "flex justify-between text-white/75",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "الطول" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "الطول" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 												className: "text-[#f5d77f]",
 												children: [Math.round(draft.heightScale * 100), "%"]
 											})]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 											type: "range",
 											min: .9,
 											max: 1.12,
@@ -66828,39 +69750,39 @@ function CharacterStudioEditor({ initialCharacter, onSaveAndActivate, onEnterWor
 										})]
 									})]
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 									className: "rounded-lg border border-[#d4af37]/25 bg-[#0b101d] p-3",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "flex flex-wrap items-center justify-between gap-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 											className: "text-xs",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 												className: "font-bold text-white",
 												children: "استيراد نموذج محلي (اختياري)"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 												className: "text-white/60",
 												children: draft.customModelName ? `النموذج المرفق: ${draft.customModelName}` : "يمكنك رفع ملف VRM أو GLB من جهازك للعب به أوفلاين."
 											})]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 											className: "flex items-center gap-2",
 											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												/* @__PURE__ */ import_jsx_runtime.jsx("input", {
 													ref: fileInputRef,
 													type: "file",
-													accept: ".vrm,.glb,.gltf",
+													accept: ".vrm,.glb,.gltf,.json",
 													onChange: handleImportModelFile,
 													className: "hidden"
 												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 													type: "button",
 													onClick: () => fileInputRef.current?.click(),
 													className: "inline-flex items-center gap-1.5 rounded-md border border-[#d4af37]/50 px-3 py-1.5 text-xs font-bold text-[#f5d77f] hover:bg-[#d4af37]/10",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, {
+													children: [/* @__PURE__ */ import_jsx_runtime.jsx(Upload, {
 														className: "h-3.5 w-3.5",
 														"aria-hidden": "true"
-													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "رفع ملف" })]
+													}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "رفع ملف" })]
 												}),
-												draft.customModelId && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												draft.customModelId && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 													type: "button",
 													onClick: () => setDraft((prev) => ({
 														...prev,
@@ -66876,23 +69798,28 @@ function CharacterStudioEditor({ initialCharacter, onSaveAndActivate, onEnterWor
 								})
 							]
 						}),
-						activeTab === "appearance" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						activeTab === "appearance" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "space-y-3.5",
 							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "space-y-1.5",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "block text-xs text-white/75",
-										children: "تسريحة الشعر"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "grid grid-cols-5 gap-1.5",
-										children: [
-											["spiky", "شائك"],
-											["flowing", "منسدل"],
-											["ponytail", "ذيل"],
-											["bob", "قصير"],
-											["crowned", "متوّج"]
-										].map(([style, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex items-center justify-between",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "text-xs text-white/75",
+											children: "تسريحة الشعر"
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => {
+												setAssetFilter("hair");
+												setActiveTab("assets");
+											},
+											className: "text-[11px] font-bold text-[#f5d77f] hover:underline",
+											children: "+ تنزيل تسريحات"
+										})]
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "grid grid-cols-4 gap-1.5 sm:grid-cols-5",
+										children: ALL_HAIR_OPTIONS.filter(([style]) => isHairInstalled(style, installedIds)).map(([style, label]) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 											type: "button",
 											onClick: () => updateField("hairStyle", style),
 											className: `rounded-md py-1.5 text-xs font-bold ${draft.hairStyle === style ? "bg-[#d4af37] text-[#05070d]" : "bg-[#0e1322] text-white/80"}`,
@@ -66900,36 +69827,36 @@ function CharacterStudioEditor({ initialCharacter, onSaveAndActivate, onEnterWor
 										}, style))
 									})]
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "grid grid-cols-1 gap-3 sm:grid-cols-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "space-y-1.5",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 											className: "block text-xs text-white/75",
 											children: "لون الشعر"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 											className: "flex flex-wrap items-center gap-1.5",
-											children: [HAIR_SWATCHES.map((hex) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											children: [HAIR_SWATCHES.map((hex) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 												type: "button",
 												"aria-label": `لون شعر ${hex}`,
 												onClick: () => updateField("hairColor", hex),
 												className: `h-6 w-6 rounded-full border-2 ${draft.hairColor === hex ? "border-[#f5d77f] scale-110" : "border-white/25"}`,
 												style: { backgroundColor: hex }
-											}, hex)), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											}, hex)), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 												type: "color",
 												value: draft.hairColor,
 												onChange: (e) => updateField("hairColor", e.target.value),
 												className: "h-6 w-7 cursor-pointer rounded border border-white/20 bg-transparent"
 											})]
 										})]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "space-y-1.5",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 											className: "block text-xs text-white/75",
 											children: "لون البشرة"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 											className: "flex flex-wrap items-center gap-1.5",
-											children: SKIN_SWATCHES.map((hex) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											children: SKIN_SWATCHES.map((hex) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 												type: "button",
 												"aria-label": `لون بشرة ${hex}`,
 												onClick: () => updateField("skinColor", hex),
@@ -66939,39 +69866,39 @@ function CharacterStudioEditor({ initialCharacter, onSaveAndActivate, onEnterWor
 										})]
 									})]
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "grid grid-cols-1 gap-3 sm:grid-cols-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "space-y-1.5",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 											className: "block text-xs text-white/75",
 											children: "شكل العيون"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 											className: "grid grid-cols-2 gap-1.5",
 											children: [
 												["determined", "حازمة"],
 												["gentle", "ناعمة"],
 												["mystic", "سحرية"],
 												["sharp", "حادة"]
-											].map(([val, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											].map(([val, label]) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 												type: "button",
 												onClick: () => updateField("eyeStyle", val),
 												className: `rounded-md py-1.5 text-xs font-bold ${draft.eyeStyle === val ? "bg-[#d4af37] text-[#05070d]" : "bg-[#0e1322] text-white/80"}`,
 												children: label
 											}, val))
 										})]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "space-y-1.5",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 											className: "block text-xs text-white/75",
 											children: "تعبير الوجه"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 											className: "grid grid-cols-3 gap-1.5",
 											children: [
 												["confident", "واثق"],
 												["smile", "مبتسم"],
 												["serious", "جاد"]
-											].map(([val, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											].map(([val, label]) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 												type: "button",
 												onClick: () => updateField("expression", val),
 												className: `rounded-md py-1.5 text-xs font-bold ${draft.expression === val ? "bg-[#d4af37] text-[#05070d]" : "bg-[#0e1322] text-white/80"}`,
@@ -66980,20 +69907,20 @@ function CharacterStudioEditor({ initialCharacter, onSaveAndActivate, onEnterWor
 										})]
 									})]
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "space-y-1.5",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 										className: "block text-xs text-white/75",
 										children: "لون العيون والطاقة"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "flex flex-wrap items-center gap-1.5",
-										children: [EYE_SWATCHES.map((hex) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										children: [EYE_SWATCHES.map((hex) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 											type: "button",
 											"aria-label": `لون عيون ${hex}`,
 											onClick: () => updateField("eyeColor", hex),
 											className: `h-6 w-6 rounded-full border-2 ${draft.eyeColor === hex ? "border-[#f5d77f] scale-110" : "border-white/25"}`,
 											style: { backgroundColor: hex }
-										}, hex)), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										}, hex)), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 											type: "color",
 											value: draft.eyeColor,
 											onChange: (e) => updateField("eyeColor", e.target.value),
@@ -67003,22 +69930,28 @@ function CharacterStudioEditor({ initialCharacter, onSaveAndActivate, onEnterWor
 								})
 							]
 						}),
-						activeTab === "gear" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						activeTab === "gear" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "space-y-3.5",
 							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "space-y-1.5",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "block text-xs text-white/75",
-										children: "طراز الزي"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex items-center justify-between",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "text-xs text-white/75",
+											children: "طراز الزي"
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => {
+												setAssetFilter("outfit");
+												setActiveTab("assets");
+											},
+											className: "text-[11px] font-bold text-[#f5d77f] hover:underline",
+											children: "+ تنزيل ملابس"
+										})]
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 										className: "grid grid-cols-2 gap-1.5 sm:grid-cols-4",
-										children: [
-											["shadow_hunter", "صياد الظل"],
-											["aura_mage", "ساحر الهالة"],
-											["fortress_knight", "فارس الحصن"],
-											["rune_ranger", "قناص الرونية"]
-										].map(([val, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										children: ALL_OUTFIT_OPTIONS.filter(([val]) => isOutfitInstalled(val, installedIds)).map(([val, label]) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 											type: "button",
 											onClick: () => updateField("outfitStyle", val),
 											className: `rounded-md py-1.5 text-xs font-bold ${draft.outfitStyle === val ? "bg-[#d4af37] text-[#05070d]" : "bg-[#0e1322] text-white/80"}`,
@@ -67026,22 +69959,22 @@ function CharacterStudioEditor({ initialCharacter, onSaveAndActivate, onEnterWor
 										}, val))
 									})]
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "grid grid-cols-1 gap-3 sm:grid-cols-3",
 									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 											className: "space-y-1.5",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 												className: "block text-xs text-white/75",
 												children: "اللون الأساسي"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 												className: "flex flex-wrap items-center gap-1.5",
-												children: [OUTFIT_SWATCHES.map((hex) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												children: [OUTFIT_SWATCHES.map((hex) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 													type: "button",
 													onClick: () => updateField("outfitPrimaryColor", hex),
 													className: `h-5 w-5 rounded-full border-2 ${draft.outfitPrimaryColor === hex ? "border-[#f5d77f] scale-110" : "border-white/25"}`,
 													style: { backgroundColor: hex }
-												}, hex)), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												}, hex)), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 													type: "color",
 													value: draft.outfitPrimaryColor,
 													onChange: (e) => updateField("outfitPrimaryColor", e.target.value),
@@ -67049,19 +69982,19 @@ function CharacterStudioEditor({ initialCharacter, onSaveAndActivate, onEnterWor
 												})]
 											})]
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 											className: "space-y-1.5",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 												className: "block text-xs text-white/75",
 												children: "اللون الثانوي"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 												className: "flex flex-wrap items-center gap-1.5",
-												children: [OUTFIT_SWATCHES.map((hex) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												children: [OUTFIT_SWATCHES.map((hex) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 													type: "button",
 													onClick: () => updateField("outfitSecondaryColor", hex),
 													className: `h-5 w-5 rounded-full border-2 ${draft.outfitSecondaryColor === hex ? "border-[#f5d77f] scale-110" : "border-white/25"}`,
 													style: { backgroundColor: hex }
-												}, hex)), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												}, hex)), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 													type: "color",
 													value: draft.outfitSecondaryColor,
 													onChange: (e) => updateField("outfitSecondaryColor", e.target.value),
@@ -67069,19 +70002,19 @@ function CharacterStudioEditor({ initialCharacter, onSaveAndActivate, onEnterWor
 												})]
 											})]
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 											className: "space-y-1.5",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 												className: "block text-xs text-white/75",
 												children: "لون الزخرفة"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 												className: "flex flex-wrap items-center gap-1.5",
-												children: [ACCENT_SWATCHES.map((hex) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												children: [ACCENT_SWATCHES.map((hex) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 													type: "button",
 													onClick: () => updateField("accentColor", hex),
 													className: `h-5 w-5 rounded-full border-2 ${draft.accentColor === hex ? "border-[#f5d77f] scale-110" : "border-white/25"}`,
 													style: { backgroundColor: hex }
-												}, hex)), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												}, hex)), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 													type: "color",
 													value: draft.accentColor,
 													onChange: (e) => updateField("accentColor", e.target.value),
@@ -67091,20 +70024,25 @@ function CharacterStudioEditor({ initialCharacter, onSaveAndActivate, onEnterWor
 										})
 									]
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "space-y-1.5",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "block text-xs text-white/75",
-										children: "السلاح"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "grid grid-cols-3 gap-1.5 sm:grid-cols-5",
-										children: [
-											["dual_daggers", "خناجر"],
-											["aura_staff", "عصا هالة"],
-											["golden_spear", "رمح"],
-											["rune_bow", "قوس"],
-											["none", "بدون"]
-										].map(([val, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex items-center justify-between",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "text-xs text-white/75",
+											children: "السلاح"
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => {
+												setAssetFilter("weapon");
+												setActiveTab("assets");
+											},
+											className: "text-[11px] font-bold text-[#f5d77f] hover:underline",
+											children: "+ تنزيل أسلحة"
+										})]
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "grid grid-cols-3 gap-1.5 sm:grid-cols-4",
+										children: ALL_WEAPON_OPTIONS.filter(([val]) => isWeaponInstalled(val, installedIds)).map(([val, label]) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 											type: "button",
 											onClick: () => updateField("weaponStyle", val),
 											className: `rounded-md py-1.5 text-xs font-bold ${draft.weaponStyle === val ? "bg-[#d4af37] text-[#05070d]" : "bg-[#0e1322] text-white/80"}`,
@@ -67112,20 +70050,25 @@ function CharacterStudioEditor({ initialCharacter, onSaveAndActivate, onEnterWor
 										}, val))
 									})]
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "space-y-1.5",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "block text-xs text-white/75",
-										children: "الإكسسوارات"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex items-center justify-between",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "text-xs text-white/75",
+											children: "الإكسسوارات"
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => {
+												setAssetFilter("accessory");
+												setActiveTab("assets");
+											},
+											className: "text-[11px] font-bold text-[#f5d77f] hover:underline",
+											children: "+ تنزيل إضافات"
+										})]
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 										className: "grid grid-cols-3 gap-1.5 sm:grid-cols-5",
-										children: [
-											["dark_scarf", "وشاح"],
-											["halo_crown", "هالة"],
-											["pauldrons", "أكتاف"],
-											["hunter_cloak", "عباءة"],
-											["none", "بدون"]
-										].map(([val, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										children: ALL_ACCESSORY_OPTIONS.filter(([val]) => isAccessoryInstalled(val, installedIds)).map(([val, label]) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 											type: "button",
 											onClick: () => updateField("accessory", val),
 											className: `rounded-md py-1.5 text-xs font-bold ${draft.accessory === val ? "bg-[#d4af37] text-[#05070d]" : "bg-[#0e1322] text-white/80"}`,
@@ -67134,57 +70077,178 @@ function CharacterStudioEditor({ initialCharacter, onSaveAndActivate, onEnterWor
 									})]
 								})
 							]
+						}),
+						activeTab === "assets" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "space-y-3",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex flex-wrap items-center justify-between gap-2",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "flex flex-wrap gap-1",
+										children: [
+											["all", "الكل"],
+											["character", "شخصيات"],
+											["hair", "تسريحات"],
+											["outfit", "ملابس"],
+											["weapon", "أسلحة"],
+											["accessory", "إضافات"]
+										].map(([cat, label]) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => setAssetFilter(cat),
+											className: `rounded-md px-2.5 py-1 text-[11px] font-bold ${assetFilter === cat ? "bg-[#d4af37] text-[#05070d]" : "bg-[#0e1322] text-white/75 hover:text-white"}`,
+											children: label
+										}, cat))
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: handleInstallAllAssets,
+										className: "inline-flex items-center gap-1 rounded-md border border-[#d4af37]/60 bg-[#12182b] px-2.5 py-1 text-[11px] font-bold text-[#f5d77f] hover:bg-[#19223d]",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(PackagePlus, {
+											className: "h-3.5 w-3.5",
+											"aria-hidden": "true"
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "تنزيل كل الأصول" })]
+									})]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "max-h-64 space-y-2 overflow-y-auto pr-1",
+									children: STUDIO_ASSET_CATALOG.filter((item) => assetFilter === "all" || item.category === assetFilter).map((item) => {
+										const installed = installedIds.includes(item.id);
+										return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 bg-[#0b101d] p-2.5",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "min-w-0 flex-1",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+													className: "flex items-center gap-2",
+													children: [
+														/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+															className: "inline-block h-2.5 w-2.5 shrink-0 rounded-full",
+															style: { backgroundColor: item.badgeColor }
+														}),
+														/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+															className: "truncate text-xs font-bold text-white",
+															children: item.nameAr
+														}),
+														installed && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+															className: "rounded bg-[#d4af37]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#f5d77f]",
+															children: "مثبّت"
+														})
+													]
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+													className: "mt-0.5 line-clamp-1 text-[11px] text-white/60",
+													children: item.descriptionAr
+												})]
+											}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "flex shrink-0 items-center gap-1.5",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+													type: "button",
+													onClick: () => handleInstallAndApplyAsset(item),
+													className: `inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-bold ${installed ? "border border-[#d4af37]/50 bg-[#12192e] text-[#f5d77f]" : "bg-[#d4af37] text-[#05070d]"}`,
+													children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, {
+														className: "h-3 w-3",
+														"aria-hidden": "true"
+													}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: installed ? "تطبيق" : "تنزيل وتطبيق" })]
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+													type: "button",
+													disabled: isExporting,
+													onClick: () => void handleDownloadAssetGlb(item),
+													title: "تصدير ملف ثلاثي الأبعاد GLB",
+													className: "inline-flex items-center gap-1 rounded-md border border-white/20 bg-[#0e1424] px-2 py-1 text-[11px] font-bold text-white/85 hover:border-[#d4af37] disabled:opacity-50",
+													children: /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "GLB" })
+												})]
+											})]
+										}, item.id);
+									})
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#d4af37]/25 bg-[#0b101d] p-2.5",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-[11px] font-bold text-white/80",
+										children: "تصدير / استيراد ملفات جهازك:"
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex flex-wrap items-center gap-1.5",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+												type: "button",
+												disabled: isExporting,
+												onClick: () => void handleDownloadAssetGlb(),
+												className: "inline-flex items-center gap-1 rounded-md border border-[#d4af37]/55 bg-[#12192e] px-2.5 py-1 text-[11px] font-bold text-[#f5d77f] hover:bg-[#192340] disabled:opacity-50",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, {
+													className: "h-3 w-3",
+													"aria-hidden": "true"
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "تنزيل الشخصية GLB" })]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+												type: "button",
+												onClick: handleDownloadCharacterJson,
+												className: "inline-flex items-center gap-1 rounded-md border border-white/20 bg-[#101627] px-2.5 py-1 text-[11px] font-bold text-white/85 hover:border-[#d4af37]",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx(FileJson, {
+													className: "h-3 w-3 text-[#d4af37]",
+													"aria-hidden": "true"
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "تنزيل JSON" })]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+												type: "button",
+												onClick: () => fileInputRef.current?.click(),
+												className: "inline-flex items-center gap-1 rounded-md border border-white/20 bg-[#101627] px-2.5 py-1 text-[11px] font-bold text-white/85 hover:border-[#d4af37]",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx(Upload, {
+													className: "h-3 w-3 text-[#d4af37]",
+													"aria-hidden": "true"
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "استيراد" })]
+											})
+										]
+									})]
+								})
+							]
 						})
 					]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "space-y-3 border-t border-white/10 pt-3",
-					children: [statusNotice && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+					children: [statusNotice && /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 						className: "flex items-center gap-1.5 text-xs font-bold text-[#f5d77f]",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, {
 							className: "h-3.5 w-3.5 shrink-0 text-[#d4af37]",
 							"aria-hidden": "true"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: statusNotice })]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: statusNotice })]
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "flex flex-wrap items-center justify-between gap-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "flex flex-wrap items-center gap-2",
 							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 									type: "button",
 									onClick: handleSaveCurrent,
 									className: "inline-flex items-center gap-1.5 rounded-lg border border-[#d4af37]/60 bg-[#0d1220] px-3.5 py-2 text-xs font-bold text-white hover:border-[#f5d77f] hover:text-[#f5d77f]",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Check, {
 										className: "h-3.5 w-3.5 text-[#d4af37]",
 										"aria-hidden": "true"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "حفظ التعديلات" })]
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "حفظ التعديلات" })]
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 									type: "button",
 									onClick: handleSaveAsNew,
 									className: "inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-[#0d1220] px-3 py-2 text-xs font-bold text-white/85 hover:border-[#d4af37]",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, {
 										className: "h-3.5 w-3.5 text-[#d4af37]",
 										"aria-hidden": "true"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "حفظ كشخصية جديدة" })]
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "حفظ كشخصية جديدة" })]
 								}),
-								draft.isCustom && onDeleteCharacter && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								draft.isCustom && onDeleteCharacter && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 									type: "button",
 									onClick: () => onDeleteCharacter(draft.id),
 									className: "inline-flex items-center gap-1 rounded-lg border border-red-400/35 px-2.5 py-2 text-xs font-bold text-red-300 hover:bg-red-500/10",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Trash2, {
 										className: "h-3.5 w-3.5",
 										"aria-hidden": "true"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "حذف" })]
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "حذف" })]
 								})
 							]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: handleEnterWorld,
 							className: "inline-flex items-center gap-2 rounded-lg bg-gradient-to-b from-[#f5d77f] to-[#c99b26] px-4 py-2 text-xs font-extrabold text-[#05070d] shadow-[0_0_18px_rgba(212,175,55,0.28)] hover:scale-[1.02] sm:text-sm",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Play, {
 								className: "h-4 w-4 fill-current",
 								"aria-hidden": "true"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "حفظ وتجربة الشخصية" })]
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "حفظ وتجربة الشخصية" })]
 						})]
 					})]
 				})]
@@ -67194,15 +70258,16 @@ function CharacterStudioEditor({ initialCharacter, onSaveAndActivate, onEnterWor
 }
 // src/components/KarinCharacterSelectPage.tsx
 function KarinCharacterSelectPage({ currentCharacterName, initialOpenEditor = false, onConfirmCharacter, onEnterWorld, onBack }) {
-	const [characters, setCharacters] = (0, import_react$1.useState)(() => loadAllKarinCharacters());
-	const [activeCharacter, setActiveCharacter] = (0, import_react$1.useState)(() => getActiveKarinCharacter());
-	const [selectedCharacter, setSelectedCharacter] = (0, import_react$1.useState)(() => {
+	const [characters, setCharacters] = import_react$1.useState(() => loadAllKarinCharacters());
+	const [activeCharacter, setActiveCharacter] = import_react$1.useState(() => getActiveKarinCharacter());
+	const [selectedCharacter, setSelectedCharacter] = import_react$1.useState(() => {
 		const all = loadAllKarinCharacters();
 		return all.find((c) => c.id === getActiveKarinCharacter().id) ?? all.find((c) => c.nameAr === currentCharacterName) ?? all[0];
 	});
-	const [editorTarget, setEditorTarget] = (0, import_react$1.useState)(() => initialOpenEditor ? getActiveKarinCharacter() : null);
-	const [imageErrors, setImageErrors] = (0, import_react$1.useState)({});
-	const [statusMessage, setStatusMessage] = (0, import_react$1.useState)(null);
+	const [editorTarget, setEditorTarget] = import_react$1.useState(() => initialOpenEditor ? getActiveKarinCharacter() : null);
+	const [editorInitialTab, setEditorInitialTab] = import_react$1.useState("appearance");
+	const [imageErrors, setImageErrors] = import_react$1.useState({});
+	const [statusMessage, setStatusMessage] = import_react$1.useState(null);
 	const handleSelectCard = (character) => {
 		setSelectedCharacter(character);
 		setStatusMessage(null);
@@ -67248,14 +70313,19 @@ function KarinCharacterSelectPage({ currentCharacterName, initialOpenEditor = fa
 		setEditorTarget(null);
 		setStatusMessage("تم حذف الشخصية المخصصة.");
 	};
-	if (editorTarget) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CharacterStudioEditor, {
+	if (editorTarget) return /* @__PURE__ */ import_jsx_runtime.jsx(CharacterStudioEditor, {
 		initialCharacter: editorTarget,
+		initialTab: editorInitialTab,
 		onSaveAndActivate: handleSaveFromEditor,
 		onEnterWorldWithCharacter: handleEnterWorldFromEditor,
+		onAssetPackInstalled: () => setCharacters(loadAllKarinCharacters()),
 		onDeleteCharacter: handleDeleteFromEditor,
-		onBack: () => setEditorTarget(null)
+		onBack: () => {
+			setCharacters(loadAllKarinCharacters());
+			setEditorTarget(null);
+		}
 	});
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.main, {
+	return /* @__PURE__ */ import_jsx_runtime.jsxs(motion.main, {
 		initial: {
 			opacity: 0,
 			y: 12
@@ -67275,49 +70345,67 @@ function KarinCharacterSelectPage({ currentCharacterName, initialOpenEditor = fa
 		},
 		className: "my-auto flex flex-col gap-6 py-2",
 		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "flex flex-wrap items-center justify-between gap-4 border-b border-[#d4af37]/25 pb-4",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "space-y-1",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "flex items-center gap-2 text-xs font-medium text-[#d4af37]",
 						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "عالم كارين" }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "عالم كارين" }),
+							/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 								"aria-hidden": "true",
 								children: "·"
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 								className: "font-display-karins tracking-[0.16em]",
 								children: "KARIN"
 							})
 						]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("h2", {
 						className: "text-xl font-bold text-white sm:text-2xl",
 						children: "اختر تصميم شخصيتك أو خصّصها ثلاثياً"
 					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex flex-wrap items-center gap-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-						type: "button",
-						onClick: () => setEditorTarget(createNewCustomCharacterTemplate(selectedCharacter)),
-						className: "inline-flex items-center gap-1.5 rounded-lg border border-[#d4af37]/50 bg-[#0b1020]/90 px-3.5 py-2 text-xs font-bold text-[#f5d77f] transition-colors hover:border-[#f5d77f] hover:bg-[#131b32] sm:text-sm",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, {
-							className: "h-4 w-4",
-							"aria-hidden": "true"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "إنشاء شخصية جديدة" })]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-						type: "button",
-						onClick: onBack,
-						className: "inline-flex items-center gap-2 rounded-lg border border-[#d4af37]/45 bg-[#070912]/80 px-4 py-2 text-sm font-medium text-white transition-colors duration-200 hover:border-[#f5d77f] hover:text-[#f5d77f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d77f] whitespace-nowrap shrink-0",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, {
-							className: "h-4 w-4 text-[#d4af37]",
-							"aria-hidden": "true"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "رجوع إلى العوالم" })]
-					})]
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							onClick: () => {
+								setEditorInitialTab("assets");
+								setEditorTarget({ ...selectedCharacter });
+							},
+							className: "inline-flex items-center gap-1.5 rounded-lg border border-[#d4af37]/55 bg-[#12182b]/90 px-3.5 py-2 text-xs font-bold text-[#f5d77f] transition-colors hover:border-[#f5d77f] hover:bg-[#192340] sm:text-sm",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, {
+								className: "h-4 w-4",
+								"aria-hidden": "true"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "أصول الاستوديو" })]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							onClick: () => {
+								setEditorInitialTab("identity");
+								setEditorTarget(createNewCustomCharacterTemplate(selectedCharacter));
+							},
+							className: "inline-flex items-center gap-1.5 rounded-lg border border-[#d4af37]/50 bg-[#0b1020]/90 px-3.5 py-2 text-xs font-bold text-[#f5d77f] transition-colors hover:border-[#f5d77f] hover:bg-[#131b32] sm:text-sm",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, {
+								className: "h-4 w-4",
+								"aria-hidden": "true"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "إنشاء شخصية جديدة" })]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							onClick: onBack,
+							className: "inline-flex items-center gap-2 rounded-lg border border-[#d4af37]/45 bg-[#070912]/80 px-4 py-2 text-sm font-medium text-white transition-colors duration-200 hover:border-[#f5d77f] hover:text-[#f5d77f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d77f] whitespace-nowrap shrink-0",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(ArrowRight, {
+								className: "h-4 w-4 text-[#d4af37]",
+								"aria-hidden": "true"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "رجوع إلى العوالم" })]
+						})
+					]
 				})]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+			/* @__PURE__ */ import_jsx_runtime.jsx("section", {
 				"aria-label": "تصاميم الشخصيات في عالم كارين",
 				className: "grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4",
 				children: characters.map((character) => {
@@ -67325,15 +70413,15 @@ function KarinCharacterSelectPage({ currentCharacterName, initialOpenEditor = fa
 					const isSavedActive = activeCharacter.id === character.id || currentCharacterName === character.nameAr;
 					const imageSrc = KARIN_CHARACTER_PRESETS.find((p) => p.id === character.id)?.imageSrc;
 					const hasImageError = Boolean(imageErrors[character.id]);
-					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
 						onClick: () => handleSelectCard(character),
 						"aria-pressed": isSelected,
 						className: `group flex flex-col overflow-hidden rounded-xl border text-right transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d77f] ${isSelected ? "border-[#f5d77f] bg-[#0a0d17]/92 shadow-[0_0_28px_rgba(212,175,55,0.28)] -translate-y-0.5" : "border-[#d4af37]/30 bg-[#070912]/80 hover:border-[#f5d77f]/70 hover:bg-[#0a0d17]/88 hover:-translate-y-0.5"}`,
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "relative aspect-[3/4] w-full overflow-hidden border-b border-[#d4af37]/20 bg-[#090c17]",
 							children: [
-								imageSrc && !hasImageError ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+								imageSrc && !hasImageError ? /* @__PURE__ */ import_jsx_runtime.jsx("img", {
 									src: imageSrc,
 									alt: character.nameAr,
 									referrerPolicy: "no-referrer",
@@ -67342,78 +70430,78 @@ function KarinCharacterSelectPage({ currentCharacterName, initialOpenEditor = fa
 										[character.id]: true
 									})),
 									className: "h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
-								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								}) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "flex h-full w-full flex-col items-center justify-center gap-3 p-4",
 									style: { background: `radial-gradient(circle at 50% 35%, ${character.outfitPrimaryColor} 0%, #090d1a 75%)` },
 									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 											className: "flex h-20 w-20 items-center justify-center rounded-full border-2 shadow-lg",
 											style: {
 												borderColor: character.accentColor,
 												backgroundColor: character.outfitSecondaryColor
 											},
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(User, {
+											children: /* @__PURE__ */ import_jsx_runtime.jsx(User, {
 												className: "h-10 w-10",
 												style: { color: character.eyeColor },
 												"aria-hidden": "true"
 											})
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 											className: "flex items-center gap-1.5",
 											children: [
 												character.hairColor,
 												character.outfitPrimaryColor,
 												character.accentColor,
 												character.eyeColor
-											].map((hex, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											].map((hex, i) => /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 												className: "h-3.5 w-3.5 rounded-full border border-white/30",
 												style: { backgroundColor: hex }
 											}, `${hex}_${i}`))
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 											className: "text-xs font-bold text-white/85",
 											children: character.customModelName ? character.customModelName : "شخصية مخصصة 3D"
 										})
 									]
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 									className: "pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070912] via-[#070912]/20 to-transparent",
 									"aria-hidden": "true"
 								}),
-								isSavedActive && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								isSavedActive && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 									className: "pointer-events-none absolute top-3 left-3 border-b border-[#f5d77f]/75 bg-[#05070d]/85 px-2.5 py-0.5 text-xs font-bold text-[#f5d77f]",
 									children: "الشخصية المسجلة"
 								})
 							]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "flex flex-1 flex-col justify-between gap-3 p-4",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "space-y-1.5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "flex items-baseline justify-between gap-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
 										className: "text-lg font-bold text-white transition-colors group-hover:text-[#f5d77f]",
 										children: character.nameAr
-									}), character.roleAr && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									}), character.roleAr && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 										className: "text-xs font-medium text-[#d4af37]",
 										children: character.roleAr
 									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 									className: "line-clamp-2 text-xs leading-relaxed text-white/75",
 									children: character.description
 								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "flex items-center justify-between border-t border-white/10 pt-2.5 text-xs",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "text-white/50 text-[11px]",
 									children: character.isCustom ? "مخصّصة 3D" : "تصميم جاهز 3D"
-								}), isSelected ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								}), isSelected ? /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 									className: "font-semibold text-[#f5d77f] flex items-center gap-1",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, {
 										className: "h-3 w-3 text-[#d4af37]",
 										"aria-hidden": "true"
 									}), "مُختارة"]
-								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								}) : /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "text-white/40 group-hover:text-white/70",
 									children: "اضغط للاختيار"
 								})]
@@ -67422,63 +70510,66 @@ function KarinCharacterSelectPage({ currentCharacterName, initialOpenEditor = fa
 					}, character.id);
 				})
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 				className: "flex flex-col items-center justify-between gap-4 rounded-xl border border-[#d4af37]/30 bg-[#070912]/85 p-4 sm:flex-row",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "text-center sm:text-right",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 						className: "text-sm font-medium text-white",
 						children: [
 							"الشخصية المحددة:",
 							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 								className: "font-bold text-[#f5d77f]",
 								children: selectedCharacter.nameAr
 							}),
-							selectedCharacter.roleAr && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							selectedCharacter.roleAr && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 								className: "text-white/55",
 								children: " · "
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 								className: "text-xs text-white/75",
 								children: selectedCharacter.roleAr
 							})] })
 						]
-					}), statusMessage ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					}), statusMessage ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 						className: "mt-1 text-xs font-medium text-[#f5d77f]",
 						children: statusMessage
-					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					}) : /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 						className: "mt-1 text-xs text-white/60",
 						children: "يمكنك تعديل تفاصيل الشخصية في المحرر ثلاثي الأبعاد أو فتح مساحة حرة لتجربتها."
 					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex flex-wrap items-center justify-center gap-2.5 shrink-0",
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
-							onClick: () => setEditorTarget({ ...selectedCharacter }),
+							onClick: () => {
+								setEditorInitialTab("appearance");
+								setEditorTarget({ ...selectedCharacter });
+							},
 							className: "inline-flex items-center gap-2 rounded-lg border border-[#d4af37]/60 bg-transparent px-4 py-2.5 text-sm font-bold text-white transition-colors duration-200 hover:border-[#f5d77f] hover:bg-[#d4af37]/10 hover:text-[#f5d77f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d77f] whitespace-nowrap shrink-0",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserCog, {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(UserCog, {
 								className: "h-4 w-4 text-[#d4af37]",
 								"aria-hidden": "true"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "تخصيص شخصية" })]
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "تخصيص شخصية" })]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: handleConfirm,
 							className: "inline-flex items-center gap-2 rounded-lg border border-[#f5d77f]/65 bg-[#101628] px-4 py-2.5 text-sm font-bold text-[#f5d77f] transition-colors hover:bg-[#17203a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d77f] whitespace-nowrap shrink-0",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Check, {
 								className: "h-4 w-4",
 								"aria-hidden": "true"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "اختيار الشخصية" })]
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "اختيار الشخصية" })]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: handleEnterWorldNow,
 							className: "inline-flex items-center gap-2 rounded-lg bg-gradient-to-b from-[#f5d77f] to-[#c99b26] px-5 py-2.5 text-sm font-extrabold text-[#05070d] shadow-[0_0_20px_rgba(212,175,55,0.28)] transition-transform duration-150 hover:scale-[1.02] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white whitespace-nowrap shrink-0",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Play, {
 								className: "h-4 w-4 fill-current",
 								"aria-hidden": "true"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "تجربة الشخصية" })]
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "تجربة الشخصية" })]
 						})
 					]
 				})]
@@ -67600,41 +70691,41 @@ function shortestAngleDiff(current, target) {
 	return diff;
 }
 function CharacterTestArenaView({ character, onOpenCustomize, onExitArena }) {
-	const containerRef = (0, import_react$1.useRef)(null);
-	const [isLoading, setIsLoading] = (0, import_react$1.useState)(true);
-	const [sprintToggle, setSprintToggle] = (0, import_react$1.useState)(false);
-	const [camPreset, setCamPreset] = (0, import_react$1.useState)("mid");
-	const [knobOffset, setKnobOffset] = (0, import_react$1.useState)({
+	const containerRef = import_react$1.useRef(null);
+	const [isLoading, setIsLoading] = import_react$1.useState(true);
+	const [sprintToggle, setSprintToggle] = import_react$1.useState(false);
+	const [camPreset, setCamPreset] = import_react$1.useState("mid");
+	const [knobOffset, setKnobOffset] = import_react$1.useState({
 		x: 0,
 		y: 0
 	});
-	const [animLabel, setAnimLabel] = (0, import_react$1.useState)("idle");
-	const joystickVecRef = (0, import_react$1.useRef)({
+	const [animLabel, setAnimLabel] = import_react$1.useState("idle");
+	const joystickVecRef = import_react$1.useRef({
 		x: 0,
 		y: 0
 	});
-	const sprintToggleRef = (0, import_react$1.useRef)(false);
-	const jumpQueuedRef = (0, import_react$1.useRef)(false);
-	const camDistanceRef = (0, import_react$1.useRef)(5.2);
-	const camYawRef = (0, import_react$1.useRef)(0);
-	const camPitchRef = (0, import_react$1.useRef)(.3);
-	const keysRef = (0, import_react$1.useRef)({});
-	const resetPlayerTriggerRef = (0, import_react$1.useRef)(false);
-	const joyPointerIdRef = (0, import_react$1.useRef)(null);
-	const joyOriginRef = (0, import_react$1.useRef)({
+	const sprintToggleRef = import_react$1.useRef(false);
+	const jumpQueuedRef = import_react$1.useRef(false);
+	const camDistanceRef = import_react$1.useRef(5.2);
+	const camYawRef = import_react$1.useRef(0);
+	const camPitchRef = import_react$1.useRef(.3);
+	const keysRef = import_react$1.useRef({});
+	const resetPlayerTriggerRef = import_react$1.useRef(false);
+	const joyPointerIdRef = import_react$1.useRef(null);
+	const joyOriginRef = import_react$1.useRef({
 		x: 0,
 		y: 0
 	});
-	const lookPointerIdRef = (0, import_react$1.useRef)(null);
-	const lookLastRef = (0, import_react$1.useRef)({
+	const lookPointerIdRef = import_react$1.useRef(null);
+	const lookLastRef = import_react$1.useRef({
 		x: 0,
 		y: 0
 	});
 	sprintToggleRef.current = sprintToggle;
-	(0, import_react$1.useEffect)(() => {
+	import_react$1.useEffect(() => {
 		camDistanceRef.current = camPreset === "near" ? 3.6 : camPreset === "far" ? 7.4 : 5.2;
 	}, [camPreset]);
-	(0, import_react$1.useEffect)(() => {
+	import_react$1.useEffect(() => {
 		const onKeyDown = (e) => {
 			keysRef.current[e.code] = true;
 			if (e.code === "Space") jumpQueuedRef.current = true;
@@ -67649,7 +70740,7 @@ function CharacterTestArenaView({ character, onOpenCustomize, onExitArena }) {
 			window.removeEventListener("keyup", onKeyUp);
 		};
 	}, []);
-	(0, import_react$1.useEffect)(() => {
+	import_react$1.useEffect(() => {
 		const container = containerRef.current;
 		if (!container) return;
 		let disposed = false;
@@ -67902,26 +70993,26 @@ function CharacterTestArenaView({ character, onOpenCustomize, onExitArena }) {
 	const cycleCamPreset = () => {
 		setCamPreset((prev) => prev === "mid" ? "far" : prev === "far" ? "near" : "mid");
 	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 		className: "fixed inset-0 z-50 select-none overflow-hidden bg-[#05070d] text-white",
 		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 				className: "absolute inset-0 touch-none",
 				onPointerDown: handleLookPointerDown,
 				onPointerMove: handleLookPointerMove,
 				onPointerUp: handleLookPointerEnd,
 				onPointerCancel: handleLookPointerEnd,
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 					ref: containerRef,
 					className: "h-full w-full"
 				})
 			}),
-			isLoading && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			isLoading && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-[#05070d]/95",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 					className: "font-display-karins karins-title-glow text-4xl font-extrabold tracking-[0.2em]",
 					children: "KARINS"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 					className: "text-sm font-medium text-[#f5d77f]",
 					children: [
 						"جاري تجهيز مساحة تجربة الشخصية (",
@@ -67930,97 +71021,97 @@ function CharacterTestArenaView({ character, onOpenCustomize, onExitArena }) {
 					]
 				})]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+			/* @__PURE__ */ import_jsx_runtime.jsxs("header", {
 				className: "pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-center justify-between gap-2 p-3 sm:p-4",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "pointer-events-auto flex items-center gap-2.5 rounded-xl border border-[#d4af37]/40 bg-[#05070d]/90 px-3.5 py-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Compass, {
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Compass, {
 						className: "h-4 w-4 text-[#d4af37]",
 						"aria-hidden": "true"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "text-right",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "flex items-center gap-1.5 text-xs font-bold text-white",
 							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: character.nameAr }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: character.nameAr }),
+								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "text-white/40",
 									children: "·"
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "text-[#f5d77f]",
 									children: character.roleAr
 								})
 							]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "text-[11px] text-white/65",
 							children: [
 								"مساحة تجربة الشخصية · الحالة:",
 								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "font-bold text-[#f5d77f]",
 									children: ANIM_LABELS[animLabel]
 								})
 							]
 						})]
 					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "pointer-events-auto flex flex-wrap items-center gap-2",
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: cycleCamPreset,
 							className: "inline-flex items-center gap-1.5 rounded-lg border border-[#d4af37]/40 bg-[#05070d]/90 px-3 py-2 text-xs font-bold text-white hover:border-[#f5d77f] hover:text-[#f5d77f]",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Eye, {
 								className: "h-3.5 w-3.5 text-[#d4af37]",
 								"aria-hidden": "true"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
 								"كاميرا:",
 								" ",
 								camPreset === "near" ? "قريب" : camPreset === "far" ? "بعيد" : "متوسط"
 							] })]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: () => {
 								resetPlayerTriggerRef.current = true;
 							},
 							className: "inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-[#05070d]/90 px-3 py-2 text-xs font-bold text-white/90 hover:border-[#d4af37]",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(RotateCcw, {
 								className: "h-3.5 w-3.5 text-[#d4af37]",
 								"aria-hidden": "true"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 								className: "hidden sm:inline",
 								children: "نقطة البداية"
 							})]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: onOpenCustomize,
 							className: "inline-flex items-center gap-1.5 rounded-lg border border-[#d4af37]/50 bg-[#05070d]/90 px-3 py-2 text-xs font-bold text-[#f5d77f] hover:bg-[#11172a]",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserCog, {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(UserCog, {
 								className: "h-3.5 w-3.5",
 								"aria-hidden": "true"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "تخصيص" })]
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "تخصيص" })]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: onExitArena,
 							className: "inline-flex items-center gap-1.5 rounded-lg border border-[#d4af37]/50 bg-[#05070d]/90 px-3 py-2 text-xs font-bold text-white hover:border-[#f5d77f] hover:text-[#f5d77f]",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(ArrowRight, {
 								className: "h-3.5 w-3.5 text-[#d4af37]",
 								"aria-hidden": "true"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "رجوع" })]
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "رجوع" })]
 						})
 					]
 				})]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				dir: "ltr",
 				className: "pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-between p-4 sm:p-6",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "pointer-events-auto flex flex-col items-center gap-1.5",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						role: "application",
 						"aria-label": "عصا التحكم في الحركة",
 						onPointerDown: handleJoyDown,
@@ -68028,29 +71119,29 @@ function CharacterTestArenaView({ character, onOpenCustomize, onExitArena }) {
 						onPointerUp: handleJoyEnd,
 						onPointerCancel: handleJoyEnd,
 						className: "relative flex h-28 w-28 touch-none items-center justify-center rounded-full border-2 border-[#d4af37]/55 bg-[#070b15]/80 sm:h-32 sm:w-32",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pointer-events-none h-14 w-14 rounded-full border border-white/15" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "pointer-events-none h-14 w-14 rounded-full border border-white/15" }), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 							className: "pointer-events-none absolute h-12 w-12 rounded-full border-2 border-[#f5d77f] bg-[#d4af37]/85 shadow-[0_0_16px_rgba(212,175,55,0.45)]",
 							style: { transform: `translate(${knobOffset.x}px, ${knobOffset.y}px)` }
 						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 						className: "hidden text-[11px] text-white/65 sm:block",
 						children: "WASD / أسهم للحركة · اسحب الشاشة للكاميرا"
 					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "pointer-events-auto flex items-end gap-3",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
 						onClick: () => setSprintToggle((s) => !s),
 						"aria-pressed": sprintToggle,
 						className: `flex h-14 w-14 flex-col items-center justify-center rounded-full border-2 text-xs font-bold transition-transform active:scale-95 ${sprintToggle ? "border-[#f5d77f] bg-[#d4af37] text-[#05070d]" : "border-[#d4af37]/55 bg-[#070b15]/85 text-white"}`,
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Footprints, {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Footprints, {
 							className: "h-4 w-4",
 							"aria-hidden": "true"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							className: "mt-0.5 text-[10px]",
 							children: "جري"
 						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "button",
 						onPointerDown: (e) => {
 							e.stopPropagation();
@@ -68069,12 +71160,12 @@ function CharacterTestArenaView({ character, onOpenCustomize, onExitArena }) {
 }
 // src/App.tsx
 function App() {
-	const [activeScreen, setActiveScreen] = (0, import_react$1.useState)("worlds");
-	const [openEditorImmediately, setOpenEditorImmediately] = (0, import_react$1.useState)(false);
-	const [selectedWorld, setSelectedWorld] = (0, import_react$1.useState)(null);
-	const [profiles, setProfiles] = (0, import_react$1.useState)(() => loadWorldProfiles());
-	const [activeKarinCharacter, setActiveKarinCharacter] = (0, import_react$1.useState)(() => getActiveKarinCharacter());
-	const [bgError, setBgError] = (0, import_react$1.useState)(false);
+	const [activeScreen, setActiveScreen] = import_react$1.useState("worlds");
+	const [openEditorImmediately, setOpenEditorImmediately] = import_react$1.useState(false);
+	const [selectedWorld, setSelectedWorld] = import_react$1.useState(null);
+	const [profiles, setProfiles] = import_react$1.useState(() => loadWorldProfiles());
+	const [activeKarinCharacter, setActiveKarinCharacter] = import_react$1.useState(() => getActiveKarinCharacter());
+	const [bgError, setBgError] = import_react$1.useState(false);
 	const handleSelectWorld = (world) => {
 		setSelectedWorld(world);
 		if (world.id === "karin") {
@@ -68093,7 +71184,7 @@ function App() {
 		setProfiles(updated);
 		setActiveScreen("character_test_arena");
 	};
-	if (activeScreen === "character_test_arena") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CharacterTestArenaView, {
+	if (activeScreen === "character_test_arena") return /* @__PURE__ */ import_jsx_runtime.jsx(CharacterTestArenaView, {
 		character: activeKarinCharacter,
 		onOpenCustomize: () => {
 			setOpenEditorImmediately(true);
@@ -68104,26 +71195,26 @@ function App() {
 			setActiveScreen("karin_characters");
 		}
 	});
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 		className: "relative min-h-screen w-full overflow-x-hidden bg-[#05070d] text-white",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 			className: "pointer-events-none fixed inset-0 z-0",
 			"aria-hidden": "true",
 			children: [
-				!bgError ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+				!bgError ? /* @__PURE__ */ import_jsx_runtime.jsx("img", {
 					src: COVER_BACKGROUND_IMAGE,
 					alt: "",
 					referrerPolicy: "no-referrer",
 					onError: () => setBgError(true),
 					className: "h-full w-full object-cover object-center"
-				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-full w-full bg-[radial-gradient(circle_at_70%_40%,#172a57_0%,#090e1d_45%,#05070d_100%)]" }),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute inset-0 bg-[#05070d]/65" }),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute inset-0 bg-gradient-to-b from-[#05070d]/70 via-[#05070d]/35 to-[#05070d]/90" })
+				}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "h-full w-full bg-[radial-gradient(circle_at_70%_40%,#172a57_0%,#090e1d_45%,#05070d_100%)]" }),
+				/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "absolute inset-0 bg-[#05070d]/65" }),
+				/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "absolute inset-0 bg-gradient-to-b from-[#05070d]/70 via-[#05070d]/35 to-[#05070d]/90" })
 			]
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 			className: "relative z-10 mx-auto flex min-h-screen max-w-6xl flex-col justify-between px-4 py-7 sm:px-6 lg:px-8",
 			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.header, {
+				/* @__PURE__ */ import_jsx_runtime.jsxs(motion.header, {
 					initial: {
 						opacity: 0,
 						y: -12
@@ -68143,24 +71234,24 @@ function App() {
 					},
 					className: "flex flex-col items-center pt-2 pb-6 text-center",
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
 							dir: "ltr",
 							className: "font-display-karins karins-title-glow text-5xl font-extrabold tracking-[0.22em] sm:text-6xl lg:text-7xl",
 							children: "KARINS"
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 							className: "mt-3 h-px w-40 bg-gradient-to-r from-transparent via-[#d4af37]/80 to-transparent",
 							"aria-hidden": "true"
 						}),
-						activeScreen === "worlds" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						activeScreen === "worlds" && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 							className: "mt-3 text-sm font-medium text-white/80 sm:text-base",
 							children: "اختر العالم الذي تريد دخوله"
 						})
 					]
 				}),
-				activeScreen === "worlds" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", {
+				activeScreen === "worlds" ? /* @__PURE__ */ import_jsx_runtime.jsxs("main", {
 					className: "my-auto py-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.section, {
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(motion.section, {
 						"aria-label": "قائمة العوالم",
 						initial: {
 							opacity: 0,
@@ -68181,48 +71272,48 @@ function App() {
 							]
 						},
 						className: "grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3",
-						children: WORLDS.map((world) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(WorldCard, {
+						children: WORLDS.map((world) => /* @__PURE__ */ import_jsx_runtime.jsx(WorldCard, {
 							world,
 							characterName: profiles[world.id],
 							isSelected: selectedWorld?.id === world.id,
 							onSelect: handleSelectWorld
 						}, world.id))
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "mt-5 flex min-h-9 flex-wrap items-center justify-center gap-3 text-center text-sm",
-						children: [selectedWorld ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+						children: [selectedWorld ? /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 							className: "text-white/90",
 							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "text-white/65",
 									children: "العالم المختار: "
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 									className: "font-bold text-[#f5d77f]",
 									children: [selectedWorld.nameAr, selectedWorld.nameEn ? ` (${selectedWorld.nameEn})` : ""]
 								}),
-								selectedWorld.status === "coming_soon" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								selectedWorld.status === "coming_soon" && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "text-white/65",
 									children: " — قريباً"
 								})
 							]
-						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						}) : /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 							className: "text-xs text-white/55",
 							children: "اضغط على عالم كارين لاختيار أو تخصيص شخصيتك أو فتح مساحة التجربة الحرة"
-						}), profiles.karin && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						}), profiles.karin && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: () => handleEnterTestArena(activeKarinCharacter),
 							className: "inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-b from-[#f5d77f] to-[#c99b26] px-4 py-1.5 text-xs font-extrabold text-[#05070d] shadow-[0_0_16px_rgba(212,175,55,0.28)] hover:scale-[1.02]",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Play, {
 								className: "h-3.5 w-3.5 fill-current",
 								"aria-hidden": "true"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
 								"تجربة الشخصية (",
 								activeKarinCharacter.nameAr,
 								")"
 							] })]
 						})]
 					})]
-				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(KarinCharacterSelectPage, {
+				}) : /* @__PURE__ */ import_jsx_runtime.jsx(KarinCharacterSelectPage, {
 					currentCharacterName: profiles.karin,
 					initialOpenEditor: openEditorImmediately,
 					onConfirmCharacter: handleConfirmKarinCharacter,
@@ -68232,30 +71323,30 @@ function App() {
 						setActiveScreen("worlds");
 					}
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("footer", {
+				/* @__PURE__ */ import_jsx_runtime.jsx("footer", {
 					className: "mt-6 border-t border-[#d4af37]/25 pt-4 pb-1",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "flex flex-col items-center justify-center gap-1.5 text-center sm:flex-row sm:gap-4",
 						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 								className: "text-xs font-bold tracking-wide text-[#d4af37]",
 								children: "قسم المصممين والمطورين"
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 								className: "hidden text-white/35 sm:inline",
 								"aria-hidden": "true",
 								children: "·"
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "flex items-center gap-3 text-sm font-medium text-white/90",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "محمد عاصم" }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "محمد عاصم" }),
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 										className: "text-[#d4af37]/70",
 										"aria-hidden": "true",
 										children: "·"
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "عبدالرحمن محمد" })
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "عبدالرحمن محمد" })
 								]
 							})
 						]
@@ -68266,4 +71357,4 @@ function App() {
 	});
 }
 // src/main.tsx
-(0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(App, {}));
+import_client.createRoot(document.getElementById("root")).render(/* @__PURE__ */ import_jsx_runtime.jsx(App, {}));

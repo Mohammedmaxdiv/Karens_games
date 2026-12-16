@@ -1,25 +1,45 @@
 import { KARIN_CHARACTER_PRESETS } from './karinCharacters';
 import { loadWorldProfiles, saveWorldProfile } from './worlds';
 
-export type HairStyle = 'spiky' | 'flowing' | 'ponytail' | 'bob' | 'crowned';
+export type HairStyle =
+  | 'spiky'
+  | 'flowing'
+  | 'ponytail'
+  | 'bob'
+  | 'crowned'
+  | 'twin_tails'
+  | 'samurai_knot'
+  | 'wolf_cut'
+  | 'royal_braid';
 export type EyeStyle = 'determined' | 'gentle' | 'mystic' | 'sharp';
 export type ExpressionStyle = 'confident' | 'smile' | 'serious';
 export type OutfitStyle =
   | 'shadow_hunter'
   | 'aura_mage'
   | 'fortress_knight'
-  | 'rune_ranger';
+  | 'rune_ranger'
+  | 'cyber_ronin'
+  | 'celestial_valkyrie'
+  | 'crimson_shogun'
+  | 'astral_scholar';
 export type WeaponStyle =
   | 'dual_daggers'
   | 'aura_staff'
   | 'golden_spear'
   | 'rune_bow'
+  | 'katana_blade'
+  | 'twin_chakrams'
+  | 'greatsword'
   | 'none';
 export type AccessoryStyle =
   | 'dark_scarf'
   | 'halo_crown'
   | 'pauldrons'
   | 'hunter_cloak'
+  | 'energy_wings'
+  | 'oni_horns'
+  | 'floating_orbs'
+  | 'visor_mask'
   | 'none';
 export type BodyBuild = 'agile' | 'balanced' | 'armored';
 
@@ -154,7 +174,7 @@ function isValidHexColor(value: unknown, fallback: string): string {
   return fallback;
 }
 
-function sanitizeCharacterConfig(raw: unknown): KarinCharacterConfig | null {
+export function sanitizeCharacterConfig(raw: unknown): KarinCharacterConfig | null {
   if (typeof raw !== 'object' || raw === null) return null;
   const r = raw as Record<string, unknown>;
   const id = typeof r.id === 'string' && r.id.trim() ? r.id.trim() : null;
@@ -176,9 +196,17 @@ function sanitizeCharacterConfig(raw: unknown): KarinCharacterConfig | null {
     basePresetId: base.id,
     isCustom: Boolean(r.isCustom),
     skinColor: isValidHexColor(r.skinColor, base.skinColor),
-    hairStyle: (['spiky', 'flowing', 'ponytail', 'bob', 'crowned'].includes(
-      String(r.hairStyle),
-    )
+    hairStyle: ([
+      'spiky',
+      'flowing',
+      'ponytail',
+      'bob',
+      'crowned',
+      'twin_tails',
+      'samurai_knot',
+      'wolf_cut',
+      'royal_braid',
+    ].includes(String(r.hairStyle))
       ? r.hairStyle
       : base.hairStyle) as HairStyle,
     hairColor: isValidHexColor(r.hairColor, base.hairColor),
@@ -194,6 +222,10 @@ function sanitizeCharacterConfig(raw: unknown): KarinCharacterConfig | null {
       'aura_mage',
       'fortress_knight',
       'rune_ranger',
+      'cyber_ronin',
+      'celestial_valkyrie',
+      'crimson_shogun',
+      'astral_scholar',
     ].includes(String(r.outfitStyle))
       ? r.outfitStyle
       : base.outfitStyle) as OutfitStyle,
@@ -208,6 +240,9 @@ function sanitizeCharacterConfig(raw: unknown): KarinCharacterConfig | null {
       'aura_staff',
       'golden_spear',
       'rune_bow',
+      'katana_blade',
+      'twin_chakrams',
+      'greatsword',
       'none',
     ].includes(String(r.weaponStyle))
       ? r.weaponStyle
@@ -217,6 +252,10 @@ function sanitizeCharacterConfig(raw: unknown): KarinCharacterConfig | null {
       'halo_crown',
       'pauldrons',
       'hunter_cloak',
+      'energy_wings',
+      'oni_horns',
+      'floating_orbs',
+      'visor_mask',
       'none',
     ].includes(String(r.accessory))
       ? r.accessory

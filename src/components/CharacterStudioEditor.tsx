@@ -4,6 +4,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import {
   ArrowRight,
   Check,
+  Download,
+  FileJson,
+  PackagePlus,
   Palette,
   Play,
   Plus,
@@ -16,6 +19,7 @@ import {
 import {
   createNewCustomCharacterTemplate,
   PRESET_CHARACTER_CONFIGS,
+  sanitizeCharacterConfig,
   saveOfflineModelBinary,
   type AccessoryStyle,
   type BodyBuild,
@@ -26,6 +30,18 @@ import {
   type OutfitStyle,
   type WeaponStyle,
 } from '../data/characterSystem';
+import {
+  installAllStudioAssets,
+  installStudioAsset,
+  isAccessoryInstalled,
+  isHairInstalled,
+  isOutfitInstalled,
+  isWeaponInstalled,
+  loadInstalledStudioAssetIds,
+  STUDIO_ASSET_CATALOG,
+  type StudioAssetCategory,
+  type StudioAssetPackItem,
+} from '../data/studioAssetCatalog';
 import { loadCharacterModel } from '../engine/characterBuilder';
 import { CharacterAnimator, type CharacterAnimState } from '../engine/characterAnimator';
 import {
@@ -33,16 +49,22 @@ import {
   disposeObject3D,
   scheduleAfterDraw,
 } from '../engine/rendererUtils';
+import {
+  exportCharacterAsGlb,
+  exportCharacterAsJson,
+} from '../engine/studioExporter';
 
 interface CharacterStudioEditorProps {
   initialCharacter: KarinCharacterConfig;
+  initialTab?: EditorTab;
   onSaveAndActivate: (character: KarinCharacterConfig) => void;
   onEnterWorldWithCharacter: (character: KarinCharacterConfig) => void;
+  onAssetPackInstalled?: () => void;
   onDeleteCharacter?: (id: string) => void;
   onBack: () => void;
 }
 
-type EditorTab = 'identity' | 'appearance' | 'gear';
+export type EditorTab = 'identity' | 'appearance' | 'gear' | 'assets';
 
 const SKIN_SWATCHES = ['#fae0ce', '#f3cfb6', '#e7be9f', '#d29e78', '#a87453', '#6f4833'];
 const HAIR_SWATCHES = ['#1b2234', '#e4e9f5', '#3a2b22', '#173832', '#7a1f2e', '#d4af37', '#4e397a'];
@@ -50,15 +72,68 @@ const EYE_SWATCHES = ['#f5c443', '#56ccf2', '#58e2a7', '#ff6b6b', '#b88cff', '#f
 const OUTFIT_SWATCHES = ['#191f2e', '#eef2fb', '#485468', '#1a3833', '#3b1c2e', '#21263a'];
 const ACCENT_SWATCHES = ['#d4af37', '#f5d77f', '#60d6ff', '#e85d75', '#6ee7b7', '#c0c6d4'];
 
+const ALL_HAIR_OPTIONS: Array<[HairStyle, string]> = [
+  ['spiky', 'شائك'],
+  ['flowing', 'منسدل'],
+  ['ponytail', 'ذيل'],
+  ['bob', 'قصير'],
+  ['crowned', 'متوّج'],
+  ['twin_tails', 'ذيلان'],
+  ['samurai_knot', 'ساموراي'],
+  ['wolf_cut', 'ذئبي'],
+  ['royal_braid', 'ضفيرة'],
+];
+
+const ALL_OUTFIT_OPTIONS: Array<[OutfitStyle, string]> = [
+  ['shadow_hunter', 'صياد الظل'],
+  ['aura_mage', 'ساحر الهالة'],
+  ['fortress_knight', 'فارس الحصن'],
+  ['rune_ranger', 'قناص الرونية'],
+  ['cyber_ronin', 'رونين سايبر'],
+  ['celestial_valkyrie', 'درع فالكيري'],
+  ['crimson_shogun', 'درع الشوغون'],
+  ['astral_scholar', 'معطف فلكي'],
+];
+
+const ALL_WEAPON_OPTIONS: Array<[WeaponStyle, string]> = [
+  ['dual_daggers', 'خناجر'],
+  ['aura_staff', 'عصا هالة'],
+  ['golden_spear', 'رمح'],
+  ['rune_bow', 'قوس'],
+  ['katana_blade', 'كاتانا'],
+  ['twin_chakrams', 'شاكرام'],
+  ['greatsword', 'سيف عظيم'],
+  ['none', 'بدون'],
+];
+
+const ALL_ACCESSORY_OPTIONS: Array<[AccessoryStyle, string]> = [
+  ['dark_scarf', 'وشاح'],
+  ['halo_crown', 'هالة'],
+  ['pauldrons', 'أكتاف'],
+  ['hunter_cloak', 'عباءة'],
+  ['energy_wings', 'أجنحة'],
+  ['oni_horns', 'قرون'],
+  ['floating_orbs', 'كرات طاقة'],
+  ['visor_mask', 'قناع طيفي'],
+  ['none', 'بدون'],
+];
+
 export function CharacterStudioEditor({
   initialCharacter,
+  initialTab = 'appearance',
   onSaveAndActivate,
   onEnterWorldWithCharacter,
+  onAssetPackInstalled,
   onDeleteCharacter,
   onBack,
 }: CharacterStudioEditorProps) {
   const [draft, setDraft] = useState<KarinCharacterConfig>(() => ({ ...initialCharacter }));
-  const [activeTab, setActiveTab] = useState<EditorTab>('appearance');
+  const [activeTab, setActiveTab] = useState<EditorTab>(initialTab);
+  const [assetFilter, setAssetFilter] = useState<StudioAssetCategory | 'all'>('all');
+  const [installedIds, setInstalledIds] = useState<string[]>(() =>
+    loadInstalledStudioAssetIds(),
+  );
+  const [isExporting, setIsExporting] = useState(false);
   const [previewAnim, setPreviewAnim] = useState<CharacterAnimState>('idle');
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
   const [isLoadingModel, setIsLoadingModel] = useState(false);
@@ -266,6 +341,30 @@ export function CharacterStudioEditor({
     const file = e.target.files?.[0];
     if (!file) return;
     try {
+      if (file.name.toLowerCase().endsWith('.json')) {
+        const text = await file.text();
+        const parsed: unknown = JSON.parse(text);
+        const candidate =
+          typeof parsed === 'object' && parsed !== null && 'character' in parsed
+            ? (parsed as { character: unknown }).character
+            : parsed;
+        const clean = sanitizeCharacterConfig(candidate);
+        if (!clean) {
+          setStatusNotice('ملف JSON لا يحتوي على بيانات شخصية صالحة.');
+          return;
+        }
+        const imported: KarinCharacterConfig = {
+          ...clean,
+          id: `imported_${Date.now()}`,
+          isCustom: true,
+        };
+        setDraft(imported);
+        onSaveAndActivate(imported);
+        onAssetPackInstalled?.();
+        setStatusNotice(`تم استيراد الشخصية "${imported.nameAr}" بنجاح.`);
+        return;
+      }
+
       const buffer = await file.arrayBuffer();
       const modelId = `model_${draft.id}_${Date.now()}`;
       await saveOfflineModelBinary(modelId, buffer);
@@ -276,10 +375,72 @@ export function CharacterStudioEditor({
       }));
       setStatusNotice(`تم استيراد النموذج محلياً: ${file.name}`);
     } catch {
-      setStatusNotice('تعذر قراءة ملف النموذج. تأكد من أنه ملف VRM أو GLB صالح.');
+      setStatusNotice('تعذر قراءة الملف. تأكد من أنه ملف VRM أو GLB أو JSON صالح.');
     } finally {
       e.target.value = '';
     }
+  };
+
+  const applyStudioItemToDraft = (item: StudioAssetPackItem) => {
+    if (item.characterPreset) {
+      setDraft({ ...item.characterPreset });
+      setStatusNotice(`تم تطبيق الشخصية "${item.characterPreset.nameAr}" على المعاينة.`);
+      return;
+    }
+    setDraft((prev) => ({
+      ...prev,
+      hairStyle: item.hairStyle ?? prev.hairStyle,
+      outfitStyle: item.outfitStyle ?? prev.outfitStyle,
+      weaponStyle: item.weaponStyle ?? prev.weaponStyle,
+      accessory: item.accessory ?? prev.accessory,
+    }));
+    setStatusNotice(`تم تطبيق "${item.nameAr}" على شخصيتك.`);
+  };
+
+  const handleInstallAndApplyAsset = (item: StudioAssetPackItem) => {
+    const nextIds = installStudioAsset(item.id);
+    setInstalledIds(nextIds);
+    applyStudioItemToDraft(item);
+    onAssetPackInstalled?.();
+  };
+
+  const handleInstallAllAssets = () => {
+    const nextIds = installAllStudioAssets();
+    setInstalledIds(nextIds);
+    onAssetPackInstalled?.();
+    setStatusNotice('تم تنزيل وتثبيت جميع شخصيات وتسريحات وملابس وإضافات الاستوديو بنجاح.');
+  };
+
+  const handleDownloadAssetGlb = async (item?: StudioAssetPackItem) => {
+    setIsExporting(true);
+    try {
+      if (!item) {
+        await exportCharacterAsGlb(draft);
+        setStatusNotice(`تم تنزيل ملف 3D (${draft.nameAr}.glb) إلى جهازك.`);
+      } else {
+        const tempConfig: KarinCharacterConfig = item.characterPreset
+          ? item.characterPreset
+          : {
+              ...draft,
+              nameAr: item.nameAr,
+              hairStyle: item.hairStyle ?? draft.hairStyle,
+              outfitStyle: item.outfitStyle ?? draft.outfitStyle,
+              weaponStyle: item.weaponStyle ?? draft.weaponStyle,
+              accessory: item.accessory ?? draft.accessory,
+            };
+        await exportCharacterAsGlb(tempConfig, item.id);
+        setStatusNotice(`تم تنزيل ملف 3D (${item.id}.glb) من أصول الاستوديو.`);
+      }
+    } catch {
+      setStatusNotice('تعذر تصدير ملف GLB حالياً.');
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  const handleDownloadCharacterJson = () => {
+    exportCharacterAsJson(draft);
+    setStatusNotice(`تم تنزيل ملف إعدادات الشخصية (${draft.nameAr}.karin.json).`);
   };
 
   const handleSaveCurrent = () => {
@@ -389,11 +550,11 @@ export function CharacterStudioEditor({
         <div className="flex flex-col justify-between gap-4 rounded-xl border border-[#d4af37]/30 bg-[#070912]/92 p-4 lg:col-span-6">
           <div className="space-y-4">
             {/* Tabs */}
-            <div className="grid grid-cols-3 gap-2 border-b border-white/10 pb-3">
+            <div className="grid grid-cols-2 gap-2 border-b border-white/10 pb-3 sm:grid-cols-4">
               <button
                 type="button"
                 onClick={() => setActiveTab('identity')}
-                className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition-colors sm:text-sm ${
+                className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition-colors ${
                   activeTab === 'identity'
                     ? 'bg-[#d4af37] text-[#05070d]'
                     : 'bg-[#0e1322] text-white/80 hover:text-white'
@@ -405,7 +566,7 @@ export function CharacterStudioEditor({
               <button
                 type="button"
                 onClick={() => setActiveTab('appearance')}
-                className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition-colors sm:text-sm ${
+                className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition-colors ${
                   activeTab === 'appearance'
                     ? 'bg-[#d4af37] text-[#05070d]'
                     : 'bg-[#0e1322] text-white/80 hover:text-white'
@@ -417,7 +578,7 @@ export function CharacterStudioEditor({
               <button
                 type="button"
                 onClick={() => setActiveTab('gear')}
-                className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition-colors sm:text-sm ${
+                className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition-colors ${
                   activeTab === 'gear'
                     ? 'bg-[#d4af37] text-[#05070d]'
                     : 'bg-[#0e1322] text-white/80 hover:text-white'
@@ -425,6 +586,18 @@ export function CharacterStudioEditor({
               >
                 <Shield className="h-4 w-4" aria-hidden="true" />
                 <span>الزي والسلاح</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('assets')}
+                className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition-colors ${
+                  activeTab === 'assets'
+                    ? 'bg-[#d4af37] text-[#05070d]'
+                    : 'bg-[#0e1322] text-[#f5d77f] hover:text-white'
+                }`}
+              >
+                <Download className="h-4 w-4" aria-hidden="true" />
+                <span>أصول الاستوديو</span>
               </button>
             </div>
 
@@ -540,7 +713,7 @@ export function CharacterStudioEditor({
                       <input
                         ref={fileInputRef}
                         type="file"
-                        accept=".vrm,.glb,.gltf"
+                        accept=".vrm,.glb,.gltf,.json"
                         onChange={handleImportModelFile}
                         className="hidden"
                       />
@@ -577,16 +750,22 @@ export function CharacterStudioEditor({
             {activeTab === 'appearance' && (
               <div className="space-y-3.5">
                 <div className="space-y-1.5">
-                  <span className="block text-xs text-white/75">تسريحة الشعر</span>
-                  <div className="grid grid-cols-5 gap-1.5">
-                    {(
-                      [
-                        ['spiky', 'شائك'],
-                        ['flowing', 'منسدل'],
-                        ['ponytail', 'ذيل'],
-                        ['bob', 'قصير'],
-                        ['crowned', 'متوّج'],
-                      ] as Array<[HairStyle, string]>
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs text-white/75">تسريحة الشعر</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAssetFilter('hair');
+                        setActiveTab('assets');
+                      }}
+                      className="text-[11px] font-bold text-[#f5d77f] hover:underline"
+                    >
+                      + تنزيل تسريحات
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-5">
+                    {ALL_HAIR_OPTIONS.filter(([style]) =>
+                      isHairInstalled(style, installedIds),
                     ).map(([style, label]) => (
                       <button
                         key={style}
@@ -739,15 +918,22 @@ export function CharacterStudioEditor({
             {activeTab === 'gear' && (
               <div className="space-y-3.5">
                 <div className="space-y-1.5">
-                  <span className="block text-xs text-white/75">طراز الزي</span>
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs text-white/75">طراز الزي</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAssetFilter('outfit');
+                        setActiveTab('assets');
+                      }}
+                      className="text-[11px] font-bold text-[#f5d77f] hover:underline"
+                    >
+                      + تنزيل ملابس
+                    </button>
+                  </div>
                   <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-                    {(
-                      [
-                        ['shadow_hunter', 'صياد الظل'],
-                        ['aura_mage', 'ساحر الهالة'],
-                        ['fortress_knight', 'فارس الحصن'],
-                        ['rune_ranger', 'قناص الرونية'],
-                      ] as Array<[OutfitStyle, string]>
+                    {ALL_OUTFIT_OPTIONS.filter(([val]) =>
+                      isOutfitInstalled(val, installedIds),
                     ).map(([val, label]) => (
                       <button
                         key={val}
@@ -845,16 +1031,22 @@ export function CharacterStudioEditor({
                 </div>
 
                 <div className="space-y-1.5">
-                  <span className="block text-xs text-white/75">السلاح</span>
-                  <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5">
-                    {(
-                      [
-                        ['dual_daggers', 'خناجر'],
-                        ['aura_staff', 'عصا هالة'],
-                        ['golden_spear', 'رمح'],
-                        ['rune_bow', 'قوس'],
-                        ['none', 'بدون'],
-                      ] as Array<[WeaponStyle, string]>
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs text-white/75">السلاح</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAssetFilter('weapon');
+                        setActiveTab('assets');
+                      }}
+                      className="text-[11px] font-bold text-[#f5d77f] hover:underline"
+                    >
+                      + تنزيل أسلحة
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
+                    {ALL_WEAPON_OPTIONS.filter(([val]) =>
+                      isWeaponInstalled(val, installedIds),
                     ).map(([val, label]) => (
                       <button
                         key={val}
@@ -873,16 +1065,22 @@ export function CharacterStudioEditor({
                 </div>
 
                 <div className="space-y-1.5">
-                  <span className="block text-xs text-white/75">الإكسسوارات</span>
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs text-white/75">الإكسسوارات</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAssetFilter('accessory');
+                        setActiveTab('assets');
+                      }}
+                      className="text-[11px] font-bold text-[#f5d77f] hover:underline"
+                    >
+                      + تنزيل إضافات
+                    </button>
+                  </div>
                   <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5">
-                    {(
-                      [
-                        ['dark_scarf', 'وشاح'],
-                        ['halo_crown', 'هالة'],
-                        ['pauldrons', 'أكتاف'],
-                        ['hunter_cloak', 'عباءة'],
-                        ['none', 'بدون'],
-                      ] as Array<[AccessoryStyle, string]>
+                    {ALL_ACCESSORY_OPTIONS.filter(([val]) =>
+                      isAccessoryInstalled(val, installedIds),
                     ).map(([val, label]) => (
                       <button
                         key={val}
@@ -897,6 +1095,144 @@ export function CharacterStudioEditor({
                         {label}
                       </button>
                     ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Tab 4: Built-in Studio Assets Download & 3D Export */}
+            {activeTab === 'assets' && (
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap gap-1">
+                    {(
+                      [
+                        ['all', 'الكل'],
+                        ['character', 'شخصيات'],
+                        ['hair', 'تسريحات'],
+                        ['outfit', 'ملابس'],
+                        ['weapon', 'أسلحة'],
+                        ['accessory', 'إضافات'],
+                      ] as Array<[StudioAssetCategory | 'all', string]>
+                    ).map(([cat, label]) => (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => setAssetFilter(cat)}
+                        className={`rounded-md px-2.5 py-1 text-[11px] font-bold ${
+                          assetFilter === cat
+                            ? 'bg-[#d4af37] text-[#05070d]'
+                            : 'bg-[#0e1322] text-white/75 hover:text-white'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleInstallAllAssets}
+                    className="inline-flex items-center gap-1 rounded-md border border-[#d4af37]/60 bg-[#12182b] px-2.5 py-1 text-[11px] font-bold text-[#f5d77f] hover:bg-[#19223d]"
+                  >
+                    <PackagePlus className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>تنزيل كل الأصول</span>
+                  </button>
+                </div>
+
+                {/* Scrollable catalog list */}
+                <div className="max-h-64 space-y-2 overflow-y-auto pr-1">
+                  {STUDIO_ASSET_CATALOG.filter(
+                    (item) => assetFilter === 'all' || item.category === assetFilter,
+                  ).map((item) => {
+                    const installed = installedIds.includes(item.id);
+                    return (
+                      <div
+                        key={item.id}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 bg-[#0b101d] p-2.5"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2">
+                            <span
+                              className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
+                              style={{ backgroundColor: item.badgeColor }}
+                            />
+                            <span className="truncate text-xs font-bold text-white">
+                              {item.nameAr}
+                            </span>
+                            {installed && (
+                              <span className="rounded bg-[#d4af37]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#f5d77f]">
+                                مثبّت
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-0.5 line-clamp-1 text-[11px] text-white/60">
+                            {item.descriptionAr}
+                          </p>
+                        </div>
+
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleInstallAndApplyAsset(item)}
+                            className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-bold ${
+                              installed
+                                ? 'border border-[#d4af37]/50 bg-[#12192e] text-[#f5d77f]'
+                                : 'bg-[#d4af37] text-[#05070d]'
+                            }`}
+                          >
+                            <Download className="h-3 w-3" aria-hidden="true" />
+                            <span>{installed ? 'تطبيق' : 'تنزيل وتطبيق'}</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            disabled={isExporting}
+                            onClick={() => void handleDownloadAssetGlb(item)}
+                            title="تصدير ملف ثلاثي الأبعاد GLB"
+                            className="inline-flex items-center gap-1 rounded-md border border-white/20 bg-[#0e1424] px-2 py-1 text-[11px] font-bold text-white/85 hover:border-[#d4af37] disabled:opacity-50"
+                          >
+                            <span>GLB</span>
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Export current character to device (.glb / .karin.json) & Import */}
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#d4af37]/25 bg-[#0b101d] p-2.5">
+                  <span className="text-[11px] font-bold text-white/80">
+                    تصدير / استيراد ملفات جهازك:
+                  </span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={isExporting}
+                      onClick={() => void handleDownloadAssetGlb()}
+                      className="inline-flex items-center gap-1 rounded-md border border-[#d4af37]/55 bg-[#12192e] px-2.5 py-1 text-[11px] font-bold text-[#f5d77f] hover:bg-[#192340] disabled:opacity-50"
+                    >
+                      <Download className="h-3 w-3" aria-hidden="true" />
+                      <span>تنزيل الشخصية GLB</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleDownloadCharacterJson}
+                      className="inline-flex items-center gap-1 rounded-md border border-white/20 bg-[#101627] px-2.5 py-1 text-[11px] font-bold text-white/85 hover:border-[#d4af37]"
+                    >
+                      <FileJson className="h-3 w-3 text-[#d4af37]" aria-hidden="true" />
+                      <span>تنزيل JSON</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="inline-flex items-center gap-1 rounded-md border border-white/20 bg-[#101627] px-2.5 py-1 text-[11px] font-bold text-white/85 hover:border-[#d4af37]"
+                    >
+                      <Upload className="h-3 w-3 text-[#d4af37]" aria-hidden="true" />
+                      <span>استيراد</span>
+                    </button>
                   </div>
                 </div>
               </div>

@@ -279,6 +279,62 @@ function addHairMeshes(
     swept.position.set(0, 0.08, -0.13);
     swept.rotation.x = -1.1;
     hairBackGroup.add(swept);
+  } else if (config.hairStyle === 'twin_tails') {
+    [-1, 1].forEach((side) => {
+      const tie = new THREE.Mesh(
+        new THREE.TorusGeometry(0.036, 0.01, 6, 14),
+        makeMetalMaterial(config.accentColor, 0.25, 0.85),
+      );
+      tie.position.set(side * 0.16, 0.09, -0.04);
+      tie.rotation.y = side * 0.5;
+      hairBackGroup.add(tie);
+
+      const tail = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.42, 8), hairMat);
+      tail.position.set(side * 0.21, -0.1, -0.07);
+      tail.rotation.x = Math.PI * 0.92;
+      tail.rotation.z = side * 0.22;
+      tail.castShadow = true;
+      hairBackGroup.add(tail);
+    });
+  } else if (config.hairStyle === 'samurai_knot') {
+    const band = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.042, 0.042, 0.04, 12),
+      makeMetalMaterial(config.accentColor, 0.25, 0.88),
+    );
+    band.position.set(0, 0.21, -0.04);
+    head.add(band);
+
+    const knot = new THREE.Mesh(new THREE.ConeGeometry(0.068, 0.22, 8), hairMat);
+    knot.position.set(0, 0.28, -0.08);
+    knot.rotation.x = -0.65;
+    knot.castShadow = true;
+    head.add(knot);
+  } else if (config.hairStyle === 'wolf_cut') {
+    const layer = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.15, 0.21, 0.28, 12, 1, false, Math.PI * 0.5, Math.PI),
+      hairMat,
+    );
+    layer.position.set(0, -0.11, -0.03);
+    hairBackGroup.add(layer);
+
+    [-1, 0, 1].forEach((s) => {
+      const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.18, 6), hairMat);
+      tuft.position.set(s * 0.11, -0.22, -0.06);
+      tuft.rotation.x = Math.PI * 0.82;
+      hairBackGroup.add(tuft);
+    });
+  } else if (config.hairStyle === 'royal_braid') {
+    for (let seg = 0; seg < 5; seg++) {
+      const r = 0.055 - seg * 0.007;
+      const bead = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), hairMat);
+      bead.position.set(0, 0.02 - seg * 0.085, -0.12 - seg * 0.012);
+      bead.castShadow = true;
+      hairBackGroup.add(bead);
+    }
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.1, 6), hairMat);
+    tip.position.set(0, -0.39, -0.17);
+    tip.rotation.x = Math.PI;
+    hairBackGroup.add(tip);
   }
 
   return hairBackGroup;
@@ -376,6 +432,61 @@ function addWeaponToHands(
     bow.add(bowString);
 
     leftForearm.add(bow);
+  } else if (config.weaponStyle === 'katana_blade') {
+    const katana = new THREE.Group();
+    katana.position.set(0, -0.24, 0.05);
+    katana.rotation.x = Math.PI * 0.44;
+
+    const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.24, 8), darkGripMat);
+    hilt.position.y = -0.02;
+    katana.add(hilt);
+
+    const tsuba = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.016, 14), metalMat);
+    tsuba.position.y = 0.1;
+    katana.add(tsuba);
+
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.96, 0.036), glowMat);
+    blade.position.y = 0.59;
+    blade.castShadow = true;
+    katana.add(blade);
+
+    rightForearm.add(katana);
+  } else if (config.weaponStyle === 'twin_chakrams') {
+    [leftForearm, rightForearm].forEach((handParent) => {
+      const chakram = new THREE.Group();
+      chakram.position.set(0, -0.24, 0.08);
+      chakram.rotation.y = Math.PI / 2;
+
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.016, 8, 24), metalMat);
+      chakram.add(rim);
+
+      const innerGlow = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.009, 8, 24), glowMat);
+      chakram.add(innerGlow);
+
+      handParent.add(chakram);
+    });
+  } else if (config.weaponStyle === 'greatsword') {
+    const gs = new THREE.Group();
+    gs.position.set(0, -0.24, 0.06);
+    gs.rotation.x = Math.PI * 0.44;
+
+    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.02, 0.3, 10), darkGripMat);
+    gs.add(grip);
+
+    const cross = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.04, 0.055), metalMat);
+    cross.position.y = 0.16;
+    gs.add(cross);
+
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.18, 0.024), metalMat);
+    blade.position.y = 0.76;
+    blade.castShadow = true;
+    gs.add(blade);
+
+    const core = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.98, 0.032), glowMat);
+    core.position.y = 0.72;
+    gs.add(core);
+
+    rightForearm.add(gs);
   }
 
   return auraRing;
@@ -493,10 +604,61 @@ export function buildStylizedAnimeCharacter(
     sash.position.set(0, 0.24, 0);
     sash.rotation.z = 0.42;
     torso.add(sash);
+  } else if (config.outfitStyle === 'cyber_ronin') {
+    const collar = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.19 * widthFactor, 0.17 * widthFactor, 0.14, 12, 1, true),
+      secondaryMat,
+    );
+    collar.material.side = THREE.DoubleSide;
+    collar.position.set(0, 0.41, 0);
+    torso.add(collar);
+
+    const neonStrip = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.4, 0.22), glowMat);
+    neonStrip.position.set(0, 0.23, 0.02);
+    torso.add(neonStrip);
+  } else if (config.outfitStyle === 'celestial_valkyrie') {
+    const chestPlate = new THREE.Mesh(
+      new THREE.BoxGeometry(0.33 * widthFactor, 0.28, 0.23),
+      accentMat,
+    );
+    chestPlate.position.set(0, 0.27, 0.01);
+    torso.add(chestPlate);
+
+    const battleSkirt = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.17, 0.3, 0.42, 12, 1, true, Math.PI * 0.25, Math.PI * 1.5),
+      secondaryMat,
+    );
+    battleSkirt.material.side = THREE.DoubleSide;
+    battleSkirt.position.set(0, -0.16, -0.01);
+    hips.add(battleSkirt);
+  } else if (config.outfitStyle === 'crimson_shogun') {
+    const armorPlates = new THREE.Mesh(
+      new THREE.BoxGeometry(0.37 * widthFactor, 0.34, 0.26),
+      secondaryMat,
+    );
+    armorPlates.position.set(0, 0.25, 0);
+    torso.add(armorPlates);
+
+    const crest = new THREE.Mesh(new THREE.OctahedronGeometry(0.05, 0), accentMat);
+    crest.position.set(0, 0.34, 0.14);
+    torso.add(crest);
+  } else if (config.outfitStyle === 'astral_scholar') {
+    const longCoat = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.17, 0.29, 0.56, 12, 1, true, Math.PI * 0.35, Math.PI * 1.3),
+      primaryMat,
+    );
+    longCoat.material.side = THREE.DoubleSide;
+    longCoat.position.set(0, -0.22, -0.02);
+    hips.add(longCoat);
+
+    const astroRing = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.012, 8, 22), accentMat);
+    astroRing.position.set(0, 0.26, 0.13);
+    torso.add(astroRing);
   }
 
-  // Cape / Scarf / Pauldrons / Halo accessory
+  // Cape / Scarf / Pauldrons / Wings / Orbs / Horns / Visor accessory
   let capeOrScarf: THREE.Object3D | undefined;
+  let extraAuraRing: THREE.Object3D | undefined;
   if (config.accessory === 'dark_scarf' || config.accessory === 'hunter_cloak') {
     const collar = new THREE.Mesh(
       new THREE.TorusGeometry(0.145, 0.042, 8, 18),
@@ -530,6 +692,41 @@ export function buildStylizedAnimeCharacter(
       pauldron.castShadow = true;
       torso.add(pauldron);
     });
+  } else if (config.accessory === 'energy_wings') {
+    const wingsPivot = new THREE.Group();
+    wingsPivot.position.set(0, 0.36, -0.14);
+    [-1, 1].forEach((side) => {
+      const wing = new THREE.Mesh(
+        new THREE.BoxGeometry(0.55, 0.22, 0.018),
+        glowMat,
+      );
+      wing.position.set(side * 0.32, 0.14, -0.06);
+      wing.rotation.z = side * 0.42;
+      wing.rotation.y = -side * 0.28;
+      wingsPivot.add(wing);
+
+      const lowerWing = new THREE.Mesh(
+        new THREE.BoxGeometry(0.38, 0.14, 0.016),
+        accentMat,
+      );
+      lowerWing.position.set(side * 0.24, -0.06, -0.05);
+      lowerWing.rotation.z = side * 0.18;
+      lowerWing.rotation.y = -side * 0.28;
+      wingsPivot.add(lowerWing);
+    });
+    torso.add(wingsPivot);
+    capeOrScarf = wingsPivot;
+  } else if (config.accessory === 'floating_orbs') {
+    const orbGroup = new THREE.Group();
+    orbGroup.position.set(0, 0.36, -0.04);
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 2;
+      const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.052, 0), glowMat);
+      orb.position.set(Math.cos(a) * 0.38, Math.sin(a) * 0.22, -0.12);
+      orbGroup.add(orb);
+    }
+    torso.add(orbGroup);
+    extraAuraRing = orbGroup;
   }
 
   // Neck & Head
@@ -576,6 +773,21 @@ export function buildStylizedAnimeCharacter(
     halo.position.set(0, 0.36, -0.05);
     halo.rotation.x = Math.PI * 0.38;
     head.add(halo);
+  } else if (config.accessory === 'oni_horns') {
+    [-1, 1].forEach((side) => {
+      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.16, 8), accentMat);
+      horn.position.set(side * 0.09, 0.28, 0.1);
+      horn.rotation.set(0.32, 0, -side * 0.38);
+      horn.castShadow = true;
+      head.add(horn);
+    });
+  } else if (config.accessory === 'visor_mask') {
+    const visor = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.184, 0.184, 0.072, 16, 1, true, -Math.PI * 0.34, Math.PI * 0.68),
+      glowMat,
+    );
+    visor.position.set(0, 0.16, 0.01);
+    head.add(visor);
   }
 
   const hairBack = addHairMeshes(head, config);
@@ -679,7 +891,7 @@ export function buildStylizedAnimeCharacter(
       rightShin: rightLeg.shinJoint,
       capeOrScarf,
       hairBack,
-      auraRing,
+      auraRing: auraRing ?? extraAuraRing,
     },
     clips: [],
     isExternalModel: false,

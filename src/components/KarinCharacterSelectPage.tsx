@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import {
   ArrowRight,
   Check,
+  Download,
   Play,
   Plus,
   Sparkles,
@@ -18,7 +19,7 @@ import {
   loadAllKarinCharacters,
   type KarinCharacterConfig,
 } from '../data/characterSystem';
-import { CharacterStudioEditor } from './CharacterStudioEditor';
+import { CharacterStudioEditor, type EditorTab } from './CharacterStudioEditor';
 
 interface KarinCharacterSelectPageProps {
   currentCharacterName?: string;
@@ -54,6 +55,8 @@ export function KarinCharacterSelectPage({
   const [editorTarget, setEditorTarget] = useState<KarinCharacterConfig | null>(
     () => (initialOpenEditor ? getActiveKarinCharacter() : null),
   );
+  const [editorInitialTab, setEditorInitialTab] =
+    useState<EditorTab>('appearance');
   const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
@@ -112,10 +115,15 @@ export function KarinCharacterSelectPage({
     return (
       <CharacterStudioEditor
         initialCharacter={editorTarget}
+        initialTab={editorInitialTab}
         onSaveAndActivate={handleSaveFromEditor}
         onEnterWorldWithCharacter={handleEnterWorldFromEditor}
+        onAssetPackInstalled={() => setCharacters(loadAllKarinCharacters())}
         onDeleteCharacter={handleDeleteFromEditor}
-        onBack={() => setEditorTarget(null)}
+        onBack={() => {
+          setCharacters(loadAllKarinCharacters());
+          setEditorTarget(null);
+        }}
       />
     );
   }
@@ -143,9 +151,22 @@ export function KarinCharacterSelectPage({
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() =>
-              setEditorTarget(createNewCustomCharacterTemplate(selectedCharacter))
-            }
+            onClick={() => {
+              setEditorInitialTab('assets');
+              setEditorTarget({ ...selectedCharacter });
+            }}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4af37]/55 bg-[#12182b]/90 px-3.5 py-2 text-xs font-bold text-[#f5d77f] transition-colors hover:border-[#f5d77f] hover:bg-[#192340] sm:text-sm"
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            <span>أصول الاستوديو</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setEditorInitialTab('identity');
+              setEditorTarget(createNewCustomCharacterTemplate(selectedCharacter));
+            }}
             className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4af37]/50 bg-[#0b1020]/90 px-3.5 py-2 text-xs font-bold text-[#f5d77f] transition-colors hover:border-[#f5d77f] hover:bg-[#131b32] sm:text-sm"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
@@ -331,7 +352,10 @@ export function KarinCharacterSelectPage({
         <div className="flex flex-wrap items-center justify-center gap-2.5 shrink-0">
           <button
             type="button"
-            onClick={() => setEditorTarget({ ...selectedCharacter })}
+            onClick={() => {
+              setEditorInitialTab('appearance');
+              setEditorTarget({ ...selectedCharacter });
+            }}
             className="inline-flex items-center gap-2 rounded-lg border border-[#d4af37]/60 bg-transparent px-4 py-2.5 text-sm font-bold text-white transition-colors duration-200 hover:border-[#f5d77f] hover:bg-[#d4af37]/10 hover:text-[#f5d77f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d77f] whitespace-nowrap shrink-0"
           >
             <UserCog className="h-4 w-4 text-[#d4af37]" aria-hidden="true" />
