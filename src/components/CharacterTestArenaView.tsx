@@ -44,6 +44,8 @@ const ANIM_LABELS: Record<CharacterAnimState, string> = {
   run: 'جري',
   jump: 'قفز',
   land: 'هبوط',
+  sit: 'جلوس',
+  crouch: 'انحناء',
 };
 
 function shortestAngleDiff(current: number, target: number): number {

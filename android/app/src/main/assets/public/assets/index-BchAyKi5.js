@@ -20663,6 +20663,46 @@ var Check = createLucideIcon("check", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var ChevronDown = createLucideIcon("chevron-down", [["path", {
+	d: "m6 9 6 6 6-6",
+	key: "qrunsl"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var ChevronLeft = createLucideIcon("chevron-left", [["path", {
+	d: "m15 18-6-6 6-6",
+	key: "1wnfg3"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var ChevronRight = createLucideIcon("chevron-right", [["path", {
+	d: "m9 18 6-6-6-6",
+	key: "mthhwq"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var ChevronUp = createLucideIcon("chevron-up", [["path", {
+	d: "m18 15-6-6-6 6",
+	key: "153udz"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Compass = createLucideIcon("compass", [["path", {
 	d: "m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z",
 	key: "9ktpf1"
@@ -20753,6 +20793,67 @@ var Footprints = createLucideIcon("footprints", [
 	["path", {
 		d: "M4 13h4",
 		key: "1bwh8b"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var House = createLucideIcon("house", [["path", {
+	d: "M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8",
+	key: "5wwlr5"
+}], ["path", {
+	d: "M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
+	key: "r6nss1"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Maximize2 = createLucideIcon("maximize-2", [
+	["path", {
+		d: "M15 3h6v6",
+		key: "1q9fwt"
+	}],
+	["path", {
+		d: "m21 3-7 7",
+		key: "1l2asr"
+	}],
+	["path", {
+		d: "m3 21 7-7",
+		key: "tjx5ai"
+	}],
+	["path", {
+		d: "M9 21H3v-6",
+		key: "wtvkvv"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Minimize2 = createLucideIcon("minimize-2", [
+	["path", {
+		d: "m14 10 7-7",
+		key: "oa77jy"
+	}],
+	["path", {
+		d: "M20 10h-6V4",
+		key: "mjg0md"
+	}],
+	["path", {
+		d: "m3 21 7-7",
+		key: "tjx5ai"
+	}],
+	["path", {
+		d: "M4 14h6v6",
+		key: "rmj7iw"
 	}]
 ]);
 /**
@@ -20872,10 +20973,151 @@ var RotateCcw = createLucideIcon("rotate-ccw", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var Shield = createLucideIcon("shield", [["path", {
-	d: "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z",
-	key: "oel41y"
+var RotateCw = createLucideIcon("rotate-cw", [["path", {
+	d: "M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8",
+	key: "1p45f6"
+}], ["path", {
+	d: "M21 3v5h-5",
+	key: "1q7to0"
 }]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Save = createLucideIcon("save", [
+	["path", {
+		d: "M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z",
+		key: "1c8476"
+	}],
+	["path", {
+		d: "M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7",
+		key: "1ydtos"
+	}],
+	["path", {
+		d: "M7 3v4a1 1 0 0 0 1 1h7",
+		key: "t51u73"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Scissors = createLucideIcon("scissors", [
+	["circle", {
+		cx: "6",
+		cy: "6",
+		r: "3",
+		key: "1lh9wr"
+	}],
+	["path", {
+		d: "M8.12 8.12 12 12",
+		key: "1alkpv"
+	}],
+	["path", {
+		d: "M20 4 8.12 15.88",
+		key: "xgtan2"
+	}],
+	["circle", {
+		cx: "6",
+		cy: "18",
+		r: "3",
+		key: "fqmcym"
+	}],
+	["path", {
+		d: "M14.8 14.8 20 20",
+		key: "ptml3r"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Shirt = createLucideIcon("shirt", [["path", {
+	d: "M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z",
+	key: "1wgbhj"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var SlidersVertical = createLucideIcon("sliders-vertical", [
+	["path", {
+		d: "M10 8h4",
+		key: "1sr2af"
+	}],
+	["path", {
+		d: "M12 21v-9",
+		key: "17s77i"
+	}],
+	["path", {
+		d: "M12 8V3",
+		key: "13r4qs"
+	}],
+	["path", {
+		d: "M17 16h4",
+		key: "h1uq16"
+	}],
+	["path", {
+		d: "M19 12V3",
+		key: "o1uvq1"
+	}],
+	["path", {
+		d: "M19 21v-5",
+		key: "qua636"
+	}],
+	["path", {
+		d: "M3 14h4",
+		key: "bcjad9"
+	}],
+	["path", {
+		d: "M5 10V3",
+		key: "cb8scm"
+	}],
+	["path", {
+		d: "M5 21v-7",
+		key: "1w1uti"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Smile = createLucideIcon("smile", [
+	["circle", {
+		cx: "12",
+		cy: "12",
+		r: "10",
+		key: "1mglay"
+	}],
+	["path", {
+		d: "M8 14s1.5 2 4 2 4-2 4-2",
+		key: "1y1vjs"
+	}],
+	["line", {
+		x1: "9",
+		x2: "9.01",
+		y1: "9",
+		y2: "9",
+		key: "yxxnd0"
+	}],
+	["line", {
+		x1: "15",
+		x2: "15.01",
+		y1: "9",
+		y2: "9",
+		key: "1p4y9e"
+	}]
+]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -20902,6 +21144,16 @@ var Sparkles = createLucideIcon("sparkles", [
 		key: "6kqj1y"
 	}]
 ]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Star = createLucideIcon("star", [["path", {
+	d: "M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z",
+	key: "r04s7s"
+}]]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -21075,6 +21327,69 @@ var User = createLucideIcon("user", [["path", {
 	r: "4",
 	key: "17ys0d"
 }]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var ZoomIn = createLucideIcon("zoom-in", [
+	["circle", {
+		cx: "11",
+		cy: "11",
+		r: "8",
+		key: "4ej97u"
+	}],
+	["line", {
+		x1: "21",
+		x2: "16.65",
+		y1: "21",
+		y2: "16.65",
+		key: "13gj7c"
+	}],
+	["line", {
+		x1: "11",
+		x2: "11",
+		y1: "8",
+		y2: "14",
+		key: "1vmskp"
+	}],
+	["line", {
+		x1: "8",
+		x2: "14",
+		y1: "11",
+		y2: "11",
+		key: "durymu"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var ZoomOut = createLucideIcon("zoom-out", [
+	["circle", {
+		cx: "11",
+		cy: "11",
+		r: "8",
+		key: "4ej97u"
+	}],
+	["line", {
+		x1: "21",
+		x2: "16.65",
+		y1: "21",
+		y2: "16.65",
+		key: "13gj7c"
+	}],
+	["line", {
+		x1: "8",
+		x2: "14",
+		y1: "11",
+		y2: "11",
+		key: "durymu"
+	}]
+]);
 // src/components/WorldCard.tsx
 function AstralThroneFallbackArt() {
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("svg", {
@@ -21445,6 +21760,108 @@ function saveWorldProfile(worldId, characterName) {
 	return next;
 }
 // src/data/characterSystem.ts
+function deriveClothingPartsFromOutfit(outfitStyle) {
+	switch (outfitStyle) {
+		case "aura_mage": return {
+			topStyle: "mage_bodice",
+			bottomStyle: "scholar_skirt",
+			outerwearStyle: "long_coat",
+			footwearStyle: "tall_boots",
+			waistAccessory: "ornate_obi"
+		};
+		case "fortress_knight": return {
+			topStyle: "combat_vest",
+			bottomStyle: "armored_greaves",
+			outerwearStyle: "shoulder_cape",
+			footwearStyle: "armored_boots",
+			waistAccessory: "knight_tassets"
+		};
+		case "rune_ranger": return {
+			topStyle: "shirt",
+			bottomStyle: "cargo_pants",
+			outerwearStyle: "cropped_jacket",
+			footwearStyle: "combat_boots",
+			waistAccessory: "belt_pouches"
+		};
+		case "cyber_ronin": return {
+			topStyle: "cyber_inner",
+			bottomStyle: "cargo_pants",
+			outerwearStyle: "cropped_jacket",
+			footwearStyle: "tech_sneakers",
+			waistAccessory: "belt_pouches"
+		};
+		case "celestial_valkyrie": return {
+			topStyle: "mage_bodice",
+			bottomStyle: "pleated_skirt",
+			outerwearStyle: "shoulder_cape",
+			footwearStyle: "tall_boots",
+			waistAccessory: "knight_tassets"
+		};
+		case "crimson_shogun": return {
+			topStyle: "kimono_top",
+			bottomStyle: "armored_greaves",
+			outerwearStyle: "shogun_haori",
+			footwearStyle: "armored_boots",
+			waistAccessory: "ornate_obi"
+		};
+		case "astral_scholar": return {
+			topStyle: "shirt",
+			bottomStyle: "pleated_skirt",
+			outerwearStyle: "long_coat",
+			footwearStyle: "tall_boots",
+			waistAccessory: "belt_pouches"
+		};
+		case "royal_gown": return {
+			topStyle: "mage_bodice",
+			bottomStyle: "royal_dress",
+			outerwearStyle: "none",
+			footwearStyle: "tall_boots",
+			waistAccessory: "ornate_obi"
+		};
+		default: return {
+			topStyle: "tunic",
+			bottomStyle: "trousers",
+			outerwearStyle: "tactical_coat",
+			footwearStyle: "combat_boots",
+			waistAccessory: "belt_pouches"
+		};
+	}
+}
+function resolveCharacterConfig(config) {
+	const derivedParts = deriveClothingPartsFromOutfit(config.outfitStyle);
+	const defaultShoulder = config.bodyBuild === "armored" ? 1.1 : config.bodyBuild === "agile" ? .94 : 1;
+	const defaultHip = config.bodyBuild === "armored" ? 1.06 : config.bodyBuild === "agile" ? .98 : 1;
+	let fallbackHeadwear = "none";
+	if (config.accessory === "halo_crown") fallbackHeadwear = "halo_crown";
+	else if (config.accessory === "oni_horns") fallbackHeadwear = "oni_horns";
+	let fallbackEyewear = "none";
+	if (config.accessory === "visor_mask") fallbackEyewear = "visor_mask";
+	return {
+		...config,
+		hairHighlightColor: config.hairHighlightColor ?? config.accentColor,
+		faceShape: config.faceShape ?? (config.bodyBuild === "armored" ? "sharp" : "oval"),
+		eyebrowStyle: config.eyebrowStyle ?? (config.eyeStyle === "gentle" ? "gentle" : config.eyeStyle === "sharp" ? "bold" : "arched"),
+		noseStyle: config.noseStyle ?? "delicate",
+		mouthStyle: config.mouthStyle ?? config.expression,
+		topStyle: config.topStyle ?? derivedParts.topStyle,
+		bottomStyle: config.bottomStyle ?? derivedParts.bottomStyle,
+		outerwearStyle: config.outerwearStyle ?? derivedParts.outerwearStyle,
+		footwearStyle: config.footwearStyle ?? derivedParts.footwearStyle,
+		footwearColor: config.footwearColor ?? "#151924",
+		headwear: config.headwear ?? fallbackHeadwear,
+		eyewear: config.eyewear ?? fallbackEyewear,
+		waistAccessory: config.waistAccessory ?? derivedParts.waistAccessory,
+		headScale: config.headScale ?? 1,
+		shoulderWidth: config.shoulderWidth ?? defaultShoulder,
+		waistWidth: config.waistWidth ?? 1,
+		hipWidth: config.hipWidth ?? defaultHip,
+		skirtFlare: config.skirtFlare ?? 1,
+		skirtLength: config.skirtLength ?? 1,
+		cuffTightness: config.cuffTightness ?? 1,
+		shoulderSlope: config.shoulderSlope ?? 0,
+		materialMode: config.materialMode ?? "anime_pbr"
+	};
+}
 var PRESET_CHARACTER_CONFIGS = [
 	{
 		id: "kyle",
@@ -21456,17 +21873,35 @@ var PRESET_CHARACTER_CONFIGS = [
 		skinColor: "#f3cfb6",
 		hairStyle: "spiky",
 		hairColor: "#1b2234",
+		hairHighlightColor: "#485b86",
 		eyeStyle: "determined",
 		eyeColor: "#f5c443",
 		expression: "confident",
+		faceShape: "sharp",
+		eyebrowStyle: "bold",
+		noseStyle: "defined",
+		mouthStyle: "confident",
 		outfitStyle: "shadow_hunter",
+		topStyle: "tunic",
+		bottomStyle: "trousers",
+		outerwearStyle: "tactical_coat",
+		footwearStyle: "combat_boots",
 		outfitPrimaryColor: "#191f2e",
 		outfitSecondaryColor: "#2d354a",
+		footwearColor: "#12151f",
 		accentColor: "#d4af37",
 		weaponStyle: "dual_daggers",
 		accessory: "dark_scarf",
+		headwear: "none",
+		eyewear: "none",
+		waistAccessory: "belt_pouches",
 		bodyBuild: "agile",
-		heightScale: 1,
+		heightScale: 1.01,
+		headScale: .98,
+		shoulderWidth: 1.02,
+		waistWidth: .96,
+		hipWidth: .97,
+		materialMode: "anime_pbr",
 		updatedAt: 1
 	},
 	{
@@ -21479,17 +21914,35 @@ var PRESET_CHARACTER_CONFIGS = [
 		skinColor: "#f7d8c4",
 		hairStyle: "flowing",
 		hairColor: "#e4e9f5",
+		hairHighlightColor: "#98c8ff",
 		eyeStyle: "mystic",
 		eyeColor: "#56ccf2",
 		expression: "smile",
+		faceShape: "soft",
+		eyebrowStyle: "gentle",
+		noseStyle: "delicate",
+		mouthStyle: "smile",
 		outfitStyle: "aura_mage",
+		topStyle: "mage_bodice",
+		bottomStyle: "scholar_skirt",
+		outerwearStyle: "long_coat",
+		footwearStyle: "tall_boots",
 		outfitPrimaryColor: "#eef2fb",
 		outfitSecondaryColor: "#16274f",
+		footwearColor: "#1b2238",
 		accentColor: "#f0c954",
 		weaponStyle: "aura_staff",
 		accessory: "halo_crown",
+		headwear: "halo_crown",
+		eyewear: "none",
+		waistAccessory: "ornate_obi",
 		bodyBuild: "agile",
 		heightScale: .96,
+		headScale: 1,
+		shoulderWidth: .92,
+		waistWidth: .91,
+		hipWidth: 1.03,
+		materialMode: "anime_pbr",
 		updatedAt: 1
 	},
 	{
@@ -21502,17 +21955,35 @@ var PRESET_CHARACTER_CONFIGS = [
 		skinColor: "#e7be9f",
 		hairStyle: "crowned",
 		hairColor: "#3a2b22",
+		hairHighlightColor: "#7a5943",
 		eyeStyle: "sharp",
 		eyeColor: "#ff9f43",
 		expression: "serious",
+		faceShape: "sharp",
+		eyebrowStyle: "bold",
+		noseStyle: "defined",
+		mouthStyle: "serious",
 		outfitStyle: "fortress_knight",
+		topStyle: "combat_vest",
+		bottomStyle: "armored_greaves",
+		outerwearStyle: "shoulder_cape",
+		footwearStyle: "armored_boots",
 		outfitPrimaryColor: "#485468",
 		outfitSecondaryColor: "#1f2633",
+		footwearColor: "#1b202b",
 		accentColor: "#e0b84c",
 		weaponStyle: "golden_spear",
 		accessory: "pauldrons",
+		headwear: "royal_tiara",
+		eyewear: "none",
+		waistAccessory: "knight_tassets",
 		bodyBuild: "armored",
 		heightScale: 1.06,
+		headScale: .97,
+		shoulderWidth: 1.14,
+		waistWidth: 1.02,
+		hipWidth: 1.04,
+		materialMode: "anime_pbr",
 		updatedAt: 1
 	},
 	{
@@ -21525,17 +21996,35 @@ var PRESET_CHARACTER_CONFIGS = [
 		skinColor: "#f1ccb3",
 		hairStyle: "ponytail",
 		hairColor: "#173832",
+		hairHighlightColor: "#45a18a",
 		eyeStyle: "gentle",
 		eyeColor: "#58e2a7",
 		expression: "confident",
+		faceShape: "oval",
+		eyebrowStyle: "arched",
+		noseStyle: "anime",
+		mouthStyle: "calm",
 		outfitStyle: "rune_ranger",
+		topStyle: "shirt",
+		bottomStyle: "cargo_pants",
+		outerwearStyle: "cropped_jacket",
+		footwearStyle: "combat_boots",
 		outfitPrimaryColor: "#1a3833",
 		outfitSecondaryColor: "#2c2924",
+		footwearColor: "#171a18",
 		accentColor: "#e8c45e",
 		weaponStyle: "rune_bow",
 		accessory: "hunter_cloak",
+		headwear: "hunter_cap",
+		eyewear: "none",
+		waistAccessory: "belt_pouches",
 		bodyBuild: "balanced",
 		heightScale: .99,
+		headScale: 1,
+		shoulderWidth: .99,
+		waistWidth: .96,
+		hipWidth: 1,
+		materialMode: "anime_pbr",
 		updatedAt: 1
 	}
 ];
@@ -21545,6 +22034,14 @@ function isValidHexColor(value, fallback) {
 	if (typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value.trim())) return value.trim();
 	return fallback;
 }
+function clampRange(value, min, max, fallback) {
+	if (typeof value === "number" && Number.isFinite(value)) return Math.min(max, Math.max(min, value));
+	return fallback;
+}
+function pickEnum(val, allowed, fallback) {
+	const s = String(val);
+	return allowed.includes(s) ? s : fallback;
+}
 function sanitizeCharacterConfig(raw) {
 	if (typeof raw !== "object" || raw === null) return null;
 	const r = raw;
@@ -21552,6 +22049,23 @@ function sanitizeCharacterConfig(raw) {
 	const nameAr = typeof r.nameAr === "string" && r.nameAr.trim() ? r.nameAr.trim() : null;
 	if (!id || !nameAr) return null;
 	const base = PRESET_CHARACTER_CONFIGS.find((p) => p.id === r.basePresetId) ?? PRESET_CHARACTER_CONFIGS[0];
+	const outfitStyle = pickEnum(r.outfitStyle, [
+		"shadow_hunter",
+		"aura_mage",
+		"fortress_knight",
+		"rune_ranger",
+		"cyber_ronin",
+		"celestial_valkyrie",
+		"crimson_shogun",
+		"astral_scholar",
+		"royal_gown"
+	], base.outfitStyle);
+	const derivedParts = deriveClothingPartsFromOutfit(outfitStyle);
+	const expression = pickEnum(r.expression, [
+		"confident",
+		"smile",
+		"serious"
+	], base.expression);
 	return {
 		id,
 		nameAr,
@@ -21560,7 +22074,7 @@ function sanitizeCharacterConfig(raw) {
 		basePresetId: base.id,
 		isCustom: Boolean(r.isCustom),
 		skinColor: isValidHexColor(r.skinColor, base.skinColor),
-		hairStyle: [
+		hairStyle: pickEnum(r.hairStyle, [
 			"spiky",
 			"flowing",
 			"ponytail",
@@ -21570,34 +22084,76 @@ function sanitizeCharacterConfig(raw) {
 			"samurai_knot",
 			"wolf_cut",
 			"royal_braid"
-		].includes(String(r.hairStyle)) ? r.hairStyle : base.hairStyle,
+		], base.hairStyle),
 		hairColor: isValidHexColor(r.hairColor, base.hairColor),
-		eyeStyle: [
+		hairHighlightColor: isValidHexColor(r.hairHighlightColor, base.hairHighlightColor ?? base.accentColor),
+		eyeStyle: pickEnum(r.eyeStyle, [
 			"determined",
 			"gentle",
 			"mystic",
 			"sharp"
-		].includes(String(r.eyeStyle)) ? r.eyeStyle : base.eyeStyle,
+		], base.eyeStyle),
 		eyeColor: isValidHexColor(r.eyeColor, base.eyeColor),
-		expression: [
+		expression,
+		faceShape: pickEnum(r.faceShape, [
+			"oval",
+			"soft",
+			"sharp"
+		], base.faceShape ?? "oval"),
+		eyebrowStyle: pickEnum(r.eyebrowStyle, [
+			"arched",
+			"straight",
+			"bold",
+			"gentle"
+		], base.eyebrowStyle ?? "arched"),
+		noseStyle: pickEnum(r.noseStyle, [
+			"delicate",
+			"defined",
+			"anime"
+		], base.noseStyle ?? "delicate"),
+		mouthStyle: pickEnum(r.mouthStyle, [
 			"confident",
 			"smile",
-			"serious"
-		].includes(String(r.expression)) ? r.expression : base.expression,
-		outfitStyle: [
-			"shadow_hunter",
-			"aura_mage",
-			"fortress_knight",
-			"rune_ranger",
-			"cyber_ronin",
-			"celestial_valkyrie",
-			"crimson_shogun",
-			"astral_scholar"
-		].includes(String(r.outfitStyle)) ? r.outfitStyle : base.outfitStyle,
+			"serious",
+			"calm",
+			"smirk"
+		], base.mouthStyle ?? expression),
+		outfitStyle,
+		topStyle: pickEnum(r.topStyle, [
+			"tunic",
+			"shirt",
+			"combat_vest",
+			"mage_bodice",
+			"cyber_inner",
+			"kimono_top"
+		], derivedParts.topStyle),
+		bottomStyle: pickEnum(r.bottomStyle, [
+			"trousers",
+			"cargo_pants",
+			"pleated_skirt",
+			"armored_greaves",
+			"scholar_skirt",
+			"royal_dress"
+		], derivedParts.bottomStyle),
+		outerwearStyle: pickEnum(r.outerwearStyle, [
+			"none",
+			"tactical_coat",
+			"long_coat",
+			"shoulder_cape",
+			"shogun_haori",
+			"cropped_jacket"
+		], derivedParts.outerwearStyle),
+		footwearStyle: pickEnum(r.footwearStyle, [
+			"combat_boots",
+			"armored_boots",
+			"tech_sneakers",
+			"tall_boots"
+		], derivedParts.footwearStyle),
 		outfitPrimaryColor: isValidHexColor(r.outfitPrimaryColor, base.outfitPrimaryColor),
 		outfitSecondaryColor: isValidHexColor(r.outfitSecondaryColor, base.outfitSecondaryColor),
+		footwearColor: isValidHexColor(r.footwearColor, base.footwearColor ?? "#151924"),
 		accentColor: isValidHexColor(r.accentColor, base.accentColor),
-		weaponStyle: [
+		weaponStyle: pickEnum(r.weaponStyle, [
 			"dual_daggers",
 			"aura_staff",
 			"golden_spear",
@@ -21606,8 +22162,8 @@ function sanitizeCharacterConfig(raw) {
 			"twin_chakrams",
 			"greatsword",
 			"none"
-		].includes(String(r.weaponStyle)) ? r.weaponStyle : base.weaponStyle,
-		accessory: [
+		], base.weaponStyle),
+		accessory: pickEnum(r.accessory, [
 			"dark_scarf",
 			"halo_crown",
 			"pauldrons",
@@ -21617,13 +22173,42 @@ function sanitizeCharacterConfig(raw) {
 			"floating_orbs",
 			"visor_mask",
 			"none"
-		].includes(String(r.accessory)) ? r.accessory : base.accessory,
-		bodyBuild: [
+		], base.accessory),
+		headwear: pickEnum(r.headwear, [
+			"none",
+			"beret_hat",
+			"hunter_cap",
+			"halo_crown",
+			"oni_horns",
+			"royal_tiara"
+		], base.headwear ?? "none"),
+		eyewear: pickEnum(r.eyewear, [
+			"none",
+			"round_glasses",
+			"tactical_glasses",
+			"visor_mask"
+		], base.eyewear ?? "none"),
+		waistAccessory: pickEnum(r.waistAccessory, [
+			"belt_pouches",
+			"ornate_obi",
+			"knight_tassets",
+			"none"
+		], derivedParts.waistAccessory),
+		bodyBuild: pickEnum(r.bodyBuild, [
 			"agile",
 			"balanced",
 			"armored"
-		].includes(String(r.bodyBuild)) ? r.bodyBuild : base.bodyBuild,
-		heightScale: typeof r.heightScale === "number" && Number.isFinite(r.heightScale) ? Math.min(1.14, Math.max(.88, r.heightScale)) : base.heightScale,
+		], base.bodyBuild),
+		heightScale: clampRange(r.heightScale, .88, 1.14, base.heightScale),
+		headScale: clampRange(r.headScale, .88, 1.14, base.headScale ?? 1),
+		shoulderWidth: clampRange(r.shoulderWidth, .86, 1.18, base.shoulderWidth ?? 1),
+		waistWidth: clampRange(r.waistWidth, .82, 1.16, base.waistWidth ?? 1),
+		hipWidth: clampRange(r.hipWidth, .86, 1.18, base.hipWidth ?? 1),
+		skirtFlare: clampRange(r.skirtFlare, .72, 1.45, base.skirtFlare ?? 1),
+		skirtLength: clampRange(r.skirtLength, .75, 1.35, base.skirtLength ?? 1),
+		cuffTightness: clampRange(r.cuffTightness, .8, 1.25, base.cuffTightness ?? 1),
+		shoulderSlope: clampRange(r.shoulderSlope, -.025, .025, base.shoulderSlope ?? 0),
+		materialMode: pickEnum(r.materialMode, ["anime_pbr", "cel_toon"], base.materialMode ?? "anime_pbr"),
 		customModelId: typeof r.customModelId === "string" ? r.customModelId : void 0,
 		customModelName: typeof r.customModelName === "string" ? r.customModelName : void 0,
 		updatedAt: typeof r.updatedAt === "number" ? r.updatedAt : Date.now()
@@ -21722,7 +22307,7 @@ function createNewCustomCharacterTemplate(base) {
 		id: `custom_${Date.now()}_${uniqueSuffix}`,
 		nameAr: `${source.nameAr} مخصّص`,
 		roleAr: source.roleAr,
-		description: "شخصية مخصصة مصممة داخل محرر كارينز.",
+		description: "شخصية مخصصة مصممة داخل استوديو كارينز.",
 		basePresetId: source.basePresetId,
 		isCustom: true,
 		customModelId: void 0,
@@ -40159,139 +40744,6 @@ var BoxGeometry = class BoxGeometry extends BufferGeometry {
 	}
 };
 /**
-* A geometry class for representing a capsule.
-*
-* ```js
-* const geometry = new THREE.CapsuleGeometry( 1, 1, 4, 8, 1 );
-* const material = new THREE.MeshBasicMaterial( { color: 0x00ff00 } );
-* const capsule = new THREE.Mesh( geometry, material );
-* scene.add( capsule );
-* ```
-*
-* @augments BufferGeometry
-* @demo scenes/geometry-browser.html#CapsuleGeometry
-*/
-var CapsuleGeometry = class CapsuleGeometry extends BufferGeometry {
-	/**
-	* Constructs a new capsule geometry.
-	*
-	* @param {number} [radius=1] - Radius of the capsule.
-	* @param {number} [height=1] - Height of the middle section.
-	* @param {number} [capSegments=4] - Number of curve segments used to build each cap.
-	* @param {number} [radialSegments=8] - Number of segmented faces around the circumference of the capsule. Must be an integer >= 3.
-	* @param {number} [heightSegments=1] - Number of rows of faces along the height of the middle section. Must be an integer >= 1.
-	*/
-	constructor(radius = 1, height = 1, capSegments = 4, radialSegments = 8, heightSegments = 1) {
-		super();
-		this.type = "CapsuleGeometry";
-		/**
-		* Holds the constructor parameters that have been
-		* used to generate the geometry. Any modification
-		* after instantiation does not change the geometry.
-		*
-		* @type {Object}
-		*/
-		this.parameters = {
-			radius,
-			height,
-			capSegments,
-			radialSegments,
-			heightSegments
-		};
-		height = Math.max(0, height);
-		capSegments = Math.max(1, Math.floor(capSegments));
-		radialSegments = Math.max(3, Math.floor(radialSegments));
-		heightSegments = Math.max(1, Math.floor(heightSegments));
-		const indices = [];
-		const vertices = [];
-		const normals = [];
-		const uvs = [];
-		const halfHeight = height / 2;
-		const capArcLength = Math.PI / 2 * radius;
-		const cylinderPartLength = height;
-		const totalArcLength = 2 * capArcLength + cylinderPartLength;
-		const numVerticalSegments = capSegments * 2 + heightSegments;
-		const verticesPerRow = radialSegments + 1;
-		const normal = new Vector3();
-		const vertex = new Vector3();
-		for (let iy = 0; iy <= numVerticalSegments; iy++) {
-			let currentArcLength = 0;
-			let profileY = 0;
-			let profileRadius = 0;
-			let normalYComponent = 0;
-			if (iy <= capSegments) {
-				const segmentProgress = iy / capSegments;
-				const angle = segmentProgress * Math.PI / 2;
-				profileY = -halfHeight - radius * Math.cos(angle);
-				profileRadius = radius * Math.sin(angle);
-				normalYComponent = -radius * Math.cos(angle);
-				currentArcLength = segmentProgress * capArcLength;
-			} else if (iy <= capSegments + heightSegments) {
-				const segmentProgress = (iy - capSegments) / heightSegments;
-				profileY = -halfHeight + segmentProgress * height;
-				profileRadius = radius;
-				normalYComponent = 0;
-				currentArcLength = capArcLength + segmentProgress * cylinderPartLength;
-			} else {
-				const segmentProgress = (iy - capSegments - heightSegments) / capSegments;
-				const angle = segmentProgress * Math.PI / 2;
-				profileY = halfHeight + radius * Math.sin(angle);
-				profileRadius = radius * Math.cos(angle);
-				normalYComponent = radius * Math.sin(angle);
-				currentArcLength = capArcLength + cylinderPartLength + segmentProgress * capArcLength;
-			}
-			const v = Math.max(0, Math.min(1, currentArcLength / totalArcLength));
-			let uOffset = 0;
-			if (iy === 0) uOffset = .5 / radialSegments;
-			else if (iy === numVerticalSegments) uOffset = -.5 / radialSegments;
-			for (let ix = 0; ix <= radialSegments; ix++) {
-				const u = ix / radialSegments;
-				const theta = u * Math.PI * 2;
-				const sinTheta = Math.sin(theta);
-				const cosTheta = Math.cos(theta);
-				vertex.x = -profileRadius * cosTheta;
-				vertex.y = profileY;
-				vertex.z = profileRadius * sinTheta;
-				vertices.push(vertex.x, vertex.y, vertex.z);
-				normal.set(-profileRadius * cosTheta, normalYComponent, profileRadius * sinTheta);
-				normal.normalize();
-				normals.push(normal.x, normal.y, normal.z);
-				uvs.push(u + uOffset, v);
-			}
-			if (iy > 0) {
-				const prevIndexRow = (iy - 1) * verticesPerRow;
-				for (let ix = 0; ix < radialSegments; ix++) {
-					const i1 = prevIndexRow + ix;
-					const i2 = prevIndexRow + ix + 1;
-					const i3 = iy * verticesPerRow + ix;
-					const i4 = iy * verticesPerRow + ix + 1;
-					indices.push(i1, i2, i3);
-					indices.push(i2, i4, i3);
-				}
-			}
-		}
-		this.setIndex(indices);
-		this.setAttribute("position", new Float32BufferAttribute(vertices, 3));
-		this.setAttribute("normal", new Float32BufferAttribute(normals, 3));
-		this.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
-	}
-	copy(source) {
-		super.copy(source);
-		this.parameters = Object.assign({}, source.parameters);
-		return this;
-	}
-	/**
-	* Factory method for creating an instance of this class from the given
-	* JSON object.
-	*
-	* @param {Object} data - A JSON object representing the serialized geometry.
-	* @return {CapsuleGeometry} A new instance.
-	*/
-	static fromJSON(data) {
-		return new CapsuleGeometry(data.radius, data.height, data.capSegments, data.radialSegments, data.heightSegments);
-	}
-};
-/**
 * A simple shape of Euclidean geometry. It is constructed from a
 * number of triangular segments that are oriented around a central point and
 * extend as far out as a given radius. It is built counter-clockwise from a
@@ -44188,6 +44640,306 @@ var MeshPhysicalMaterial = class extends MeshStandardMaterial {
 		this.specularIntensityMap = source.specularIntensityMap;
 		this.specularColor.copy(source.specularColor);
 		this.specularColorMap = source.specularColorMap;
+		return this;
+	}
+};
+/**
+* A material implementing toon shading.
+*
+* @augments Material
+* @demo scenes/material-browser.html#MeshToonMaterial
+*/
+var MeshToonMaterial = class extends Material {
+	/**
+	* Constructs a new mesh toon material.
+	*
+	* @param {Object} [parameters] - An object with one or more properties
+	* defining the material's appearance. Any property of the material
+	* (including any property from inherited materials) can be passed
+	* in here. Color values can be passed any type of value accepted
+	* by {@link Color#set}.
+	*/
+	constructor(parameters) {
+		super();
+		/**
+		* This flag can be used for type testing.
+		*
+		* @type {boolean}
+		* @readonly
+		* @default true
+		*/
+		this.isMeshToonMaterial = true;
+		this.defines = { "TOON": "" };
+		this.type = "MeshToonMaterial";
+		/**
+		* Color of the material.
+		*
+		* @type {Color}
+		* @default (1,1,1)
+		*/
+		this.color = new Color(0xffffff);
+		/**
+		* The color map. May optionally include an alpha channel, typically combined
+		* with {@link Material#transparent} or {@link Material#alphaTest}. The texture map
+		* color is modulated by the diffuse `color`.
+		*
+		* `map` represents color data, and the texture must be assigned a
+		* {@link Texture#colorSpace}. Most `map` textures set
+		* `texture.colorSpace = SRGBColorSpace`.
+		*
+		* @type {?Texture}
+		* @default null
+		*/
+		this.map = null;
+		/**
+		* Gradient map for toon shading. It's required to set
+		* {@link Texture#minFilter} and {@link Texture#magFilter} to {@link NearestFilter}
+		* when using this type of texture.
+		*
+		* `gradientMap` represents non-color data. Any texture assigned must have
+		* `texture.colorSpace = NoColorSpace` (default).
+		*
+		* @type {?Texture}
+		* @default null
+		*/
+		this.gradientMap = null;
+		/**
+		* The light map. Requires a second set of UVs.
+		*
+		* `lightMap` represents pre-baked illuminance data, and the texture must be assigned
+		* a {@link Texture#colorSpace}. Most `lightMap` textures set
+		* `texture.colorSpace = LinearSRGBColorSpace` and use float-type formats
+		* such as `.exr` or `.hdr`.
+		*
+		* @type {?Texture}
+		* @default null
+		*/
+		this.lightMap = null;
+		/**
+		* Intensity of the baked light.
+		*
+		* @type {number}
+		* @default 1
+		*/
+		this.lightMapIntensity = 1;
+		/**
+		* The red channel of this texture is used as the ambient occlusion map.
+		* Requires a second set of UVs.
+		*
+		* `aoMap` represents non-color data. Any texture assigned must have
+		* `texture.colorSpace = NoColorSpace` (default).
+		*
+		* @type {?Texture}
+		* @default null
+		*/
+		this.aoMap = null;
+		/**
+		* Intensity of the ambient occlusion effect. Range is `[0,1]`, where `0`
+		* disables ambient occlusion. Where intensity is `1` and the AO map's
+		* red channel is also `1`, ambient light is fully occluded on a surface.
+		*
+		* @type {number}
+		* @default 1
+		*/
+		this.aoMapIntensity = 1;
+		/**
+		* Emissive (light) color of the material, essentially a solid color
+		* unaffected by other lighting.
+		*
+		* @type {Color}
+		* @default (0,0,0)
+		*/
+		this.emissive = new Color(0);
+		/**
+		* Intensity of the emissive light. Modulates the emissive color.
+		*
+		* @type {number}
+		* @default 1
+		*/
+		this.emissiveIntensity = 1;
+		/**
+		* Set emissive (glow) map. The emissive map color is modulated by the
+		* emissive color and the emissive intensity. If you have an emissive map,
+		* be sure to set the emissive color to something other than black.
+		*
+		* `emissiveMap` represents color data, and the texture must be assigned a
+		* {@link Texture#colorSpace}. Most `emissiveMap` textures set
+		* `texture.colorSpace = SRGBColorSpace`.
+		*
+		* @type {?Texture}
+		* @default null
+		*/
+		this.emissiveMap = null;
+		/**
+		* The texture to create a bump map. The black and white values map to the
+		* perceived depth in relation to the lights. Bump doesn't actually affect
+		* the geometry of the object, only the lighting. If a normal map is defined
+		* this will be ignored.
+		*
+		* `bumpMap` represents non-color data. Any texture assigned must have
+		* `texture.colorSpace = NoColorSpace` (default).
+		*
+		* @type {?Texture}
+		* @default null
+		*/
+		this.bumpMap = null;
+		/**
+		* How much the bump map affects the material. Typical range is `[0,1]`.
+		*
+		* @type {number}
+		* @default 1
+		*/
+		this.bumpScale = 1;
+		/**
+		* The texture to create a normal map. The RGB values affect the surface
+		* normal for each pixel fragment and change the way the color is lit. Normal
+		* maps do not change the actual shape of the surface, only the lighting. In
+		* case the material has a normal map authored using the left handed
+		* convention, the `y` component of `normalScale` should be negated to compensate
+		* for the different handedness.
+		*
+		* `normalMap` represents non-color data. Any texture assigned must have
+		* `texture.colorSpace = NoColorSpace` (default).
+		*
+		* @type {?Texture}
+		* @default null
+		*/
+		this.normalMap = null;
+		/**
+		* The type of normal map.
+		*
+		* @type {(TangentSpaceNormalMap|ObjectSpaceNormalMap)}
+		* @default TangentSpaceNormalMap
+		*/
+		this.normalMapType = 0;
+		/**
+		* How much the normal map affects the material. Typical value range is `[0,1]`.
+		*
+		* @type {Vector2}
+		* @default (1,1)
+		*/
+		this.normalScale = new Vector2(1, 1);
+		/**
+		* The displacement map affects the position of the mesh's vertices. Unlike
+		* other maps which only affect the light and shade of the material the
+		* displaced vertices can cast shadows, block other objects, and otherwise
+		* act as real geometry. The displacement texture is an image where the value
+		* of each pixel (white being the highest) is mapped against, and
+		* repositions, the vertices of the mesh. For best results, pair a
+		* displacement map with a matching normal map, since the renderer can
+		* not recompute surface normals from the displaced vertices.
+		*
+		* `displacementMap` represents non-color data. Any texture assigned must have
+		* `texture.colorSpace = NoColorSpace` (default).
+		*
+		* @type {?Texture}
+		* @default null
+		*/
+		this.displacementMap = null;
+		/**
+		* How much the displacement map affects the mesh (where black is no
+		* displacement, and white is maximum displacement). Without a displacement
+		* map set, this value is not applied.
+		*
+		* @type {number}
+		* @default 1
+		*/
+		this.displacementScale = 1;
+		/**
+		* The offset of the displacement map's values on the mesh's vertices.
+		* The bias is added to the scaled sample of the displacement map.
+		* Without a displacement map set, this value is not applied.
+		*
+		* @type {number}
+		* @default 0
+		*/
+		this.displacementBias = 0;
+		/**
+		* The alpha map is a grayscale texture that controls the opacity across the
+		* surface (black: fully transparent; white: fully opaque).
+		*
+		* Only the color of the texture is used, ignoring the alpha channel if one
+		* exists. For RGB and RGBA textures, the renderer will use the green channel
+		* when sampling this texture due to the extra bit of precision provided for
+		* green in DXT-compressed and uncompressed RGB 565 formats. Luminance-only and
+		* luminance/alpha textures will also still work as expected.
+		*
+		* `alphaMap` represents non-color data. Any texture assigned must have
+		* `texture.colorSpace = NoColorSpace` (default).
+		*
+		* @type {?Texture}
+		* @default null
+		*/
+		this.alphaMap = null;
+		/**
+		* Renders the geometry as a wireframe.
+		*
+		* @type {boolean}
+		* @default false
+		*/
+		this.wireframe = false;
+		/**
+		* Controls the thickness of the wireframe.
+		*
+		* Can only be used with {@link SVGRenderer}.
+		*
+		* @type {number}
+		* @default 1
+		*/
+		this.wireframeLinewidth = 1;
+		/**
+		* Defines appearance of wireframe ends.
+		*
+		* Can only be used with {@link SVGRenderer}.
+		*
+		* @type {('round'|'bevel'|'miter')}
+		* @default 'round'
+		*/
+		this.wireframeLinecap = "round";
+		/**
+		* Defines appearance of wireframe joints.
+		*
+		* Can only be used with {@link SVGRenderer}.
+		*
+		* @type {('round'|'bevel'|'miter')}
+		* @default 'round'
+		*/
+		this.wireframeLinejoin = "round";
+		/**
+		* Whether the material is affected by fog or not.
+		*
+		* @type {boolean}
+		* @default true
+		*/
+		this.fog = true;
+		this.setValues(parameters);
+	}
+	copy(source) {
+		super.copy(source);
+		this.color.copy(source.color);
+		this.map = source.map;
+		this.gradientMap = source.gradientMap;
+		this.lightMap = source.lightMap;
+		this.lightMapIntensity = source.lightMapIntensity;
+		this.aoMap = source.aoMap;
+		this.aoMapIntensity = source.aoMapIntensity;
+		this.emissive.copy(source.emissive);
+		this.emissiveMap = source.emissiveMap;
+		this.emissiveIntensity = source.emissiveIntensity;
+		this.bumpMap = source.bumpMap;
+		this.bumpScale = source.bumpScale;
+		this.normalMap = source.normalMap;
+		this.normalMapType = source.normalMapType;
+		this.normalScale.copy(source.normalScale);
+		this.displacementMap = source.displacementMap;
+		this.displacementScale = source.displacementScale;
+		this.displacementBias = source.displacementBias;
+		this.alphaMap = source.alphaMap;
+		this.wireframe = source.wireframe;
+		this.wireframeLinewidth = source.wireframeLinewidth;
+		this.wireframeLinecap = source.wireframeLinecap;
+		this.wireframeLinejoin = source.wireframeLinejoin;
+		this.fog = source.fog;
 		return this;
 	}
 };
@@ -62834,17 +63586,35 @@ var STUDIO_ASSET_CATALOG = [
 			skinColor: "#fae0ce",
 			hairStyle: "royal_braid",
 			hairColor: "#eef2ff",
+			hairHighlightColor: "#8ad8ff",
 			eyeStyle: "mystic",
 			eyeColor: "#56ccf2",
 			expression: "confident",
+			faceShape: "oval",
+			eyebrowStyle: "arched",
+			noseStyle: "delicate",
+			mouthStyle: "confident",
 			outfitStyle: "celestial_valkyrie",
+			topStyle: "mage_bodice",
+			bottomStyle: "pleated_skirt",
+			outerwearStyle: "shoulder_cape",
+			footwearStyle: "tall_boots",
 			outfitPrimaryColor: "#eef2fb",
 			outfitSecondaryColor: "#1b2c52",
+			footwearColor: "#1a2442",
 			accentColor: "#f5d77f",
 			weaponStyle: "greatsword",
 			accessory: "energy_wings",
+			headwear: "royal_tiara",
+			eyewear: "none",
+			waistAccessory: "knight_tassets",
 			bodyBuild: "balanced",
 			heightScale: 1,
+			headScale: 1,
+			shoulderWidth: .96,
+			waistWidth: .92,
+			hipWidth: 1.04,
+			materialMode: "anime_pbr",
 			updatedAt: 1
 		}
 	},
@@ -62864,17 +63634,35 @@ var STUDIO_ASSET_CATALOG = [
 			skinColor: "#e7be9f",
 			hairStyle: "samurai_knot",
 			hairColor: "#141926",
+			hairHighlightColor: "#e85d75",
 			eyeStyle: "sharp",
 			eyeColor: "#e85d75",
 			expression: "serious",
+			faceShape: "sharp",
+			eyebrowStyle: "bold",
+			noseStyle: "defined",
+			mouthStyle: "serious",
 			outfitStyle: "cyber_ronin",
+			topStyle: "cyber_inner",
+			bottomStyle: "cargo_pants",
+			outerwearStyle: "cropped_jacket",
+			footwearStyle: "tech_sneakers",
 			outfitPrimaryColor: "#151b2b",
 			outfitSecondaryColor: "#3b1c2e",
+			footwearColor: "#12151f",
 			accentColor: "#e85d75",
 			weaponStyle: "katana_blade",
 			accessory: "visor_mask",
+			headwear: "none",
+			eyewear: "visor_mask",
+			waistAccessory: "belt_pouches",
 			bodyBuild: "agile",
 			heightScale: 1.03,
+			headScale: .98,
+			shoulderWidth: 1.04,
+			waistWidth: .95,
+			hipWidth: .97,
+			materialMode: "anime_pbr",
 			updatedAt: 1
 		}
 	},
@@ -62894,17 +63682,35 @@ var STUDIO_ASSET_CATALOG = [
 			skinColor: "#f1ccb3",
 			hairStyle: "wolf_cut",
 			hairColor: "#7a1f2e",
+			hairHighlightColor: "#ff8a4c",
 			eyeStyle: "determined",
 			eyeColor: "#ff9f43",
 			expression: "confident",
+			faceShape: "sharp",
+			eyebrowStyle: "bold",
+			noseStyle: "defined",
+			mouthStyle: "smirk",
 			outfitStyle: "crimson_shogun",
+			topStyle: "kimono_top",
+			bottomStyle: "armored_greaves",
+			outerwearStyle: "shogun_haori",
+			footwearStyle: "armored_boots",
 			outfitPrimaryColor: "#3b1c2e",
 			outfitSecondaryColor: "#191f2e",
+			footwearColor: "#17141d",
 			accentColor: "#d4af37",
 			weaponStyle: "twin_chakrams",
 			accessory: "oni_horns",
+			headwear: "oni_horns",
+			eyewear: "none",
+			waistAccessory: "ornate_obi",
 			bodyBuild: "armored",
 			heightScale: 1.05,
+			headScale: .97,
+			shoulderWidth: 1.12,
+			waistWidth: 1.01,
+			hipWidth: 1.03,
+			materialMode: "anime_pbr",
 			updatedAt: 1
 		}
 	},
@@ -62924,17 +63730,35 @@ var STUDIO_ASSET_CATALOG = [
 			skinColor: "#f7d8c4",
 			hairStyle: "twin_tails",
 			hairColor: "#4e397a",
+			hairHighlightColor: "#6ee7b7",
 			eyeStyle: "gentle",
 			eyeColor: "#6ee7b7",
 			expression: "smile",
+			faceShape: "soft",
+			eyebrowStyle: "gentle",
+			noseStyle: "anime",
+			mouthStyle: "smile",
 			outfitStyle: "astral_scholar",
+			topStyle: "shirt",
+			bottomStyle: "pleated_skirt",
+			outerwearStyle: "long_coat",
+			footwearStyle: "tall_boots",
 			outfitPrimaryColor: "#21263a",
 			outfitSecondaryColor: "#1a3833",
+			footwearColor: "#171a26",
 			accentColor: "#6ee7b7",
 			weaponStyle: "aura_staff",
 			accessory: "floating_orbs",
+			headwear: "beret_hat",
+			eyewear: "round_glasses",
+			waistAccessory: "belt_pouches",
 			bodyBuild: "agile",
 			heightScale: .95,
+			headScale: 1.02,
+			shoulderWidth: .91,
+			waistWidth: .9,
+			hipWidth: 1.02,
+			materialMode: "anime_pbr",
 			updatedAt: 1
 		}
 	},
@@ -63117,7 +63941,8 @@ function isOutfitInstalled(style, installedIds) {
 		"shadow_hunter",
 		"aura_mage",
 		"fortress_knight",
-		"rune_ranger"
+		"rune_ranger",
+		"royal_gown"
 	].includes(style)) return true;
 	return STUDIO_ASSET_CATALOG.some((a) => a.outfitStyle === style && installedIds.includes(a.id));
 }
@@ -65765,7 +66590,2652 @@ function addPrimitiveAttributes(geometry, primitiveDef, parser) {
 		return primitiveDef.targets !== void 0 ? addMorphTargets(geometry, primitiveDef.targets, parser) : geometry;
 	});
 }
-// src/engine/characterBuilder.ts
+// src/engine/skeletonBuilder.ts
+function createHumanoidSkeleton(root, config) {
+	const bones = [];
+	const boneIndex = {};
+	const makeBone = (name, parent, x, y, z) => {
+		const b = new Bone();
+		b.name = name;
+		b.position.set(x, y, z);
+		parent.add(b);
+		boneIndex[name] = bones.length;
+		bones.push(b);
+		return b;
+	};
+	const hipRestY = .89;
+	const shoulderW = config.shoulderWidth;
+	const hipW = config.hipWidth;
+	const hips = makeBone("Hips", root, 0, hipRestY, 0);
+	const spine = makeBone("Spine", hips, 0, .11, 0);
+	const chest = makeBone("Chest", spine, 0, .18, 0);
+	const neck = makeBone("Neck", chest, 0, .21, 0);
+	const head = makeBone("Head", neck, 0, .085, 0);
+	const hairBackRoot = makeBone("HairBackRoot", head, 0, .09, -.07);
+	const shoulderX = .068 * shoulderW;
+	const upperArmX = .118 * shoulderW;
+	const buildArmChain = (side, prefix) => {
+		const shoulder = makeBone(`${prefix}Shoulder`, chest, side * shoulderX, .165, 0);
+		const upperArm = makeBone(`${prefix}UpperArm`, shoulder, side * upperArmX, -.015, 0);
+		const lowerArm = makeBone(`${prefix}LowerArm`, upperArm, 0, -.245, 0);
+		const hand = makeBone(`${prefix}Hand`, lowerArm, 0, -.225, 0);
+		return {
+			shoulder,
+			upperArm,
+			lowerArm,
+			hand,
+			fingers: [
+				{
+					name: "Thumb",
+					x: -side * .008,
+					y: -.024,
+					z: .028,
+					segLen: .024
+				},
+				{
+					name: "Index",
+					x: -side * .004,
+					y: -.074,
+					z: .024,
+					segLen: .028
+				},
+				{
+					name: "Middle",
+					x: 0,
+					y: -.078,
+					z: .008,
+					segLen: .031
+				},
+				{
+					name: "Ring",
+					x: 0,
+					y: -.075,
+					z: -.009,
+					segLen: .028
+				},
+				{
+					name: "Pinky",
+					x: side * .003,
+					y: -.069,
+					z: -.024,
+					segLen: .022
+				}
+			].map((f) => {
+				const b1 = makeBone(`${prefix}Hand${f.name}1`, hand, f.x, f.y, f.z);
+				return [b1, makeBone(`${prefix}Hand${f.name}2`, b1, 0, -f.segLen, 0)];
+			})
+		};
+	};
+	const leftArmChain = buildArmChain(1, "Left");
+	const rightArmChain = buildArmChain(-1, "Right");
+	const hipJointX = .088 * hipW;
+	const buildLegChain = (side, prefix) => {
+		const upperLeg = makeBone(`${prefix}UpperLeg`, hips, side * hipJointX, -.04, 0);
+		const lowerLeg = makeBone(`${prefix}LowerLeg`, upperLeg, 0, -.415, 0);
+		const foot = makeBone(`${prefix}Foot`, lowerLeg, 0, -.385, 0);
+		return {
+			upperLeg,
+			lowerLeg,
+			foot,
+			toe: makeBone(`${prefix}Toe`, foot, 0, -.048, .088)
+		};
+	};
+	const leftLegChain = buildLegChain(1, "Left");
+	const rightLegChain = buildLegChain(-1, "Right");
+	const capeRoot = makeBone("CapeRoot", chest, 0, .18, -.105);
+	const capeMid = makeBone("CapeMid", capeRoot, 0, -.34, -.02);
+	const skirtFront = makeBone("SkirtFront", hips, 0, -.01, .095);
+	const skirtBack = makeBone("SkirtBack", hips, 0, -.01, -.095);
+	const skirtLeft = makeBone("SkirtLeft", hips, .125 * hipW, -.01, 0);
+	const skirtRight = makeBone("SkirtRight", hips, -.125 * hipW, -.01, 0);
+	root.updateMatrixWorld(true);
+	const skeleton = new Skeleton(bones);
+	skeleton.calculateInverses();
+	return {
+		skeleton,
+		bones,
+		boneIndex,
+		hips,
+		spine,
+		chest,
+		neck,
+		head,
+		hairBackRoot,
+		leftShoulder: leftArmChain.shoulder,
+		leftUpperArm: leftArmChain.upperArm,
+		leftLowerArm: leftArmChain.lowerArm,
+		leftHand: leftArmChain.hand,
+		leftFingers: leftArmChain.fingers,
+		rightShoulder: rightArmChain.shoulder,
+		rightUpperArm: rightArmChain.upperArm,
+		rightLowerArm: rightArmChain.lowerArm,
+		rightHand: rightArmChain.hand,
+		rightFingers: rightArmChain.fingers,
+		leftUpperLeg: leftLegChain.upperLeg,
+		leftLowerLeg: leftLegChain.lowerLeg,
+		leftFoot: leftLegChain.foot,
+		leftToe: leftLegChain.toe,
+		rightUpperLeg: rightLegChain.upperLeg,
+		rightLowerLeg: rightLegChain.lowerLeg,
+		rightFoot: rightLegChain.foot,
+		rightToe: rightLegChain.toe,
+		capeRoot,
+		capeMid,
+		skirtFront,
+		skirtBack,
+		skirtLeft,
+		skirtRight,
+		hipRestY,
+		shoulderX,
+		upperArmX,
+		hipJointX
+	};
+}
+function bindMeshToSkeleton(geometry, material, rig, castShadow = true) {
+	const mesh = new SkinnedMesh(geometry, material);
+	mesh.castShadow = castShadow;
+	mesh.receiveShadow = true;
+	mesh.frustumCulled = false;
+	mesh.bind(rig.skeleton);
+	return mesh;
+}
+// src/engine/animeMeshSculptor.ts
+/**
+* Generates a smooth, watertight or hem-thickened BufferGeometry with skinIndex / skinWeight
+* for continuous SkinnedMesh deformation without gaps or cylindrical flatness.
+*/
+function createLoftedSkinnedGeometry(inputRings, options = {}) {
+	const radialSegs = options.radialSegments ?? 20;
+	const rings = [...inputRings];
+	if (options.hemThickness && options.hemThickness > 0 && rings.length >= 2) {
+		const first = rings[0];
+		const second = rings[1];
+		const depth = options.hemDepth ?? .016;
+		const dirY = Math.sign(second.y - first.y) || 1;
+		rings.unshift({
+			...first,
+			y: first.y + dirY * depth,
+			rx: Math.max(.008, first.rx - options.hemThickness),
+			rz: Math.max(.008, first.rz - options.hemThickness),
+			pleatAmp: (first.pleatAmp ?? 0) * .6
+		});
+		const last = rings[rings.length - 1];
+		const prev = rings[rings.length - 2];
+		const endDirY = Math.sign(prev.y - last.y) || -1;
+		rings.push({
+			...last,
+			y: last.y + endDirY * depth,
+			rx: Math.max(.008, last.rx - options.hemThickness),
+			rz: Math.max(.008, last.rz - options.hemThickness),
+			pleatAmp: (last.pleatAmp ?? 0) * .6
+		});
+	}
+	const ringCount = rings.length;
+	const vertsPerRing = radialSegs + 1;
+	const positions = [];
+	const uvs = [];
+	const skinIndices = [];
+	const skinWeights = [];
+	const indices = [];
+	const packWeights = (pairs) => {
+		const idx = [
+			0,
+			0,
+			0,
+			0
+		];
+		const wt = [
+			0,
+			0,
+			0,
+			0
+		];
+		let total = 0;
+		for (let i = 0; i < Math.min(4, pairs.length); i++) {
+			idx[i] = pairs[i][0];
+			wt[i] = Math.max(0, pairs[i][1]);
+			total += wt[i];
+		}
+		if (total > 1e-4) for (let i = 0; i < 4; i++) wt[i] /= total;
+		else wt[0] = 1;
+		return {
+			idx,
+			wt
+		};
+	};
+	for (let r = 0; r < ringCount; r++) {
+		const ring = rings[r];
+		const v = r / Math.max(1, ringCount - 1);
+		const { idx, wt } = packWeights(ring.weights);
+		const pCount = ring.pleatCount ?? 10;
+		const pAmp = ring.pleatAmp ?? 0;
+		const frontBulge = ring.frontBulge ?? 0;
+		const gapAngle = ring.frontGapHalfAngle ?? 0;
+		for (let s = 0; s <= radialSegs; s++) {
+			const u = s / radialSegs;
+			const theta = gapAngle > .01 ? gapAngle + u * (Math.PI * 2 - gapAngle * 2) : u * Math.PI * 2;
+			const sinT = Math.sin(theta);
+			const cosT = Math.cos(theta);
+			let radX = ring.rx;
+			let radZ = ring.rz;
+			if (pAmp !== 0) {
+				const pleat = Math.sin(theta * pCount) * pAmp;
+				radX += pleat;
+				radZ += pleat;
+			}
+			let px = ring.x + sinT * radX;
+			let pz = ring.z + cosT * radZ;
+			if (frontBulge !== 0) {
+				if (cosT > 0) pz += Math.pow(cosT, 1.8) * frontBulge;
+				else pz -= Math.pow(-cosT, 2.2) * (frontBulge * .25);
+			}
+			positions.push(px, ring.y, pz);
+			uvs.push(u, v);
+			skinIndices.push(idx[0], idx[1], idx[2], idx[3]);
+			skinWeights.push(wt[0], wt[1], wt[2], wt[3]);
+		}
+	}
+	for (let r = 0; r < ringCount - 1; r++) for (let s = 0; s < radialSegs; s++) {
+		const a = r * vertsPerRing + s;
+		const b = a + vertsPerRing;
+		const c = b + 1;
+		const d = a + 1;
+		indices.push(a, d, b);
+		indices.push(b, d, c);
+	}
+	if (options.capBottom && ringCount >= 1) {
+		const ring = rings[0];
+		const centerIdx = positions.length / 3;
+		const { idx, wt } = packWeights(ring.weights);
+		positions.push(ring.x, ring.y, ring.z);
+		uvs.push(.5, 0);
+		skinIndices.push(idx[0], idx[1], idx[2], idx[3]);
+		skinWeights.push(wt[0], wt[1], wt[2], wt[3]);
+		for (let s = 0; s < radialSegs; s++) indices.push(centerIdx, s, s + 1);
+	}
+	if (options.capTop && ringCount >= 1) {
+		const ring = rings[ringCount - 1];
+		const base = (ringCount - 1) * vertsPerRing;
+		const centerIdx = positions.length / 3;
+		const { idx, wt } = packWeights(ring.weights);
+		positions.push(ring.x, ring.y, ring.z);
+		uvs.push(.5, 1);
+		skinIndices.push(idx[0], idx[1], idx[2], idx[3]);
+		skinWeights.push(wt[0], wt[1], wt[2], wt[3]);
+		for (let s = 0; s < radialSegs; s++) indices.push(centerIdx, base + s + 1, base + s);
+	}
+	const geo = new BufferGeometry();
+	geo.setAttribute("position", new Float32BufferAttribute(positions, 3));
+	geo.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
+	geo.setAttribute("uv2", new Float32BufferAttribute(uvs.slice(), 2));
+	geo.setAttribute("skinIndex", new Uint16BufferAttribute(skinIndices, 4));
+	geo.setAttribute("skinWeight", new Float32BufferAttribute(skinWeights, 4));
+	geo.setIndex(indices);
+	geo.computeVertexNormals();
+	return geo;
+}
+function buildArticulatedHandGeometry(side, rig) {
+	const prefix = side === 1 ? "Left" : "Right";
+	const handBone = rig.boneIndex[`${prefix}Hand`];
+	const wristX = side * (rig.shoulderX + rig.upperArmX);
+	const wristY = .86;
+	const parts = [];
+	const palmRings = [
+		{
+			x: wristX,
+			y: .868,
+			z: 0,
+			rx: .016,
+			rz: .025,
+			weights: [[handBone, 1]]
+		},
+		{
+			x: wristX,
+			y: .842,
+			z: .003,
+			rx: .018,
+			rz: .036,
+			weights: [[handBone, 1]]
+		},
+		{
+			x: wristX,
+			y: .8079999999999999,
+			z: .002,
+			rx: .015,
+			rz: .039,
+			weights: [[handBone, 1]]
+		},
+		{
+			x: wristX,
+			y: .788,
+			z: 0,
+			rx: .012,
+			rz: .034,
+			weights: [[handBone, 1]]
+		}
+	];
+	parts.push(createLoftedSkinnedGeometry(palmRings, {
+		radialSegments: 12,
+		capBottom: true,
+		capTop: true
+	}));
+	const fingerDefs = [
+		{
+			key: "Thumb",
+			ox: -side * .01,
+			oy: -.024,
+			oz: .03,
+			len1: .024,
+			len2: .022,
+			r: .0085,
+			tiltZ: -side * .35,
+			tiltX: .32
+		},
+		{
+			key: "Index",
+			ox: -side * .003,
+			oy: -.072,
+			oz: .025,
+			len1: .028,
+			len2: .023,
+			r: .0072,
+			tiltZ: 0,
+			tiltX: .05
+		},
+		{
+			key: "Middle",
+			ox: 0,
+			oy: -.076,
+			oz: .008,
+			len1: .031,
+			len2: .025,
+			r: .0074,
+			tiltZ: 0,
+			tiltX: 0
+		},
+		{
+			key: "Ring",
+			ox: 0,
+			oy: -.073,
+			oz: -.009,
+			len1: .028,
+			len2: .023,
+			r: .007,
+			tiltZ: 0,
+			tiltX: -.03
+		},
+		{
+			key: "Pinky",
+			ox: side * .003,
+			oy: -.067,
+			oz: -.024,
+			len1: .022,
+			len2: .018,
+			r: .006,
+			tiltZ: 0,
+			tiltX: -.08
+		}
+	];
+	for (const f of fingerDefs) {
+		const b1 = rig.boneIndex[`${prefix}Hand${f.key}1`];
+		const b2 = rig.boneIndex[`${prefix}Hand${f.key}2`];
+		const baseX = wristX + f.ox;
+		const baseY = wristY + f.oy;
+		const baseZ = f.oz;
+		const midX = baseX + Math.sin(f.tiltZ) * f.len1;
+		const midY = baseY - f.len1;
+		const midZ = baseZ + Math.sin(f.tiltX) * f.len1;
+		const tipX = midX + Math.sin(f.tiltZ) * f.len2;
+		const tipY = midY - f.len2;
+		const tipZ = midZ + Math.sin(f.tiltX) * f.len2;
+		const fGeo = createLoftedSkinnedGeometry([
+			{
+				x: baseX,
+				y: baseY + .005,
+				z: baseZ,
+				rx: f.r * 1.05,
+				rz: f.r * 1.05,
+				weights: [[handBone, .45], [b1, .55]]
+			},
+			{
+				x: (baseX + midX) * .5,
+				y: (baseY + midY) * .5,
+				z: (baseZ + midZ) * .5,
+				rx: f.r,
+				rz: f.r,
+				weights: [[b1, 1]]
+			},
+			{
+				x: midX,
+				y: midY,
+				z: midZ,
+				rx: f.r * .92,
+				rz: f.r * .92,
+				weights: [[b1, .45], [b2, .55]]
+			},
+			{
+				x: (midX + tipX) * .5,
+				y: (midY + tipY) * .5,
+				z: (midZ + tipZ) * .5,
+				rx: f.r * .8,
+				rz: f.r * .8,
+				weights: [[b2, 1]]
+			},
+			{
+				x: tipX,
+				y: tipY,
+				z: tipZ,
+				rx: f.r * .45,
+				rz: f.r * .45,
+				weights: [[b2, 1]]
+			}
+		], {
+			radialSegments: 8,
+			capBottom: true,
+			capTop: true
+		});
+		parts.push(fGeo);
+	}
+	return mergeSkinnedBufferGeometries(parts);
+}
+function mergeSkinnedBufferGeometries(geometries) {
+	let totalVerts = 0;
+	let totalIndices = 0;
+	for (const g of geometries) {
+		totalVerts += g.attributes.position.count;
+		totalIndices += g.index ? g.index.count : g.attributes.position.count;
+	}
+	const pos = new Float32Array(totalVerts * 3);
+	const norm = new Float32Array(totalVerts * 3);
+	const uv = new Float32Array(totalVerts * 2);
+	const uv2 = new Float32Array(totalVerts * 2);
+	const skinIdx = new Uint16Array(totalVerts * 4);
+	const skinWt = new Float32Array(totalVerts * 4);
+	const index = new Uint32Array(totalIndices);
+	let vOffset = 0;
+	let iOffset = 0;
+	for (const g of geometries) {
+		const count = g.attributes.position.count;
+		pos.set(g.attributes.position.array, vOffset * 3);
+		if (g.attributes.normal) norm.set(g.attributes.normal.array, vOffset * 3);
+		if (g.attributes.uv) uv.set(g.attributes.uv.array, vOffset * 2);
+		if (g.attributes.uv2) uv2.set(g.attributes.uv2.array, vOffset * 2);
+		else if (g.attributes.uv) uv2.set(g.attributes.uv.array, vOffset * 2);
+		if (g.attributes.skinIndex) skinIdx.set(g.attributes.skinIndex.array, vOffset * 4);
+		if (g.attributes.skinWeight) skinWt.set(g.attributes.skinWeight.array, vOffset * 4);
+		if (g.index) {
+			const idxArr = g.index.array;
+			for (let i = 0; i < idxArr.length; i++) index[iOffset + i] = idxArr[i] + vOffset;
+			iOffset += idxArr.length;
+		} else {
+			for (let i = 0; i < count; i++) index[iOffset + i] = vOffset + i;
+			iOffset += count;
+		}
+		vOffset += count;
+		g.dispose();
+	}
+	const merged = new BufferGeometry();
+	merged.setAttribute("position", new BufferAttribute(pos, 3));
+	merged.setAttribute("normal", new BufferAttribute(norm, 3));
+	merged.setAttribute("uv", new BufferAttribute(uv, 2));
+	merged.setAttribute("uv2", new BufferAttribute(uv2, 2));
+	merged.setAttribute("skinIndex", new BufferAttribute(skinIdx, 4));
+	merged.setAttribute("skinWeight", new BufferAttribute(skinWt, 4));
+	merged.setIndex(new BufferAttribute(index, 1));
+	return merged;
+}
+function buildSculptedAnimeBody(root, rig, config, materials) {
+	const bIdx = rig.boneIndex;
+	const sw = config.shoulderWidth;
+	const ww = config.waistWidth;
+	const hw = config.hipWidth;
+	const slope = config.shoulderSlope;
+	const limbScale = config.bodyBuild === "armored" ? 1.08 : config.bodyBuild === "agile" ? .94 : 1;
+	const torsoGeo = createLoftedSkinnedGeometry([
+		{
+			x: 0,
+			y: .785,
+			z: 0,
+			rx: .065 * hw,
+			rz: .065,
+			weights: [[bIdx.Hips, 1]]
+		},
+		{
+			x: 0,
+			y: .85,
+			z: 0,
+			rx: .148 * hw,
+			rz: .102,
+			frontBulge: .008,
+			weights: [[bIdx.Hips, 1]]
+		},
+		{
+			x: 0,
+			y: .925,
+			z: 0,
+			rx: .142 * hw,
+			rz: .098,
+			frontBulge: .005,
+			weights: [[bIdx.Hips, .75], [bIdx.Spine, .25]]
+		},
+		{
+			x: 0,
+			y: 1.01,
+			z: 0,
+			rx: .118 * ww,
+			rz: .085,
+			weights: [[bIdx.Hips, .25], [bIdx.Spine, .75]]
+		},
+		{
+			x: 0,
+			y: 1.11,
+			z: 0,
+			rx: .132 * sw,
+			rz: .096,
+			frontBulge: .014,
+			weights: [[bIdx.Spine, .45], [bIdx.Chest, .55]]
+		},
+		{
+			x: 0,
+			y: 1.24,
+			z: 0,
+			rx: .156 * sw,
+			rz: .106,
+			frontBulge: .022,
+			weights: [[bIdx.Chest, 1]]
+		},
+		{
+			x: 0,
+			y: 1.35 + slope,
+			z: 0,
+			rx: .148 * sw,
+			rz: .092,
+			frontBulge: .008,
+			weights: [[bIdx.Chest, .85], [bIdx.Neck, .15]]
+		},
+		{
+			x: 0,
+			y: 1.395 + slope * .4,
+			z: 0,
+			rx: .064,
+			rz: .06,
+			weights: [[bIdx.Chest, .2], [bIdx.Neck, .8]]
+		},
+		{
+			x: 0,
+			y: 1.485,
+			z: 0,
+			rx: .049,
+			rz: .052,
+			weights: [[bIdx.Neck, .65], [bIdx.Head, .35]]
+		},
+		{
+			x: 0,
+			y: 1.545,
+			z: 0,
+			rx: .044,
+			rz: .048,
+			weights: [[bIdx.Head, 1]]
+		}
+	], {
+		radialSegments: 24,
+		capBottom: true,
+		capTop: true
+	});
+	root.add(bindMeshToSkeleton(torsoGeo, materials.skin, rig));
+	[1, -1].forEach((side) => {
+		const pfx = side === 1 ? "Left" : "Right";
+		const shX = side * rig.shoulderX;
+		const armX = side * (rig.shoulderX + rig.upperArmX);
+		const armTopY = 1.345 + slope;
+		const uaY = armTopY - .015;
+		const elY = uaY - .245;
+		const wrY = elY - .225;
+		const bSh = bIdx[`${pfx}Shoulder`];
+		const bUa = bIdx[`${pfx}UpperArm`];
+		const bLa = bIdx[`${pfx}LowerArm`];
+		const bHa = bIdx[`${pfx}Hand`];
+		const armGeo = createLoftedSkinnedGeometry([
+			{
+				x: wrX(armX),
+				y: wrY,
+				z: 0,
+				rx: .025 * limbScale,
+				rz: .028 * limbScale,
+				weights: [[bLa, .35], [bHa, .65]]
+			},
+			{
+				x: armX,
+				y: wrY + .095,
+				z: 0,
+				rx: .034 * limbScale,
+				rz: .036 * limbScale,
+				weights: [[bLa, 1]]
+			},
+			{
+				x: armX,
+				y: elY + .015,
+				z: 0,
+				rx: .038 * limbScale,
+				rz: .038 * limbScale,
+				weights: [[bUa, .48], [bLa, .52]]
+			},
+			{
+				x: armX,
+				y: (uaY + elY) * .5,
+				z: 0,
+				rx: .044 * limbScale,
+				rz: .045 * limbScale,
+				weights: [[bUa, 1]]
+			},
+			{
+				x: armX,
+				y: uaY,
+				z: 0,
+				rx: .05 * limbScale,
+				rz: .049 * limbScale,
+				weights: [[bSh, .35], [bUa, .65]]
+			},
+			{
+				x: (shX + armX) * .5,
+				y: armTopY - .004,
+				z: 0,
+				rx: .046 * limbScale,
+				rz: .052 * limbScale,
+				weights: [[bIdx.Chest, .3], [bSh, .7]]
+			},
+			{
+				x: shX * .9,
+				y: armTopY - .018,
+				z: 0,
+				rx: .032,
+				rz: .045,
+				weights: [[bIdx.Chest, .85], [bSh, .15]]
+			}
+		], {
+			radialSegments: 16,
+			capBottom: true,
+			capTop: true
+		});
+		root.add(bindMeshToSkeleton(armGeo, materials.skin, rig));
+		const handGeo = buildArticulatedHandGeometry(side, rig);
+		root.add(bindMeshToSkeleton(handGeo, materials.skin, rig));
+	});
+	[1, -1].forEach((side) => {
+		const pfx = side === 1 ? "Left" : "Right";
+		const lx = side * rig.hipJointX;
+		const kneeY = .435;
+		const bUl = bIdx[`${pfx}UpperLeg`];
+		const bLl = bIdx[`${pfx}LowerLeg`];
+		const bFt = bIdx[`${pfx}Foot`];
+		const legGeo = createLoftedSkinnedGeometry([
+			{
+				x: lx,
+				y: .03499999999999999,
+				z: 0,
+				rx: .034 * limbScale,
+				rz: .037 * limbScale,
+				weights: [[bLl, .4], [bFt, .6]]
+			},
+			{
+				x: lx,
+				y: .13,
+				z: 0,
+				rx: .037 * limbScale,
+				rz: .04 * limbScale,
+				weights: [[bLl, 1]]
+			},
+			{
+				x: lx,
+				y: .295,
+				z: -.006,
+				rx: .052 * limbScale,
+				rz: .055 * limbScale,
+				weights: [[bLl, 1]]
+			},
+			{
+				x: lx,
+				y: kneeY,
+				z: .004,
+				rx: .049 * limbScale,
+				rz: .051 * limbScale,
+				weights: [[bUl, .48], [bLl, .52]]
+			},
+			{
+				x: lx,
+				y: .6425,
+				z: .004,
+				rx: .064 * limbScale,
+				rz: .068 * limbScale,
+				weights: [[bUl, 1]]
+			},
+			{
+				x: lx,
+				y: .8099999999999999,
+				z: 0,
+				rx: .073 * hw,
+				rz: .075,
+				weights: [[bUl, .8], [bIdx.Hips, .2]]
+			},
+			{
+				x: lx * .82,
+				y: .895,
+				z: 0,
+				rx: .062 * hw,
+				rz: .068,
+				weights: [[bIdx.Hips, 1]]
+			}
+		], {
+			radialSegments: 16,
+			capBottom: true,
+			capTop: true
+		});
+		root.add(bindMeshToSkeleton(legGeo, materials.skin, rig));
+	});
+}
+function wrX(x) {
+	return x;
+}
+/**
+* Sculpts an anime head with tapered jawline, cheeks, ears, and fitted front face patch
+* attached cleanly to the Head bone and scaled by config.headScale.
+*/
+function buildSculptedAnimeHead(rig, config, materials) {
+	const headHolder = new Group();
+	headHolder.name = "SculptedHeadGroup";
+	headHolder.scale.setScalar(config.headScale);
+	rig.head.add(headHolder);
+	const jawTaper = config.faceShape === "sharp" ? .72 : config.faceShape === "soft" ? .9 : .8;
+	const cheekFullness = config.faceShape === "soft" ? 1.05 : .98;
+	const skullGeo = new SphereGeometry(.168, 28, 22);
+	const pos = skullGeo.attributes.position;
+	for (let i = 0; i < pos.count; i++) {
+		let x = pos.getX(i);
+		let y = pos.getY(i);
+		let z = pos.getZ(i);
+		if (y < .01) {
+			const t = Math.min(1, Math.abs(y) / .168);
+			const narrow = MathUtils.lerp(1, jawTaper, t * t);
+			x *= narrow;
+			if (z > 0) {
+				z *= MathUtils.lerp(1, .84, t);
+				if (Math.abs(x) < .05 && y < -.1) {
+					y -= .012 * t;
+					z += .008 * t;
+				}
+			} else z *= MathUtils.lerp(1, .78, t);
+		} else x *= cheekFullness;
+		if (z > .12 && y < .01 && y > -.055 && Math.abs(x) < .025) {
+			const ridge = (1 - Math.abs(x) / .025) * (1 - Math.abs(y + .025) / .045);
+			z += Math.max(0, ridge) * .016;
+		}
+		pos.setXYZ(i, x, y, z);
+	}
+	skullGeo.computeVertexNormals();
+	const skullMesh = new Mesh(skullGeo, materials.skin);
+	skullMesh.position.y = .155;
+	skullMesh.castShadow = true;
+	skullMesh.receiveShadow = true;
+	headHolder.add(skullMesh);
+	const faceGeo = new SphereGeometry(.17, 24, 20, Math.PI * .18, Math.PI * .64, Math.PI * .16, Math.PI * .7);
+	const fPos = faceGeo.attributes.position;
+	for (let i = 0; i < fPos.count; i++) {
+		let x = fPos.getX(i);
+		let y = fPos.getY(i);
+		let z = fPos.getZ(i);
+		if (y < .01) {
+			const t = Math.min(1, Math.abs(y) / .17);
+			x *= MathUtils.lerp(1, jawTaper, t * t);
+			if (z > 0) {
+				z *= MathUtils.lerp(1, .84, t);
+				if (Math.abs(x) < .05 && y < -.1) {
+					y -= .012 * t;
+					z += .008 * t;
+				}
+			}
+		} else x *= cheekFullness;
+		if (z > .12 && y < .01 && y > -.055 && Math.abs(x) < .025) {
+			const ridge = (1 - Math.abs(x) / .025) * (1 - Math.abs(y + .025) / .045);
+			z += Math.max(0, ridge) * .0165;
+		}
+		fPos.setXYZ(i, x, y, z);
+	}
+	faceGeo.computeVertexNormals();
+	const facePatch = new Mesh(faceGeo, materials.faceFront);
+	facePatch.position.y = .155;
+	facePatch.receiveShadow = true;
+	headHolder.add(facePatch);
+	[-1, 1].forEach((side) => {
+		const ear = new Mesh(new SphereGeometry(.026, 10, 10), materials.skin);
+		ear.scale.set(.42, 1.25, .72);
+		ear.position.set(side * .16, .135, -.008);
+		ear.rotation.z = side * -.18;
+		ear.rotation.y = side * .25;
+		headHolder.add(ear);
+	});
+	return headHolder;
+}
+/**
+* Generates an arched, tapered 3D hair strand ribbon along a CatmullRomCurve3.
+*/
+function createHairRibbonGeometry(curvePoints, widthProfile, thicknessProfile, segments = 12) {
+	const curve = new CatmullRomCurve3(curvePoints);
+	const frames = curve.computeFrenetFrames(segments, false);
+	const crossPts = 5;
+	const positions = [];
+	const uvs = [];
+	const indices = [];
+	for (let i = 0; i <= segments; i++) {
+		const t = i / segments;
+		const p = curve.getPointAt(t);
+		const N = frames.normals[i];
+		const B = frames.binormals[i];
+		const wIdx = t * (widthProfile.length - 1);
+		const w0 = Math.floor(wIdx);
+		const w1 = Math.min(widthProfile.length - 1, w0 + 1);
+		const wf = wIdx - w0;
+		const halfW = MathUtils.lerp(widthProfile[w0], widthProfile[w1], wf);
+		const tIdx = t * (thicknessProfile.length - 1);
+		const t0 = Math.floor(tIdx);
+		const t1 = Math.min(thicknessProfile.length - 1, t0 + 1);
+		const tf = tIdx - t0;
+		const thick = MathUtils.lerp(thicknessProfile[t0], thicknessProfile[t1], tf);
+		const offsets = [
+			[-halfW, 0],
+			[0, thick],
+			[halfW, 0],
+			[0, -thick * .45],
+			[-halfW, 0]
+		];
+		for (let j = 0; j < crossPts; j++) {
+			const [uOff, nOff] = offsets[j];
+			const vx = p.x + B.x * uOff + N.x * nOff;
+			const vy = p.y + B.y * uOff + N.y * nOff;
+			const vz = p.z + B.z * uOff + N.z * nOff;
+			positions.push(vx, vy, vz);
+			uvs.push(j / 4, t);
+		}
+	}
+	for (let i = 0; i < segments; i++) for (let j = 0; j < 4; j++) {
+		const a = i * crossPts + j;
+		const b = a + crossPts;
+		const c = b + 1;
+		const d = a + 1;
+		indices.push(a, b, d);
+		indices.push(b, c, d);
+	}
+	const geo = new BufferGeometry();
+	geo.setAttribute("position", new Float32BufferAttribute(positions, 3));
+	geo.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
+	geo.setIndex(indices);
+	geo.computeVertexNormals();
+	return geo;
+}
+function buildLayeredAnimeHair(headHolder, rig, config, materials) {
+	const hairBackGroup = new Group();
+	hairBackGroup.name = "LayeredHairBack";
+	hairBackGroup.scale.setScalar(config.headScale);
+	rig.hairBackRoot.add(hairBackGroup);
+	const cap = new Mesh(new SphereGeometry(.181, 28, 22, 0, Math.PI * 2, 0, Math.PI * .66), materials.hair);
+	cap.scale.set(1.01, .99, 1.03);
+	cap.position.set(0, .172, -.012);
+	cap.rotation.x = -.26;
+	cap.castShadow = true;
+	headHolder.add(cap);
+	if (config.hairStyle === "spiky" || config.hairStyle === "wolf_cut" || config.hairStyle === "ponytail" || config.hairStyle === "twin_tails") {
+		const ahoge = new Mesh(createHairRibbonGeometry([
+			new Vector3(0, .335, .01),
+			new Vector3(.028, .405, .015),
+			new Vector3(.072, .385, 0)
+		], [
+			.014,
+			.011,
+			.002
+		], [
+			.01,
+			.008,
+			.002
+		], 8), materials.hairHighlight);
+		headHolder.add(ahoge);
+	}
+	[
+		{
+			x0: -.105,
+			xTip: -.118,
+			lenY: .158,
+			zCurve: .165,
+			w: .028
+		},
+		{
+			x0: -.072,
+			xTip: -.056,
+			lenY: .142,
+			zCurve: .184,
+			w: .026
+		},
+		{
+			x0: -.042,
+			xTip: -.026,
+			lenY: .132,
+			zCurve: .193,
+			w: .024
+		},
+		{
+			x0: -.015,
+			xTip: -.004,
+			lenY: .126,
+			zCurve: .197,
+			w: .023
+		},
+		{
+			x0: .015,
+			xTip: .008,
+			lenY: .129,
+			zCurve: .196,
+			w: .024
+		},
+		{
+			x0: .044,
+			xTip: .032,
+			lenY: .135,
+			zCurve: .192,
+			w: .025
+		},
+		{
+			x0: .074,
+			xTip: .062,
+			lenY: .144,
+			zCurve: .182,
+			w: .026
+		},
+		{
+			x0: .105,
+			xTip: .118,
+			lenY: .16,
+			zCurve: .164,
+			w: .028
+		}
+	].forEach((b, idx) => {
+		const mesh = new Mesh(createHairRibbonGeometry([
+			new Vector3(b.x0 * .52, .318, .062),
+			new Vector3(b.x0, .258, b.zCurve * .92),
+			new Vector3((b.x0 + b.xTip) * .52, .258 - b.lenY * .54, b.zCurve),
+			new Vector3(b.xTip, .258 - b.lenY, b.zCurve * .87)
+		], [
+			b.w * .85,
+			b.w,
+			b.w * .62,
+			.0025
+		], [
+			.013,
+			.015,
+			.01,
+			.002
+		], 12), idx === 2 || idx === 5 ? materials.hairHighlight : materials.hair);
+		mesh.castShadow = true;
+		headHolder.add(mesh);
+	});
+	[-1, 1].forEach((side) => {
+		const mOuter = new Mesh(createHairRibbonGeometry([
+			new Vector3(side * .115, .265, .045),
+			new Vector3(side * .168, .165, .076),
+			new Vector3(side * .162, .055, .09),
+			new Vector3(side * .13, -.04, .074)
+		], [
+			.027,
+			.029,
+			.019,
+			.0025
+		], [
+			.014,
+			.014,
+			.01,
+			.002
+		], 12), materials.hair);
+		mOuter.castShadow = true;
+		headHolder.add(mOuter);
+		const mInner = new Mesh(createHairRibbonGeometry([
+			new Vector3(side * .125, .25, .015),
+			new Vector3(side * .175, .145, .03),
+			new Vector3(side * .168, .02, .045),
+			new Vector3(side * .142, -.085, .038)
+		], [
+			.024,
+			.026,
+			.016,
+			.0025
+		], [
+			.012,
+			.012,
+			.008,
+			.002
+		], 12), materials.hair);
+		mInner.castShadow = true;
+		headHolder.add(mInner);
+	});
+	const addBackRibbon = (pts, widths, mat = materials.hair) => {
+		const m = new Mesh(createHairRibbonGeometry(pts, widths, [
+			.018,
+			.02,
+			.014,
+			.003
+		], 12), mat);
+		m.castShadow = true;
+		hairBackGroup.add(m);
+	};
+	if (config.hairStyle === "spiky") [
+		-.85,
+		-.45,
+		-.15,
+		.15,
+		.45,
+		.85
+	].forEach((a, i) => {
+		const len = i % 2 === 0 ? .22 : .18;
+		const spike = new Mesh(createHairRibbonGeometry([
+			new Vector3(Math.sin(a) * .08, .14, -.01),
+			new Vector3(Math.sin(a) * .16, .14 + len * .45, -.06),
+			new Vector3(Math.sin(a) * (.19 + len * .4), .12 + len * .72, -.14)
+		], [
+			.032,
+			.026,
+			.003
+		], [
+			.016,
+			.013,
+			.002
+		], 8), i === 2 ? materials.hairHighlight : materials.hair);
+		spike.castShadow = true;
+		hairBackGroup.add(spike);
+	});
+	else if (config.hairStyle === "flowing") [
+		-.14,
+		-.085,
+		-.03,
+		.03,
+		.085,
+		.14
+	].forEach((cx, i) => {
+		const flare = cx * 1.45;
+		addBackRibbon([
+			new Vector3(cx, .12, -.02),
+			new Vector3(cx * 1.2, -.05, -.1),
+			new Vector3(flare, -.24, -.115),
+			new Vector3(flare * 1.08, -.44, -.085)
+		], [
+			.042,
+			.048,
+			.038,
+			.005
+		], i === 1 || i === 4 ? materials.hairHighlight : materials.hair);
+	});
+	else if (config.hairStyle === "ponytail") {
+		const tie = new Mesh(new TorusGeometry(.038, .012, 8, 16), materials.metalAccent);
+		tie.position.set(0, .095, -.105);
+		hairBackGroup.add(tie);
+		[
+			-.035,
+			0,
+			.035
+		].forEach((ox, idx) => {
+			addBackRibbon([
+				new Vector3(0, .095, -.105),
+				new Vector3(ox * .9, .01, -.2),
+				new Vector3(ox * 1.5, -.18, -.22),
+				new Vector3(ox * 1.1, -.38, -.16)
+			], [
+				.028,
+				.045,
+				.032,
+				.004
+			], idx === 1 ? materials.hairHighlight : materials.hair);
+		});
+	} else if (config.hairStyle === "bob") [
+		-.13,
+		-.065,
+		0,
+		.065,
+		.13
+	].forEach((cx) => {
+		addBackRibbon([
+			new Vector3(cx, .11, -.015),
+			new Vector3(cx * 1.28, -.02, -.09),
+			new Vector3(cx * 1.1, -.16, -.06)
+		], [
+			.042,
+			.046,
+			.012
+		]);
+	});
+	else if (config.hairStyle === "crowned") {
+		const band = new Mesh(new TorusGeometry(.174, .015, 8, 24), materials.metalAccent);
+		band.rotation.x = Math.PI / 2 - .16;
+		band.position.set(0, .245, -.005);
+		headHolder.add(band);
+		[
+			-.08,
+			0,
+			.08
+		].forEach((cx) => {
+			addBackRibbon([
+				new Vector3(cx * .7, .11, -.02),
+				new Vector3(cx * 1.1, 0, -.12),
+				new Vector3(cx * 1.2, -.14, -.1)
+			], [
+				.038,
+				.034,
+				.006
+			]);
+		});
+	} else if (config.hairStyle === "twin_tails") [-1, 1].forEach((side) => {
+		const tie = new Mesh(new TorusGeometry(.034, .011, 8, 16), materials.metalAccent);
+		tie.position.set(side * .155, .085, -.04);
+		tie.rotation.y = side * .5;
+		hairBackGroup.add(tie);
+		[0, 1].forEach((strand) => {
+			addBackRibbon([
+				new Vector3(side * .155, .085, -.04),
+				new Vector3(side * (.22 + strand * .03), -.04, -.085),
+				new Vector3(side * (.24 + strand * .04), -.24, -.095),
+				new Vector3(side * (.2 + strand * .03), -.44, -.055)
+			], [
+				.026,
+				.036,
+				.028,
+				.004
+			], strand === 1 ? materials.hairHighlight : materials.hair);
+		});
+	});
+	else if (config.hairStyle === "samurai_knot") {
+		const band = new Mesh(new CylinderGeometry(.04, .04, .036, 14), materials.metalAccent);
+		band.position.set(0, .34, -.045);
+		headHolder.add(band);
+		[-.025, .025].forEach((ox) => {
+			const knot = new Mesh(createHairRibbonGeometry([
+				new Vector3(ox * .4, .34, -.045),
+				new Vector3(ox, .39, -.11),
+				new Vector3(ox * 1.4, .31, -.19)
+			], [
+				.028,
+				.036,
+				.005
+			], [
+				.018,
+				.02,
+				.003
+			], 8), materials.hair);
+			knot.castShadow = true;
+			headHolder.add(knot);
+		});
+	} else if (config.hairStyle === "wolf_cut") [
+		-.14,
+		-.07,
+		0,
+		.07,
+		.14
+	].forEach((cx, i) => {
+		addBackRibbon([
+			new Vector3(cx, .11, -.02),
+			new Vector3(cx * 1.25, -.03, -.1),
+			new Vector3(cx * 1.38, -.22, -.095),
+			new Vector3(cx * 1.5, -.32, -.045)
+		], [
+			.038,
+			.042,
+			.028,
+			.004
+		], i % 2 === 1 ? materials.hairHighlight : materials.hair);
+	});
+	else if (config.hairStyle === "royal_braid") {
+		const clasp = new Mesh(new TorusGeometry(.034, .01, 8, 16), materials.metalAccent);
+		clasp.position.set(0, .06, -.115);
+		hairBackGroup.add(clasp);
+		for (let seg = 0; seg < 6; seg++) {
+			const sideOff = seg % 2 === 0 ? -.016 : .016;
+			const knot = new Mesh(new SphereGeometry(.042 - seg * .004, 12, 10), materials.hair);
+			knot.scale.set(1.1, 1.35, .85);
+			knot.position.set(sideOff, .01 - seg * .068, -.12 - seg * .008);
+			knot.castShadow = true;
+			hairBackGroup.add(knot);
+		}
+		addBackRibbon([
+			new Vector3(0, -.36, -.165),
+			new Vector3(0, -.45, -.17),
+			new Vector3(0, -.52, -.155)
+		], [
+			.026,
+			.02,
+			.003
+		], materials.hairHighlight);
+	}
+}
+// src/engine/modularClothingBuilder.ts
+/**
+* Assigns per-vertex 4-bone directional flare weights around a skirt / coat hem
+* so legs raising in Run, Jump, Sit, or Crouch push the corresponding cloth sector
+* cleanly outward without clipping.
+*/
+function applyDirectionalSkirtWeights(geometry, rig, rowCount, radialSegments, hemRowsStart, frontGapHalfAngle = 0) {
+	const bIdx = rig.boneIndex;
+	const skinIdxAttr = geometry.attributes.skinIndex;
+	const skinWtAttr = geometry.attributes.skinWeight;
+	const vertsPerRing = radialSegments + 1;
+	for (let r = hemRowsStart; r < rowCount; r++) {
+		const t = (r - hemRowsStart) / Math.max(1, rowCount - 1 - hemRowsStart);
+		const flareBlend = Math.min(1, t * 1.15);
+		const hipsWt = 1 - flareBlend;
+		for (let s = 0; s <= radialSegments; s++) {
+			const vIdx = r * vertsPerRing + s;
+			if (vIdx >= skinIdxAttr.count) continue;
+			const u = s / radialSegments;
+			const theta = frontGapHalfAngle > .01 ? frontGapHalfAngle + u * (Math.PI * 2 - frontGapHalfAngle * 2) : u * Math.PI * 2;
+			const sinT = Math.sin(theta);
+			const cosT = Math.cos(theta);
+			const frontW = Math.max(0, cosT);
+			const backW = Math.max(0, -cosT);
+			const leftW = Math.max(0, sinT);
+			const rightW = Math.max(0, -sinT);
+			const zBone = frontW >= backW ? bIdx.SkirtFront : bIdx.SkirtBack;
+			const zVal = Math.max(frontW, backW);
+			const xBone = leftW >= rightW ? bIdx.SkirtLeft : bIdx.SkirtRight;
+			const xVal = Math.max(leftW, rightW);
+			const sumDir = zVal + xVal || 1;
+			const pairs = [
+				[bIdx.Hips, hipsWt],
+				[zBone, flareBlend * (zVal / sumDir)],
+				[xBone, flareBlend * (xVal / sumDir)]
+			];
+			let normSum = 0;
+			const idx = [
+				0,
+				0,
+				0,
+				0
+			];
+			const wt = [
+				0,
+				0,
+				0,
+				0
+			];
+			for (let k = 0; k < pairs.length; k++) {
+				idx[k] = pairs[k][0];
+				wt[k] = pairs[k][1];
+				normSum += wt[k];
+			}
+			if (normSum > 0) for (let k = 0; k < 4; k++) wt[k] /= normSum;
+			else wt[0] = 1;
+			skinIdxAttr.setXYZW(vIdx, idx[0], idx[1], idx[2], idx[3]);
+			skinWtAttr.setXYZW(vIdx, wt[0], wt[1], wt[2], wt[3]);
+		}
+	}
+	skinIdxAttr.needsUpdate = true;
+	skinWtAttr.needsUpdate = true;
+}
+function buildTopGarment(root, rig, config, materials) {
+	const bIdx = rig.boneIndex;
+	const sw = config.shoulderWidth;
+	const ww = config.waistWidth;
+	const hw = config.hipWidth;
+	const slope = config.shoulderSlope;
+	const cuffK = config.cuffTightness;
+	const limbScale = config.bodyBuild === "armored" ? 1.08 : config.bodyBuild === "agile" ? .94 : 1;
+	const pad = .011;
+	const topRings = [
+		{
+			x: 0,
+			y: config.topStyle === "tunic" ? .855 : config.topStyle === "kimono_top" ? .865 : .895,
+			z: 0,
+			rx: .148 * hw + pad,
+			rz: .11299999999999999,
+			frontBulge: .008,
+			weights: [[bIdx.Hips, .88], [bIdx.Spine, .12]]
+		},
+		{
+			x: 0,
+			y: .94,
+			z: 0,
+			rx: .14 * hw + pad,
+			rz: .108,
+			frontBulge: .006,
+			weights: [[bIdx.Hips, .65], [bIdx.Spine, .35]]
+		},
+		{
+			x: 0,
+			y: 1.01,
+			z: 0,
+			rx: .12 * ww + pad,
+			rz: .09799999999999999,
+			weights: [[bIdx.Hips, .25], [bIdx.Spine, .75]]
+		},
+		{
+			x: 0,
+			y: 1.11,
+			z: 0,
+			rx: .134 * sw + pad,
+			rz: .109,
+			frontBulge: .016,
+			weights: [[bIdx.Spine, .45], [bIdx.Chest, .55]]
+		},
+		{
+			x: 0,
+			y: 1.24,
+			z: 0,
+			rx: .158 * sw + pad,
+			rz: .119,
+			frontBulge: .025,
+			weights: [[bIdx.Chest, 1]]
+		},
+		{
+			x: 0,
+			y: 1.35 + slope,
+			z: 0,
+			rx: .15 * sw + pad,
+			rz: .106,
+			frontBulge: .01,
+			weights: [[bIdx.Chest, .88], [bIdx.Neck, .12]]
+		},
+		{
+			x: 0,
+			y: 1.388 + slope * .4,
+			z: 0,
+			rx: .082,
+			rz: .074,
+			weights: [[bIdx.Chest, .4], [bIdx.Neck, .6]]
+		}
+	];
+	const topMat = materials.primaryFabric;
+	const topGeo = createLoftedSkinnedGeometry(topRings, {
+		radialSegments: 24,
+		hemThickness: .008,
+		hemDepth: .012
+	});
+	root.add(bindMeshToSkeleton(topGeo, topMat, rig));
+	if (config.topStyle !== "mage_bodice") {
+		const collarGeo = createLoftedSkinnedGeometry([{
+			x: 0,
+			y: 1.385 + slope * .4,
+			z: 0,
+			rx: .086,
+			rz: .078,
+			weights: [[bIdx.Chest, .4], [bIdx.Neck, .6]]
+		}, {
+			x: 0,
+			y: 1.435 + slope * .25,
+			z: 0,
+			rx: .074,
+			rz: .07,
+			frontGapHalfAngle: config.topStyle === "cyber_inner" ? 0 : .25,
+			weights: [[bIdx.Neck, 1]]
+		}], {
+			radialSegments: 20,
+			hemThickness: .006,
+			hemDepth: .008
+		});
+		root.add(bindMeshToSkeleton(collarGeo, materials.secondaryFabric, rig));
+	}
+	const hasLongSleeves = config.topStyle === "shirt" || config.topStyle === "tunic" || config.topStyle === "kimono_top" || config.topStyle === "cyber_inner";
+	const hasShortSleeves = config.topStyle === "mage_bodice" && config.bottomStyle !== "royal_dress";
+	if (hasLongSleeves || hasShortSleeves) [1, -1].forEach((side) => {
+		const pfx = side === 1 ? "Left" : "Right";
+		const shX = side * rig.shoulderX;
+		const armX = side * (rig.shoulderX + rig.upperArmX);
+		const armTopY = 1.345 + slope;
+		const uaY = armTopY - .015;
+		const elY = uaY - .245;
+		const wrY = elY - .225;
+		const bSh = bIdx[`${pfx}Shoulder`];
+		const bUa = bIdx[`${pfx}UpperArm`];
+		const bLa = bIdx[`${pfx}LowerArm`];
+		const sleeveEndY = hasShortSleeves ? uaY - .13 : wrY + .032;
+		const sleeveEndFlared = (config.topStyle === "kimono_top" ? 1.45 : 1.08) * cuffK;
+		const sPad = .011;
+		const sleeveGeo = createLoftedSkinnedGeometry(hasShortSleeves ? [
+			{
+				x: armX,
+				y: sleeveEndY,
+				z: 0,
+				rx: .048 * limbScale * cuffK + sPad,
+				rz: .048 * limbScale * cuffK + sPad,
+				weights: [[bUa, 1]]
+			},
+			{
+				x: armX,
+				y: uaY,
+				z: 0,
+				rx: .052 * limbScale + sPad,
+				rz: .051 * limbScale + sPad,
+				weights: [[bSh, .35], [bUa, .65]]
+			},
+			{
+				x: (shX + armX) * .5,
+				y: armTopY - .002,
+				z: 0,
+				rx: .049 * limbScale + sPad,
+				rz: .054 * limbScale + sPad,
+				weights: [[bIdx.Chest, .3], [bSh, .7]]
+			}
+		] : [
+			{
+				x: armX,
+				y: sleeveEndY,
+				z: 0,
+				rx: .032 * sleeveEndFlared * limbScale + sPad,
+				rz: .034 * sleeveEndFlared * limbScale + sPad,
+				weights: [[bLa, 1]]
+			},
+			{
+				x: armX,
+				y: elY + .015,
+				z: 0,
+				rx: .041 * limbScale + sPad,
+				rz: .041 * limbScale + sPad,
+				weights: [[bUa, .48], [bLa, .52]]
+			},
+			{
+				x: armX,
+				y: (uaY + elY) * .5,
+				z: 0,
+				rx: .047 * limbScale + sPad,
+				rz: .047 * limbScale + sPad,
+				weights: [[bUa, 1]]
+			},
+			{
+				x: armX,
+				y: uaY,
+				z: 0,
+				rx: .052 * limbScale + sPad,
+				rz: .051 * limbScale + sPad,
+				weights: [[bSh, .35], [bUa, .65]]
+			},
+			{
+				x: (shX + armX) * .5,
+				y: armTopY - .002,
+				z: 0,
+				rx: .049 * limbScale + sPad,
+				rz: .054 * limbScale + sPad,
+				weights: [[bIdx.Chest, .3], [bSh, .7]]
+			}
+		], {
+			radialSegments: 16,
+			hemThickness: .007,
+			hemDepth: .01
+		});
+		root.add(bindMeshToSkeleton(sleeveGeo, materials.primaryFabric, rig));
+		if (hasLongSleeves) {
+			const cuffGeo = createLoftedSkinnedGeometry([{
+				x: armX,
+				y: sleeveEndY - .006,
+				z: 0,
+				rx: .034 * sleeveEndFlared * limbScale + sPad + .003,
+				rz: .036 * sleeveEndFlared * limbScale + sPad + .003,
+				weights: [[bLa, 1]]
+			}, {
+				x: armX,
+				y: sleeveEndY + .035,
+				z: 0,
+				rx: .033 * sleeveEndFlared * limbScale + sPad + .003,
+				rz: .035 * sleeveEndFlared * limbScale + sPad + .003,
+				weights: [[bLa, 1]]
+			}], {
+				radialSegments: 16,
+				hemThickness: .005,
+				hemDepth: .006
+			});
+			root.add(bindMeshToSkeleton(cuffGeo, materials.metalAccent, rig));
+		}
+	});
+	if (config.topStyle === "combat_vest" || config.topStyle === "mage_bodice") {
+		const plateGeo = createLoftedSkinnedGeometry([
+			{
+				x: 0,
+				y: 1.07,
+				z: .01,
+				rx: .132 * sw + .018,
+				rz: .12,
+				frontBulge: .018,
+				weights: [[bIdx.Spine, .3], [bIdx.Chest, .7]]
+			},
+			{
+				x: 0,
+				y: 1.25,
+				z: .01,
+				rx: .162 * sw + .018,
+				rz: .132,
+				frontBulge: .024,
+				weights: [[bIdx.Chest, 1]]
+			},
+			{
+				x: 0,
+				y: 1.35,
+				z: .008,
+				rx: .15 * sw + .016,
+				rz: .114,
+				weights: [[bIdx.Chest, 1]]
+			}
+		], {
+			radialSegments: 20,
+			hemThickness: .006,
+			hemDepth: .008
+		});
+		root.add(bindMeshToSkeleton(plateGeo, config.topStyle === "combat_vest" ? materials.metalAccent : materials.secondaryFabric, rig));
+	}
+}
+function buildBottomGarment(root, rig, config, materials) {
+	const bIdx = rig.boneIndex;
+	const hw = config.hipWidth;
+	const ww = config.waistWidth;
+	const limbScale = config.bodyBuild === "armored" ? 1.08 : config.bodyBuild === "agile" ? .94 : 1;
+	const isSkirt = config.bottomStyle === "pleated_skirt" || config.bottomStyle === "scholar_skirt" || config.bottomStyle === "royal_dress";
+	const pelvisShortsGeo = createLoftedSkinnedGeometry([
+		{
+			x: 0,
+			y: .77,
+			z: 0,
+			rx: .135 * hw + .014,
+			rz: .109,
+			weights: [[bIdx.Hips, 1]]
+		},
+		{
+			x: 0,
+			y: .86,
+			z: 0,
+			rx: .152 * hw + .014,
+			rz: .119,
+			weights: [[bIdx.Hips, 1]]
+		},
+		{
+			x: 0,
+			y: .955,
+			z: 0,
+			rx: .135 * ww + .014,
+			rz: .106,
+			weights: [[bIdx.Hips, .7], [bIdx.Spine, .3]]
+		}
+	], {
+		radialSegments: 22,
+		capBottom: true,
+		hemThickness: .006,
+		hemDepth: .008
+	});
+	root.add(bindMeshToSkeleton(pelvisShortsGeo, materials.secondaryFabric, rig));
+	if (isSkirt) {
+		[1, -1].forEach((side) => {
+			const pfx = side === 1 ? "Left" : "Right";
+			const lx = side * rig.hipJointX;
+			const legShortGeo = createLoftedSkinnedGeometry([{
+				x: lx,
+				y: .67,
+				z: 0,
+				rx: .068 * limbScale + .01,
+				rz: .08,
+				weights: [[bIdx[`${pfx}UpperLeg`], 1]]
+			}, {
+				x: lx,
+				y: .83,
+				z: 0,
+				rx: .078 * hw + .012,
+				rz: .092,
+				weights: [[bIdx[`${pfx}UpperLeg`], .85], [bIdx.Hips, .15]]
+			}], {
+				radialSegments: 14,
+				hemThickness: .005,
+				hemDepth: .008
+			});
+			root.add(bindMeshToSkeleton(legShortGeo, materials.secondaryFabric, rig));
+		});
+		const isRoyalDress = config.bottomStyle === "royal_dress";
+		const skirtLen = (isRoyalDress ? .49 : config.bottomStyle === "scholar_skirt" ? .56 : .4) * config.skirtLength;
+		const flareK = config.skirtFlare;
+		const pleatCount = isRoyalDress ? 14 : config.bottomStyle === "pleated_skirt" ? 16 : 12;
+		const pleatAmp = isRoyalDress ? .015 : config.bottomStyle === "pleated_skirt" ? .013 : .008;
+		const radSegs = 32;
+		const bottomY = Math.max(.18, .93 - skirtLen);
+		const flareRx = (isRoyalDress ? .365 : config.bottomStyle === "scholar_skirt" ? .34 : .285) * flareK;
+		const flareRz = (isRoyalDress ? .335 : config.bottomStyle === "scholar_skirt" ? .3 : .25) * flareK;
+		if (isRoyalDress) {
+			const pettiLen = skirtLen + .045;
+			const pettiBottomY = Math.max(.14, .93 - pettiLen);
+			const pettiGeo = createLoftedSkinnedGeometry([
+				{
+					x: 0,
+					y: .92,
+					z: 0,
+					rx: .142 * hw + .016,
+					rz: .116,
+					pleatAmp: 0,
+					pleatCount: 20,
+					weights: [[bIdx.Hips, 1]]
+				},
+				{
+					x: 0,
+					y: .84,
+					z: 0,
+					rx: .18 * hw * flareK,
+					rz: .14 * flareK,
+					pleatAmp: .008,
+					pleatCount: 20,
+					weights: [[bIdx.Hips, 1]]
+				},
+				{
+					x: 0,
+					y: pettiBottomY,
+					z: 0,
+					rx: flareRx * .95,
+					rz: flareRz * .95,
+					pleatAmp: .014,
+					pleatCount: 20,
+					weights: [[bIdx.Hips, 1]]
+				}
+			], {
+				radialSegments: radSegs,
+				hemThickness: .007,
+				hemDepth: .01
+			});
+			root.add(bindMeshToSkeleton(pettiGeo, materials.primaryFabric, rig));
+		}
+		const skirtGeo = createLoftedSkinnedGeometry([
+			{
+				x: 0,
+				y: .93,
+				z: 0,
+				rx: .144 * hw + .018,
+				rz: .12,
+				pleatAmp: 0,
+				pleatCount,
+				weights: [[bIdx.Hips, 1]]
+			},
+			{
+				x: 0,
+				y: .86,
+				z: 0,
+				rx: .168 * hw + .02,
+				rz: .148,
+				pleatAmp: pleatAmp * .45,
+				pleatCount,
+				weights: [[bIdx.Hips, 1]]
+			},
+			{
+				x: 0,
+				y: .93 - skirtLen * .48,
+				z: 0,
+				rx: MathUtils.lerp(.175 * hw, flareRx, .55),
+				rz: MathUtils.lerp(.135, flareRz, .55),
+				pleatAmp: pleatAmp * .85,
+				pleatCount,
+				weights: [[bIdx.Hips, 1]]
+			},
+			{
+				x: 0,
+				y: bottomY,
+				z: 0,
+				rx: flareRx,
+				rz: flareRz,
+				pleatAmp,
+				pleatCount,
+				weights: [[bIdx.Hips, 1]]
+			}
+		], {
+			radialSegments: radSegs,
+			hemThickness: .009,
+			hemDepth: .014
+		});
+		applyDirectionalSkirtWeights(skirtGeo, rig, 6, radSegs, 2, 0);
+		root.add(bindMeshToSkeleton(skirtGeo, materials.secondaryFabric, rig));
+		if (isRoyalDress) {
+			const hemTrimGeo = createLoftedSkinnedGeometry([{
+				x: 0,
+				y: bottomY + .028,
+				z: 0,
+				rx: flareRx * .975,
+				rz: flareRz * .975,
+				pleatAmp: pleatAmp * .9,
+				pleatCount,
+				weights: [[bIdx.Hips, 1]]
+			}, {
+				x: 0,
+				y: bottomY - .004,
+				z: 0,
+				rx: flareRx + .005,
+				rz: flareRz + .005,
+				pleatAmp,
+				pleatCount,
+				weights: [[bIdx.Hips, 1]]
+			}], {
+				radialSegments: radSegs,
+				hemThickness: .006,
+				hemDepth: .008
+			});
+			applyDirectionalSkirtWeights(hemTrimGeo, rig, 4, radSegs, 0, 0);
+			root.add(bindMeshToSkeleton(hemTrimGeo, materials.metalAccent, rig));
+		}
+		return;
+	}
+	const legPad = config.bottomStyle === "cargo_pants" ? .017 : .013;
+	[1, -1].forEach((side) => {
+		const pfx = side === 1 ? "Left" : "Right";
+		const lx = side * rig.hipJointX;
+		const kneeY = .435;
+		const bUl = bIdx[`${pfx}UpperLeg`];
+		const bLl = bIdx[`${pfx}LowerLeg`];
+		const pantGeo = createLoftedSkinnedGeometry([
+			{
+				x: lx,
+				y: .145,
+				z: 0,
+				rx: .044 * limbScale + legPad,
+				rz: .046 * limbScale + legPad,
+				weights: [[bLl, 1]]
+			},
+			{
+				x: lx,
+				y: .295,
+				z: -.004,
+				rx: .056 * limbScale + legPad,
+				rz: .059 * limbScale + legPad,
+				weights: [[bLl, 1]]
+			},
+			{
+				x: lx,
+				y: kneeY,
+				z: .004,
+				rx: .053 * limbScale + legPad,
+				rz: .055 * limbScale + legPad,
+				weights: [[bUl, .48], [bLl, .52]]
+			},
+			{
+				x: lx,
+				y: .6425,
+				z: .004,
+				rx: .068 * limbScale + legPad,
+				rz: .072 * limbScale + legPad,
+				weights: [[bUl, 1]]
+			},
+			{
+				x: lx,
+				y: .82,
+				z: 0,
+				rx: .077 * hw + legPad,
+				rz: .079 + legPad,
+				weights: [[bUl, .82], [bIdx.Hips, .18]]
+			},
+			{
+				x: lx * .84,
+				y: .905,
+				z: 0,
+				rx: .07 * hw + legPad,
+				rz: .074 + legPad,
+				weights: [[bIdx.Hips, 1]]
+			}
+		], {
+			radialSegments: 16,
+			hemThickness: .007,
+			hemDepth: .01
+		});
+		root.add(bindMeshToSkeleton(pantGeo, materials.secondaryFabric, rig));
+		if (config.bottomStyle === "cargo_pants") {
+			const pocketX = lx + side * (.068 * limbScale + legPad + .01);
+			const pocketGeo = createLoftedSkinnedGeometry([{
+				x: pocketX,
+				y: .565,
+				z: .008,
+				rx: .018,
+				rz: .042,
+				weights: [[bUl, 1]]
+			}, {
+				x: pocketX,
+				y: .685,
+				z: .008,
+				rx: .018,
+				rz: .042,
+				weights: [[bUl, 1]]
+			}], {
+				radialSegments: 10,
+				capBottom: true,
+				capTop: true
+			});
+			root.add(bindMeshToSkeleton(pocketGeo, materials.primaryFabric, rig));
+		}
+		if (config.bottomStyle === "armored_greaves") {
+			const kneePlateGeo = createLoftedSkinnedGeometry([{
+				x: lx,
+				y: .39,
+				z: .018,
+				rx: .056 * limbScale,
+				rz: .052 * limbScale,
+				frontGapHalfAngle: Math.PI * .45,
+				weights: [[bUl, .45], [bLl, .55]]
+			}, {
+				x: lx,
+				y: .485,
+				z: .02,
+				rx: .058 * limbScale,
+				rz: .054 * limbScale,
+				frontGapHalfAngle: Math.PI * .45,
+				weights: [[bUl, .55], [bLl, .45]]
+			}], {
+				radialSegments: 12,
+				hemThickness: .006,
+				hemDepth: .006
+			});
+			root.add(bindMeshToSkeleton(kneePlateGeo, materials.metalAccent, rig));
+		}
+	});
+}
+function buildOuterwearGarment(root, rig, config, materials) {
+	if (config.outerwearStyle === "none") return;
+	const bIdx = rig.boneIndex;
+	const sw = config.shoulderWidth;
+	const ww = config.waistWidth;
+	const hw = config.hipWidth;
+	const slope = config.shoulderSlope;
+	const cuffK = config.cuffTightness;
+	const flareK = config.skirtFlare;
+	const lenK = config.skirtLength;
+	const limbScale = config.bodyBuild === "armored" ? 1.08 : config.bodyBuild === "agile" ? .94 : 1;
+	if (config.outerwearStyle === "shoulder_cape") {
+		const bCap1 = bIdx.CapeRoot;
+		const bCap2 = bIdx.CapeMid;
+		const capeGeo = createLoftedSkinnedGeometry([
+			{
+				x: 0,
+				y: 1.38 + slope,
+				z: -.095,
+				rx: .16 * sw,
+				rz: .035,
+				weights: [[bIdx.Chest, .8], [bCap1, .2]]
+			},
+			{
+				x: 0,
+				y: 1.08,
+				z: -.135,
+				rx: .22 * sw * flareK,
+				rz: .04,
+				weights: [[bCap1, .85], [bCap2, .15]]
+			},
+			{
+				x: 0,
+				y: .72,
+				z: -.165,
+				rx: .29 * sw * flareK,
+				rz: .042,
+				pleatAmp: .012,
+				pleatCount: 8,
+				weights: [[bCap1, .3], [bCap2, .7]]
+			},
+			{
+				x: 0,
+				y: Math.max(.24, .94 - .5 * lenK),
+				z: -.185,
+				rx: .34 * sw * flareK,
+				rz: .045,
+				pleatAmp: .016,
+				pleatCount: 8,
+				weights: [[bCap2, 1]]
+			}
+		], {
+			radialSegments: 16,
+			capBottom: true,
+			capTop: true
+		});
+		root.add(bindMeshToSkeleton(capeGeo, materials.outerwearFabric, rig));
+		return;
+	}
+	const cPad = .025;
+	const isCropped = config.outerwearStyle === "cropped_jacket";
+	const isLong = config.outerwearStyle === "long_coat";
+	const radSegs = 28;
+	const openAngle = config.outerwearStyle === "shogun_haori" ? .48 : .38;
+	const tailDropY = isLong ? Math.max(.2, .93 - .47 * lenK) : Math.max(.35, .93 - .29 * lenK);
+	const coatRings = [
+		...isLong || config.outerwearStyle === "tactical_coat" || config.outerwearStyle === "shogun_haori" ? [{
+			x: 0,
+			y: tailDropY,
+			z: -.01,
+			rx: (isLong ? .28 : .23) * hw * flareK,
+			rz: (isLong ? .235 : .195) * flareK,
+			frontGapHalfAngle: openAngle + .18,
+			pleatAmp: .008,
+			pleatCount: 12,
+			weights: [[bIdx.Hips, 1]]
+		}] : [],
+		{
+			x: 0,
+			y: isCropped ? .94 : .87,
+			z: -.005,
+			rx: .158 * hw + cPad,
+			rz: .137,
+			frontGapHalfAngle: openAngle,
+			weights: [[bIdx.Hips, .85], [bIdx.Spine, .15]]
+		},
+		{
+			x: 0,
+			y: 1.02,
+			z: 0,
+			rx: .132 * ww + cPad,
+			rz: .12,
+			frontGapHalfAngle: openAngle * .9,
+			weights: [[bIdx.Hips, .2], [bIdx.Spine, .8]]
+		},
+		{
+			x: 0,
+			y: 1.15,
+			z: 0,
+			rx: .145 * sw + cPad,
+			rz: .13,
+			frontBulge: .016,
+			frontGapHalfAngle: openAngle * .82,
+			weights: [[bIdx.Spine, .4], [bIdx.Chest, .6]]
+		},
+		{
+			x: 0,
+			y: 1.32 + slope,
+			z: 0,
+			rx: .168 * sw + cPad,
+			rz: .137,
+			frontBulge: .02,
+			frontGapHalfAngle: openAngle * .72,
+			weights: [[bIdx.Chest, 1]]
+		},
+		{
+			x: 0,
+			y: 1.4 + slope * .5,
+			z: 0,
+			rx: .112,
+			rz: .092,
+			frontGapHalfAngle: openAngle * .85,
+			weights: [[bIdx.Chest, .6], [bIdx.Neck, .4]]
+		}
+	];
+	const coatGeo = createLoftedSkinnedGeometry(coatRings, {
+		radialSegments: radSegs,
+		hemThickness: .009,
+		hemDepth: .012
+	});
+	if (!isCropped) applyDirectionalSkirtWeights(coatGeo, rig, coatRings.length + 2, radSegs, 0, openAngle + .18);
+	root.add(bindMeshToSkeleton(coatGeo, materials.outerwearFabric, rig));
+	[1, -1].forEach((side) => {
+		const pfx = side === 1 ? "Left" : "Right";
+		const shX = side * rig.shoulderX;
+		const armX = side * (rig.shoulderX + rig.upperArmX);
+		const armTopY = 1.345 + slope;
+		const uaY = armTopY - .015;
+		const elY = uaY - .245;
+		const wrY = elY - .225;
+		const bSh = bIdx[`${pfx}Shoulder`];
+		const bUa = bIdx[`${pfx}UpperArm`];
+		const bLa = bIdx[`${pfx}LowerArm`];
+		const wide = (config.outerwearStyle === "shogun_haori" ? 1.42 : 1.08) * cuffK;
+		const jPad = .02;
+		const sleeveGeo = createLoftedSkinnedGeometry([
+			{
+				x: armX,
+				y: wrY + .05,
+				z: 0,
+				rx: .036 * wide * limbScale + jPad,
+				rz: .038 * wide * limbScale + jPad,
+				weights: [[bLa, 1]]
+			},
+			{
+				x: armX,
+				y: elY + .015,
+				z: 0,
+				rx: .044 * wide * limbScale + jPad,
+				rz: .044 * wide * limbScale + jPad,
+				weights: [[bUa, .48], [bLa, .52]]
+			},
+			{
+				x: armX,
+				y: uaY,
+				z: 0,
+				rx: .055 * limbScale + jPad,
+				rz: .054 * limbScale + jPad,
+				weights: [[bSh, .35], [bUa, .65]]
+			},
+			{
+				x: (shX + armX) * .5,
+				y: armTopY,
+				z: 0,
+				rx: .052 * limbScale + jPad,
+				rz: .056 * limbScale + jPad,
+				weights: [[bIdx.Chest, .3], [bSh, .7]]
+			}
+		], {
+			radialSegments: 16,
+			hemThickness: .008,
+			hemDepth: .01
+		});
+		root.add(bindMeshToSkeleton(sleeveGeo, materials.outerwearFabric, rig));
+	});
+}
+function buildFootwearGarment(root, rig, config, materials) {
+	const bIdx = rig.boneIndex;
+	const limbScale = config.bodyBuild === "armored" ? 1.08 : config.bodyBuild === "agile" ? .94 : 1;
+	const isTall = config.footwearStyle === "tall_boots" || config.footwearStyle === "armored_boots";
+	const shaftTopOffset = config.footwearStyle === "tech_sneakers" ? .09 : isTall ? .33 : .19;
+	[1, -1].forEach((side) => {
+		const pfx = side === 1 ? "Left" : "Right";
+		const lx = side * rig.hipJointX;
+		const ankleY = .04999999999999999;
+		const bLl = bIdx[`${pfx}LowerLeg`];
+		const bFt = bIdx[`${pfx}Foot`];
+		const bTo = bIdx[`${pfx}Toe`];
+		const shaftGeo = createLoftedSkinnedGeometry([
+			{
+				x: lx,
+				y: .022,
+				z: .022,
+				rx: .05 * limbScale,
+				rz: .072,
+				weights: [[bFt, .8], [bTo, .2]]
+			},
+			{
+				x: lx,
+				y: ankleY,
+				z: .006,
+				rx: .045 * limbScale + .016,
+				rz: .068,
+				weights: [[bLl, .35], [bFt, .65]]
+			},
+			{
+				x: lx,
+				y: ankleY + shaftTopOffset * .5,
+				z: 0,
+				rx: .048 * limbScale + .018,
+				rz: .052 + .018,
+				weights: [[bLl, .9], [bFt, .1]]
+			},
+			{
+				x: lx,
+				y: ankleY + shaftTopOffset,
+				z: 0,
+				rx: .054 * limbScale + .02,
+				rz: .078,
+				weights: [[bLl, 1]]
+			}
+		], {
+			radialSegments: 16,
+			capBottom: true,
+			hemThickness: .008,
+			hemDepth: .01
+		});
+		root.add(bindMeshToSkeleton(shaftGeo, materials.footwear, rig));
+		const shoeBaseGeo = createLoftedSkinnedGeometry([
+			{
+				x: lx,
+				y: .002,
+				z: -.028,
+				rx: .053,
+				rz: .036,
+				weights: [[bFt, 1]]
+			},
+			{
+				x: lx,
+				y: .002,
+				z: .035,
+				rx: .055,
+				rz: .044,
+				weights: [[bFt, .7], [bTo, .3]]
+			},
+			{
+				x: lx,
+				y: .002,
+				z: .105,
+				rx: .051,
+				rz: .038,
+				weights: [[bTo, 1]]
+			},
+			{
+				x: lx,
+				y: .004,
+				z: .15,
+				rx: .036,
+				rz: .022,
+				weights: [[bTo, 1]]
+			}
+		], {
+			radialSegments: 14,
+			capBottom: true,
+			capTop: true
+		});
+		const pos = shoeBaseGeo.attributes.position;
+		for (let i = 0; i < pos.count; i++) {
+			const y = pos.getY(i);
+			const z = pos.getZ(i);
+			const heightBoost = z < .02 ? .052 : z < .09 ? .045 : .032;
+			pos.setY(i, y >= .002 ? y > .003 ? heightBoost : .024 : 0);
+		}
+		shoeBaseGeo.dispose();
+		const soleGeo = createLoftedSkinnedGeometry([
+			{
+				x: lx,
+				y: 0,
+				z: .048,
+				rx: .056,
+				rz: .108,
+				weights: [[bFt, .6], [bTo, .4]]
+			},
+			{
+				x: lx,
+				y: .022,
+				z: .048,
+				rx: .058,
+				rz: .112,
+				weights: [[bFt, .6], [bTo, .4]]
+			},
+			{
+				x: lx,
+				y: .052,
+				z: .042,
+				rx: .05,
+				rz: .095,
+				weights: [[bFt, .75], [bTo, .25]]
+			}
+		], {
+			radialSegments: 16,
+			capBottom: true,
+			capTop: true
+		});
+		root.add(bindMeshToSkeleton(soleGeo, materials.darkGrip, rig));
+		if (config.footwearStyle !== "tech_sneakers") {
+			const strapGeo = createLoftedSkinnedGeometry([{
+				x: lx,
+				y: .07999999999999999,
+				z: .005,
+				rx: .048 * limbScale + .02,
+				rz: .074,
+				weights: [[bLl, .5], [bFt, .5]]
+			}, {
+				x: lx,
+				y: .11499999999999999,
+				z: .005,
+				rx: .049 * limbScale + .02,
+				rz: .075,
+				weights: [[bLl, .7], [bFt, .3]]
+			}], {
+				radialSegments: 16,
+				hemThickness: .004,
+				hemDepth: .005
+			});
+			root.add(bindMeshToSkeleton(strapGeo, materials.metalAccent, rig));
+		} else {
+			const sneakerTrimGeo = createLoftedSkinnedGeometry([{
+				x: lx,
+				y: .012,
+				z: .05,
+				rx: .06,
+				rz: .114,
+				weights: [[bFt, .6], [bTo, .4]]
+			}, {
+				x: lx,
+				y: .026,
+				z: .05,
+				rx: .059,
+				rz: .112,
+				weights: [[bFt, .6], [bTo, .4]]
+			}], { radialSegments: 16 });
+			root.add(bindMeshToSkeleton(sneakerTrimGeo, materials.metalAccent, rig));
+		}
+	});
+}
+function buildWaistAndShoulderGear(root, rig, config, materials) {
+	const bIdx = rig.boneIndex;
+	const hw = config.hipWidth;
+	const ww = config.waistWidth;
+	const sw = config.shoulderWidth;
+	let capeOrScarf;
+	let auraRing;
+	if (config.waistAccessory !== "none") {
+		const bPad = .028;
+		const beltGeo = createLoftedSkinnedGeometry([{
+			x: 0,
+			y: .91,
+			z: 0,
+			rx: .146 * hw + bPad,
+			rz: .132,
+			weights: [[bIdx.Hips, .85], [bIdx.Spine, .15]]
+		}, {
+			x: 0,
+			y: .968,
+			z: 0,
+			rx: .136 * ww + bPad,
+			rz: .123,
+			weights: [[bIdx.Hips, .65], [bIdx.Spine, .35]]
+		}], {
+			radialSegments: 22,
+			hemThickness: .008,
+			hemDepth: .008
+		});
+		root.add(bindMeshToSkeleton(beltGeo, config.waistAccessory === "ornate_obi" ? materials.primaryFabric : materials.metalAccent, rig));
+		if (config.waistAccessory === "belt_pouches") [-1, 1].forEach((side) => {
+			const pouchGeo = createLoftedSkinnedGeometry([{
+				x: side * (.165 * hw + .02),
+				y: .84,
+				z: .02,
+				rx: .028,
+				rz: .044,
+				weights: [[bIdx.Hips, 1]]
+			}, {
+				x: side * (.165 * hw + .02),
+				y: .93,
+				z: .02,
+				rx: .028,
+				rz: .044,
+				weights: [[bIdx.Hips, 1]]
+			}], {
+				radialSegments: 10,
+				capBottom: true,
+				capTop: true
+			});
+			root.add(bindMeshToSkeleton(pouchGeo, materials.darkGrip, rig));
+		});
+		else if (config.waistAccessory === "knight_tassets") {
+			const tassetGeo = createLoftedSkinnedGeometry([{
+				x: 0,
+				y: .72,
+				z: 0,
+				rx: .21 * hw,
+				rz: .15,
+				frontGapHalfAngle: .65,
+				weights: [[bIdx.Hips, 1]]
+			}, {
+				x: 0,
+				y: .92,
+				z: 0,
+				rx: .158 * hw + .026,
+				rz: .115 + .026,
+				frontGapHalfAngle: .65,
+				weights: [[bIdx.Hips, 1]]
+			}], {
+				radialSegments: 20,
+				hemThickness: .008,
+				hemDepth: .01
+			});
+			applyDirectionalSkirtWeights(tassetGeo, rig, 4, 20, 0, .65);
+			root.add(bindMeshToSkeleton(tassetGeo, materials.metalAccent, rig));
+		}
+	}
+	if (config.accessory === "dark_scarf" || config.accessory === "hunter_cloak") {
+		const collarGeo = createLoftedSkinnedGeometry([{
+			x: 0,
+			y: 1.37,
+			z: 0,
+			rx: .132,
+			rz: .112,
+			weights: [[bIdx.Chest, .6], [bIdx.Neck, .4]]
+		}, {
+			x: 0,
+			y: 1.445,
+			z: 0,
+			rx: .115,
+			rz: .105,
+			weights: [[bIdx.Chest, .3], [bIdx.Neck, .7]]
+		}], {
+			radialSegments: 20,
+			hemThickness: .014,
+			hemDepth: .014
+		});
+		root.add(bindMeshToSkeleton(collarGeo, materials.secondaryFabric, rig));
+		const scarfPivot = new Group();
+		scarfPivot.position.set(0, 0, 0);
+		rig.capeRoot.add(scarfPivot);
+		const scarfLen = config.accessory === "hunter_cloak" ? .8 : .58;
+		const scarfMesh = new Mesh(new BoxGeometry(config.accessory === "hunter_cloak" ? .38 : .17, scarfLen, .02), materials.secondaryFabric);
+		scarfMesh.position.set(0, -scarfLen * .46, -.028);
+		scarfMesh.rotation.x = .12;
+		scarfMesh.castShadow = true;
+		scarfPivot.add(scarfMesh);
+		capeOrScarf = scarfPivot;
+	} else if (config.accessory === "pauldrons") [1, -1].forEach((side) => {
+		const pShoulder = side === 1 ? rig.leftShoulder : rig.rightShoulder;
+		const pauldron = new Mesh(new SphereGeometry(.105, 14, 10, 0, Math.PI * 2, 0, Math.PI * .56), materials.metalAccent);
+		pauldron.position.set(side * (.095 * sw), .02, 0);
+		pauldron.rotation.z = -side * .32;
+		pauldron.castShadow = true;
+		pShoulder.add(pauldron);
+	});
+	else if (config.accessory === "energy_wings") {
+		const wingsPivot = new Group();
+		rig.capeRoot.add(wingsPivot);
+		[-1, 1].forEach((side) => {
+			const wing = new Mesh(new BoxGeometry(.56, .2, .014), materials.emissiveGlow);
+			wing.position.set(side * .31, .05, -.06);
+			wing.rotation.z = side * .42;
+			wing.rotation.y = -side * .28;
+			wingsPivot.add(wing);
+			const lowerWing = new Mesh(new BoxGeometry(.38, .12, .014), materials.metalAccent);
+			lowerWing.position.set(side * .24, -.14, -.05);
+			lowerWing.rotation.z = side * .18;
+			lowerWing.rotation.y = -side * .28;
+			wingsPivot.add(lowerWing);
+		});
+		capeOrScarf = wingsPivot;
+	} else if (config.accessory === "floating_orbs") {
+		const orbGroup = new Group();
+		orbGroup.position.set(0, .12, -.16);
+		rig.chest.add(orbGroup);
+		for (let i = 0; i < 4; i++) {
+			const a = i * Math.PI / 2;
+			const orb = new Mesh(new OctahedronGeometry(.048, 0), materials.emissiveGlow);
+			orb.position.set(Math.cos(a) * .36, Math.sin(a) * .2, -.05);
+			orbGroup.add(orb);
+		}
+		auraRing = orbGroup;
+	}
+	return {
+		capeOrScarf,
+		auraRing
+	};
+}
+function buildHeadAccessories(headHolder, config, materials) {
+	if (config.eyewear === "round_glasses" || config.eyewear === "tactical_glasses") {
+		const glasses = new Group();
+		glasses.position.set(0, .145, .162);
+		const bridge = new Mesh(new CylinderGeometry(.003, .003, .028, 6), materials.metalAccent);
+		bridge.rotation.z = Math.PI / 2;
+		glasses.add(bridge);
+		[-1, 1].forEach((side) => {
+			const frame = config.eyewear === "round_glasses" ? new Mesh(new TorusGeometry(.032, .0038, 8, 20), materials.metalAccent) : new Mesh(new BoxGeometry(.064, .032, .006), materials.darkGrip);
+			frame.position.set(side * .048, 0, .004);
+			glasses.add(frame);
+			const lens = config.eyewear === "round_glasses" ? new Mesh(new CircleGeometry(.03, 18), materials.glassLens) : new Mesh(new PlaneGeometry(.056, .024), materials.emissiveGlow);
+			lens.position.set(side * .048, 0, .006);
+			glasses.add(lens);
+			const temple = new Mesh(new BoxGeometry(.004, .005, .14), materials.metalAccent);
+			temple.position.set(side * .084, .002, -.065);
+			glasses.add(temple);
+		});
+		headHolder.add(glasses);
+	} else if (config.eyewear === "visor_mask") {
+		const visor = new Mesh(new CylinderGeometry(.184, .184, .062, 18, 1, true, -Math.PI * .34, Math.PI * .68), materials.emissiveGlow);
+		visor.position.set(0, .155, .01);
+		headHolder.add(visor);
+	}
+	if (config.headwear === "beret_hat") {
+		const beret = new Group();
+		beret.position.set(.02, .3, -.01);
+		beret.rotation.z = -.18;
+		const rim = new Mesh(new CylinderGeometry(.175, .178, .035, 22), materials.darkGrip);
+		beret.add(rim);
+		const crown = new Mesh(new SphereGeometry(.205, 20, 12), materials.outerwearFabric);
+		crown.scale.set(1.06, .42, 1.06);
+		crown.position.y = .042;
+		crown.castShadow = true;
+		beret.add(crown);
+		const badge = new Mesh(new OctahedronGeometry(.022, 0), materials.metalAccent);
+		badge.position.set(-.08, .018, .165);
+		beret.add(badge);
+		headHolder.add(beret);
+	} else if (config.headwear === "hunter_cap") {
+		const cap = new Group();
+		cap.position.set(0, .275, -.005);
+		const dome = new Mesh(new SphereGeometry(.182, 20, 14, 0, Math.PI * 2, 0, Math.PI * .52), materials.primaryFabric);
+		dome.castShadow = true;
+		cap.add(dome);
+		const visor = new Mesh(new CylinderGeometry(.19, .21, .014, 16, 1, false, -Math.PI * .32, Math.PI * .64), materials.darkGrip);
+		visor.position.set(0, .01, .065);
+		visor.rotation.x = .18;
+		cap.add(visor);
+		headHolder.add(cap);
+	} else if (config.headwear === "halo_crown") {
+		const halo = new Mesh(new TorusGeometry(.21, .011, 8, 30), materials.emissiveGlow);
+		halo.position.set(0, .38, -.045);
+		halo.rotation.x = Math.PI * .38;
+		headHolder.add(halo);
+	} else if (config.headwear === "oni_horns") [-1, 1].forEach((side) => {
+		const horn = new Mesh(new ConeGeometry(.028, .15, 10), materials.metalAccent);
+		horn.position.set(side * .085, .3, .09);
+		horn.rotation.set(.32, 0, -side * .38);
+		horn.castShadow = true;
+		headHolder.add(horn);
+	});
+	else if (config.headwear === "royal_tiara") {
+		const tiara = new Mesh(new CylinderGeometry(.155, .165, .048, 12, 1, true, -Math.PI * .36, Math.PI * .72), materials.metalAccent);
+		tiara.position.set(0, .325, .025);
+		headHolder.add(tiara);
+		const gem = new Mesh(new OctahedronGeometry(.024, 0), materials.emissiveGlow);
+		gem.position.set(0, .355, .175);
+		headHolder.add(gem);
+	}
+}
+function buildWeaponsOnHands(rig, config, materials) {
+	let auraRing;
+	if (config.weaponStyle === "dual_daggers") [rig.leftHand, rig.rightHand].forEach((handBone) => {
+		const dagger = new Group();
+		dagger.position.set(0, -.055, .025);
+		dagger.rotation.x = Math.PI * .44;
+		const hilt = new Mesh(new CylinderGeometry(.014, .014, .13, 8), materials.darkGrip);
+		dagger.add(hilt);
+		const guard = new Mesh(new BoxGeometry(.075, .016, .026), materials.metalAccent);
+		guard.position.y = .065;
+		dagger.add(guard);
+		const blade = new Mesh(new ConeGeometry(.024, .33, 4), materials.emissiveGlow);
+		blade.position.y = .23;
+		dagger.add(blade);
+		handBone.add(dagger);
+	});
+	else if (config.weaponStyle === "aura_staff") {
+		const staff = new Group();
+		staff.position.set(0, -.055, .025);
+		staff.rotation.x = Math.PI * .46;
+		const pole = new Mesh(new CylinderGeometry(.016, .014, 1.45, 10), materials.metalAccent);
+		pole.position.y = .22;
+		pole.castShadow = true;
+		staff.add(pole);
+		const crystal = new Mesh(new OctahedronGeometry(.072, 0), materials.emissiveGlow);
+		crystal.position.y = 1.02;
+		staff.add(crystal);
+		const ring = new Mesh(new TorusGeometry(.115, .011, 8, 24), materials.metalAccent);
+		ring.position.y = 1.02;
+		staff.add(ring);
+		auraRing = ring;
+		rig.rightHand.add(staff);
+	} else if (config.weaponStyle === "golden_spear") {
+		const spear = new Group();
+		spear.position.set(0, -.055, .022);
+		spear.rotation.x = Math.PI * .46;
+		const shaft = new Mesh(new CylinderGeometry(.018, .018, 1.75, 10), materials.darkGrip);
+		shaft.position.y = .25;
+		shaft.castShadow = true;
+		spear.add(shaft);
+		const collar = new Mesh(new CylinderGeometry(.034, .022, .1, 8), materials.metalAccent);
+		collar.position.y = 1.12;
+		spear.add(collar);
+		const tip = new Mesh(new ConeGeometry(.042, .34, 4), materials.emissiveGlow);
+		tip.position.y = 1.32;
+		spear.add(tip);
+		rig.rightHand.add(spear);
+	} else if (config.weaponStyle === "rune_bow") {
+		const bow = new Group();
+		bow.position.set(0, -.055, .035);
+		bow.rotation.x = Math.PI * .15;
+		const bowFrame = new Mesh(new TubeGeometry(new CatmullRomCurve3([
+			new Vector3(0, -.45, -.1),
+			new Vector3(0, -.22, .08),
+			new Vector3(0, 0, .13),
+			new Vector3(0, .22, .08),
+			new Vector3(0, .45, -.1)
+		]), 20, .016, 8, false), materials.metalAccent);
+		bowFrame.castShadow = true;
+		bow.add(bowFrame);
+		const bowString = new Mesh(new CylinderGeometry(.004, .004, .9, 6), materials.emissiveGlow);
+		bowString.position.z = -.1;
+		bow.add(bowString);
+		rig.leftHand.add(bow);
+	} else if (config.weaponStyle === "katana_blade") {
+		const katana = new Group();
+		katana.position.set(0, -.055, .025);
+		katana.rotation.x = Math.PI * .44;
+		const hilt = new Mesh(new CylinderGeometry(.015, .015, .23, 8), materials.darkGrip);
+		hilt.position.y = -.02;
+		katana.add(hilt);
+		const tsuba = new Mesh(new CylinderGeometry(.044, .044, .014, 14), materials.metalAccent);
+		tsuba.position.y = .095;
+		katana.add(tsuba);
+		const blade = new Mesh(new BoxGeometry(.01, .95, .032), materials.emissiveGlow);
+		blade.position.y = .58;
+		blade.castShadow = true;
+		katana.add(blade);
+		rig.rightHand.add(katana);
+	} else if (config.weaponStyle === "twin_chakrams") [rig.leftHand, rig.rightHand].forEach((handBone) => {
+		const chakram = new Group();
+		chakram.position.set(0, -.055, .035);
+		chakram.rotation.y = Math.PI / 2;
+		const rim = new Mesh(new TorusGeometry(.155, .015, 8, 24), materials.metalAccent);
+		chakram.add(rim);
+		const innerGlow = new Mesh(new TorusGeometry(.125, .008, 8, 24), materials.emissiveGlow);
+		chakram.add(innerGlow);
+		handBone.add(chakram);
+	});
+	else if (config.weaponStyle === "greatsword") {
+		const gs = new Group();
+		gs.position.set(0, -.055, .028);
+		gs.rotation.x = Math.PI * .44;
+		const grip = new Mesh(new CylinderGeometry(.02, .018, .28, 10), materials.darkGrip);
+		gs.add(grip);
+		const cross = new Mesh(new BoxGeometry(.24, .038, .052), materials.metalAccent);
+		cross.position.y = .15;
+		gs.add(cross);
+		const blade = new Mesh(new BoxGeometry(.092, 1.15, .022), materials.metalAccent);
+		blade.position.y = .75;
+		blade.castShadow = true;
+		gs.add(blade);
+		const core = new Mesh(new BoxGeometry(.028, .96, .03), materials.emissiveGlow);
+		core.position.y = .71;
+		gs.add(core);
+		rig.rightHand.add(gs);
+	}
+	return auraRing;
+}
+function buildModularOutfitAndGear(root, rig, headHolder, config, materials) {
+	buildTopGarment(root, rig, config, materials);
+	buildBottomGarment(root, rig, config, materials);
+	buildOuterwearGarment(root, rig, config, materials);
+	buildFootwearGarment(root, rig, config, materials);
+	buildHeadAccessories(headHolder, config, materials);
+	const gearRefs = buildWaistAndShoulderGear(root, rig, config, materials);
+	const weaponAura = buildWeaponsOnHands(rig, config, materials);
+	return {
+		capeOrScarf: gearRefs.capeOrScarf,
+		auraRing: weaponAura ?? gearRefs.auraRing
+	};
+}
+// src/engine/proceduralTextures.ts
+function heightFieldToNormalTexture(width, height, heights, strength, repeatX = 2, repeatY = 2) {
+	const data = new Uint8Array(width * height * 4);
+	for (let y = 0; y < height; y++) {
+		const ym = (y - 1 + height) % height;
+		const yp = (y + 1) % height;
+		for (let x = 0; x < width; x++) {
+			const xm = (x - 1 + width) % width;
+			const xp = (x + 1) % width;
+			const dX = (heights[y * width + xp] - heights[y * width + xm]) * strength;
+			const dY = (heights[yp * width + x] - heights[ym * width + x]) * strength;
+			const nz = 1;
+			const invLen = 1 / Math.hypot(dX, dY, nz);
+			const nx = -dX * invLen;
+			const ny = -dY * invLen;
+			const nzz = nz * invLen;
+			const idx = (y * width + x) * 4;
+			data[idx] = Math.round((nx * .5 + .5) * 255);
+			data[idx + 1] = Math.round((ny * .5 + .5) * 255);
+			data[idx + 2] = Math.round((nzz * .5 + .5) * 255);
+			data[idx + 3] = 255;
+		}
+	}
+	const tex = new DataTexture(data, width, height, RGBAFormat);
+	tex.colorSpace = "";
+	tex.wrapS = RepeatWrapping;
+	tex.wrapT = RepeatWrapping;
+	tex.repeat.set(repeatX, repeatY);
+	tex.needsUpdate = true;
+	return tex;
+}
+function createFabricNormalAndRoughness(kind) {
+	const size = 64;
+	const heights = /* @__PURE__ */ new Float32Array(4096);
+	const rough = /* @__PURE__ */ new Uint8Array(16384);
+	for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+		let h = .5;
+		let r = 190;
+		if (kind === "woven") {
+			const warp = Math.sin(x * .785) * .5 + .5;
+			const weft = Math.sin(y * .785) * .5 + .5;
+			h = ((x >> 2) + (y >> 2) & 1 ? warp : weft) * .65 + .2;
+			r = Math.round(175 + (1 - h) * 55);
+		} else if (kind === "leather") {
+			const cell = Math.sin(x * .52 + Math.cos(y * .44)) * Math.cos(y * .48 - Math.sin(x * .37));
+			h = .5 + cell * .35;
+			r = Math.round(115 + (.5 - cell * .3) * 75);
+		} else if (kind === "armor") {
+			const brush = Math.sin(y * 1.45) * .14 + Math.sin(x * .25) * .08;
+			h = .5 + brush;
+			r = Math.round(58 + Math.abs(brush) * 80);
+		} else {
+			const diag = Math.sin((x + y) * .55) * .22;
+			h = .5 + diag;
+			r = Math.round(135 + diag * 40);
+		}
+		heights[y * size + x] = h;
+		const idx = (y * size + x) * 4;
+		rough[idx] = r;
+		rough[idx + 1] = r;
+		rough[idx + 2] = r;
+		rough[idx + 3] = 255;
+	}
+	const repeat = kind === "armor" ? 2 : 4;
+	const normalMap = heightFieldToNormalTexture(size, size, heights, kind === "woven" ? 1.8 : kind === "leather" ? 2.1 : kind === "armor" ? .9 : 1.1, repeat, repeat);
+	const roughnessMap = new DataTexture(rough, size, size, RGBAFormat);
+	roughnessMap.colorSpace = "";
+	roughnessMap.wrapS = RepeatWrapping;
+	roughnessMap.wrapT = RepeatWrapping;
+	roughnessMap.repeat.set(repeat, repeat);
+	roughnessMap.needsUpdate = true;
+	return {
+		normalMap,
+		roughnessMap
+	};
+}
+function createHairStrandTextures(baseColor, highlightColor) {
+	const canvas = document.createElement("canvas");
+	canvas.width = 256;
+	canvas.height = 256;
+	const ctx = canvas.getContext("2d");
+	if (ctx) {
+		ctx.fillStyle = baseColor;
+		ctx.fillRect(0, 0, 256, 256);
+		for (let x = 0; x < 256; x += 4) {
+			const wave = Math.sin(x * .28) * .5 + .5;
+			ctx.fillStyle = wave > .72 ? "rgba(255, 255, 255, 0.11)" : wave < .28 ? "rgba(0, 0, 0, 0.16)" : "rgba(255, 255, 255, 0.03)";
+			ctx.fillRect(x, 0, 3, 256);
+		}
+		const haloGrad = ctx.createLinearGradient(0, 62, 0, 128);
+		haloGrad.addColorStop(0, "rgba(255,255,255,0)");
+		haloGrad.addColorStop(.5, "rgba(255,255,255,0.22)");
+		haloGrad.addColorStop(1, "rgba(255,255,255,0)");
+		ctx.fillStyle = haloGrad;
+		ctx.fillRect(0, 62, 256, 66);
+		const tipGrad = ctx.createLinearGradient(0, 175, 0, 256);
+		tipGrad.addColorStop(0, "rgba(0,0,0,0)");
+		tipGrad.addColorStop(1, highlightColor);
+		ctx.globalAlpha = .28;
+		ctx.fillStyle = tipGrad;
+		ctx.fillRect(0, 175, 256, 81);
+		ctx.globalAlpha = 1;
+	}
+	const map = new CanvasTexture(canvas);
+	map.colorSpace = SRGBColorSpace;
+	map.wrapS = RepeatWrapping;
+	map.wrapT = ClampToEdgeWrapping;
+	map.needsUpdate = true;
+	const nSize = 64;
+	const nHeights = /* @__PURE__ */ new Float32Array(4096);
+	for (let y = 0; y < nSize; y++) for (let x = 0; x < nSize; x++) nHeights[y * nSize + x] = .5 + Math.sin(x * .9) * .35 + Math.sin(x * 1.9 + y * .08) * .12;
+	return {
+		map,
+		normalMap: heightFieldToNormalTexture(nSize, nSize, nHeights, 2.2, 2, 1)
+	};
+}
 function createAnimeFaceTexture(config) {
 	const canvas = document.createElement("canvas");
 	canvas.width = 512;
@@ -65774,667 +69244,402 @@ function createAnimeFaceTexture(config) {
 	if (ctx) {
 		ctx.fillStyle = config.skinColor;
 		ctx.fillRect(0, 0, 512, 512);
+		const jawShade = ctx.createRadialGradient(256, 252, 95, 256, 258, 265);
+		jawShade.addColorStop(0, "rgba(255,255,255,0.04)");
+		jawShade.addColorStop(.75, "rgba(255,255,255,0)");
+		jawShade.addColorStop(1, "rgba(128, 72, 64, 0.17)");
+		ctx.fillStyle = jawShade;
+		ctx.fillRect(0, 0, 512, 512);
 		const drawBlush = (cx, cy) => {
-			const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, 34);
-			grad.addColorStop(0, "rgba(240, 120, 120, 0.28)");
-			grad.addColorStop(1, "rgba(240, 120, 120, 0)");
+			const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, 42);
+			grad.addColorStop(0, "rgba(242, 114, 122, 0.25)");
+			grad.addColorStop(1, "rgba(242, 114, 122, 0)");
 			ctx.fillStyle = grad;
 			ctx.beginPath();
-			ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+			ctx.arc(cx, cy, 42, 0, Math.PI * 2);
 			ctx.fill();
 		};
-		drawBlush(168, 294);
-		drawBlush(344, 294);
+		drawBlush(160, 294);
+		drawBlush(352, 294);
 		const drawEye = (cx, isLeft) => {
-			const cy = 246;
-			const eyeH = config.eyeStyle === "gentle" ? 44 : config.eyeStyle === "sharp" ? 32 : 38;
-			const eyeW = config.eyeStyle === "sharp" ? 38 : 34;
-			ctx.fillStyle = "#fdfefe";
+			const cy = 248;
+			const eyeH = config.eyeStyle === "gentle" ? 44 : config.eyeStyle === "sharp" ? 31 : 39;
+			const eyeW = config.eyeStyle === "sharp" ? 40 : 35;
+			ctx.fillStyle = "rgba(84, 48, 52, 0.18)";
+			ctx.beginPath();
+			ctx.ellipse(cx, 240, eyeW + 6, eyeH + 7, 0, Math.PI, Math.PI * 2);
+			ctx.fill();
+			const scleraGrad = ctx.createLinearGradient(cx, cy - eyeH, cx, cy + eyeH);
+			scleraGrad.addColorStop(0, "#c6d0e3");
+			scleraGrad.addColorStop(.24, "#fcfdff");
+			scleraGrad.addColorStop(1, "#f4f7fc");
+			ctx.fillStyle = scleraGrad;
 			ctx.beginPath();
 			ctx.ellipse(cx, cy, eyeW, eyeH, 0, 0, Math.PI * 2);
 			ctx.fill();
-			const irisGrad = ctx.createLinearGradient(cx, cy - eyeH * .7, cx, cy + eyeH * .7);
-			irisGrad.addColorStop(0, "#0f1626");
-			irisGrad.addColorStop(.45, config.eyeColor);
+			ctx.fillStyle = "#0e1526";
+			ctx.beginPath();
+			ctx.ellipse(cx, 250, eyeW * .68, eyeH * .83, 0, 0, Math.PI * 2);
+			ctx.fill();
+			const irisGrad = ctx.createLinearGradient(cx, cy - eyeH * .74, cx, cy + eyeH * .74);
+			irisGrad.addColorStop(0, "#0a0f1f");
+			irisGrad.addColorStop(.38, config.eyeColor);
+			irisGrad.addColorStop(.84, "#dff4ff");
 			irisGrad.addColorStop(1, "#ffffff");
 			ctx.fillStyle = irisGrad;
 			ctx.beginPath();
-			ctx.ellipse(cx, 248, eyeW * .62, eyeH * .76, 0, 0, Math.PI * 2);
+			ctx.ellipse(cx, 250, eyeW * .62, eyeH * .76, 0, 0, Math.PI * 2);
 			ctx.fill();
-			ctx.fillStyle = "#090c14";
+			ctx.fillStyle = "rgba(255, 255, 255, 0.48)";
 			ctx.beginPath();
-			ctx.ellipse(cx, 248, eyeW * .27, eyeH * .34, 0, 0, Math.PI * 2);
+			ctx.ellipse(cx, cy + eyeH * .38, eyeW * .4, eyeH * .16, 0, 0, Math.PI * 2);
+			ctx.fill();
+			ctx.fillStyle = "#070a12";
+			ctx.beginPath();
+			ctx.ellipse(cx, 249, eyeW * .25, eyeH * .33, 0, 0, Math.PI * 2);
 			ctx.fill();
 			ctx.fillStyle = "#ffffff";
 			ctx.beginPath();
-			ctx.arc(cx - 10, 234, 8, 0, Math.PI * 2);
+			ctx.ellipse(cx - 10, 236, 9, 6.8, -.25, 0, Math.PI * 2);
 			ctx.fill();
 			ctx.beginPath();
-			ctx.arc(cx + 9, 258, 4, 0, Math.PI * 2);
+			ctx.arc(cx + 10, 260, 4.2, 0, Math.PI * 2);
 			ctx.fill();
-			ctx.strokeStyle = "#101420";
-			ctx.lineWidth = config.eyeStyle === "mystic" ? 8 : 7;
+			ctx.fillStyle = "rgba(255,255,255,0.75)";
+			ctx.beginPath();
+			ctx.arc(cx + 11, 235, 3.2, 0, Math.PI * 2);
+			ctx.fill();
+			const tilt = config.eyeStyle === "sharp" ? isLeft ? 7 : -7 : 0;
+			const outerDir = isLeft ? -1 : 1;
+			ctx.strokeStyle = "rgba(110, 62, 54, 0.42)";
+			ctx.lineWidth = 2;
+			ctx.beginPath();
+			ctx.moveTo(cx - eyeW + 4, cy - eyeH - 2 - tilt * .4);
+			ctx.quadraticCurveTo(cx, cy - eyeH - 13, cx + eyeW - 4, cy - eyeH - 2 + tilt * .4);
+			ctx.stroke();
+			ctx.strokeStyle = "#0c101b";
+			ctx.lineWidth = config.eyeStyle === "mystic" ? 8.2 : 7.4;
 			ctx.lineCap = "round";
 			ctx.beginPath();
-			const tilt = config.eyeStyle === "sharp" ? isLeft ? 6 : -6 : 0;
-			ctx.moveTo(cx - eyeW - 4, 238 - tilt);
-			ctx.quadraticCurveTo(cx, cy - eyeH - 8, cx + eyeW + 4, 238 + tilt);
+			ctx.moveTo(cx - eyeW - 5, 241 - tilt);
+			ctx.quadraticCurveTo(cx, cy - eyeH - 9, cx + eyeW + 5, 241 + tilt);
+			ctx.stroke();
+			ctx.lineWidth = 3.4;
+			ctx.beginPath();
+			ctx.moveTo(cx + outerDir * (eyeW + 2), 240);
+			ctx.lineTo(cx + outerDir * (eyeW + 10), 235);
+			ctx.stroke();
+			ctx.strokeStyle = "rgba(20, 24, 38, 0.45)";
+			ctx.lineWidth = 2.4;
+			ctx.beginPath();
+			ctx.moveTo(cx - eyeW * .65, cy + eyeH - 3);
+			ctx.quadraticCurveTo(cx, cy + eyeH + 3, cx + eyeW * .65, cy + eyeH - 3);
 			ctx.stroke();
 			ctx.strokeStyle = config.hairColor;
-			ctx.lineWidth = 6;
+			ctx.lineWidth = config.eyebrowStyle === "bold" ? 8.5 : 5.5;
+			ctx.lineCap = "round";
 			ctx.beginPath();
-			const browTilt = config.expression === "serious" || config.eyeStyle === "determined" ? isLeft ? 8 : -8 : 0;
-			ctx.moveTo(cx - 32, cy - eyeH - 22 - browTilt);
-			ctx.quadraticCurveTo(cx, cy - eyeH - 32, cx + 32, cy - eyeH - 22 + browTilt);
+			const sign = isLeft ? 1 : -1;
+			if (config.eyebrowStyle === "straight") {
+				ctx.moveTo(cx - 32, cy - eyeH - 24);
+				ctx.lineTo(cx + 32, cy - eyeH - 24);
+			} else if (config.eyebrowStyle === "gentle") {
+				ctx.moveTo(cx - 30, cy - eyeH - 20 + sign * 4);
+				ctx.quadraticCurveTo(cx, cy - eyeH - 32, cx + 30, cy - eyeH - 20 - sign * 4);
+			} else if (config.eyebrowStyle === "bold") {
+				ctx.moveTo(cx - 33, cy - eyeH - 25 - sign * 7);
+				ctx.quadraticCurveTo(cx, cy - eyeH - 31, cx + 33, cy - eyeH - 21 + sign * 7);
+			} else {
+				ctx.moveTo(cx - 32, cy - eyeH - 21 - sign * 4);
+				ctx.quadraticCurveTo(cx, cy - eyeH - 35, cx + 32, cy - eyeH - 21 + sign * 4);
+			}
 			ctx.stroke();
 		};
 		drawEye(188, true);
 		drawEye(324, false);
-		ctx.strokeStyle = "rgba(110, 68, 52, 0.38)";
-		ctx.lineWidth = 3;
+		ctx.strokeStyle = "rgba(110, 62, 50, 0.42)";
+		ctx.lineCap = "round";
+		if (config.noseStyle === "defined") {
+			ctx.lineWidth = 3.2;
+			ctx.beginPath();
+			ctx.moveTo(256, 266);
+			ctx.lineTo(252, 297);
+			ctx.lineTo(259, 300);
+			ctx.stroke();
+		} else if (config.noseStyle === "anime") {
+			ctx.fillStyle = "rgba(110, 62, 50, 0.45)";
+			ctx.beginPath();
+			ctx.arc(255, 296, 3.2, 0, Math.PI * 2);
+			ctx.fill();
+		} else {
+			ctx.lineWidth = 2.6;
+			ctx.beginPath();
+			ctx.moveTo(256, 275);
+			ctx.lineTo(253, 296);
+			ctx.stroke();
+		}
+		ctx.strokeStyle = "#7c3f38";
+		ctx.lineWidth = 4.2;
 		ctx.lineCap = "round";
 		ctx.beginPath();
-		ctx.moveTo(256, 272);
-		ctx.lineTo(253, 294);
-		ctx.stroke();
-		ctx.strokeStyle = "#7c433a";
-		ctx.lineWidth = 4.5;
-		ctx.beginPath();
-		if (config.expression === "smile") {
-			ctx.moveTo(234, 332);
-			ctx.quadraticCurveTo(256, 352, 278, 332);
-		} else if (config.expression === "confident") {
-			ctx.moveTo(236, 336);
-			ctx.quadraticCurveTo(260, 344, 280, 329);
-		} else {
+		if (config.mouthStyle === "smile") {
+			ctx.moveTo(234, 333);
+			ctx.quadraticCurveTo(256, 353, 278, 333);
+			ctx.stroke();
+			ctx.fillStyle = "rgba(220, 102, 108, 0.25)";
+			ctx.beginPath();
+			ctx.ellipse(256, 344, 14, 4, 0, 0, Math.PI * 2);
+			ctx.fill();
+		} else if (config.mouthStyle === "smirk") {
 			ctx.moveTo(238, 338);
-			ctx.lineTo(274, 336);
+			ctx.quadraticCurveTo(260, 344, 282, 326);
+			ctx.stroke();
+		} else if (config.mouthStyle === "calm") {
+			ctx.moveTo(240, 336);
+			ctx.quadraticCurveTo(256, 341, 272, 336);
+			ctx.stroke();
+		} else if (config.mouthStyle === "serious") {
+			ctx.moveTo(238, 338);
+			ctx.lineTo(274, 337);
+			ctx.stroke();
+		} else {
+			ctx.moveTo(236, 336);
+			ctx.quadraticCurveTo(260, 345, 280, 330);
+			ctx.stroke();
 		}
-		ctx.stroke();
 	}
 	const texture = new CanvasTexture(canvas);
 	texture.colorSpace = SRGBColorSpace;
 	texture.needsUpdate = true;
 	return texture;
 }
-function makeFabricMaterial(color, roughness = .72, metalness = .08) {
-	return new MeshStandardMaterial({
-		color,
-		roughness,
-		metalness
-	});
+function createToonGradientMap() {
+	const gradientMap = new DataTexture(new Uint8Array([
+		78,
+		138,
+		208,
+		255
+	]), 4, 1, RedFormat);
+	gradientMap.minFilter = NearestFilter;
+	gradientMap.magFilter = NearestFilter;
+	gradientMap.generateMipmaps = false;
+	gradientMap.needsUpdate = true;
+	return gradientMap;
 }
-function makeMetalMaterial(color, roughness = .26, metalness = .85) {
-	return new MeshStandardMaterial({
-		color,
-		roughness,
-		metalness
-	});
+function createCharacterMaterialSet(config) {
+	const isToon = config.materialMode === "cel_toon";
+	const toonGradient = isToon ? createToonGradientMap() : null;
+	const wovenMaps = createFabricNormalAndRoughness("woven");
+	const leatherMaps = createFabricNormalAndRoughness("leather");
+	const armorMaps = createFabricNormalAndRoughness("armor");
+	const silkMaps = createFabricNormalAndRoughness("silk");
+	const hairMaps = createHairStrandTextures(config.hairColor, config.hairHighlightColor);
+	const faceTex = createAnimeFaceTexture(config);
+	return {
+		skin: isToon ? new MeshToonMaterial({
+			color: config.skinColor,
+			gradientMap: toonGradient
+		}) : new MeshPhysicalMaterial({
+			color: config.skinColor,
+			roughness: .64,
+			metalness: 0,
+			sheen: .16,
+			sheenRoughness: .78,
+			sheenColor: new Color("#ffd3c4")
+		}),
+		faceFront: isToon ? new MeshToonMaterial({
+			map: faceTex,
+			gradientMap: toonGradient
+		}) : new MeshPhysicalMaterial({
+			map: faceTex,
+			roughness: .62,
+			metalness: 0,
+			sheen: .14,
+			sheenRoughness: .8,
+			sheenColor: new Color("#ffd8cc")
+		}),
+		hair: isToon ? new MeshToonMaterial({
+			map: hairMaps.map,
+			normalMap: hairMaps.normalMap,
+			normalScale: new Vector2(.35, .35),
+			gradientMap: toonGradient
+		}) : new MeshPhysicalMaterial({
+			map: hairMaps.map,
+			normalMap: hairMaps.normalMap,
+			normalScale: new Vector2(.42, .42),
+			roughness: .36,
+			metalness: .08,
+			anisotropy: .75,
+			clearcoat: .35,
+			clearcoatRoughness: .4
+		}),
+		hairHighlight: isToon ? new MeshToonMaterial({
+			color: config.hairHighlightColor,
+			gradientMap: toonGradient
+		}) : new MeshPhysicalMaterial({
+			color: config.hairHighlightColor,
+			roughness: .34,
+			metalness: .12,
+			clearcoat: .4
+		}),
+		primaryFabric: isToon ? new MeshToonMaterial({
+			color: config.outfitPrimaryColor,
+			normalMap: wovenMaps.normalMap,
+			normalScale: new Vector2(.4, .4),
+			gradientMap: toonGradient
+		}) : new MeshPhysicalMaterial({
+			color: config.outfitPrimaryColor,
+			normalMap: wovenMaps.normalMap,
+			normalScale: new Vector2(.55, .55),
+			roughnessMap: wovenMaps.roughnessMap,
+			roughness: .84,
+			metalness: .06,
+			sheen: .42,
+			sheenRoughness: .7,
+			sheenColor: new Color(config.outfitPrimaryColor).lerp(new Color("#ffffff"), .35)
+		}),
+		secondaryFabric: isToon ? new MeshToonMaterial({
+			color: config.outfitSecondaryColor,
+			normalMap: silkMaps.normalMap,
+			normalScale: new Vector2(.35, .35),
+			gradientMap: toonGradient
+		}) : new MeshPhysicalMaterial({
+			color: config.outfitSecondaryColor,
+			normalMap: silkMaps.normalMap,
+			normalScale: new Vector2(.45, .45),
+			roughnessMap: silkMaps.roughnessMap,
+			roughness: .68,
+			metalness: .14,
+			sheen: .35,
+			sheenRoughness: .55
+		}),
+		outerwearFabric: isToon ? new MeshToonMaterial({
+			color: config.outfitSecondaryColor,
+			normalMap: leatherMaps.normalMap,
+			normalScale: new Vector2(.45, .45),
+			gradientMap: toonGradient,
+			side: 2
+		}) : new MeshPhysicalMaterial({
+			color: config.outfitSecondaryColor,
+			normalMap: leatherMaps.normalMap,
+			normalScale: new Vector2(.55, .55),
+			roughnessMap: leatherMaps.roughnessMap,
+			roughness: .58,
+			metalness: .12,
+			sheen: .28,
+			clearcoat: .14,
+			clearcoatRoughness: .5,
+			side: 2
+		}),
+		footwear: isToon ? new MeshToonMaterial({
+			color: config.footwearColor,
+			normalMap: leatherMaps.normalMap,
+			gradientMap: toonGradient
+		}) : new MeshPhysicalMaterial({
+			color: config.footwearColor,
+			normalMap: leatherMaps.normalMap,
+			normalScale: new Vector2(.65, .65),
+			roughnessMap: leatherMaps.roughnessMap,
+			roughness: .42,
+			metalness: .22,
+			clearcoat: .32,
+			clearcoatRoughness: .35
+		}),
+		metalAccent: new MeshPhysicalMaterial({
+			color: config.accentColor,
+			normalMap: armorMaps.normalMap,
+			normalScale: new Vector2(.32, .32),
+			roughnessMap: armorMaps.roughnessMap,
+			roughness: .24,
+			metalness: .9,
+			anisotropy: .65,
+			clearcoat: .25
+		}),
+		darkGrip: new MeshStandardMaterial({
+			color: "#171a22",
+			normalMap: leatherMaps.normalMap,
+			normalScale: new Vector2(.4, .4),
+			roughness: .62,
+			metalness: .2
+		}),
+		emissiveGlow: new MeshStandardMaterial({
+			color: config.eyeColor,
+			emissive: config.eyeColor,
+			emissiveIntensity: 1.45,
+			roughness: .22,
+			metalness: .3
+		}),
+		glassLens: new MeshPhysicalMaterial({
+			color: "#a8d8ff",
+			roughness: .08,
+			metalness: .1,
+			transparent: true,
+			opacity: .42,
+			clearcoat: 1
+		})
+	};
 }
-function makeEmissiveMaterial(color, intensity = 1.6) {
-	return new MeshStandardMaterial({
-		color,
-		emissive: color,
-		emissiveIntensity: intensity,
-		roughness: .2,
-		metalness: .3
-	});
+// src/engine/characterBuilder.ts
+function mapHumanoidRigFromSkeleton(skRig, capeOrScarf, auraRing) {
+	return {
+		hips: skRig.hips,
+		spine: skRig.spine,
+		torso: skRig.chest,
+		head: skRig.head,
+		leftShoulder: skRig.leftShoulder,
+		leftArm: skRig.leftUpperArm,
+		leftForearm: skRig.leftLowerArm,
+		leftHand: skRig.leftHand,
+		leftFingers: skRig.leftFingers,
+		rightShoulder: skRig.rightShoulder,
+		rightArm: skRig.rightUpperArm,
+		rightForearm: skRig.rightLowerArm,
+		rightHand: skRig.rightHand,
+		rightFingers: skRig.rightFingers,
+		leftLeg: skRig.leftUpperLeg,
+		leftShin: skRig.leftLowerLeg,
+		leftFoot: skRig.leftFoot,
+		leftToe: skRig.leftToe,
+		rightLeg: skRig.rightUpperLeg,
+		rightShin: skRig.rightLowerLeg,
+		rightFoot: skRig.rightFoot,
+		rightToe: skRig.rightToe,
+		capeOrScarf,
+		hairBack: skRig.hairBackRoot,
+		auraRing,
+		skirtFront: skRig.skirtFront,
+		skirtBack: skRig.skirtBack,
+		skirtLeft: skRig.skirtLeft,
+		skirtRight: skRig.skirtRight,
+		skeleton: skRig.skeleton
+	};
 }
-function addHairMeshes(head, config) {
-	const hairMat = new MeshStandardMaterial({
-		color: config.hairColor,
-		roughness: .56,
-		metalness: .1
-	});
-	const hairBackGroup = new Group();
-	hairBackGroup.position.set(0, .08, -.08);
-	head.add(hairBackGroup);
-	const cap = new Mesh(new SphereGeometry(.188, 20, 16, 0, Math.PI * 2, 0, Math.PI * .62), hairMat);
-	cap.position.set(0, .025, -.015);
-	cap.rotation.x = -.22;
-	cap.castShadow = true;
-	head.add(cap);
-	const bangGeo = new ConeGeometry(.042, .14, 6);
-	[
-		-.46,
-		-.22,
-		0,
-		.22,
-		.46
-	].forEach((ang, idx) => {
-		const bang = new Mesh(bangGeo, hairMat);
-		const offset = idx % 2 === 0 ? .01 : -.01;
-		bang.position.set(Math.sin(ang) * .135, .105 + offset, Math.cos(ang) * .145);
-		bang.rotation.x = Math.PI * .88;
-		bang.rotation.z = -ang * .45;
-		bang.castShadow = true;
-		head.add(bang);
-	});
-	[-1, 1].forEach((side) => {
-		const sideLock = new Mesh(new ConeGeometry(.036, .2, 6), hairMat);
-		sideLock.position.set(side * .155, -.01, .055);
-		sideLock.rotation.x = Math.PI * .96;
-		sideLock.rotation.z = side * .12;
-		head.add(sideLock);
-	});
-	if (config.hairStyle === "spiky") {
-		const spikeGeo = new ConeGeometry(.058, .2, 6);
-		[
-			[
-				0,
-				.21,
-				-.03,
-				-.35,
-				0
-			],
-			[
-				-.1,
-				.18,
-				-.05,
-				-.45,
-				.4
-			],
-			[
-				.1,
-				.18,
-				-.05,
-				-.45,
-				-.4
-			],
-			[
-				-.13,
-				.11,
-				-.1,
-				-.85,
-				.5
-			],
-			[
-				.13,
-				.11,
-				-.1,
-				-.85,
-				-.5
-			],
-			[
-				0,
-				.14,
-				-.13,
-				-1,
-				0
-			]
-		].forEach(([x, y, z, rx, rz]) => {
-			const s = new Mesh(spikeGeo, hairMat);
-			s.position.set(x, y, z);
-			s.rotation.set(rx, 0, rz);
-			s.castShadow = true;
-			head.add(s);
-		});
-	} else if (config.hairStyle === "flowing") {
-		const backCurtain = new Mesh(new CylinderGeometry(.14, .2, .44, 12, 1, false, Math.PI * .55, Math.PI * .9), hairMat);
-		backCurtain.position.set(0, -.19, -.04);
-		backCurtain.castShadow = true;
-		hairBackGroup.add(backCurtain);
-	} else if (config.hairStyle === "ponytail") {
-		const knot = new Mesh(new SphereGeometry(.06, 12, 10), hairMat);
-		knot.position.set(0, .09, -.11);
-		hairBackGroup.add(knot);
-		const tail = new Mesh(new ConeGeometry(.075, .4, 8), hairMat);
-		tail.position.set(0, -.09, -.16);
-		tail.rotation.x = Math.PI * .85;
-		tail.castShadow = true;
-		hairBackGroup.add(tail);
-	} else if (config.hairStyle === "bob") {
-		const bobBack = new Mesh(new CylinderGeometry(.17, .195, .22, 14, 1, false, Math.PI * .55, Math.PI * .9), hairMat);
-		bobBack.position.set(0, -.08, -.02);
-		hairBackGroup.add(bobBack);
-	} else if (config.hairStyle === "crowned") {
-		const band = new Mesh(new TorusGeometry(.175, .018, 8, 24), makeMetalMaterial(config.accentColor, .22, .9));
-		band.rotation.x = Math.PI / 2 - .14;
-		band.position.set(0, .08, .01);
-		head.add(band);
-		const swept = new Mesh(new ConeGeometry(.11, .24, 8), hairMat);
-		swept.position.set(0, .08, -.13);
-		swept.rotation.x = -1.1;
-		hairBackGroup.add(swept);
-	} else if (config.hairStyle === "twin_tails") [-1, 1].forEach((side) => {
-		const tie = new Mesh(new TorusGeometry(.036, .01, 6, 14), makeMetalMaterial(config.accentColor, .25, .85));
-		tie.position.set(side * .16, .09, -.04);
-		tie.rotation.y = side * .5;
-		hairBackGroup.add(tie);
-		const tail = new Mesh(new ConeGeometry(.055, .42, 8), hairMat);
-		tail.position.set(side * .21, -.1, -.07);
-		tail.rotation.x = Math.PI * .92;
-		tail.rotation.z = side * .22;
-		tail.castShadow = true;
-		hairBackGroup.add(tail);
-	});
-	else if (config.hairStyle === "samurai_knot") {
-		const band = new Mesh(new CylinderGeometry(.042, .042, .04, 12), makeMetalMaterial(config.accentColor, .25, .88));
-		band.position.set(0, .21, -.04);
-		head.add(band);
-		const knot = new Mesh(new ConeGeometry(.068, .22, 8), hairMat);
-		knot.position.set(0, .28, -.08);
-		knot.rotation.x = -.65;
-		knot.castShadow = true;
-		head.add(knot);
-	} else if (config.hairStyle === "wolf_cut") {
-		const layer = new Mesh(new CylinderGeometry(.15, .21, .28, 12, 1, false, Math.PI * .5, Math.PI), hairMat);
-		layer.position.set(0, -.11, -.03);
-		hairBackGroup.add(layer);
-		[
-			-1,
-			0,
-			1
-		].forEach((s) => {
-			const tuft = new Mesh(new ConeGeometry(.045, .18, 6), hairMat);
-			tuft.position.set(s * .11, -.22, -.06);
-			tuft.rotation.x = Math.PI * .82;
-			hairBackGroup.add(tuft);
-		});
-	} else if (config.hairStyle === "royal_braid") {
-		for (let seg = 0; seg < 5; seg++) {
-			const bead = new Mesh(new SphereGeometry(.055 - seg * .007, 10, 8), hairMat);
-			bead.position.set(0, .02 - seg * .085, -.12 - seg * .012);
-			bead.castShadow = true;
-			hairBackGroup.add(bead);
-		}
-		const tip = new Mesh(new ConeGeometry(.03, .1, 6), hairMat);
-		tip.position.set(0, -.39, -.17);
-		tip.rotation.x = Math.PI;
-		hairBackGroup.add(tip);
-	}
-	return hairBackGroup;
-}
-function addWeaponToHands(leftForearm, rightForearm, config) {
-	const metalMat = makeMetalMaterial(config.accentColor, .22, .88);
-	const darkGripMat = makeFabricMaterial("#171a22", .65, .2);
-	const glowMat = makeEmissiveMaterial(config.eyeColor, 1.5);
-	let auraRing;
-	if (config.weaponStyle === "dual_daggers") [leftForearm, rightForearm].forEach((handParent) => {
-		const dagger = new Group();
-		dagger.position.set(0, -.25, .06);
-		dagger.rotation.x = Math.PI * .42;
-		const hilt = new Mesh(new CylinderGeometry(.016, .016, .14, 8), darkGripMat);
-		dagger.add(hilt);
-		const guard = new Mesh(new BoxGeometry(.08, .018, .028), metalMat);
-		guard.position.y = .07;
-		dagger.add(guard);
-		const blade = new Mesh(new ConeGeometry(.026, .34, 4), glowMat);
-		blade.position.y = .24;
-		dagger.add(blade);
-		handParent.add(dagger);
-	});
-	else if (config.weaponStyle === "aura_staff") {
-		const staff = new Group();
-		staff.position.set(0, -.24, .05);
-		staff.rotation.x = Math.PI * .46;
-		const pole = new Mesh(new CylinderGeometry(.018, .015, 1.45, 10), metalMat);
-		pole.position.y = .22;
-		pole.castShadow = true;
-		staff.add(pole);
-		const crystal = new Mesh(new OctahedronGeometry(.075, 0), glowMat);
-		crystal.position.y = 1.02;
-		staff.add(crystal);
-		const ring = new Mesh(new TorusGeometry(.12, .012, 8, 24), metalMat);
-		ring.position.y = 1.02;
-		staff.add(ring);
-		auraRing = ring;
-		rightForearm.add(staff);
-	} else if (config.weaponStyle === "golden_spear") {
-		const spear = new Group();
-		spear.position.set(0, -.24, .04);
-		spear.rotation.x = Math.PI * .45;
-		const shaft = new Mesh(new CylinderGeometry(.02, .02, 1.75, 10), darkGripMat);
-		shaft.position.y = .25;
-		shaft.castShadow = true;
-		spear.add(shaft);
-		const collar = new Mesh(new CylinderGeometry(.036, .024, .1, 8), metalMat);
-		collar.position.y = 1.12;
-		spear.add(collar);
-		const tip = new Mesh(new ConeGeometry(.045, .34, 4), glowMat);
-		tip.position.y = 1.32;
-		spear.add(tip);
-		rightForearm.add(spear);
-	} else if (config.weaponStyle === "rune_bow") {
-		const bow = new Group();
-		bow.position.set(0, -.24, .08);
-		bow.rotation.x = Math.PI * .15;
-		const bowFrame = new Mesh(new TubeGeometry(new CatmullRomCurve3([
-			new Vector3(0, -.45, -.1),
-			new Vector3(0, -.22, .08),
-			new Vector3(0, 0, .13),
-			new Vector3(0, .22, .08),
-			new Vector3(0, .45, -.1)
-		]), 20, .018, 8, false), metalMat);
-		bowFrame.castShadow = true;
-		bow.add(bowFrame);
-		const bowString = new Mesh(new CylinderGeometry(.004, .004, .9, 6), glowMat);
-		bowString.position.z = -.1;
-		bow.add(bowString);
-		leftForearm.add(bow);
-	} else if (config.weaponStyle === "katana_blade") {
-		const katana = new Group();
-		katana.position.set(0, -.24, .05);
-		katana.rotation.x = Math.PI * .44;
-		const hilt = new Mesh(new CylinderGeometry(.016, .016, .24, 8), darkGripMat);
-		hilt.position.y = -.02;
-		katana.add(hilt);
-		const tsuba = new Mesh(new CylinderGeometry(.045, .045, .016, 14), metalMat);
-		tsuba.position.y = .1;
-		katana.add(tsuba);
-		const blade = new Mesh(new BoxGeometry(.012, .96, .036), glowMat);
-		blade.position.y = .59;
-		blade.castShadow = true;
-		katana.add(blade);
-		rightForearm.add(katana);
-	} else if (config.weaponStyle === "twin_chakrams") [leftForearm, rightForearm].forEach((handParent) => {
-		const chakram = new Group();
-		chakram.position.set(0, -.24, .08);
-		chakram.rotation.y = Math.PI / 2;
-		const rim = new Mesh(new TorusGeometry(.16, .016, 8, 24), metalMat);
-		chakram.add(rim);
-		const innerGlow = new Mesh(new TorusGeometry(.13, .009, 8, 24), glowMat);
-		chakram.add(innerGlow);
-		handParent.add(chakram);
-	});
-	else if (config.weaponStyle === "greatsword") {
-		const gs = new Group();
-		gs.position.set(0, -.24, .06);
-		gs.rotation.x = Math.PI * .44;
-		const grip = new Mesh(new CylinderGeometry(.022, .02, .3, 10), darkGripMat);
-		gs.add(grip);
-		const cross = new Mesh(new BoxGeometry(.26, .04, .055), metalMat);
-		cross.position.y = .16;
-		gs.add(cross);
-		const blade = new Mesh(new BoxGeometry(.1, 1.18, .024), metalMat);
-		blade.position.y = .76;
-		blade.castShadow = true;
-		gs.add(blade);
-		const core = new Mesh(new BoxGeometry(.03, .98, .032), glowMat);
-		core.position.y = .72;
-		gs.add(core);
-		rightForearm.add(gs);
-	}
-	return auraRing;
-}
-function buildStylizedAnimeCharacter(config) {
+function buildStylizedAnimeCharacter(rawConfig) {
+	const config = resolveCharacterConfig(rawConfig);
 	const root = new Group();
 	root.name = `karin_char_${config.id}`;
-	const skinMat = new MeshStandardMaterial({
-		color: config.skinColor,
-		roughness: .64,
-		metalness: .02
-	});
-	const primaryMat = makeFabricMaterial(config.outfitPrimaryColor, .72, .08);
-	const secondaryMat = makeFabricMaterial(config.outfitSecondaryColor, .58, .16);
-	const accentMat = makeMetalMaterial(config.accentColor, .24, .86);
-	const bootMat = makeFabricMaterial("#12151f", .45, .28);
-	const glowMat = makeEmissiveMaterial(config.eyeColor, 1.35);
-	const widthFactor = config.bodyBuild === "armored" ? 1.12 : config.bodyBuild === "agile" ? .92 : 1;
-	const hipRestY = .88;
-	const hips = new Group();
-	hips.position.set(0, hipRestY, 0);
-	root.add(hips);
-	const pelvis = new Mesh(new BoxGeometry(.28 * widthFactor, .15, .19), secondaryMat);
-	pelvis.castShadow = true;
-	hips.add(pelvis);
-	const belt = new Mesh(new BoxGeometry(.31 * widthFactor, .055, .215), accentMat);
-	belt.position.y = .055;
-	hips.add(belt);
-	const torso = new Group();
-	torso.position.set(0, .08, 0);
-	hips.add(torso);
-	const chestMesh = new Mesh(new CylinderGeometry(.175 * widthFactor, .142 * widthFactor, .44, 12), primaryMat);
-	chestMesh.scale.set(1, 1, .68);
-	chestMesh.position.y = .22;
-	chestMesh.castShadow = true;
-	torso.add(chestMesh);
-	if (config.outfitStyle === "shadow_hunter") {
-		const coatTail = new Mesh(new CylinderGeometry(.16, .27, .42, 12, 1, true, Math.PI * .45, Math.PI * 1.1), secondaryMat);
-		coatTail.material.side = 2;
-		coatTail.position.set(0, -.18, -.02);
-		hips.add(coatTail);
-		const chestTrim = new Mesh(new BoxGeometry(.12, .36, .22), accentMat);
-		chestTrim.position.set(0, .23, .02);
-		torso.add(chestTrim);
-	} else if (config.outfitStyle === "aura_mage") {
-		const robeSkirt = new Mesh(new ConeGeometry(.31, .56, 14, 1, true), primaryMat);
-		robeSkirt.material.side = 2;
-		robeSkirt.position.set(0, -.22, 0);
-		hips.add(robeSkirt);
-		const stole = new Mesh(new BoxGeometry(.11, .46, .24), secondaryMat);
-		stole.position.set(0, .22, .01);
-		torso.add(stole);
-		const gem = new Mesh(new OctahedronGeometry(.04, 0), glowMat);
-		gem.position.set(0, .34, .13);
-		torso.add(gem);
-	} else if (config.outfitStyle === "fortress_knight") {
-		const cuirass = new Mesh(new BoxGeometry(.36 * widthFactor, .32, .25), accentMat);
-		cuirass.position.set(0, .26, .01);
-		cuirass.castShadow = true;
-		torso.add(cuirass);
-		const core = new Mesh(new OctahedronGeometry(.045, 0), glowMat);
-		core.position.set(0, .28, .14);
-		torso.add(core);
-	} else if (config.outfitStyle === "rune_ranger") {
-		const sash = new Mesh(new BoxGeometry(.34 * widthFactor, .07, .24), accentMat);
-		sash.position.set(0, .24, 0);
-		sash.rotation.z = .42;
-		torso.add(sash);
-	} else if (config.outfitStyle === "cyber_ronin") {
-		const collar = new Mesh(new CylinderGeometry(.19 * widthFactor, .17 * widthFactor, .14, 12, 1, true), secondaryMat);
-		collar.material.side = 2;
-		collar.position.set(0, .41, 0);
-		torso.add(collar);
-		const neonStrip = new Mesh(new BoxGeometry(.05, .4, .22), glowMat);
-		neonStrip.position.set(0, .23, .02);
-		torso.add(neonStrip);
-	} else if (config.outfitStyle === "celestial_valkyrie") {
-		const chestPlate = new Mesh(new BoxGeometry(.33 * widthFactor, .28, .23), accentMat);
-		chestPlate.position.set(0, .27, .01);
-		torso.add(chestPlate);
-		const battleSkirt = new Mesh(new CylinderGeometry(.17, .3, .42, 12, 1, true, Math.PI * .25, Math.PI * 1.5), secondaryMat);
-		battleSkirt.material.side = 2;
-		battleSkirt.position.set(0, -.16, -.01);
-		hips.add(battleSkirt);
-	} else if (config.outfitStyle === "crimson_shogun") {
-		const armorPlates = new Mesh(new BoxGeometry(.37 * widthFactor, .34, .26), secondaryMat);
-		armorPlates.position.set(0, .25, 0);
-		torso.add(armorPlates);
-		const crest = new Mesh(new OctahedronGeometry(.05, 0), accentMat);
-		crest.position.set(0, .34, .14);
-		torso.add(crest);
-	} else if (config.outfitStyle === "astral_scholar") {
-		const longCoat = new Mesh(new CylinderGeometry(.17, .29, .56, 12, 1, true, Math.PI * .35, Math.PI * 1.3), primaryMat);
-		longCoat.material.side = 2;
-		longCoat.position.set(0, -.22, -.02);
-		hips.add(longCoat);
-		const astroRing = new Mesh(new TorusGeometry(.11, .012, 8, 22), accentMat);
-		astroRing.position.set(0, .26, .13);
-		torso.add(astroRing);
-	}
-	let capeOrScarf;
-	let extraAuraRing;
-	if (config.accessory === "dark_scarf" || config.accessory === "hunter_cloak") {
-		const collar = new Mesh(new TorusGeometry(.145, .042, 8, 18), secondaryMat);
-		collar.rotation.x = Math.PI / 2;
-		collar.position.set(0, .43, 0);
-		torso.add(collar);
-		const capePivot = new Group();
-		capePivot.position.set(0, .41, -.11);
-		const capeLen = config.accessory === "hunter_cloak" ? .84 : .64;
-		const capeMesh = new Mesh(new BoxGeometry(config.accessory === "hunter_cloak" ? .44 : .2, capeLen, .022), secondaryMat);
-		capeMesh.position.set(0, -capeLen * .48, -.02);
-		capeMesh.rotation.x = .12;
-		capeMesh.castShadow = true;
-		capePivot.add(capeMesh);
-		torso.add(capePivot);
-		capeOrScarf = capePivot;
-	} else if (config.accessory === "pauldrons") [-1, 1].forEach((side) => {
-		const pauldron = new Mesh(new SphereGeometry(.11, 10, 8, 0, Math.PI * 2, 0, Math.PI * .55), accentMat);
-		pauldron.position.set(side * .23 * widthFactor, .41, 0);
-		pauldron.rotation.z = -side * .32;
-		pauldron.castShadow = true;
-		torso.add(pauldron);
-	});
-	else if (config.accessory === "energy_wings") {
-		const wingsPivot = new Group();
-		wingsPivot.position.set(0, .36, -.14);
-		[-1, 1].forEach((side) => {
-			const wing = new Mesh(new BoxGeometry(.55, .22, .018), glowMat);
-			wing.position.set(side * .32, .14, -.06);
-			wing.rotation.z = side * .42;
-			wing.rotation.y = -side * .28;
-			wingsPivot.add(wing);
-			const lowerWing = new Mesh(new BoxGeometry(.38, .14, .016), accentMat);
-			lowerWing.position.set(side * .24, -.06, -.05);
-			lowerWing.rotation.z = side * .18;
-			lowerWing.rotation.y = -side * .28;
-			wingsPivot.add(lowerWing);
-		});
-		torso.add(wingsPivot);
-		capeOrScarf = wingsPivot;
-	} else if (config.accessory === "floating_orbs") {
-		const orbGroup = new Group();
-		orbGroup.position.set(0, .36, -.04);
-		for (let i = 0; i < 4; i++) {
-			const a = i * Math.PI / 2;
-			const orb = new Mesh(new OctahedronGeometry(.052, 0), glowMat);
-			orb.position.set(Math.cos(a) * .38, Math.sin(a) * .22, -.12);
-			orbGroup.add(orb);
-		}
-		torso.add(orbGroup);
-		extraAuraRing = orbGroup;
-	}
-	const neck = new Mesh(new CylinderGeometry(.055, .062, .1, 10), skinMat);
-	neck.position.set(0, .47, 0);
-	torso.add(neck);
-	const head = new Group();
-	head.position.set(0, .52, 0);
-	torso.add(head);
-	const faceTex = createAnimeFaceTexture(config);
-	const headBaseMat = new MeshStandardMaterial({
-		color: config.skinColor,
-		roughness: .62,
-		metalness: .02
-	});
-	const faceFrontMat = new MeshStandardMaterial({
-		map: faceTex,
-		roughness: .58,
-		metalness: .02
-	});
-	const skull = new Mesh(new SphereGeometry(.175, 22, 18), headBaseMat);
-	skull.position.y = .15;
-	skull.scale.set(.96, 1.02, .96);
-	skull.castShadow = true;
-	head.add(skull);
-	const facePatch = new Mesh(new SphereGeometry(.177, 20, 16, Math.PI * .18, Math.PI * .64, Math.PI * .16, Math.PI * .68), faceFrontMat);
-	facePatch.position.y = .15;
-	facePatch.scale.set(.96, 1.02, .96);
-	head.add(facePatch);
-	if (config.accessory === "halo_crown") {
-		const halo = new Mesh(new TorusGeometry(.22, .012, 8, 28), glowMat);
-		halo.position.set(0, .36, -.05);
-		halo.rotation.x = Math.PI * .38;
-		head.add(halo);
-	} else if (config.accessory === "oni_horns") [-1, 1].forEach((side) => {
-		const horn = new Mesh(new ConeGeometry(.032, .16, 8), accentMat);
-		horn.position.set(side * .09, .28, .1);
-		horn.rotation.set(.32, 0, -side * .38);
-		horn.castShadow = true;
-		head.add(horn);
-	});
-	else if (config.accessory === "visor_mask") {
-		const visor = new Mesh(new CylinderGeometry(.184, .184, .072, 16, 1, true, -Math.PI * .34, Math.PI * .68), glowMat);
-		visor.position.set(0, .16, .01);
-		head.add(visor);
-	}
-	const hairBack = addHairMeshes(head, config);
-	const buildArm = (side) => {
-		const shoulder = new Group();
-		shoulder.position.set(side * (.205 * widthFactor), .39, 0);
-		torso.add(shoulder);
-		const upperArm = new Mesh(new CapsuleGeometry(.048 * widthFactor, .19, 4, 8), primaryMat);
-		upperArm.position.y = -.12;
-		upperArm.castShadow = true;
-		shoulder.add(upperArm);
-		const forearm = new Group();
-		forearm.position.set(0, -.24, 0);
-		shoulder.add(forearm);
-		const lowerArm = new Mesh(new CapsuleGeometry(.042 * widthFactor, .17, 4, 8), secondaryMat);
-		lowerArm.position.y = -.11;
-		lowerArm.castShadow = true;
-		forearm.add(lowerArm);
-		const hand = new Mesh(new SphereGeometry(.044, 10, 8), skinMat);
-		hand.position.y = -.23;
-		forearm.add(hand);
-		return {
-			shoulder,
-			forearm
-		};
-	};
-	const left = buildArm(-1);
-	const right = buildArm(1);
-	const auraRing = addWeaponToHands(left.forearm, right.forearm, config);
-	const buildLeg = (side) => {
-		const hipJoint = new Group();
-		hipJoint.position.set(side * .095, -.04, 0);
-		hips.add(hipJoint);
-		const thigh = new Mesh(new CapsuleGeometry(.062 * widthFactor, .28, 4, 8), secondaryMat);
-		thigh.position.y = -.19;
-		thigh.castShadow = true;
-		hipJoint.add(thigh);
-		const shinJoint = new Group();
-		shinJoint.position.set(0, -.39, 0);
-		hipJoint.add(shinJoint);
-		const shin = new Mesh(new CapsuleGeometry(.052 * widthFactor, .27, 4, 8), bootMat);
-		shin.position.y = -.18;
-		shin.castShadow = true;
-		shinJoint.add(shin);
-		const kneeTrim = new Mesh(new BoxGeometry(.09, .06, .11), accentMat);
-		kneeTrim.position.set(0, -.02, .02);
-		shinJoint.add(kneeTrim);
-		const boot = new Mesh(new BoxGeometry(.11, .085, .2), bootMat);
-		boot.position.set(0, -.405, .04);
-		boot.castShadow = true;
-		shinJoint.add(boot);
-		return {
-			hipJoint,
-			shinJoint
-		};
-	};
-	const leftLeg = buildLeg(-1);
-	const rightLeg = buildLeg(1);
+	const materials = createCharacterMaterialSet(config);
+	const skRig = createHumanoidSkeleton(root, config);
+	buildSculptedAnimeBody(root, skRig, config, materials);
+	const headHolder = buildSculptedAnimeHead(skRig, config, materials);
+	buildLayeredAnimeHair(headHolder, skRig, config, materials);
+	const gearRefs = buildModularOutfitAndGear(root, skRig, headHolder, config, materials);
 	root.scale.setScalar(config.heightScale);
 	return {
 		root,
-		rig: {
-			hips,
-			torso,
-			head,
-			leftArm: left.shoulder,
-			leftForearm: left.forearm,
-			rightArm: right.shoulder,
-			rightForearm: right.forearm,
-			leftLeg: leftLeg.hipJoint,
-			leftShin: leftLeg.shinJoint,
-			rightLeg: rightLeg.hipJoint,
-			rightShin: rightLeg.shinJoint,
-			capeOrScarf,
-			hairBack,
-			auraRing: auraRing ?? extraAuraRing
-		},
+		rig: mapHumanoidRigFromSkeleton(skRig, gearRefs.capeOrScarf, gearRefs.auraRing),
 		clips: [],
 		isExternalModel: false,
 		baseHeight: 1.72 * config.heightScale,
-		hipRestY
+		hipRestY: skRig.hipRestY,
+		hasWeapon: config.weaponStyle !== "none"
 	};
 }
 function findBoneByAliases(root, aliases) {
 	let found;
 	root.traverse((obj) => {
 		if (found) return;
-		const name = obj.name.toLowerCase();
+		const name = obj.name.toLowerCase().replace(/[^a-z0-9_]/g, "");
 		for (const alias of aliases) if (name === alias || name.includes(alias)) {
 			found = obj;
 			return;
@@ -66469,54 +69674,95 @@ async function loadCharacterModel(config) {
 			const rig = {
 				hips: findBoneByAliases(importedScene, [
 					"hips",
-					"j_bip_c_hips",
-					"pelvis"
+					"jbipchips",
+					"pelvis",
+					"mixamorig:hips",
+					"mixamorighips"
+				]),
+				spine: findBoneByAliases(importedScene, [
+					"spine",
+					"jbipcspine",
+					"mixamorigspine"
 				]),
 				torso: findBoneByAliases(importedScene, [
-					"spine",
 					"chest",
-					"j_bip_c_chest"
+					"spine2",
+					"jbipcchest",
+					"mixamorigspine2"
 				]),
-				head: findBoneByAliases(importedScene, ["head", "j_bip_c_head"]),
+				head: findBoneByAliases(importedScene, [
+					"head",
+					"jbipchead",
+					"mixamorighead"
+				]),
 				leftArm: findBoneByAliases(importedScene, [
 					"leftupperarm",
 					"leftarm",
-					"j_bip_l_upperarm"
+					"jbip_l_upperarm",
+					"jbiplupperarm",
+					"mixamorigleftarm"
 				]),
 				leftForearm: findBoneByAliases(importedScene, [
 					"leftlowerarm",
 					"leftforearm",
-					"j_bip_l_lowerarm"
+					"jbipllowerarm",
+					"mixamorigleftforearm"
+				]),
+				leftHand: findBoneByAliases(importedScene, [
+					"lefthand",
+					"jbiplhand",
+					"mixamoriglefthand"
 				]),
 				rightArm: findBoneByAliases(importedScene, [
 					"rightupperarm",
 					"rightarm",
-					"j_bip_r_upperarm"
+					"jbiprupperarm",
+					"mixamorigrightarm"
 				]),
 				rightForearm: findBoneByAliases(importedScene, [
 					"rightlowerarm",
 					"rightforearm",
-					"j_bip_r_lowerarm"
+					"jbiprlowerarm",
+					"mixamorigrightforearm"
+				]),
+				rightHand: findBoneByAliases(importedScene, [
+					"righthand",
+					"jbiprhand",
+					"mixamorigrighthand"
 				]),
 				leftLeg: findBoneByAliases(importedScene, [
 					"leftupperleg",
 					"leftupleg",
-					"j_bip_l_upperleg"
+					"jbiplupperleg",
+					"mixamorigleftupleg"
 				]),
 				leftShin: findBoneByAliases(importedScene, [
 					"leftlowerleg",
 					"leftleg",
-					"j_bip_l_lowerleg"
+					"jbipllowerleg",
+					"mixamorigleftleg"
+				]),
+				leftFoot: findBoneByAliases(importedScene, [
+					"leftfoot",
+					"jbiplfoot",
+					"mixamorigleftfoot"
 				]),
 				rightLeg: findBoneByAliases(importedScene, [
 					"rightupperleg",
 					"rightupleg",
-					"j_bip_r_upperleg"
+					"jbiprupperleg",
+					"mixamorigrightupleg"
 				]),
 				rightShin: findBoneByAliases(importedScene, [
 					"rightlowerleg",
 					"rightleg",
-					"j_bip_r_lowerleg"
+					"jbiprlowerleg",
+					"mixamorigrightleg"
+				]),
+				rightFoot: findBoneByAliases(importedScene, [
+					"rightfoot",
+					"jbiprfoot",
+					"mixamorigrightfoot"
 				])
 			};
 			return {
@@ -66525,7 +69771,8 @@ async function loadCharacterModel(config) {
 				clips: gltf.animations ?? [],
 				isExternalModel: true,
 				baseHeight: targetHeight,
-				hipRestY: rig.hips ? rig.hips.position.y : 0
+				hipRestY: rig.hips ? rig.hips.position.y : 0,
+				hasWeapon: false
 			};
 		}
 	} catch {}
@@ -66542,20 +69789,28 @@ var CharacterAnimator = class {
 		this.phase = 0;
 		this.landTimer = 0;
 		this.curHipY = 0;
+		this.curSpineX = 0;
 		this.curTorsoX = 0;
 		this.curTorsoY = 0;
 		this.curHeadX = 0;
+		this.curHeadY = 0;
 		this.curLeftArmX = 0;
-		this.curLeftArmZ = .14;
+		this.curLeftArmZ = .12;
 		this.curLeftForeX = -.22;
 		this.curRightArmX = 0;
-		this.curRightArmZ = -.14;
+		this.curRightArmZ = -.12;
 		this.curRightForeX = -.22;
 		this.curLeftLegX = 0;
 		this.curLeftShinX = 0;
+		this.curLeftFootX = 0;
 		this.curRightLegX = 0;
 		this.curRightShinX = 0;
-		this.curCapeX = .12;
+		this.curRightFootX = 0;
+		this.curCapeX = .1;
+		this.curFingerCurl = .24;
+		this.curSkirtFrontX = -.04;
+		this.curSkirtBackX = .04;
+		this.curSkirtSideZ = .03;
 		this.asset = asset;
 		this.curHipY = asset.hipRestY;
 		if (asset.clips.length > 0) {
@@ -66583,15 +69838,18 @@ var CharacterAnimator = class {
 				/leap/i
 			]);
 			const landClip = findClip([/land/i, /fall/i]);
+			const sitClip = findClip([/sit/i, /chair/i]);
+			const crouchClip = findClip([
+				/crouch/i,
+				/sneak/i,
+				/duck/i
+			]);
 			if (idleClip) {
 				this.clipMap.idle = this.mixer.clipAction(idleClip);
 				this.hasClipAnimation = true;
 			}
-			if (walkClip) this.clipMap.walk = this.mixer.clipAction(walkClip);
-			else if (this.clipMap.idle) this.clipMap.walk = this.clipMap.idle;
-			if (runClip) this.clipMap.run = this.mixer.clipAction(runClip);
-			else if (walkClip) this.clipMap.run = this.mixer.clipAction(walkClip);
-			else if (this.clipMap.idle) this.clipMap.run = this.clipMap.idle;
+			this.clipMap.walk = walkClip ? this.mixer.clipAction(walkClip) : this.clipMap.idle;
+			this.clipMap.run = runClip ? this.mixer.clipAction(runClip) : walkClip ? this.mixer.clipAction(walkClip) : this.clipMap.idle;
 			if (jumpClip) {
 				this.clipMap.jump = this.mixer.clipAction(jumpClip);
 				this.clipMap.jump.setLoop(LoopOnce, 1);
@@ -66602,6 +69860,8 @@ var CharacterAnimator = class {
 				this.clipMap.land.setLoop(LoopOnce, 1);
 				this.clipMap.land.clampWhenFinished = true;
 			}
+			if (sitClip) this.clipMap.sit = this.mixer.clipAction(sitClip);
+			if (crouchClip) this.clipMap.crouch = this.mixer.clipAction(crouchClip);
 			if (this.clipMap.idle) {
 				this.clipMap.idle.play();
 				this.currentAction = this.clipMap.idle;
@@ -66619,7 +69879,7 @@ var CharacterAnimator = class {
 		if (next === this.state) return;
 		this.state = next;
 		if (this.hasClipAnimation && this.mixer) {
-			let targetAction = this.clipMap[next] ?? this.clipMap.idle ?? null;
+			const targetAction = this.clipMap[next] ?? this.clipMap.idle ?? null;
 			if (targetAction) {
 				if (next === "run" && targetAction === this.clipMap.walk) targetAction.timeScale = 1.45;
 				else targetAction.timeScale = 1;
@@ -66638,8 +69898,8 @@ var CharacterAnimator = class {
 			if (this.landTimer === 0 && this.state === "land") this.setState(horizontalSpeed > 4.2 ? "run" : horizontalSpeed > .25 ? "walk" : "idle");
 		}
 		if (this.asset.rig.auraRing) {
-			this.asset.rig.auraRing.rotation.z += safeDt * 1.4;
-			this.asset.rig.auraRing.rotation.y += safeDt * .6;
+			this.asset.rig.auraRing.rotation.z += safeDt * 1.35;
+			this.asset.rig.auraRing.rotation.y += safeDt * .65;
 		}
 		if (this.hasClipAnimation && this.mixer) {
 			this.mixer.update(safeDt);
@@ -66650,105 +69910,178 @@ var CharacterAnimator = class {
 			}
 			return;
 		}
-		const { rig, hipRestY, isExternalModel } = this.asset;
-		const speedFactor = this.state === "run" ? 11.5 : this.state === "walk" ? 7.2 : 2.1;
+		const { rig, hipRestY, isExternalModel, hasWeapon } = this.asset;
+		const speedFactor = this.state === "run" ? 11.2 : this.state === "walk" ? 7 : this.state === "crouch" ? 2.2 : 2;
 		this.phase += safeDt * speedFactor;
-		let tgtHipY = hipRestY;
+		let tgtSpineX = 0;
 		let tgtTorsoX = 0;
 		let tgtTorsoY = 0;
 		let tgtHeadX = 0;
+		let tgtHeadY = 0;
 		let tgtLeftArmX = 0;
-		let tgtLeftArmZ = .14;
-		let tgtLeftForeX = -.2;
+		let tgtLeftArmZ = .12;
+		let tgtLeftForeX = -.22;
 		let tgtRightArmX = 0;
-		let tgtRightArmZ = -.14;
-		let tgtRightForeX = -.2;
+		let tgtRightArmZ = -.12;
+		let tgtRightForeX = -.22;
 		let tgtLeftLegX = 0;
 		let tgtLeftShinX = 0;
 		let tgtRightLegX = 0;
 		let tgtRightShinX = 0;
-		let tgtCapeX = .12;
+		let tgtCapeX = .1;
+		let tgtFingerCurl = hasWeapon ? .72 : .25;
+		let overrideHipY = null;
 		const s = Math.sin(this.phase);
 		const c = Math.cos(this.phase);
 		if (this.state === "idle") {
 			const breath = Math.sin(this.phase * .85);
-			tgtHipY = hipRestY + breath * .012;
-			tgtTorsoX = .02 + breath * .015;
-			tgtHeadX = -.02 - breath * .012;
-			tgtLeftArmX = breath * .04;
-			tgtRightArmX = -breath * .04;
-			tgtLeftArmZ = .14 + breath * .02;
-			tgtRightArmZ = -.14 - breath * .02;
-			tgtLeftForeX = -.24;
-			tgtRightForeX = -.24;
-			tgtCapeX = .1 + breath * .04;
+			tgtSpineX = .015;
+			tgtTorsoX = .015 + breath * .015;
+			tgtHeadX = -.02 - breath * .01;
+			tgtHeadY = Math.sin(this.phase * .42) * .06;
+			tgtLeftArmX = .03 + breath * .025;
+			tgtRightArmX = .03 - breath * .025;
+			tgtLeftArmZ = .12 + breath * .018;
+			tgtRightArmZ = -.12 - breath * .018;
+			tgtLeftForeX = -.2;
+			tgtRightForeX = -.2;
+			tgtLeftLegX = -.02;
+			tgtLeftShinX = .04;
+			tgtRightLegX = .02;
+			tgtRightShinX = .03;
+			tgtCapeX = .09 + breath * .03;
+			tgtFingerCurl = hasWeapon ? .76 : .22;
 		} else if (this.state === "walk") {
-			const stride = .56;
-			tgtHipY = hipRestY + Math.abs(s) * .042;
-			tgtTorsoX = .07;
+			const stride = .54;
+			tgtSpineX = .04;
+			tgtTorsoX = .05;
 			tgtTorsoY = -s * .08;
-			tgtHeadX = -.05;
+			tgtHeadX = -.06;
 			tgtLeftLegX = s * stride;
 			tgtRightLegX = -s * stride;
-			tgtLeftShinX = Math.max(0, -c * .58);
-			tgtRightShinX = Math.max(0, c * .58);
-			tgtLeftArmX = -s * .45;
-			tgtRightArmX = s * .45;
-			tgtLeftForeX = -.35;
-			tgtRightForeX = -.35;
-			tgtCapeX = .28 + Math.sin(this.phase * 2) * .06;
+			tgtLeftShinX = Math.max(.05, -c * .56);
+			tgtRightShinX = Math.max(.05, c * .56);
+			tgtLeftArmX = -s * .42;
+			tgtRightArmX = s * .42;
+			tgtLeftForeX = -.32 - Math.max(0, -s) * .18;
+			tgtRightForeX = -.32 - Math.max(0, s) * .18;
+			tgtLeftArmZ = .13;
+			tgtRightArmZ = -.13;
+			tgtCapeX = .26 + Math.sin(this.phase * 2) * .05;
+			tgtFingerCurl = hasWeapon ? .8 : .36;
 		} else if (this.state === "run") {
-			const stride = .92;
-			tgtHipY = hipRestY + Math.abs(s) * .075 - .035;
-			tgtTorsoX = .24;
+			const stride = .88;
+			tgtSpineX = .12;
+			tgtTorsoX = .15;
 			tgtTorsoY = -s * .14;
 			tgtHeadX = -.18;
 			tgtLeftLegX = s * stride;
 			tgtRightLegX = -s * stride;
-			tgtLeftShinX = Math.max(.08, -c * .95);
-			tgtRightShinX = Math.max(.08, c * .95);
-			tgtLeftArmX = -s * .85;
-			tgtRightArmX = s * .85;
-			tgtLeftForeX = -.85;
-			tgtRightForeX = -.85;
-			tgtLeftArmZ = .2;
-			tgtRightArmZ = -.2;
-			tgtCapeX = .62 + Math.sin(this.phase * 2) * .12;
+			tgtLeftShinX = Math.max(.1, -c * .92);
+			tgtRightShinX = Math.max(.1, c * .92);
+			tgtLeftArmX = -s * .82;
+			tgtRightArmX = s * .82;
+			tgtLeftForeX = -.88;
+			tgtRightForeX = -.88;
+			tgtLeftArmZ = .17;
+			tgtRightArmZ = -.17;
+			tgtCapeX = .58 + Math.sin(this.phase * 2) * .1;
+			tgtFingerCurl = hasWeapon ? .86 : .68;
 		} else if (this.state === "jump") {
 			const rising = verticalVelocity >= 0;
-			tgtHipY = hipRestY + .03;
-			tgtTorsoX = rising ? -.06 : .14;
+			overrideHipY = hipRestY + .05;
+			tgtSpineX = rising ? -.04 : .08;
+			tgtTorsoX = rising ? -.04 : .1;
 			tgtHeadX = rising ? -.08 : .06;
-			tgtLeftLegX = rising ? -.45 : -.25;
-			tgtLeftShinX = rising ? .72 : .42;
-			tgtRightLegX = rising ? .22 : -.12;
-			tgtRightShinX = rising ? .35 : .25;
-			tgtLeftArmX = rising ? -1.1 : -.55;
-			tgtRightArmX = rising ? -1.1 : -.55;
-			tgtLeftArmZ = .48;
-			tgtRightArmZ = -.48;
+			tgtLeftLegX = rising ? -.52 : -.28;
+			tgtLeftShinX = rising ? .78 : .44;
+			tgtRightLegX = rising ? .22 : -.14;
+			tgtRightShinX = rising ? .36 : .26;
+			tgtLeftArmX = rising ? -1.05 : -.5;
+			tgtRightArmX = rising ? -1.05 : -.5;
+			tgtLeftArmZ = .44;
+			tgtRightArmZ = -.44;
 			tgtLeftForeX = -.35;
 			tgtRightForeX = -.35;
-			tgtCapeX = rising ? .15 : .78;
+			tgtCapeX = rising ? .18 : .72;
+			tgtFingerCurl = hasWeapon ? .75 : .12;
 		} else if (this.state === "land") {
-			tgtHipY = hipRestY - .14;
-			tgtTorsoX = .26;
-			tgtHeadX = -.16;
-			tgtLeftLegX = -.42;
-			tgtLeftShinX = .78;
-			tgtRightLegX = -.35;
-			tgtRightShinX = .72;
-			tgtLeftArmX = .25;
-			tgtRightArmX = .25;
-			tgtLeftArmZ = .42;
-			tgtRightArmZ = -.42;
-			tgtCapeX = .38;
+			tgtSpineX = .14;
+			tgtTorsoX = .16;
+			tgtHeadX = -.18;
+			tgtLeftLegX = -.48;
+			tgtLeftShinX = .86;
+			tgtRightLegX = -.42;
+			tgtRightShinX = .78;
+			tgtLeftArmX = .2;
+			tgtRightArmX = .2;
+			tgtLeftArmZ = .36;
+			tgtRightArmZ = -.36;
+			tgtLeftForeX = -.48;
+			tgtRightForeX = -.48;
+			tgtCapeX = .36;
+			tgtFingerCurl = hasWeapon ? .82 : .42;
+		} else if (this.state === "crouch") {
+			const breath = Math.sin(this.phase * .9);
+			tgtSpineX = .14;
+			tgtTorsoX = .14 + breath * .02;
+			tgtHeadX = -.22;
+			tgtLeftLegX = -.82;
+			tgtLeftShinX = 1.38;
+			tgtRightLegX = -.76;
+			tgtRightShinX = 1.28;
+			tgtLeftArmX = -.38;
+			tgtRightArmX = -.38;
+			tgtLeftArmZ = .18;
+			tgtRightArmZ = -.18;
+			tgtLeftForeX = -.62;
+			tgtRightForeX = -.62;
+			tgtCapeX = .28 + breath * .04;
+			tgtFingerCurl = hasWeapon ? .8 : .4;
+		} else if (this.state === "sit") {
+			const breath = Math.sin(this.phase * .8);
+			overrideHipY = .48;
+			tgtSpineX = .03;
+			tgtTorsoX = .02 + breath * .02;
+			tgtHeadX = -.02;
+			tgtHeadY = Math.sin(this.phase * .4) * .08;
+			tgtLeftLegX = -1.42;
+			tgtLeftShinX = 1.42;
+			tgtRightLegX = -1.42;
+			tgtRightShinX = 1.42;
+			tgtLeftArmX = -.32;
+			tgtRightArmX = -.32;
+			tgtLeftArmZ = .14;
+			tgtRightArmZ = -.14;
+			tgtLeftForeX = -.45;
+			tgtRightForeX = -.45;
+			tgtCapeX = .25;
+			tgtFingerCurl = hasWeapon ? .72 : .3;
 		}
+		let tgtHipY = hipRestY;
+		if (overrideHipY !== null) tgtHipY = overrideHipY;
+		else {
+			const upperLen = .415;
+			const lowerLen = .385;
+			const footHeight = .088;
+			const leftDrop = upperLen * Math.cos(tgtLeftLegX) + lowerLen * Math.cos(tgtLeftLegX + tgtLeftShinX) + footHeight;
+			const rightDrop = upperLen * Math.cos(tgtRightLegX) + lowerLen * Math.cos(tgtRightLegX + tgtRightShinX) + footHeight;
+			tgtHipY = Math.max(.45, Math.max(leftDrop, rightDrop));
+		}
+		const tgtLeftFootX = this.state === "jump" ? .28 : MathUtils.clamp(-(tgtLeftLegX + tgtLeftShinX), -.65, .55);
+		const tgtRightFootX = this.state === "jump" ? .22 : MathUtils.clamp(-(tgtRightLegX + tgtRightShinX), -.65, .55);
+		const maxForwardLeg = Math.max(0, -tgtLeftLegX, -tgtRightLegX);
+		const maxBackLeg = Math.max(0, tgtLeftLegX, tgtRightLegX);
+		const tgtSkirtFrontX = -.04 - maxForwardLeg * .92;
+		const tgtSkirtBackX = .04 + maxBackLeg * .85;
+		const tgtSkirtSideZ = this.state === "sit" || this.state === "crouch" ? .24 : .04 + maxForwardLeg * .14;
 		const dampRate = this.state === "land" ? 24 : 14;
 		this.curHipY = MathUtils.damp(this.curHipY, tgtHipY, dampRate, safeDt);
+		this.curSpineX = MathUtils.damp(this.curSpineX, tgtSpineX, dampRate, safeDt);
 		this.curTorsoX = MathUtils.damp(this.curTorsoX, tgtTorsoX, dampRate, safeDt);
 		this.curTorsoY = MathUtils.damp(this.curTorsoY, tgtTorsoY, dampRate, safeDt);
 		this.curHeadX = MathUtils.damp(this.curHeadX, tgtHeadX, dampRate, safeDt);
+		this.curHeadY = MathUtils.damp(this.curHeadY, tgtHeadY, dampRate, safeDt);
 		this.curLeftArmX = MathUtils.damp(this.curLeftArmX, tgtLeftArmX, dampRate, safeDt);
 		this.curLeftArmZ = MathUtils.damp(this.curLeftArmZ, tgtLeftArmZ, dampRate, safeDt);
 		this.curLeftForeX = MathUtils.damp(this.curLeftForeX, tgtLeftForeX, dampRate, safeDt);
@@ -66757,19 +70090,29 @@ var CharacterAnimator = class {
 		this.curRightForeX = MathUtils.damp(this.curRightForeX, tgtRightForeX, dampRate, safeDt);
 		this.curLeftLegX = MathUtils.damp(this.curLeftLegX, tgtLeftLegX, dampRate, safeDt);
 		this.curLeftShinX = MathUtils.damp(this.curLeftShinX, tgtLeftShinX, dampRate, safeDt);
+		this.curLeftFootX = MathUtils.damp(this.curLeftFootX, tgtLeftFootX, dampRate, safeDt);
 		this.curRightLegX = MathUtils.damp(this.curRightLegX, tgtRightLegX, dampRate, safeDt);
 		this.curRightShinX = MathUtils.damp(this.curRightShinX, tgtRightShinX, dampRate, safeDt);
+		this.curRightFootX = MathUtils.damp(this.curRightFootX, tgtRightFootX, dampRate, safeDt);
 		this.curCapeX = MathUtils.damp(this.curCapeX, tgtCapeX, dampRate, safeDt);
+		this.curFingerCurl = MathUtils.damp(this.curFingerCurl, tgtFingerCurl, dampRate, safeDt);
+		this.curSkirtFrontX = MathUtils.damp(this.curSkirtFrontX, tgtSkirtFrontX, dampRate + 4, safeDt);
+		this.curSkirtBackX = MathUtils.damp(this.curSkirtBackX, tgtSkirtBackX, dampRate + 4, safeDt);
+		this.curSkirtSideZ = MathUtils.damp(this.curSkirtSideZ, tgtSkirtSideZ, dampRate + 4, safeDt);
 		if (rig.hips && !isExternalModel) rig.hips.position.y = this.curHipY;
 		else if (isExternalModel && !rig.hips) {
 			const bob = this.curHipY - hipRestY;
 			this.asset.root.position.y = Math.max(0, bob * .5);
 		}
+		if (rig.spine) rig.spine.rotation.x = this.curSpineX;
 		if (rig.torso) {
 			rig.torso.rotation.x = this.curTorsoX;
 			rig.torso.rotation.y = this.curTorsoY;
 		}
-		if (rig.head) rig.head.rotation.x = this.curHeadX;
+		if (rig.head) {
+			rig.head.rotation.x = this.curHeadX;
+			rig.head.rotation.y = this.curHeadY;
+		}
 		if (rig.leftArm) {
 			rig.leftArm.rotation.x = this.curLeftArmX;
 			rig.leftArm.rotation.z = this.curLeftArmZ;
@@ -66782,10 +70125,33 @@ var CharacterAnimator = class {
 		if (rig.rightForearm) rig.rightForearm.rotation.x = this.curRightForeX;
 		if (rig.leftLeg) rig.leftLeg.rotation.x = this.curLeftLegX;
 		if (rig.leftShin) rig.leftShin.rotation.x = this.curLeftShinX;
+		if (rig.leftFoot) rig.leftFoot.rotation.x = this.curLeftFootX;
 		if (rig.rightLeg) rig.rightLeg.rotation.x = this.curRightLegX;
 		if (rig.rightShin) rig.rightShin.rotation.x = this.curRightShinX;
+		if (rig.rightFoot) rig.rightFoot.rotation.x = this.curRightFootX;
 		if (rig.capeOrScarf) rig.capeOrScarf.rotation.x = this.curCapeX;
-		if (rig.hairBack) rig.hairBack.rotation.x = this.curCapeX * .45;
+		if (rig.hairBack) rig.hairBack.rotation.x = Math.max(.02, this.curCapeX * .45);
+		if (rig.skirtFront) rig.skirtFront.rotation.x = this.curSkirtFrontX;
+		if (rig.skirtBack) rig.skirtBack.rotation.x = this.curSkirtBackX;
+		if (rig.skirtLeft) rig.skirtLeft.rotation.z = this.curSkirtSideZ;
+		if (rig.skirtRight) rig.skirtRight.rotation.z = -this.curSkirtSideZ;
+		const applyHandFingers = (fingers, side) => {
+			if (!fingers) return;
+			fingers.forEach((chain, fIdx) => {
+				const [b1, b2] = chain;
+				if (!b1 || !b2) return;
+				const spreadBias = 1 + fIdx * .12;
+				if (fIdx === 0) {
+					b1.rotation.z = side * (this.curFingerCurl * .48);
+					b2.rotation.z = side * (this.curFingerCurl * .42);
+				} else {
+					b1.rotation.z = side * -(this.curFingerCurl * .72 * spreadBias);
+					b2.rotation.z = side * -(this.curFingerCurl * .88 * spreadBias);
+				}
+			});
+		};
+		applyHandFingers(rig.leftFingers, 1);
+		applyHandFingers(rig.rightFingers, -1);
 	}
 };
 // node_modules/three/examples/jsm/environments/RoomEnvironment.js
@@ -69158,7 +72524,791 @@ function exportCharacterAsJson(config) {
 	const slug = safeFileSlug(config.nameAr, config.id);
 	triggerBlobDownload(new Blob([payload], { type: "application/json" }), `${slug}.karin.json`);
 }
+// src/components/StudioOptionThumbnails.tsx
+/**
+* Illustrated stylized anime bust portrait for preset/roster cards
+* mirroring the look of KARIN Studio character selection thumbnails.
+*/
+function CharacterPortraitAvatar({ character, sizeClass = "h-14 w-12" }) {
+	const hair = character.hairColor || "#1b2234";
+	const hi = character.hairHighlightColor || character.accentColor || "#8b5cf6";
+	const skin = character.skinColor || "#f3cfb6";
+	const eye = character.eyeColor || "#56ccf2";
+	const cloth = character.outfitPrimaryColor || "#1f2342";
+	const accent = character.accentColor || "#f5c542";
+	const isLongHair = character.hairStyle === "flowing" || character.hairStyle === "twin_tails" || character.hairStyle === "royal_braid" || character.hairStyle === "ponytail";
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("svg", {
+		viewBox: "0 0 64 76",
+		className: sizeClass,
+		fill: "none",
+		"aria-hidden": "true",
+		children: [
+			/* @__PURE__ */ import_jsx_runtime.jsx("defs", { children: /* @__PURE__ */ import_jsx_runtime.jsxs("linearGradient", {
+				id: `bg-${character.id}`,
+				x1: "0",
+				y1: "0",
+				x2: "1",
+				y2: "1",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("stop", {
+					offset: "0%",
+					stopColor: "#2b215a"
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("stop", {
+					offset: "100%",
+					stopColor: "#120f2b"
+				})]
+			}) }),
+			/* @__PURE__ */ import_jsx_runtime.jsx("rect", {
+				width: "64",
+				height: "76",
+				rx: "10",
+				fill: `url(#bg-${character.id})`
+			}),
+			isLongHair && /* @__PURE__ */ import_jsx_runtime.jsx("path", {
+				d: "M15 26c0-11 7-17 17-17s17 6 17 17l4 32H11l4-32z",
+				fill: hair,
+				stroke: hi,
+				strokeOpacity: "0.45",
+				strokeWidth: "1.2"
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+				d: "M11 76c1-13 9-20 21-20s20 7 21 20H11z",
+				fill: cloth,
+				stroke: accent,
+				strokeOpacity: "0.7",
+				strokeWidth: "1.5"
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+				d: "M25 56l7 10 7-10",
+				stroke: accent,
+				strokeWidth: "2",
+				strokeLinecap: "round"
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("rect", {
+				x: "27",
+				y: "45",
+				width: "10",
+				height: "12",
+				rx: "4",
+				fill: skin
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+				d: "M18 28c0-9 6-14 14-14s14 5 14 14c0 11-5.5 20-14 22-8.5-2-14-11-14-22z",
+				fill: skin
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("ellipse", {
+				cx: "25.5",
+				cy: "34",
+				rx: "3.4",
+				ry: "4",
+				fill: "#fff"
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("ellipse", {
+				cx: "38.5",
+				cy: "34",
+				rx: "3.4",
+				ry: "4",
+				fill: "#fff"
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("ellipse", {
+				cx: "25.8",
+				cy: "34.2",
+				rx: "2.3",
+				ry: "3.1",
+				fill: eye
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("ellipse", {
+				cx: "38.2",
+				cy: "34.2",
+				rx: "2.3",
+				ry: "3.1",
+				fill: eye
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+				cx: "24.8",
+				cy: "32.8",
+				r: "1",
+				fill: "#fff"
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+				cx: "37.2",
+				cy: "32.8",
+				r: "1",
+				fill: "#fff"
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+				d: "M21.5 30.5q4-2.5 7.5-.5",
+				stroke: "#0d1020",
+				strokeWidth: "1.8",
+				strokeLinecap: "round"
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+				d: "M35 30q3.5-2 7.5.5",
+				stroke: "#0d1020",
+				strokeWidth: "1.8",
+				strokeLinecap: "round"
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+				d: "M29.5 43.2q2.5 1.8 5 0",
+				stroke: "#8a4b44",
+				strokeWidth: "1.5",
+				strokeLinecap: "round"
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+				d: "M15 29c0-11 7-18 17-18s17 7 17 18c-3-4-6-6-9-4l-4 7-4-6-5 6-4-7c-3-1-6 1-8 4z",
+				fill: hair
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+				d: "M21 17c5-3 15-3 22 0",
+				stroke: hi,
+				strokeOpacity: "0.6",
+				strokeWidth: "1.6",
+				strokeLinecap: "round"
+			})
+		]
+	});
+}
+/**
+* Crisp bespoke vector thumbnails for every customization item in KARIN Studio
+* so users browse silhouettes visually instead of plain text-only lists.
+*/
+function StudioOptionThumbnail({ kind, accent = "#f5c542", secondary = "#56ccf2" }) {
+	const stroke = "#ece9ff";
+	switch (kind) {
+		case "hair_spiky": return /* @__PURE__ */ import_jsx_runtime.jsxs("svg", {
+			viewBox: "0 0 48 48",
+			className: "h-9 w-9",
+			fill: "none",
+			"aria-hidden": "true",
+			children: [
+				/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+					d: "M12 27c0-9 5-16 12-16s12 7 12 16",
+					fill: accent,
+					fillOpacity: "0.22",
+					stroke,
+					strokeWidth: "2"
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+					d: "M10 22l5-10 4 4 5-9 5 9 4-4 5 10",
+					stroke: accent,
+					strokeWidth: "2.2",
+					strokeLinecap: "round",
+					strokeLinejoin: "round"
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+					cx: "24",
+					cy: "28",
+					r: "8",
+					stroke,
+					strokeWidth: "1.6",
+					strokeOpacity: "0.65"
+				})
+			]
+		});
+		case "hair_flowing": return /* @__PURE__ */ import_jsx_runtime.jsxs("svg", {
+			viewBox: "0 0 48 48",
+			className: "h-9 w-9",
+			fill: "none",
+			"aria-hidden": "true",
+			children: [/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+				d: "M13 18c0-6 5-10 11-10s11 4 11 10l3 21H10l3-21z",
+				fill: accent,
+				fillOpacity: "0.22",
+				stroke,
+				strokeWidth: "2",
+				strokeLinejoin: "round"
+			}), /* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+				cx: "24",
+				cy: "22",
+				r: "6.5",
+				stroke: accent,
+				strokeWidth: "1.8"
+			})]
+		});
+		case "hair_ponytail": return /* @__PURE__ */ import_jsx_runtime.jsxs("svg", {
+			viewBox: "0 0 48 48",
+			className: "h-9 w-9",
+			fill: "none",
+			"aria-hidden": "true",
+			children: [/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+				cx: "21",
+				cy: "23",
+				r: "8",
+				stroke,
+				strokeWidth: "2"
+			}), /* @__PURE__ */ import_jsx_runtime.jsx("path", {
+				d: "M28 16c6 0 10 6 8 18-3-3-5-6-6-11",
+				fill: accent,
+				fillOpacity: "0.28",
+				stroke: accent,
+				strokeWidth: "2",
+				strokeLinecap: "round"
+			})]
+		});
+		case "hair_bob": return /* @__PURE__ */ import_jsx_runtime.jsxs("svg", {
+			viewBox: "0 0 48 48",
+			className: "h-9 w-9",
+			fill: "none",
+			"aria-hidden": "true",
+			children: [/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+				d: "M13 24c0-8 5-13 11-13s11 5 11 13c0 5-2 7-4 8H17c-2-1-4-3-4-8z",
+				fill: accent,
+				fillOpacity: "0.22",
+				stroke,
+				strokeWidth: "2"
+			}), /* @__PURE__ */ import_jsx_runtime.jsx("path", {
+				d: "M18 22h12",
+				stroke: accent,
+				strokeWidth: "1.8",
+				strokeLinecap: "round"
+			})]
+		});
+		case "hair_crowned": return /* @__PURE__ */ import_jsx_runtime.jsxs("svg", {
+			viewBox: "0 0 48 48",
+			className: "h-9 w-9",
+			fill: "none",
+			"aria-hidden": "true",
+			children: [/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+				d: "M14 17l4-6 6 4 6-4 4 6",
+				stroke: accent,
+				strokeWidth: "2.2",
+				strokeLinecap: "round",
+				strokeLinejoin: "round"
+			}), /* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+				cx: "24",
+				cy: "27",
+				r: "8.5",
+				stroke,
+				strokeWidth: "2"
+			})]
+		});
+		case "hair_twin_tails": return /* @__PURE__ */ import_jsx_runtime.jsxs("svg", {
+			viewBox: "0 0 48 48",
+			className: "h-9 w-9",
+			fill: "none",
+			"aria-hidden": "true",
+			children: [/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+				cx: "24",
+				cy: "21",
+				r: "7",
+				stroke,
+				strokeWidth: "2"
+			}), /* @__PURE__ */ import_jsx_runtime.jsx("path", {
+				d: "M16 17c-5 2-7 10-5 20M32 17c5 2 7 10 5 20",
+				stroke: accent,
+				strokeWidth: "2.4",
+				strokeLinecap: "round"
+			})]
+		});
+		case "hair_samurai_knot": return /* @__PURE__ */ import_jsx_runtime.jsxs("svg", {
+			viewBox: "0 0 48 48",
+			className: "h-9 w-9",
+			fill: "none",
+			"aria-hidden": "true",
+			children: [
+				/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+					d: "M21 13l3-6 4 4-3 5",
+					stroke: accent,
+					strokeWidth: "2.2",
+					strokeLinecap: "round",
+					strokeLinejoin: "round"
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("rect", {
+					x: "20",
+					y: "13",
+					width: "8",
+					height: "3",
+					rx: "1",
+					fill: accent
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+					cx: "24",
+					cy: "26",
+					r: "8.5",
+					stroke,
+					strokeWidth: "2"
+				})
+			]
+		});
+		case "hair_wolf_cut": return /* @__PURE__ */ import_jsx_runtime.jsx("svg", {
+			viewBox: "0 0 48 48",
+			className: "h-9 w-9",
+			fill: "none",
+			"aria-hidden": "true",
+			children: /* @__PURE__ */ import_jsx_runtime.jsx("path", {
+				d: "M13 21c0-7 5-12 11-12s11 5 11 12l4 13-6-2-2 5H17l-2-5-6 2 4-13z",
+				fill: accent,
+				fillOpacity: "0.2",
+				stroke,
+				strokeWidth: "1.9",
+				strokeLinejoin: "round"
+			})
+		});
+		case "hair_royal_braid": return /* @__PURE__ */ import_jsx_runtime.jsxs("svg", {
+			viewBox: "0 0 48 48",
+			className: "h-9 w-9",
+			fill: "none",
+			"aria-hidden": "true",
+			children: [
+				/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+					cx: "24",
+					cy: "17",
+					r: "7",
+					stroke,
+					strokeWidth: "2"
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+					cx: "24",
+					cy: "27",
+					r: "2.6",
+					fill: accent
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+					cx: "24",
+					cy: "33",
+					r: "2.3",
+					fill: accent
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+					d: "M24 36v5",
+					stroke: accent,
+					strokeWidth: "2",
+					strokeLinecap: "round"
+				})
+			]
+		});
+		case "face_oval": return /* @__PURE__ */ import_jsx_runtime.jsx("svg", {
+			viewBox: "0 0 48 48",
+			className: "h-8 w-8",
+			fill: "none",
+			"aria-hidden": "true",
+			children: /* @__PURE__ */ import_jsx_runtime.jsx("path", {
+				d: "M14 19c0-6 4-10 10-10s10 4 10 10c0 9-4.5 17-10 19-5.5-2-10-10-10-19z",
+				stroke,
+				strokeWidth: "2",
+				fill: accent,
+				fillOpacity: "0.14"
+			})
+		});
+		case "face_soft": return /* @__PURE__ */ import_jsx_runtime.jsx("svg", {
+			viewBox: "0 0 48 48",
+			className: "h-8 w-8",
+			fill: "none",
+			"aria-hidden": "true",
+			children: /* @__PURE__ */ import_jsx_runtime.jsx("path", {
+				d: "M13 21c0-7 5-11 11-11s11 4 11 11c0 8.5-4.5 14.5-11 16-6.5-1.5-11-7.5-11-16z",
+				stroke: accent,
+				strokeWidth: "2",
+				fill: accent,
+				fillOpacity: "0.16"
+			})
+		});
+		case "face_sharp": return /* @__PURE__ */ import_jsx_runtime.jsx("svg", {
+			viewBox: "0 0 48 48",
+			className: "h-8 w-8",
+			fill: "none",
+			"aria-hidden": "true",
+			children: /* @__PURE__ */ import_jsx_runtime.jsx("path", {
+				d: "M14 18c0-5 4-9 10-9s10 4 10 9l-2 10-8 10-8-10-2-10z",
+				stroke: secondary,
+				strokeWidth: "2",
+				fill: secondary,
+				fillOpacity: "0.16"
+			})
+		});
+		case "eye_determined":
+		case "eye_sharp": return /* @__PURE__ */ import_jsx_runtime.jsxs("svg", {
+			viewBox: "0 0 48 48",
+			className: "h-8 w-8",
+			fill: "none",
+			"aria-hidden": "true",
+			children: [
+				/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+					d: "M9 22c6-6 20-7 30-2-4 7-18 9-30 2z",
+					fill: secondary,
+					fillOpacity: "0.22",
+					stroke,
+					strokeWidth: "2"
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+					cx: "24",
+					cy: "23",
+					r: "5",
+					fill: accent
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+					cx: "22",
+					cy: "21",
+					r: "1.6",
+					fill: "#fff"
+				})
+			]
+		});
+		case "eye_gentle":
+		case "eye_mystic": return /* @__PURE__ */ import_jsx_runtime.jsxs("svg", {
+			viewBox: "0 0 48 48",
+			className: "h-8 w-8",
+			fill: "none",
+			"aria-hidden": "true",
+			children: [
+				/* @__PURE__ */ import_jsx_runtime.jsx("ellipse", {
+					cx: "24",
+					cy: "24",
+					rx: "13",
+					ry: "8.5",
+					fill: secondary,
+					fillOpacity: "0.2",
+					stroke,
+					strokeWidth: "2"
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+					cx: "24",
+					cy: "24",
+					r: "5.5",
+					fill: secondary
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+					cx: "21.5",
+					cy: "21.5",
+					r: "2",
+					fill: "#fff"
+				})
+			]
+		});
+		case "top_tunic":
+		case "top_shirt":
+		case "top_combat_vest":
+		case "top_mage_bodice":
+		case "top_cyber_inner":
+		case "top_kimono_top": return /* @__PURE__ */ import_jsx_runtime.jsxs("svg", {
+			viewBox: "0 0 48 48",
+			className: "h-9 w-9",
+			fill: "none",
+			"aria-hidden": "true",
+			children: [
+				/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+					d: "M15 11l5 3h8l5-3 7 7-4 6-3-2v15H15V22l-3 2-4-6 7-7z",
+					fill: accent,
+					fillOpacity: "0.22",
+					stroke,
+					strokeWidth: "2",
+					strokeLinejoin: "round"
+				}),
+				kind === "top_kimono_top" && /* @__PURE__ */ import_jsx_runtime.jsx("path", {
+					d: "M20 14l8 12M28 14l-5 8",
+					stroke: accent,
+					strokeWidth: "1.8"
+				}),
+				kind === "top_combat_vest" && /* @__PURE__ */ import_jsx_runtime.jsx("rect", {
+					x: "19",
+					y: "18",
+					width: "10",
+					height: "10",
+					rx: "1.5",
+					stroke: accent,
+					strokeWidth: "1.8"
+				})
+			]
+		});
+		case "bottom_trousers":
+		case "bottom_cargo_pants":
+		case "bottom_armored_greaves": return /* @__PURE__ */ import_jsx_runtime.jsxs("svg", {
+			viewBox: "0 0 48 48",
+			className: "h-9 w-9",
+			fill: "none",
+			"aria-hidden": "true",
+			children: [/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+				d: "M15 10h18l2 28h-8l-3-16-3 16h-8l2-28z",
+				fill: secondary,
+				fillOpacity: "0.2",
+				stroke,
+				strokeWidth: "2",
+				strokeLinejoin: "round"
+			}), kind === "bottom_armored_greaves" && /* @__PURE__ */ import_jsx_runtime.jsx("path", {
+				d: "M15 24h6M27 24h6",
+				stroke: accent,
+				strokeWidth: "2.4",
+				strokeLinecap: "round"
+			})]
+		});
+		case "bottom_pleated_skirt":
+		case "bottom_scholar_skirt": return /* @__PURE__ */ import_jsx_runtime.jsxs("svg", {
+			viewBox: "0 0 48 48",
+			className: "h-9 w-9",
+			fill: "none",
+			"aria-hidden": "true",
+			children: [/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+				d: "M17 12h14l7 23H10l7-23z",
+				fill: accent,
+				fillOpacity: "0.22",
+				stroke,
+				strokeWidth: "2",
+				strokeLinejoin: "round"
+			}), /* @__PURE__ */ import_jsx_runtime.jsx("path", {
+				d: "M21 15l-2 20M24 15v20M27 15l2 20",
+				stroke: accent,
+				strokeWidth: "1.4"
+			})]
+		});
+		case "bottom_royal_dress": return /* @__PURE__ */ import_jsx_runtime.jsxs("svg", {
+			viewBox: "0 0 48 48",
+			className: "h-9 w-9",
+			fill: "none",
+			"aria-hidden": "true",
+			children: [
+				/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+					d: "M18 10h12l-1 10 11 19H8l11-19-1-10z",
+					fill: "#1f2a60",
+					fillOpacity: "0.72",
+					stroke,
+					strokeWidth: "1.9",
+					strokeLinejoin: "round"
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+					d: "M18 20h12l3 3H15l3-3z",
+					fill: accent
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+					d: "M12 36h24",
+					stroke: accent,
+					strokeWidth: "2",
+					strokeLinecap: "round"
+				})
+			]
+		});
+		case "outer_none": return /* @__PURE__ */ import_jsx_runtime.jsxs("svg", {
+			viewBox: "0 0 48 48",
+			className: "h-8 w-8",
+			fill: "none",
+			"aria-hidden": "true",
+			children: [/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+				cx: "24",
+				cy: "24",
+				r: "11",
+				stroke,
+				strokeOpacity: "0.5",
+				strokeWidth: "1.8"
+			}), /* @__PURE__ */ import_jsx_runtime.jsx("path", {
+				d: "M16 32L32 16",
+				stroke: accent,
+				strokeWidth: "2",
+				strokeLinecap: "round"
+			})]
+		});
+		case "outer_tactical_coat":
+		case "outer_long_coat":
+		case "outer_shoulder_cape":
+		case "outer_shogun_haori":
+		case "outer_cropped_jacket": return /* @__PURE__ */ import_jsx_runtime.jsxs("svg", {
+			viewBox: "0 0 48 48",
+			className: "h-9 w-9",
+			fill: "none",
+			"aria-hidden": "true",
+			children: [/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+				d: "M14 10l5 4h10l5-4 6 8-4 5v16h-9l-3-12-3 12h-9V23l-4-5 6-8z",
+				fill: accent,
+				fillOpacity: "0.24",
+				stroke,
+				strokeWidth: "1.9",
+				strokeLinejoin: "round"
+			}), /* @__PURE__ */ import_jsx_runtime.jsx("path", {
+				d: "M24 14v14",
+				stroke: accent,
+				strokeWidth: "1.8",
+				strokeDasharray: "3 2"
+			})]
+		});
+		case "shoe_combat_boots":
+		case "shoe_armored_boots":
+		case "shoe_tech_sneakers":
+		case "shoe_tall_boots": return /* @__PURE__ */ import_jsx_runtime.jsxs("svg", {
+			viewBox: "0 0 48 48",
+			className: "h-8 w-8",
+			fill: "none",
+			"aria-hidden": "true",
+			children: [/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+				d: "M15 13h10v14l9 4c2 1 3 3 3 5H13V13h2z",
+				fill: accent,
+				fillOpacity: "0.22",
+				stroke,
+				strokeWidth: "2",
+				strokeLinejoin: "round"
+			}), /* @__PURE__ */ import_jsx_runtime.jsx("path", {
+				d: "M13 33h24",
+				stroke: accent,
+				strokeWidth: "2.2"
+			})]
+		});
+		case "eye_acc_round_glasses":
+		case "eye_acc_tactical_glasses":
+		case "eye_acc_visor_mask": return /* @__PURE__ */ import_jsx_runtime.jsxs("svg", {
+			viewBox: "0 0 48 48",
+			className: "h-8 w-8",
+			fill: "none",
+			"aria-hidden": "true",
+			children: [
+				/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+					cx: "16",
+					cy: "24",
+					r: "6",
+					stroke: accent,
+					strokeWidth: "2",
+					fill: secondary,
+					fillOpacity: "0.25"
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+					cx: "32",
+					cy: "24",
+					r: "6",
+					stroke: accent,
+					strokeWidth: "2",
+					fill: secondary,
+					fillOpacity: "0.25"
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+					d: "M22 24h4",
+					stroke,
+					strokeWidth: "2"
+				})
+			]
+		});
+		case "hat_beret_hat":
+		case "hat_hunter_cap":
+		case "hat_halo_crown":
+		case "hat_oni_horns":
+		case "hat_royal_tiara": return /* @__PURE__ */ import_jsx_runtime.jsxs("svg", {
+			viewBox: "0 0 48 48",
+			className: "h-8 w-8",
+			fill: "none",
+			"aria-hidden": "true",
+			children: [/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+				d: "M10 28c2-9 7-13 14-13s12 4 14 13H10z",
+				fill: accent,
+				fillOpacity: "0.24",
+				stroke,
+				strokeWidth: "2"
+			}), /* @__PURE__ */ import_jsx_runtime.jsx("path", {
+				d: "M8 28h32",
+				stroke: accent,
+				strokeWidth: "2.2",
+				strokeLinecap: "round"
+			})]
+		});
+		case "waist_belt_pouches":
+		case "waist_ornate_obi":
+		case "waist_knight_tassets": return /* @__PURE__ */ import_jsx_runtime.jsxs("svg", {
+			viewBox: "0 0 48 48",
+			className: "h-8 w-8",
+			fill: "none",
+			"aria-hidden": "true",
+			children: [/* @__PURE__ */ import_jsx_runtime.jsx("rect", {
+				x: "8",
+				y: "19",
+				width: "32",
+				height: "10",
+				rx: "3",
+				fill: accent,
+				fillOpacity: "0.2",
+				stroke,
+				strokeWidth: "2"
+			}), /* @__PURE__ */ import_jsx_runtime.jsx("rect", {
+				x: "20",
+				y: "17",
+				width: "8",
+				height: "14",
+				rx: "2",
+				stroke: accent,
+				strokeWidth: "2"
+			})]
+		});
+		case "anim_idle":
+		case "anim_walk":
+		case "anim_run":
+		case "anim_jump":
+		case "anim_land":
+		case "anim_sit":
+		case "anim_crouch": return /* @__PURE__ */ import_jsx_runtime.jsxs("svg", {
+			viewBox: "0 0 48 48",
+			className: "h-8 w-8",
+			fill: "none",
+			"aria-hidden": "true",
+			children: [/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+				cx: "24",
+				cy: "12",
+				r: "4",
+				stroke: accent,
+				strokeWidth: "2"
+			}), kind === "anim_run" ? /* @__PURE__ */ import_jsx_runtime.jsx("path", {
+				d: "M24 16l3 10m-3-10l-8 5m11 5l7 10m-7-10l-8 8",
+				stroke,
+				strokeWidth: "2.2",
+				strokeLinecap: "round"
+			}) : kind === "anim_jump" ? /* @__PURE__ */ import_jsx_runtime.jsx("path", {
+				d: "M24 16v9m0-9l-9-5m9 5l9-5m-9 14l-6 9m6-9l6 9",
+				stroke,
+				strokeWidth: "2.2",
+				strokeLinecap: "round"
+			}) : kind === "anim_sit" ? /* @__PURE__ */ import_jsx_runtime.jsx("path", {
+				d: "M24 16v10m0-8l7 4m-7 4h9l2 10",
+				stroke,
+				strokeWidth: "2.2",
+				strokeLinecap: "round",
+				strokeLinejoin: "round"
+			}) : kind === "anim_crouch" ? /* @__PURE__ */ import_jsx_runtime.jsx("path", {
+				d: "M24 17l-2 9m2-9l7 5m-9 4l7 5-4 6",
+				stroke,
+				strokeWidth: "2.2",
+				strokeLinecap: "round",
+				strokeLinejoin: "round"
+			}) : /* @__PURE__ */ import_jsx_runtime.jsx("path", {
+				d: "M24 16v12m0-9l-7 5m7-5l7 5m-7 4l-4 11m4-11l4 11",
+				stroke,
+				strokeWidth: "2.2",
+				strokeLinecap: "round"
+			})]
+		});
+		default: return /* @__PURE__ */ import_jsx_runtime.jsx("svg", {
+			viewBox: "0 0 48 48",
+			className: "h-8 w-8",
+			fill: "none",
+			"aria-hidden": "true",
+			children: /* @__PURE__ */ import_jsx_runtime.jsx("polygon", {
+				points: "24,8 29,18 40,20 32,27 34,38 24,33 14,38 16,27 8,20 19,18",
+				fill: accent,
+				fillOpacity: "0.22",
+				stroke,
+				strokeWidth: "1.8",
+				strokeLinejoin: "round"
+			})
+		});
+	}
+}
 // src/components/CharacterStudioEditor.tsx
+function mapInitialTab(tab) {
+	if (tab === "assets") return {
+		section: "character",
+		showCatalog: true
+	};
+	if (tab === "identity") return {
+		section: "character",
+		showCatalog: false
+	};
+	if (tab === "appearance") return {
+		section: "face",
+		showCatalog: false
+	};
+	if (tab === "gear") return {
+		section: "clothing",
+		showCatalog: false
+	};
+	if (tab === "character" || tab === "body" || tab === "face" || tab === "hair" || tab === "clothing" || tab === "accessories" || tab === "colors" || tab === "animations") return {
+		section: tab,
+		showCatalog: false
+	};
+	return {
+		section: "character",
+		showCatalog: false
+	};
+}
 var SKIN_SWATCHES = [
 	"#fae0ce",
 	"#f3cfb6",
@@ -69169,12 +73319,12 @@ var SKIN_SWATCHES = [
 ];
 var HAIR_SWATCHES = [
 	"#1b2234",
-	"#e4e9f5",
 	"#3a2b22",
-	"#173832",
-	"#7a1f2e",
 	"#d4af37",
-	"#4e397a"
+	"#e4e9f5",
+	"#56ccf2",
+	"#7c3aed",
+	"#9b2236"
 ];
 var EYE_SWATCHES = [
 	"#f5c443",
@@ -69190,20 +73340,20 @@ var OUTFIT_SWATCHES = [
 	"#485468",
 	"#1a3833",
 	"#3b1c2e",
-	"#21263a"
+	"#281d4f"
 ];
 var ACCENT_SWATCHES = [
-	"#d4af37",
+	"#f5c542",
 	"#f5d77f",
 	"#60d6ff",
+	"#a855f7",
 	"#e85d75",
-	"#6ee7b7",
-	"#c0c6d4"
+	"#6ee7b7"
 ];
-var ALL_HAIR_OPTIONS = [
+var HAIR_OPTIONS = [
 	["spiky", "شائك"],
 	["flowing", "منسدل"],
-	["ponytail", "ذيل"],
+	["ponytail", "ذيل حصان"],
 	["bob", "قصير"],
 	["crowned", "متوّج"],
 	["twin_tails", "ذيلان"],
@@ -69211,115 +73361,293 @@ var ALL_HAIR_OPTIONS = [
 	["wolf_cut", "ذئبي"],
 	["royal_braid", "ضفيرة"]
 ];
-var ALL_OUTFIT_OPTIONS = [
+var OUTFIT_OPTIONS = [
 	["shadow_hunter", "صياد الظل"],
+	["royal_gown", "فستان ملكي"],
 	["aura_mage", "ساحر الهالة"],
 	["fortress_knight", "فارس الحصن"],
 	["rune_ranger", "قناص الرونية"],
 	["cyber_ronin", "رونين سايبر"],
-	["celestial_valkyrie", "درع فالكيري"],
-	["crimson_shogun", "درع الشوغون"],
-	["astral_scholar", "معطف فلكي"]
+	["celestial_valkyrie", "فالكيري"],
+	["crimson_shogun", "شوغون"],
+	["astral_scholar", "فلكي"]
 ];
-var ALL_WEAPON_OPTIONS = [
+var TOP_OPTIONS = [
+	["tunic", "سترة صياد"],
+	["shirt", "قميص كلاسيكي"],
+	["combat_vest", "صدرية قتالية"],
+	["mage_bodice", "كورسيه ملكي"],
+	["cyber_inner", "قميص سايبر"],
+	["kimono_top", "كيمونو محارب"]
+];
+var BOTTOM_OPTIONS = [
+	["trousers", "سروال مفصّل"],
+	["cargo_pants", "سروال تكتيكي"],
+	["royal_dress", "فستان متعدد الطبقات"],
+	["pleated_skirt", "تنورة بطيات"],
+	["scholar_skirt", "تنورة طويلة"],
+	["armored_greaves", "سروال مدرّع"]
+];
+var OUTERWEAR_OPTIONS = [
+	["none", "بدون غطاء"],
+	["tactical_coat", "معطف تكتيكي"],
+	["long_coat", "معطف طويل"],
+	["cropped_jacket", "هودي / سترة قصيرة"],
+	["shogun_haori", "معطف شوغون"],
+	["shoulder_cape", "عباءة كتف"]
+];
+var FOOTWEAR_OPTIONS = [
+	["combat_boots", "حذاء قتالي"],
+	["armored_boots", "حذاء مدرّع"],
+	["tech_sneakers", "حذاء رياضي"],
+	["tall_boots", "حذاء طويل"]
+];
+var EYEWEAR_OPTIONS = [
+	["none", "بدون"],
+	["round_glasses", "نظارة دائرية"],
+	["tactical_glasses", "نظارة تكتيكية"],
+	["visor_mask", "قناع طيفي"]
+];
+var HEADWEAR_OPTIONS = [
+	["none", "بدون"],
+	["beret_hat", "قبعة بيريه"],
+	["hunter_cap", "قبعة صياد"],
+	["royal_tiara", "تاج ملكي"],
+	["halo_crown", "هالة ضوئية"],
+	["oni_horns", "قرون أسطورية"]
+];
+var WAIST_OPTIONS = [
+	["belt_pouches", "حزام وجيوب"],
+	["ornate_obi", "وشاح وفيونكة"],
+	["knight_tassets", "دروع خصر"],
+	["none", "بدون"]
+];
+var BACK_ACCESSORY_OPTIONS = [
+	["dark_scarf", "وشاح عنق"],
+	["hunter_cloak", "عباءة صيد"],
+	["pauldrons", "دروع أكتاف"],
+	["energy_wings", "أجنحة طاقة"],
+	["floating_orbs", "كرات أثيرية"],
+	["none", "بدون"]
+];
+var WEAPON_OPTIONS = [
 	["dual_daggers", "خناجر"],
 	["aura_staff", "عصا هالة"],
-	["golden_spear", "رمح"],
-	["rune_bow", "قوس"],
-	["katana_blade", "كاتانا"],
+	["golden_spear", "رمح ذهبي"],
+	["rune_bow", "قوس الرونية"],
+	["katana_blade", "سيف كاتانا"],
 	["twin_chakrams", "شاكرام"],
 	["greatsword", "سيف عظيم"],
-	["none", "بدون"]
+	["none", "بدون سلاح"]
 ];
-var ALL_ACCESSORY_OPTIONS = [
-	["dark_scarf", "وشاح"],
-	["halo_crown", "هالة"],
-	["pauldrons", "أكتاف"],
-	["hunter_cloak", "عباءة"],
-	["energy_wings", "أجنحة"],
-	["oni_horns", "قرون"],
-	["floating_orbs", "كرات طاقة"],
-	["visor_mask", "قناع طيفي"],
-	["none", "بدون"]
+var ANIMATION_OPTIONS = [
+	{
+		id: "idle",
+		label: "الوقوف (Idle)",
+		desc: "وقفة متوازنة وتنفس طبيعي"
+	},
+	{
+		id: "walk",
+		label: "المشي (Walk)",
+		desc: "خطوة متزنة مع تأرجح الذراعين والملابس"
+	},
+	{
+		id: "run",
+		label: "الجري (Run)",
+		desc: "اندفاع سريع وتمايل الشعر والعباءة"
+	},
+	{
+		id: "jump",
+		label: "القفز (Jump)",
+		desc: "وضعية الانطلاق في الهواء"
+	},
+	{
+		id: "land",
+		label: "الهبوط (Land)",
+		desc: "امتصاص الصدمة وثبات القدمين"
+	},
+	{
+		id: "sit",
+		label: "الجلوس (Sit)",
+		desc: "اختبار ثني الركبتين دون اختراق الملابس"
+	},
+	{
+		id: "crouch",
+		label: "الانحناء (Crouch)",
+		desc: "وضعية التسلل مع ثبات القدمين على الأرض"
+	}
 ];
-function CharacterStudioEditor({ initialCharacter, initialTab = "appearance", onSaveAndActivate, onEnterWorldWithCharacter, onAssetPackInstalled, onDeleteCharacter, onBack }) {
-	const [draft, setDraft] = import_react$1.useState(() => ({ ...initialCharacter }));
-	const [activeTab, setActiveTab] = import_react$1.useState(initialTab);
+var SECTION_ITEMS = [
+	{
+		id: "character",
+		label: "الشخصية",
+		icon: User
+	},
+	{
+		id: "clothing",
+		label: "الملابس",
+		icon: Shirt
+	},
+	{
+		id: "hair",
+		label: "الشعر",
+		icon: Scissors
+	},
+	{
+		id: "face",
+		label: "الوجه",
+		icon: Smile
+	},
+	{
+		id: "accessories",
+		label: "الإكسسوارات",
+		icon: Sparkles
+	},
+	{
+		id: "colors",
+		label: "الألوان",
+		icon: Palette
+	},
+	{
+		id: "body",
+		label: "الجسم",
+		icon: SlidersVertical
+	},
+	{
+		id: "animations",
+		label: "الحركات",
+		icon: Play
+	}
+];
+function CharacterStudioEditor({ initialCharacter, initialTab, onSaveAndActivate, onEnterWorldWithCharacter, onAssetPackInstalled, onDeleteCharacter, onBack }) {
+	const initialMapped = mapInitialTab(initialTab);
+	const [draft, setDraft] = import_react$1.useState(() => resolveCharacterConfig(initialCharacter));
+	const [rosterCharacters, setRosterCharacters] = import_react$1.useState(() => loadAllKarinCharacters());
+	const [activeSection, setActiveSection] = import_react$1.useState(initialMapped.section);
+	const [showAssetCatalog, setShowAssetCatalog] = import_react$1.useState(initialMapped.showCatalog);
+	const [clothingSubTab, setClothingSubTab] = import_react$1.useState("sets");
 	const [assetFilter, setAssetFilter] = import_react$1.useState("all");
 	const [installedIds, setInstalledIds] = import_react$1.useState(() => loadInstalledStudioAssetIds());
-	const [isExporting, setIsExporting] = import_react$1.useState(false);
 	const [previewAnim, setPreviewAnim] = import_react$1.useState("idle");
-	const [statusNotice, setStatusNotice] = import_react$1.useState(null);
+	const [motionBarOpen, setMotionBarOpen] = import_react$1.useState(false);
+	const [autoRotate, setAutoRotate] = import_react$1.useState(false);
+	const [previewMode, setPreviewMode] = import_react$1.useState(false);
+	const [mobilePanelOpen, setMobilePanelOpen] = import_react$1.useState(true);
+	const [activeCameraPreset, setActiveCameraPreset] = import_react$1.useState("front");
+	const [isExporting, setIsExporting] = import_react$1.useState(false);
 	const [isLoadingModel, setIsLoadingModel] = import_react$1.useState(false);
+	const [statusNotice, setStatusNotice] = import_react$1.useState(null);
 	const viewportRef = import_react$1.useRef(null);
 	const animatorRef = import_react$1.useRef(null);
 	const characterHolderRef = import_react$1.useRef(null);
 	const previewAnimRef = import_react$1.useRef("idle");
+	const autoRotateRef = import_react$1.useRef(false);
+	const cameraRef = import_react$1.useRef(null);
+	const controlsRef = import_react$1.useRef(null);
+	const cameraGoalRef = import_react$1.useRef(null);
 	const fileInputRef = import_react$1.useRef(null);
 	previewAnimRef.current = previewAnim;
+	autoRotateRef.current = autoRotate;
+	const resolved = resolveCharacterConfig(draft);
 	import_react$1.useEffect(() => {
 		const container = viewportRef.current;
 		if (!container) return;
 		const scene = new Scene();
-		scene.background = new Color("#070b15");
-		scene.fog = new FogExp2("#070b15", .045);
-		const camera = new PerspectiveCamera(38, Math.max(container.clientWidth, 1) / Math.max(container.clientHeight, 1), .1, 80);
-		camera.position.set(.4, 1.48, 3.6);
+		scene.background = new Color("#13102b");
+		scene.fog = new FogExp2("#13102b", .035);
+		const camera = new PerspectiveCamera(34, Math.max(container.clientWidth, 1) / Math.max(container.clientHeight, 1), .1, 80);
+		camera.position.set(0, 1.02, 4.25);
+		cameraRef.current = camera;
 		const studio = createStudioRenderer(container, scene, { maxPixelRatio: 2 });
 		const { renderer, isSoftwareGl } = studio;
 		const controls = new OrbitControls(camera, renderer.domElement);
-		controls.target.set(0, .95, 0);
+		controls.target.set(0, .9, 0);
 		controls.enablePan = false;
-		controls.minDistance = 2;
+		controls.minDistance = 1.4;
 		controls.maxDistance = 6.2;
-		controls.minPolarAngle = .35;
-		controls.maxPolarAngle = Math.PI * .52;
+		controls.minPolarAngle = .28;
+		controls.maxPolarAngle = Math.PI * .54;
 		controls.enableDamping = !isSoftwareGl;
 		controls.dampingFactor = .08;
+		controls.autoRotateSpeed = 1.65;
 		controls.update();
-		const hemi = new HemisphereLight("#8cb8ff", "#1b1d2e", .85);
+		controlsRef.current = controls;
+		const onControlStart = () => {
+			cameraGoalRef.current = null;
+		};
+		controls.addEventListener("start", onControlStart);
+		const hemi = new HemisphereLight("#c4c9ff", "#1c153c", 1.05);
 		scene.add(hemi);
-		const keyLight = new DirectionalLight("#fff2d6", 2.2);
-		keyLight.position.set(3.2, 5.2, 4);
+		const keyLight = new DirectionalLight("#fff4e2", 2.15);
+		keyLight.position.set(2.5, 4.6, 3.9);
 		keyLight.castShadow = !isSoftwareGl;
 		keyLight.shadow.mapSize.set(1024, 1024);
 		keyLight.shadow.camera.near = .5;
 		keyLight.shadow.camera.far = 16;
-		keyLight.shadow.camera.left = -2.4;
-		keyLight.shadow.camera.right = 2.4;
+		keyLight.shadow.camera.left = -2.2;
+		keyLight.shadow.camera.right = 2.2;
 		keyLight.shadow.camera.top = 2.8;
 		keyLight.shadow.camera.bottom = -1.2;
-		keyLight.shadow.bias = -5e-4;
+		keyLight.shadow.bias = -4e-4;
+		keyLight.shadow.normalBias = .02;
 		scene.add(keyLight);
-		const rimLight = new DirectionalLight("#60b8ff", 1.15);
-		rimLight.position.set(-3.4, 3, -3.2);
+		const fillLight = new DirectionalLight("#a5b4fc", .78);
+		fillLight.position.set(-3.2, 2.2, 3.2);
+		scene.add(fillLight);
+		const rimLight = new DirectionalLight("#7dd3fc", 1.4);
+		rimLight.position.set(-2.2, 3.2, -3.5);
 		scene.add(rimLight);
 		const pedestalGroup = new Group();
-		const baseStone = new Mesh(new CylinderGeometry(1.15, 1.32, .14, 36), new MeshStandardMaterial({
-			color: "#111829",
-			roughness: .65,
-			metalness: .25
+		const studioFloor = new Mesh(new CircleGeometry(8.5, 48), new MeshStandardMaterial({
+			color: "#0e0b22",
+			roughness: .42,
+			metalness: .38
 		}));
-		baseStone.position.y = -.07;
-		baseStone.receiveShadow = true;
-		pedestalGroup.add(baseStone);
-		const goldRing = new Mesh(new TorusGeometry(1.12, .025, 10, 48), new MeshStandardMaterial({
-			color: "#d4af37",
-			roughness: .25,
-			metalness: .9
+		studioFloor.rotation.x = -Math.PI / 2;
+		studioFloor.position.y = -.11;
+		studioFloor.receiveShadow = true;
+		pedestalGroup.add(studioFloor);
+		const baseDisc = new Mesh(new CylinderGeometry(1.16, 1.32, .11, 56), new MeshStandardMaterial({
+			color: "#19143a",
+			roughness: .32,
+			metalness: .55
 		}));
-		goldRing.rotation.x = Math.PI / 2;
-		goldRing.position.y = .01;
-		pedestalGroup.add(goldRing);
-		const innerRing = new Mesh(new RingGeometry(.74, .78, 40), new MeshBasicMaterial({
-			color: "#f5d77f",
+		baseDisc.position.y = -.055;
+		baseDisc.receiveShadow = true;
+		pedestalGroup.add(baseDisc);
+		const outerNeonRing = new Mesh(new TorusGeometry(1.15, .022, 12, 72), new MeshStandardMaterial({
+			color: "#8b5cf6",
+			emissive: "#7c3aed",
+			emissiveIntensity: 1.9,
+			roughness: .2
+		}));
+		outerNeonRing.rotation.x = Math.PI / 2;
+		outerNeonRing.position.y = .008;
+		pedestalGroup.add(outerNeonRing);
+		const innerNeonRing = new Mesh(new TorusGeometry(.84, .015, 10, 64), new MeshStandardMaterial({
+			color: "#60a5fa",
+			emissive: "#38bdf8",
+			emissiveIntensity: 1.7,
+			roughness: .2
+		}));
+		innerNeonRing.rotation.x = Math.PI / 2;
+		innerNeonRing.position.y = .006;
+		pedestalGroup.add(innerNeonRing);
+		const centerAura = new Mesh(new CircleGeometry(.82, 48), new MeshBasicMaterial({
+			color: "#4c1d95",
 			transparent: true,
-			opacity: .48,
-			side: 2
+			opacity: .24
 		}));
-		innerRing.rotation.x = -Math.PI / 2;
-		innerRing.position.y = .008;
-		pedestalGroup.add(innerRing);
+		centerAura.rotation.x = -Math.PI / 2;
+		centerAura.position.y = .004;
+		pedestalGroup.add(centerAura);
+		const stageHalo = new Mesh(new TorusGeometry(1.9, .012, 8, 64), new MeshBasicMaterial({
+			color: "#6d5dfc",
+			transparent: true,
+			opacity: .26
+		}));
+		stageHalo.position.set(0, 1.05, -1.75);
+		pedestalGroup.add(stageHalo);
 		scene.add(pedestalGroup);
 		const charHolder = new Group();
 		scene.add(charHolder);
@@ -69342,8 +73670,18 @@ function CharacterStudioEditor({ initialCharacter, initialTab = "appearance", on
 		const tick = () => {
 			if (disposed) return;
 			const dt = Math.min(clock.getDelta(), .05);
+			controls.autoRotate = autoRotateRef.current && !isSoftwareGl;
+			const goal = cameraGoalRef.current;
+			if (goal) {
+				camera.position.x = MathUtils.damp(camera.position.x, goal.pos.x, 8, dt);
+				camera.position.y = MathUtils.damp(camera.position.y, goal.pos.y, 8, dt);
+				camera.position.z = MathUtils.damp(camera.position.z, goal.pos.z, 8, dt);
+				controls.target.x = MathUtils.damp(controls.target.x, goal.target.x, 8, dt);
+				controls.target.y = MathUtils.damp(controls.target.y, goal.target.y, 8, dt);
+				controls.target.z = MathUtils.damp(controls.target.z, goal.target.z, 8, dt);
+				if (camera.position.distanceToSquared(goal.pos) < 8e-4 && controls.target.distanceToSquared(goal.target) < 8e-4) cameraGoalRef.current = null;
+			}
 			controls.update();
-			innerRing.rotation.z += dt * .35;
 			if (animatorRef.current) {
 				const anim = previewAnimRef.current;
 				const speed = anim === "run" ? 6 : anim === "walk" ? 2.5 : 0;
@@ -69361,6 +73699,7 @@ function CharacterStudioEditor({ initialCharacter, initialTab = "appearance", on
 			disposed = true;
 			cancelAnimationFrame(frameId);
 			clearTimeout(timerId);
+			controls.removeEventListener("start", onControlStart);
 			window.removeEventListener("resize", handleResize);
 			resizeObs?.disconnect();
 			controls.dispose();
@@ -69368,6 +73707,8 @@ function CharacterStudioEditor({ initialCharacter, initialTab = "appearance", on
 			studio.dispose();
 			characterHolderRef.current = null;
 			animatorRef.current = null;
+			cameraRef.current = null;
+			controlsRef.current = null;
 		};
 	}, []);
 	import_react$1.useEffect(() => {
@@ -69400,10 +73741,73 @@ function CharacterStudioEditor({ initialCharacter, initialTab = "appearance", on
 			else animatorRef.current.setState(previewAnim);
 		}
 	}, [previewAnim]);
+	const setCameraPreset = (preset) => {
+		setActiveCameraPreset(preset);
+		const scaleH = resolved.heightScale;
+		const midY = .9 * scaleH;
+		const faceY = 1.54 * scaleH;
+		if (preset === "front" || preset === "full") cameraGoalRef.current = {
+			pos: new Vector3(0, midY + .12, 4.25 * scaleH),
+			target: new Vector3(0, midY, 0)
+		};
+		else if (preset === "side") cameraGoalRef.current = {
+			pos: new Vector3(4.15 * scaleH, midY + .12, .25),
+			target: new Vector3(0, midY, 0)
+		};
+		else if (preset === "back") cameraGoalRef.current = {
+			pos: new Vector3(0, midY + .14, -4.25 * scaleH),
+			target: new Vector3(0, midY, 0)
+		};
+		else if (preset === "face") cameraGoalRef.current = {
+			pos: new Vector3(.12, faceY + .04, 1.85),
+			target: new Vector3(0, faceY, 0)
+		};
+	};
+	const handleTurnStep = (angleDelta) => {
+		const cam = cameraRef.current;
+		const ctrl = controlsRef.current;
+		if (!cam || !ctrl) return;
+		const offset = cam.position.clone().sub(ctrl.target);
+		const cos = Math.cos(angleDelta);
+		const sin = Math.sin(angleDelta);
+		const nextX = offset.x * cos - offset.z * sin;
+		const nextZ = offset.x * sin + offset.z * cos;
+		offset.x = nextX;
+		offset.z = nextZ;
+		cameraGoalRef.current = {
+			pos: ctrl.target.clone().add(offset),
+			target: ctrl.target.clone()
+		};
+	};
+	const handleZoomStep = (delta) => {
+		const cam = cameraRef.current;
+		const ctrl = controlsRef.current;
+		if (!cam || !ctrl) return;
+		const offset = cam.position.clone().sub(ctrl.target);
+		const dist = MathUtils.clamp(offset.length() + delta, 1.4, 6.2);
+		offset.setLength(dist);
+		cameraGoalRef.current = {
+			pos: ctrl.target.clone().add(offset),
+			target: ctrl.target.clone()
+		};
+	};
 	const updateField = (key, value) => {
 		setDraft((prev) => ({
 			...prev,
 			[key]: value
+		}));
+		setStatusNotice(null);
+	};
+	const applyFullOutfitPreset = (style) => {
+		const parts = deriveClothingPartsFromOutfit(style);
+		setDraft((prev) => ({
+			...prev,
+			outfitStyle: style,
+			topStyle: parts.topStyle,
+			bottomStyle: parts.bottomStyle,
+			outerwearStyle: parts.outerwearStyle,
+			footwearStyle: parts.footwearStyle,
+			waistAccessory: parts.waistAccessory
 		}));
 		setStatusNotice(null);
 	};
@@ -69426,6 +73830,7 @@ function CharacterStudioEditor({ initialCharacter, initialTab = "appearance", on
 				};
 				setDraft(imported);
 				onSaveAndActivate(imported);
+				setRosterCharacters(loadAllKarinCharacters());
 				onAssetPackInstalled?.();
 				setStatusNotice(`تم استيراد الشخصية "${imported.nameAr}" بنجاح.`);
 				return;
@@ -69447,14 +73852,23 @@ function CharacterStudioEditor({ initialCharacter, initialTab = "appearance", on
 	};
 	const applyStudioItemToDraft = (item) => {
 		if (item.characterPreset) {
-			setDraft({ ...item.characterPreset });
+			setDraft(resolveCharacterConfig(item.characterPreset));
 			setStatusNotice(`تم تطبيق الشخصية "${item.characterPreset.nameAr}" على المعاينة.`);
 			return;
 		}
-		setDraft((prev) => ({
+		if (item.outfitStyle) {
+			const parts = deriveClothingPartsFromOutfit(item.outfitStyle);
+			setDraft((prev) => ({
+				...prev,
+				outfitStyle: item.outfitStyle ?? prev.outfitStyle,
+				topStyle: parts.topStyle,
+				bottomStyle: parts.bottomStyle,
+				outerwearStyle: parts.outerwearStyle,
+				footwearStyle: parts.footwearStyle
+			}));
+		} else setDraft((prev) => ({
 			...prev,
 			hairStyle: item.hairStyle ?? prev.hairStyle,
-			outfitStyle: item.outfitStyle ?? prev.outfitStyle,
 			weaponStyle: item.weaponStyle ?? prev.weaponStyle,
 			accessory: item.accessory ?? prev.accessory
 		}));
@@ -69464,20 +73878,22 @@ function CharacterStudioEditor({ initialCharacter, initialTab = "appearance", on
 		const nextIds = installStudioAsset(item.id);
 		setInstalledIds(nextIds);
 		applyStudioItemToDraft(item);
+		setRosterCharacters(loadAllKarinCharacters());
 		onAssetPackInstalled?.();
 	};
 	const handleInstallAllAssets = () => {
 		const nextIds = installAllStudioAssets();
 		setInstalledIds(nextIds);
+		setRosterCharacters(loadAllKarinCharacters());
 		onAssetPackInstalled?.();
-		setStatusNotice("تم تنزيل وتثبيت جميع شخصيات وتسريحات وملابس وإضافات الاستوديو بنجاح.");
+		setStatusNotice("تم تثبيت جميع شخصيات وتسريحات وملابس وإضافات الاستوديو.");
 	};
 	const handleDownloadAssetGlb = async (item) => {
 		setIsExporting(true);
 		try {
 			if (!item) {
 				await exportCharacterAsGlb(draft);
-				setStatusNotice(`تم تنزيل ملف 3D (${draft.nameAr}.glb) إلى جهازك.`);
+				setStatusNotice(`تم تنزيل ملف 3D (${draft.nameAr}.glb) بنجاح.`);
 			} else {
 				await exportCharacterAsGlb(item.characterPreset ? item.characterPreset : {
 					...draft,
@@ -69487,17 +73903,13 @@ function CharacterStudioEditor({ initialCharacter, initialTab = "appearance", on
 					weaponStyle: item.weaponStyle ?? draft.weaponStyle,
 					accessory: item.accessory ?? draft.accessory
 				}, item.id);
-				setStatusNotice(`تم تنزيل ملف 3D (${item.id}.glb) من أصول الاستوديو.`);
+				setStatusNotice(`تم تنزيل ملف 3D (${item.id}.glb).`);
 			}
 		} catch {
 			setStatusNotice("تعذر تصدير ملف GLB حالياً.");
 		} finally {
 			setIsExporting(false);
 		}
-	};
-	const handleDownloadCharacterJson = () => {
-		exportCharacterAsJson(draft);
-		setStatusNotice(`تم تنزيل ملف إعدادات الشخصية (${draft.nameAr}.karin.json).`);
 	};
 	const handleSaveCurrent = () => {
 		const cleanName = draft.nameAr.trim() || "صياد كارين";
@@ -69507,7 +73919,8 @@ function CharacterStudioEditor({ initialCharacter, initialTab = "appearance", on
 		};
 		setDraft(next);
 		onSaveAndActivate(next);
-		setStatusNotice(`تم حفظ واعتماد الشخصية "${cleanName}" بنجاح.`);
+		setRosterCharacters(loadAllKarinCharacters());
+		setStatusNotice(`تم حفظ التغييرات للشخصية "${cleanName}" بنجاح.`);
 	};
 	const handleSaveAsNew = () => {
 		const cleanName = draft.nameAr.trim() || "صياد مخصّص";
@@ -69520,7 +73933,14 @@ function CharacterStudioEditor({ initialCharacter, initialTab = "appearance", on
 		};
 		setDraft(created);
 		onSaveAndActivate(created);
-		setStatusNotice(`تم إنشاء وحفظ الشخصية الجديدة "${cleanName}".`);
+		setRosterCharacters(loadAllKarinCharacters());
+		setStatusNotice(`تم إنشاء وحفظ الشخصية "${cleanName}".`);
+	};
+	const handleResetDraft = () => {
+		setDraft(resolveCharacterConfig(initialCharacter));
+		setPreviewAnim("idle");
+		setCameraPreset("front");
+		setStatusNotice("تمت إعادة ضبط التعديلات إلى الحالة المحفوظة.");
 	};
 	const handleEnterWorld = () => {
 		const cleanName = draft.nameAr.trim() || "صياد كارين";
@@ -69529,730 +73949,1122 @@ function CharacterStudioEditor({ initialCharacter, initialTab = "appearance", on
 			nameAr: cleanName
 		});
 	};
-	return /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
-		className: "my-auto flex flex-col gap-4 py-1",
+	const handleToggleMotionPreview = () => {
+		setMotionBarOpen((open) => !open);
+		if (previewAnim === "idle") setPreviewAnim("walk");
+	};
+	const renderThumbCard = (key, label, selected, thumbKind, onClick) => /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+		type: "button",
+		onClick,
+		"aria-pressed": selected,
+		className: `relative flex flex-col items-center justify-center gap-1 rounded-xl border p-2 text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5c542] ${selected ? "border-[#f5c542] bg-[#241c4f] text-[#fce38a] shadow-[0_0_16px_rgba(245,197,66,0.22)]" : "border-[#6d5dfc]/25 bg-[#171336] text-[#e2ddff]/85 hover:border-[#8b5cf6]/65 hover:bg-[#1e1846] hover:text-white"}`,
+		children: [
+			selected && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+				className: "absolute top-1 left-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#f5c542] text-[#090818]",
+				children: /* @__PURE__ */ import_jsx_runtime.jsx(Check, {
+					className: "h-2.5 w-2.5 stroke-[3]",
+					"aria-hidden": "true"
+				})
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx(StudioOptionThumbnail, {
+				kind: thumbKind,
+				accent: resolved.accentColor,
+				secondary: resolved.eyeColor
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+				className: "w-full truncate text-[11px] font-bold",
+				children: label
+			})
+		]
+	}, key);
+	const renderParamSlider = (key, label, value, min, max, step, displayText, onChange) => /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+		className: "block space-y-1",
 		children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-			className: "flex flex-wrap items-center justify-between gap-3 border-b border-[#d4af37]/25 pb-3",
-			children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "flex items-center gap-2 text-xs font-medium text-[#d4af37]",
+			className: "flex items-center justify-between text-[11px]",
+			children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+				className: "font-semibold text-[#e5e1ff]/90",
+				children: label
+			}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+				className: "rounded bg-[#0d0a20] px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-[#fce38a]",
+				children: displayText
+			})]
+		}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+			type: "range",
+			min,
+			max,
+			step,
+			value,
+			onChange: (e) => onChange(Number(e.target.value)),
+			className: "h-1.5 w-full cursor-pointer accent-[#f5c542]"
+		})]
+	}, key);
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "fixed inset-0 z-40 flex flex-col overflow-hidden bg-[radial-gradient(circle_at_50%_35%,#271d59_0%,#14102f_58%,#090818_100%)] text-white",
+		children: [/* @__PURE__ */ import_jsx_runtime.jsxs("header", {
+			className: "flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#6d5dfc]/25 bg-[#0d0b22]/95 px-3 py-2 sm:px-5",
+			children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "flex items-center gap-3",
 				children: [
-					/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "استوديو الشخصيات ثلاثي الأبعاد" }),
-					/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-						"aria-hidden": "true",
-						children: "·"
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-center gap-2",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "flex h-8 w-8 items-center justify-center rounded-lg border border-[#f5c542]/50 bg-gradient-to-br from-[#f5c542]/25 to-[#7c3aed]/25 text-[#f5c542]",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(Star, {
+								className: "h-4 w-4 fill-current",
+								"aria-hidden": "true"
+							})
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "font-display-karins text-base font-extrabold tracking-[0.14em] text-[#fce38a] sm:text-lg",
+							children: "KARIN STUDIO"
+						})]
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-						className: "font-display-karins tracking-[0.14em]",
-						children: "KARIN STUDIO"
+						className: "hidden text-xs text-white/30 sm:inline",
+						children: "|"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+						className: "hidden rounded-lg border border-[#6d5dfc]/35 bg-[#171336] px-2.5 py-1 text-xs font-bold text-[#e5e1ff] sm:inline-block",
+						children: draft.nameAr || "بدون اسم"
 					})
 				]
-			}), /* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
-				className: "text-lg font-bold text-white sm:text-xl",
-				children: ["تخصيص شخصية: ", /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-					className: "text-[#f5d77f]",
-					children: draft.nameAr || "بدون اسم"
-				})]
-			})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-				type: "button",
-				onClick: onBack,
-				className: "inline-flex items-center gap-2 rounded-lg border border-[#d4af37]/45 bg-[#070912]/85 px-4 py-2 text-sm font-medium text-white transition-colors hover:border-[#f5d77f] hover:text-[#f5d77f]",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsx(ArrowRight, {
-					className: "h-4 w-4 text-[#d4af37]",
-					"aria-hidden": "true"
-				}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "رجوع لاختيار الشخصيات" })]
+			}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "flex items-center gap-1.5 sm:gap-2",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: () => {
+							setActiveSection("character");
+							setShowAssetCatalog((s) => !s);
+						},
+						className: `inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition-colors whitespace-nowrap shrink-0 ${showAssetCatalog ? "border-[#f5c542] bg-[#f5c542] text-[#0b0918]" : "border-[#6d5dfc]/35 bg-[#171336] text-[#e5e1ff] hover:border-[#f5c542]/65"}`,
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, {
+							className: "h-3.5 w-3.5",
+							"aria-hidden": "true"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "hidden md:inline",
+							children: "أصول الاستوديو"
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: handleResetDraft,
+						title: "إعادة ضبط التعديلات",
+						className: "inline-flex items-center gap-1 rounded-xl border border-[#6d5dfc]/35 bg-[#171336] px-2.5 py-1.5 text-xs font-bold text-[#e5e1ff] hover:border-[#f5c542] hover:text-[#fce38a] whitespace-nowrap shrink-0",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(RotateCcw, {
+							className: "h-3.5 w-3.5",
+							"aria-hidden": "true"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "hidden lg:inline",
+							children: "إعادة ضبط"
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: () => setPreviewMode((m) => !m),
+						"aria-pressed": previewMode,
+						title: "وضع المعاينة الكاملة",
+						className: `inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition-colors whitespace-nowrap shrink-0 ${previewMode ? "border-[#f5c542] bg-[#f5c542] text-[#0b0918]" : "border-[#6d5dfc]/35 bg-[#171336] text-[#e5e1ff] hover:border-[#f5c542]/65"}`,
+						children: [previewMode ? /* @__PURE__ */ import_jsx_runtime.jsx(Minimize2, {
+							className: "h-3.5 w-3.5",
+							"aria-hidden": "true"
+						}) : /* @__PURE__ */ import_jsx_runtime.jsx(Maximize2, {
+							className: "h-3.5 w-3.5",
+							"aria-hidden": "true"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "hidden sm:inline",
+							children: "معاينة"
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: handleEnterWorld,
+						className: "inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-b from-[#8b5cf6] to-[#6d28d9] px-3 py-1.5 text-xs font-extrabold text-white shadow-[0_0_16px_rgba(124,58,237,0.4)] hover:brightness-110 whitespace-nowrap shrink-0",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsx(Play, {
+								className: "h-3.5 w-3.5 fill-current",
+								"aria-hidden": "true"
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "hidden sm:inline",
+								children: "تجربة حرة"
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "sm:hidden",
+								children: "تجربة"
+							})
+						]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: onBack,
+						title: "العودة لاختيار الشخصيات",
+						className: "inline-flex items-center gap-1.5 rounded-xl border border-[#6d5dfc]/40 bg-[#171336] px-2.5 py-1.5 text-xs font-bold text-[#fce38a] hover:border-[#f5c542] whitespace-nowrap shrink-0",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(House, {
+							className: "h-4 w-4",
+							"aria-hidden": "true"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "hidden xl:inline",
+							children: "الشخصيات"
+						})]
+					})
+				]
 			})]
 		}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-			className: "grid grid-cols-1 gap-5 lg:grid-cols-12",
-			children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "flex flex-col gap-3 lg:col-span-6",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "relative h-[340px] w-full overflow-hidden rounded-xl border border-[#d4af37]/40 bg-[#070b15] sm:h-[430px]",
+			className: "relative flex min-h-0 flex-1 flex-col gap-3 p-2 sm:p-3 lg:flex-row",
+			children: [
+				!previewMode && /* @__PURE__ */ import_jsx_runtime.jsx("nav", {
+					"aria-label": "أقسام التخصيص",
+					className: "order-2 hidden w-44 shrink-0 flex-col gap-1.5 overflow-y-auto rounded-2xl border border-[#6d5dfc]/35 bg-[#12102c]/95 p-2 shadow-[0_12px_36px_rgba(4,3,15,0.65)] lg:order-1 lg:flex xl:w-48",
+					children: SECTION_ITEMS.map(({ id, label, icon: Icon }) => {
+						const active = activeSection === id;
+						return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							onClick: () => {
+								setActiveSection(id);
+								setShowAssetCatalog(false);
+							},
+							className: `flex items-center gap-3 rounded-xl border px-3 py-2.5 text-right transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5c542] ${active ? "border-[#f5c542] bg-gradient-to-l from-[#f5c542]/28 to-[#d4af37]/8 text-[#fce38a] shadow-[0_0_14px_rgba(245,197,66,0.2)]" : "border-transparent bg-transparent text-[#d5d0ff]/80 hover:border-[#6d5dfc]/35 hover:bg-[#1a1640] hover:text-white"}`,
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Icon, {
+								className: `h-4 w-4 shrink-0 ${active ? "text-[#f5c542]" : "text-[#9d96e8]"}`,
+								"aria-hidden": "true"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "text-xs font-bold",
+								children: label
+							})]
+						}, id);
+					})
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsxs("main", {
+					className: "relative order-1 min-h-0 flex-1 overflow-hidden rounded-2xl border border-[#6d5dfc]/30 bg-[#13102b] lg:order-2",
 					children: [
 						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 							ref: viewportRef,
 							className: "h-full w-full"
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "pointer-events-none absolute top-3 right-3 rounded-md border border-[#d4af37]/35 bg-[#05070d]/90 px-3 py-1.5 text-xs",
+							className: "absolute top-3 left-3 flex items-center gap-1 rounded-xl border border-[#6d5dfc]/35 bg-[#12102c]/90 p-1",
 							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "font-bold text-[#f5d77f]",
-									children: draft.nameAr
+								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									"aria-label": "تقريب الكاميرا",
+									onClick: () => handleZoomStep(-.65),
+									className: "rounded-lg p-1.5 text-[#d5d0ff] hover:bg-[#1f1a48] hover:text-[#fce38a]",
+									children: /* @__PURE__ */ import_jsx_runtime.jsx(ZoomIn, {
+										className: "h-4 w-4",
+										"aria-hidden": "true"
+									})
 								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "mx-1.5 text-white/40",
-									children: "·"
+								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									"aria-label": "تبعيد الكاميرا",
+									onClick: () => handleZoomStep(.65),
+									className: "rounded-lg p-1.5 text-[#d5d0ff] hover:bg-[#1f1a48] hover:text-[#fce38a]",
+									children: /* @__PURE__ */ import_jsx_runtime.jsx(ZoomOut, {
+										className: "h-4 w-4",
+										"aria-hidden": "true"
+									})
 								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "text-white/80",
-									children: draft.roleAr
+								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									"aria-label": "تدوير العرض تلقائياً",
+									"aria-pressed": autoRotate,
+									onClick: () => setAutoRotate((r) => !r),
+									className: `rounded-lg p-1.5 transition-colors ${autoRotate ? "bg-[#f5c542] text-[#0b0918]" : "text-[#d5d0ff] hover:bg-[#1f1a48] hover:text-[#fce38a]"}`,
+									children: /* @__PURE__ */ import_jsx_runtime.jsx(RotateCw, {
+										className: "h-4 w-4",
+										"aria-hidden": "true"
+									})
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									"aria-label": "إظهار الجسم كاملاً",
+									onClick: () => setCameraPreset("full"),
+									className: "rounded-lg p-1.5 text-[#d5d0ff] hover:bg-[#1f1a48] hover:text-[#fce38a]",
+									children: /* @__PURE__ */ import_jsx_runtime.jsx(Eye, {
+										className: "h-4 w-4",
+										"aria-hidden": "true"
+									})
 								})
 							]
 						}),
 						isLoadingModel && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "pointer-events-none absolute bottom-3 left-3 rounded-md bg-[#05070d]/90 px-2.5 py-1 text-xs text-[#f5d77f]",
+							className: "pointer-events-none absolute top-3 right-3 rounded-xl border border-[#f5c542]/45 bg-[#12102c]/95 px-3 py-1.5 text-xs font-bold text-[#fce38a]",
 							children: "جاري تجهيز المجسم..."
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							"aria-label": "تدوير لليسار",
+							onClick: () => handleTurnStep(-Math.PI / 4),
+							className: "absolute top-1/2 left-3 -translate-y-1/2 rounded-full border border-[#6d5dfc]/40 bg-[#151233]/90 p-2 text-[#e5e1ff] hover:border-[#f5c542] hover:text-[#fce38a]",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(ChevronLeft, {
+								className: "h-5 w-5",
+								"aria-hidden": "true"
+							})
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							"aria-label": "تدوير لليمين",
+							onClick: () => handleTurnStep(Math.PI / 4),
+							className: "absolute top-1/2 right-3 -translate-y-1/2 rounded-full border border-[#6d5dfc]/40 bg-[#151233]/90 p-2 text-[#e5e1ff] hover:border-[#f5c542] hover:text-[#fce38a]",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(ChevronRight, {
+								className: "h-5 w-5",
+								"aria-hidden": "true"
+							})
+						}),
+						statusNotice && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "pointer-events-none absolute top-14 left-1/2 -translate-x-1/2 rounded-xl border border-[#f5c542]/55 bg-[#12102c]/95 px-4 py-1.5 text-xs font-bold text-[#fce38a] shadow-lg",
+							children: statusNotice
+						}),
+						motionBarOpen && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "absolute inset-x-0 bottom-16 flex justify-center px-3",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "flex flex-wrap items-center justify-center gap-1 rounded-xl border border-[#8b5cf6]/45 bg-[#12102c]/95 p-1.5 shadow-lg",
+								children: [
+									["idle", "سكون"],
+									["walk", "مشي"],
+									["run", "جري"],
+									["jump", "قفز"],
+									["sit", "جلوس"],
+									["crouch", "انحناء"]
+								].map(([animKey, label]) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => setPreviewAnim(animKey),
+									className: `rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${previewAnim === animKey ? "bg-[#8b5cf6] text-white" : "text-[#d5d0ff] hover:bg-[#1f1a48]"}`,
+									children: label
+								}, animKey))
+							})
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "pointer-events-none absolute inset-x-0 bottom-3 flex items-center justify-center px-3",
+							children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "pointer-events-auto flex flex-wrap items-center gap-1.5 rounded-2xl border border-[#6d5dfc]/40 bg-[#12102c]/95 px-3 py-1.5 shadow-[0_8px_24px_rgba(4,3,15,0.6)]",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "pl-1 text-[11px] font-bold text-[#c7c0ff]",
+									children: "عرض من:"
+								}), [
+									["front", "أمام"],
+									["side", "جانب"],
+									["back", "خلف"],
+									["face", "الوجه"],
+									["full", "كامل"]
+								].map(([camKey, label]) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => setCameraPreset(camKey),
+									className: `rounded-xl px-3 py-1 text-xs font-extrabold transition-all whitespace-nowrap shrink-0 ${activeCameraPreset === camKey ? "bg-gradient-to-b from-[#fcd34d] to-[#d99b1e] text-[#090818] shadow-[0_0_12px_rgba(245,197,66,0.35)]" : "border border-[#6d5dfc]/30 bg-[#19153c] text-[#e5e1ff]/85 hover:border-[#f5c542]/60 hover:text-white"}`,
+									children: label
+								}, camKey))]
+							})
 						})
 					]
-				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#d4af37]/25 bg-[#070912]/90 px-3 py-2.5",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-						className: "text-xs font-medium text-white/75",
-						children: "معاينة الحركة:"
-					}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "flex flex-wrap gap-1.5",
-						children: [
-							["idle", "سكون"],
-							["walk", "مشي"],
-							["run", "جري"],
-							["jump", "قفز"]
-						].map(([animKey, label]) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+				}),
+				!previewMode && /* @__PURE__ */ import_jsx_runtime.jsxs("aside", {
+					"aria-label": "لوحة التعديل والخصائص",
+					className: `order-3 flex shrink-0 flex-col gap-2.5 lg:w-[390px] xl:w-[425px] ${mobilePanelOpen ? "h-[47vh] lg:h-full" : "h-12 lg:h-full"}`,
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex shrink-0 flex-col rounded-xl border border-[#6d5dfc]/35 bg-[#12102c] lg:hidden",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
-							onClick: () => setPreviewAnim(animKey),
-							className: `rounded-md px-3 py-1 text-xs font-bold transition-colors ${previewAnim === animKey ? "bg-[#d4af37] text-[#05070d]" : "border border-white/15 bg-[#0e1322] text-white/80 hover:border-[#d4af37]/60"}`,
-							children: label
-						}, animKey))
-					})]
-				})]
-			}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "flex flex-col justify-between gap-4 rounded-xl border border-[#d4af37]/30 bg-[#070912]/92 p-4 lg:col-span-6",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "space-y-4",
-					children: [
-						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "grid grid-cols-2 gap-2 border-b border-white/10 pb-3 sm:grid-cols-4",
-							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-									type: "button",
-									onClick: () => setActiveTab("identity"),
-									className: `flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition-colors ${activeTab === "identity" ? "bg-[#d4af37] text-[#05070d]" : "bg-[#0e1322] text-white/80 hover:text-white"}`,
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx(User, {
-										className: "h-4 w-4",
-										"aria-hidden": "true"
-									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "الهوية" })]
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-									type: "button",
-									onClick: () => setActiveTab("appearance"),
-									className: `flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition-colors ${activeTab === "appearance" ? "bg-[#d4af37] text-[#05070d]" : "bg-[#0e1322] text-white/80 hover:text-white"}`,
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Palette, {
-										className: "h-4 w-4",
-										"aria-hidden": "true"
-									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "الوجه والشعر" })]
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-									type: "button",
-									onClick: () => setActiveTab("gear"),
-									className: `flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition-colors ${activeTab === "gear" ? "bg-[#d4af37] text-[#05070d]" : "bg-[#0e1322] text-white/80 hover:text-white"}`,
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Shield, {
-										className: "h-4 w-4",
-										"aria-hidden": "true"
-									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "الزي والسلاح" })]
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-									type: "button",
-									onClick: () => setActiveTab("assets"),
-									className: `flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition-colors ${activeTab === "assets" ? "bg-[#d4af37] text-[#05070d]" : "bg-[#0e1322] text-[#f5d77f] hover:text-white"}`,
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, {
-										className: "h-4 w-4",
-										"aria-hidden": "true"
-									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "أصول الاستوديو" })]
-								})
-							]
-						}),
-						activeTab === "identity" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "space-y-4",
-							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "grid grid-cols-1 gap-3 sm:grid-cols-2",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
-										className: "space-y-1 text-xs",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-											className: "block text-white/75",
-											children: "اسم الشخصية"
-										}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-											type: "text",
-											maxLength: 24,
-											value: draft.nameAr,
-											onChange: (e) => updateField("nameAr", e.target.value),
-											className: "w-full rounded-lg border border-[#d4af37]/35 bg-[#0b101d] px-3 py-2 text-sm text-white focus:border-[#f5d77f] focus:outline-none"
-										})]
-									}), /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
-										className: "space-y-1 text-xs",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-											className: "block text-white/75",
-											children: "اللقب / الفئة"
-										}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-											type: "text",
-											maxLength: 24,
-											value: draft.roleAr,
-											onChange: (e) => updateField("roleAr", e.target.value),
-											className: "w-full rounded-lg border border-[#d4af37]/35 bg-[#0b101d] px-3 py-2 text-sm text-white focus:border-[#f5d77f] focus:outline-none"
-										})]
-									})]
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "space-y-1.5",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-										className: "block text-xs text-white/75",
-										children: "قالب أساسي سريع"
-									}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "grid grid-cols-4 gap-2",
-										children: PRESET_CHARACTER_CONFIGS.map((p) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-											type: "button",
-											onClick: () => setDraft((prev) => ({
-												...p,
-												id: prev.id,
-												isCustom: prev.isCustom,
-												nameAr: prev.isCustom ? prev.nameAr : p.nameAr
-											})),
-											className: "rounded-lg border border-white/15 bg-[#0d1220] px-2 py-1.5 text-xs font-bold text-white/85 hover:border-[#d4af37]",
-											children: p.nameAr
-										}, p.id))
-									})]
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "grid grid-cols-1 gap-3 sm:grid-cols-2",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "space-y-1.5",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-											className: "block text-xs text-white/75",
-											children: "بنية الجسم"
-										}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-											className: "grid grid-cols-3 gap-1.5",
-											children: [
-												["agile", "رشيق"],
-												["balanced", "متوازن"],
-												["armored", "ضخم"]
-											].map(([val, label]) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-												type: "button",
-												onClick: () => updateField("bodyBuild", val),
-												className: `rounded-md py-1.5 text-xs font-bold ${draft.bodyBuild === val ? "bg-[#d4af37] text-[#05070d]" : "bg-[#0e1322] text-white/75"}`,
-												children: label
-											}, val))
-										})]
-									}), /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
-										className: "space-y-1.5 text-xs",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "flex justify-between text-white/75",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "الطول" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-												className: "text-[#f5d77f]",
-												children: [Math.round(draft.heightScale * 100), "%"]
-											})]
-										}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-											type: "range",
-											min: .9,
-											max: 1.12,
-											step: .01,
-											value: draft.heightScale,
-											onChange: (e) => updateField("heightScale", Number(e.target.value)),
-											className: "w-full accent-[#d4af37]"
-										})]
-									})]
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "rounded-lg border border-[#d4af37]/25 bg-[#0b101d] p-3",
-									children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "flex flex-wrap items-center justify-between gap-2",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "text-xs",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-												className: "font-bold text-white",
-												children: "استيراد نموذج محلي (اختياري)"
-											}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-												className: "text-white/60",
-												children: draft.customModelName ? `النموذج المرفق: ${draft.customModelName}` : "يمكنك رفع ملف VRM أو GLB من جهازك للعب به أوفلاين."
-											})]
-										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "flex items-center gap-2",
-											children: [
-												/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-													ref: fileInputRef,
-													type: "file",
-													accept: ".vrm,.glb,.gltf,.json",
-													onChange: handleImportModelFile,
-													className: "hidden"
-												}),
-												/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-													type: "button",
-													onClick: () => fileInputRef.current?.click(),
-													className: "inline-flex items-center gap-1.5 rounded-md border border-[#d4af37]/50 px-3 py-1.5 text-xs font-bold text-[#f5d77f] hover:bg-[#d4af37]/10",
-													children: [/* @__PURE__ */ import_jsx_runtime.jsx(Upload, {
-														className: "h-3.5 w-3.5",
-														"aria-hidden": "true"
-													}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "رفع ملف" })]
-												}),
-												draft.customModelId && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-													type: "button",
-													onClick: () => setDraft((prev) => ({
-														...prev,
-														customModelId: void 0,
-														customModelName: void 0
-													})),
-													className: "rounded-md border border-red-400/40 px-2.5 py-1.5 text-xs text-red-300 hover:bg-red-500/10",
-													children: "إزالة"
-												})
-											]
-										})]
-									})
-								})
-							]
-						}),
-						activeTab === "appearance" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "space-y-3.5",
-							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "space-y-1.5",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "flex items-center justify-between",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-											className: "text-xs text-white/75",
-											children: "تسريحة الشعر"
-										}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-											type: "button",
-											onClick: () => {
-												setAssetFilter("hair");
-												setActiveTab("assets");
-											},
-											className: "text-[11px] font-bold text-[#f5d77f] hover:underline",
-											children: "+ تنزيل تسريحات"
-										})]
-									}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "grid grid-cols-4 gap-1.5 sm:grid-cols-5",
-										children: ALL_HAIR_OPTIONS.filter(([style]) => isHairInstalled(style, installedIds)).map(([style, label]) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-											type: "button",
-											onClick: () => updateField("hairStyle", style),
-											className: `rounded-md py-1.5 text-xs font-bold ${draft.hairStyle === style ? "bg-[#d4af37] text-[#05070d]" : "bg-[#0e1322] text-white/80"}`,
-											children: label
-										}, style))
-									})]
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "grid grid-cols-1 gap-3 sm:grid-cols-2",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "space-y-1.5",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-											className: "block text-xs text-white/75",
-											children: "لون الشعر"
-										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "flex flex-wrap items-center gap-1.5",
-											children: [HAIR_SWATCHES.map((hex) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-												type: "button",
-												"aria-label": `لون شعر ${hex}`,
-												onClick: () => updateField("hairColor", hex),
-												className: `h-6 w-6 rounded-full border-2 ${draft.hairColor === hex ? "border-[#f5d77f] scale-110" : "border-white/25"}`,
-												style: { backgroundColor: hex }
-											}, hex)), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-												type: "color",
-												value: draft.hairColor,
-												onChange: (e) => updateField("hairColor", e.target.value),
-												className: "h-6 w-7 cursor-pointer rounded border border-white/20 bg-transparent"
-											})]
-										})]
-									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "space-y-1.5",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-											className: "block text-xs text-white/75",
-											children: "لون البشرة"
-										}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-											className: "flex flex-wrap items-center gap-1.5",
-											children: SKIN_SWATCHES.map((hex) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-												type: "button",
-												"aria-label": `لون بشرة ${hex}`,
-												onClick: () => updateField("skinColor", hex),
-												className: `h-6 w-6 rounded-full border-2 ${draft.skinColor === hex ? "border-[#f5d77f] scale-110" : "border-white/25"}`,
-												style: { backgroundColor: hex }
-											}, hex))
-										})]
-									})]
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "grid grid-cols-1 gap-3 sm:grid-cols-2",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "space-y-1.5",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-											className: "block text-xs text-white/75",
-											children: "شكل العيون"
-										}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-											className: "grid grid-cols-2 gap-1.5",
-											children: [
-												["determined", "حازمة"],
-												["gentle", "ناعمة"],
-												["mystic", "سحرية"],
-												["sharp", "حادة"]
-											].map(([val, label]) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-												type: "button",
-												onClick: () => updateField("eyeStyle", val),
-												className: `rounded-md py-1.5 text-xs font-bold ${draft.eyeStyle === val ? "bg-[#d4af37] text-[#05070d]" : "bg-[#0e1322] text-white/80"}`,
-												children: label
-											}, val))
-										})]
-									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "space-y-1.5",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-											className: "block text-xs text-white/75",
-											children: "تعبير الوجه"
-										}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-											className: "grid grid-cols-3 gap-1.5",
-											children: [
-												["confident", "واثق"],
-												["smile", "مبتسم"],
-												["serious", "جاد"]
-											].map(([val, label]) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-												type: "button",
-												onClick: () => updateField("expression", val),
-												className: `rounded-md py-1.5 text-xs font-bold ${draft.expression === val ? "bg-[#d4af37] text-[#05070d]" : "bg-[#0e1322] text-white/80"}`,
-												children: label
-											}, val))
-										})]
-									})]
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "space-y-1.5",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-										className: "block text-xs text-white/75",
-										children: "لون العيون والطاقة"
-									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "flex flex-wrap items-center gap-1.5",
-										children: [EYE_SWATCHES.map((hex) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-											type: "button",
-											"aria-label": `لون عيون ${hex}`,
-											onClick: () => updateField("eyeColor", hex),
-											className: `h-6 w-6 rounded-full border-2 ${draft.eyeColor === hex ? "border-[#f5d77f] scale-110" : "border-white/25"}`,
-											style: { backgroundColor: hex }
-										}, hex)), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-											type: "color",
-											value: draft.eyeColor,
-											onChange: (e) => updateField("eyeColor", e.target.value),
-											className: "h-6 w-7 cursor-pointer rounded border border-white/20 bg-transparent"
-										})]
-									})]
-								})
-							]
-						}),
-						activeTab === "gear" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "space-y-3.5",
-							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "space-y-1.5",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "flex items-center justify-between",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-											className: "text-xs text-white/75",
-											children: "طراز الزي"
-										}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-											type: "button",
-											onClick: () => {
-												setAssetFilter("outfit");
-												setActiveTab("assets");
-											},
-											className: "text-[11px] font-bold text-[#f5d77f] hover:underline",
-											children: "+ تنزيل ملابس"
-										})]
-									}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "grid grid-cols-2 gap-1.5 sm:grid-cols-4",
-										children: ALL_OUTFIT_OPTIONS.filter(([val]) => isOutfitInstalled(val, installedIds)).map(([val, label]) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-											type: "button",
-											onClick: () => updateField("outfitStyle", val),
-											className: `rounded-md py-1.5 text-xs font-bold ${draft.outfitStyle === val ? "bg-[#d4af37] text-[#05070d]" : "bg-[#0e1322] text-white/80"}`,
-											children: label
-										}, val))
-									})]
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "grid grid-cols-1 gap-3 sm:grid-cols-3",
-									children: [
-										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "space-y-1.5",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-												className: "block text-xs text-white/75",
-												children: "اللون الأساسي"
-											}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-												className: "flex flex-wrap items-center gap-1.5",
-												children: [OUTFIT_SWATCHES.map((hex) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-													type: "button",
-													onClick: () => updateField("outfitPrimaryColor", hex),
-													className: `h-5 w-5 rounded-full border-2 ${draft.outfitPrimaryColor === hex ? "border-[#f5d77f] scale-110" : "border-white/25"}`,
-													style: { backgroundColor: hex }
-												}, hex)), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-													type: "color",
-													value: draft.outfitPrimaryColor,
-													onChange: (e) => updateField("outfitPrimaryColor", e.target.value),
-													className: "h-5 w-6 cursor-pointer rounded bg-transparent"
-												})]
-											})]
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "space-y-1.5",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-												className: "block text-xs text-white/75",
-												children: "اللون الثانوي"
-											}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-												className: "flex flex-wrap items-center gap-1.5",
-												children: [OUTFIT_SWATCHES.map((hex) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-													type: "button",
-													onClick: () => updateField("outfitSecondaryColor", hex),
-													className: `h-5 w-5 rounded-full border-2 ${draft.outfitSecondaryColor === hex ? "border-[#f5d77f] scale-110" : "border-white/25"}`,
-													style: { backgroundColor: hex }
-												}, hex)), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-													type: "color",
-													value: draft.outfitSecondaryColor,
-													onChange: (e) => updateField("outfitSecondaryColor", e.target.value),
-													className: "h-5 w-6 cursor-pointer rounded bg-transparent"
-												})]
-											})]
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "space-y-1.5",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-												className: "block text-xs text-white/75",
-												children: "لون الزخرفة"
-											}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-												className: "flex flex-wrap items-center gap-1.5",
-												children: [ACCENT_SWATCHES.map((hex) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-													type: "button",
-													onClick: () => updateField("accentColor", hex),
-													className: `h-5 w-5 rounded-full border-2 ${draft.accentColor === hex ? "border-[#f5d77f] scale-110" : "border-white/25"}`,
-													style: { backgroundColor: hex }
-												}, hex)), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-													type: "color",
-													value: draft.accentColor,
-													onChange: (e) => updateField("accentColor", e.target.value),
-													className: "h-5 w-6 cursor-pointer rounded bg-transparent"
-												})]
-											})]
-										})
-									]
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "space-y-1.5",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "flex items-center justify-between",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-											className: "text-xs text-white/75",
-											children: "السلاح"
-										}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-											type: "button",
-											onClick: () => {
-												setAssetFilter("weapon");
-												setActiveTab("assets");
-											},
-											className: "text-[11px] font-bold text-[#f5d77f] hover:underline",
-											children: "+ تنزيل أسلحة"
-										})]
-									}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "grid grid-cols-3 gap-1.5 sm:grid-cols-4",
-										children: ALL_WEAPON_OPTIONS.filter(([val]) => isWeaponInstalled(val, installedIds)).map(([val, label]) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-											type: "button",
-											onClick: () => updateField("weaponStyle", val),
-											className: `rounded-md py-1.5 text-xs font-bold ${draft.weaponStyle === val ? "bg-[#d4af37] text-[#05070d]" : "bg-[#0e1322] text-white/80"}`,
-											children: label
-										}, val))
-									})]
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "space-y-1.5",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "flex items-center justify-between",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-											className: "text-xs text-white/75",
-											children: "الإكسسوارات"
-										}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-											type: "button",
-											onClick: () => {
-												setAssetFilter("accessory");
-												setActiveTab("assets");
-											},
-											className: "text-[11px] font-bold text-[#f5d77f] hover:underline",
-											children: "+ تنزيل إضافات"
-										})]
-									}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "grid grid-cols-3 gap-1.5 sm:grid-cols-5",
-										children: ALL_ACCESSORY_OPTIONS.filter(([val]) => isAccessoryInstalled(val, installedIds)).map(([val, label]) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-											type: "button",
-											onClick: () => updateField("accessory", val),
-											className: `rounded-md py-1.5 text-xs font-bold ${draft.accessory === val ? "bg-[#d4af37] text-[#05070d]" : "bg-[#0e1322] text-white/80"}`,
-											children: label
-										}, val))
-									})]
-								})
-							]
-						}),
-						activeTab === "assets" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "space-y-3",
-							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "flex flex-wrap items-center justify-between gap-2",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "flex flex-wrap gap-1",
-										children: [
-											["all", "الكل"],
-											["character", "شخصيات"],
-											["hair", "تسريحات"],
-											["outfit", "ملابس"],
-											["weapon", "أسلحة"],
-											["accessory", "إضافات"]
-										].map(([cat, label]) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-											type: "button",
-											onClick: () => setAssetFilter(cat),
-											className: `rounded-md px-2.5 py-1 text-[11px] font-bold ${assetFilter === cat ? "bg-[#d4af37] text-[#05070d]" : "bg-[#0e1322] text-white/75 hover:text-white"}`,
-											children: label
-										}, cat))
-									}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							onClick: () => setMobilePanelOpen((o) => !o),
+							className: "flex h-11 items-center justify-between px-3.5 text-xs font-bold text-[#fce38a]",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["تعديل الشكل · ", SECTION_ITEMS.find((s) => s.id === activeSection)?.label] }), mobilePanelOpen ? /* @__PURE__ */ import_jsx_runtime.jsx(ChevronDown, {
+								className: "h-4 w-4",
+								"aria-hidden": "true"
+							}) : /* @__PURE__ */ import_jsx_runtime.jsx(ChevronUp, {
+								className: "h-4 w-4",
+								"aria-hidden": "true"
+							})]
+						}), mobilePanelOpen && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "flex gap-1 overflow-x-auto border-t border-[#6d5dfc]/20 px-2 py-1.5",
+							children: SECTION_ITEMS.map(({ id, label }) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => {
+									setActiveSection(id);
+									setShowAssetCatalog(false);
+								},
+								className: `rounded-lg px-2.5 py-1 text-[11px] font-bold whitespace-nowrap shrink-0 ${activeSection === id ? "bg-[#f5c542] text-[#090818]" : "bg-[#1a1640] text-[#d5d0ff]"}`,
+								children: label
+							}, id))
+						})]
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: `min-h-0 flex-1 flex-col gap-2.5 ${mobilePanelOpen ? "flex" : "hidden lg:flex"}`,
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "shrink-0 rounded-2xl border border-[#6d5dfc]/35 bg-[#12102c]/95 p-3 shadow-[0_10px_30px_rgba(4,3,15,0.55)]",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "mb-2 flex items-center justify-between",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+										className: "text-xs font-extrabold text-[#fce38a]",
+										children: "الشخصيات الجاهزة"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 										type: "button",
-										onClick: handleInstallAllAssets,
-										className: "inline-flex items-center gap-1 rounded-md border border-[#d4af37]/60 bg-[#12182b] px-2.5 py-1 text-[11px] font-bold text-[#f5d77f] hover:bg-[#19223d]",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx(PackagePlus, {
-											className: "h-3.5 w-3.5",
-											"aria-hidden": "true"
-										}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "تنزيل كل الأصول" })]
+										onClick: () => {
+											setActiveSection("character");
+											setShowAssetCatalog(true);
+										},
+										className: "text-[11px] font-bold text-[#a78bfa] hover:text-[#fce38a]",
+										children: "+ استكشف الأصول"
 									})]
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "max-h-64 space-y-2 overflow-y-auto pr-1",
-									children: STUDIO_ASSET_CATALOG.filter((item) => assetFilter === "all" || item.category === assetFilter).map((item) => {
-										const installed = installedIds.includes(item.id);
-										return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 bg-[#0b101d] p-2.5",
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "grid grid-cols-4 gap-2",
+									children: rosterCharacters.slice(0, 4).map((c) => {
+										const isCurrent = draft.id === c.id;
+										return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+											type: "button",
+											onClick: () => setDraft(resolveCharacterConfig(c)),
+											className: `group flex flex-col items-center gap-1 rounded-xl border p-1.5 transition-all ${isCurrent ? "border-[#f5c542] bg-[#241c50] shadow-[0_0_16px_rgba(245,197,66,0.28)]" : "border-[#6d5dfc]/30 bg-[#171336] hover:border-[#8b5cf6]"}`,
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx(CharacterPortraitAvatar, {
+												character: c,
+												sizeClass: "h-14 w-full rounded-lg"
+											}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: `w-full truncate text-center text-[10px] font-bold ${isCurrent ? "text-[#fce38a]" : "text-[#d5d0ff]"}`,
+												children: c.nameAr
+											})]
+										}, c.id);
+									})
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "min-h-0 flex-1 overflow-y-auto rounded-2xl border border-[#6d5dfc]/35 bg-[#12102c]/95 p-3.5 shadow-[0_10px_30px_rgba(4,3,15,0.55)]",
+								children: [
+									activeSection === "character" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "space-y-4",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "flex items-center justify-between border-b border-[#6d5dfc]/25 pb-2",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+												className: "text-sm font-extrabold text-[#fce38a]",
+												children: showAssetCatalog ? "أصول الاستوديو القابلة للتنزيل" : "تعديل الشكل والهوية"
+											}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+												type: "button",
+												onClick: () => setShowAssetCatalog((s) => !s),
+												className: `rounded-lg px-2.5 py-1 text-[11px] font-bold ${showAssetCatalog ? "bg-[#f5c542] text-[#090818]" : "border border-[#6d5dfc]/45 bg-[#1a1640] text-[#fce38a]"}`,
+												children: showAssetCatalog ? "العودة للتعديل" : "المتجر / الأصول"
+											})]
+										}), showAssetCatalog ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "space-y-3",
 											children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-												className: "min-w-0 flex-1",
-												children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-													className: "flex items-center gap-2",
+												className: "flex flex-wrap items-center justify-between gap-1.5",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+													className: "flex flex-wrap gap-1",
 													children: [
-														/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-															className: "inline-block h-2.5 w-2.5 shrink-0 rounded-full",
-															style: { backgroundColor: item.badgeColor }
-														}),
-														/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-															className: "truncate text-xs font-bold text-white",
-															children: item.nameAr
-														}),
-														installed && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-															className: "rounded bg-[#d4af37]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#f5d77f]",
-															children: "مثبّت"
-														})
-													]
-												}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-													className: "mt-0.5 line-clamp-1 text-[11px] text-white/60",
-													children: item.descriptionAr
-												})]
-											}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-												className: "flex shrink-0 items-center gap-1.5",
-												children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+														["all", "الكل"],
+														["character", "شخصيات"],
+														["hair", "تسريحات"],
+														["outfit", "ملابس"],
+														["weapon", "أسلحة"],
+														["accessory", "إضافات"]
+													].map(([cat, label]) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+														type: "button",
+														onClick: () => setAssetFilter(cat),
+														className: `rounded-lg px-2 py-1 text-[11px] font-bold ${assetFilter === cat ? "bg-[#f5c542] text-[#090818]" : "bg-[#171336] text-[#d5d0ff]"}`,
+														children: label
+													}, cat))
+												}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 													type: "button",
-													onClick: () => handleInstallAndApplyAsset(item),
-													className: `inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-bold ${installed ? "border border-[#d4af37]/50 bg-[#12192e] text-[#f5d77f]" : "bg-[#d4af37] text-[#05070d]"}`,
-													children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, {
+													onClick: handleInstallAllAssets,
+													className: "inline-flex items-center gap-1 rounded-lg border border-[#f5c542]/50 bg-[#1a1640] px-2 py-1 text-[11px] font-bold text-[#fce38a]",
+													children: [/* @__PURE__ */ import_jsx_runtime.jsx(PackagePlus, {
 														className: "h-3 w-3",
 														"aria-hidden": "true"
-													}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: installed ? "تطبيق" : "تنزيل وتطبيق" })]
+													}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "تثبيت الكل" })]
+												})]
+											}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+												className: "space-y-2",
+												children: STUDIO_ASSET_CATALOG.filter((item) => assetFilter === "all" || item.category === assetFilter).map((item) => {
+													const installed = installedIds.includes(item.id);
+													return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+														className: "flex items-center justify-between gap-2 rounded-xl border border-[#6d5dfc]/25 bg-[#171336] p-2.5",
+														children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+															className: "min-w-0 flex-1",
+															children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+																className: "flex items-center gap-1.5",
+																children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+																	className: "h-2.5 w-2.5 shrink-0 rounded-full",
+																	style: { backgroundColor: item.badgeColor }
+																}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+																	className: "truncate text-xs font-bold text-white",
+																	children: item.nameAr
+																})]
+															}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+																className: "mt-0.5 line-clamp-1 text-[11px] text-[#c4bfff]/65",
+																children: item.descriptionAr
+															})]
+														}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+															className: "flex shrink-0 gap-1",
+															children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+																type: "button",
+																onClick: () => handleInstallAndApplyAsset(item),
+																className: `rounded-lg px-2.5 py-1 text-[11px] font-bold ${installed ? "border border-[#f5c542]/45 bg-[#241c50] text-[#fce38a]" : "bg-[#f5c542] text-[#090818]"}`,
+																children: installed ? "تطبيق" : "تنزيل"
+															}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+																type: "button",
+																disabled: isExporting,
+																onClick: () => void handleDownloadAssetGlb(item),
+																className: "rounded-lg border border-[#6d5dfc]/35 px-2 py-1 text-[11px] font-bold text-[#d5d0ff] hover:border-[#f5c542]",
+																children: "GLB"
+															})]
+														})]
+													}, item.id);
+												})
+											})]
+										}) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "space-y-1.5",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: "block text-xs font-bold text-[#d5d0ff]",
+													children: "لون الشعر"
+												}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+													className: "flex flex-wrap items-center gap-2",
+													children: [HAIR_SWATCHES.map((hex) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+														type: "button",
+														"aria-label": `لون شعر ${hex}`,
+														onClick: () => updateField("hairColor", hex),
+														className: `h-7 w-7 rounded-lg border-2 transition-transform ${draft.hairColor === hex ? "scale-110 border-[#f5c542] shadow-[0_0_10px_rgba(245,197,66,0.45)]" : "border-white/20"}`,
+														style: { backgroundColor: hex }
+													}, hex)), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+														type: "color",
+														value: draft.hairColor,
+														onChange: (e) => updateField("hairColor", e.target.value),
+														className: "h-7 w-8 cursor-pointer rounded border border-white/20 bg-transparent"
+													})]
+												})]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "space-y-1.5",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: "block text-xs font-bold text-[#d5d0ff]",
+													children: "تسريحة الشعر"
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+													className: "grid grid-cols-3 gap-2",
+													children: HAIR_OPTIONS.filter(([style]) => isHairInstalled(style, installedIds)).slice(0, 6).map(([style, label]) => renderThumbCard(style, label, draft.hairStyle === style, `hair_${style}`, () => updateField("hairStyle", style)))
+												})]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "space-y-1.5",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: "block text-xs font-bold text-[#d5d0ff]",
+													children: "شكل الوجه"
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+													className: "grid grid-cols-3 gap-2",
+													children: [
+														["oval", "بيضاوي"],
+														["soft", "ناعم"],
+														["sharp", "حاد"]
+													].map(([val, label]) => renderThumbCard(val, label, resolved.faceShape === val, `face_${val}`, () => updateField("faceShape", val)))
+												})]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "grid grid-cols-2 gap-2 border-t border-[#6d5dfc]/20 pt-3",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+													className: "space-y-1 text-xs",
+													children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+														className: "block text-[#c4bfff]",
+														children: "الاسم"
+													}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+														type: "text",
+														maxLength: 24,
+														value: draft.nameAr,
+														onChange: (e) => updateField("nameAr", e.target.value),
+														className: "w-full rounded-xl border border-[#6d5dfc]/35 bg-[#171336] px-2.5 py-1.5 text-xs text-white focus:border-[#f5c542] focus:outline-none"
+													})]
+												}), /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+													className: "space-y-1 text-xs",
+													children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+														className: "block text-[#c4bfff]",
+														children: "الفئة / اللقب"
+													}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+														type: "text",
+														maxLength: 24,
+														value: draft.roleAr,
+														onChange: (e) => updateField("roleAr", e.target.value),
+														className: "w-full rounded-xl border border-[#6d5dfc]/35 bg-[#171336] px-2.5 py-1.5 text-xs text-white focus:border-[#f5c542] focus:outline-none"
+													})]
+												})]
+											}),
+											rosterCharacters.length > 4 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "space-y-1.5",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: "block text-xs text-[#c4bfff]",
+													children: "باقي الشخصيات المحفوظة"
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+													className: "grid grid-cols-2 gap-1.5",
+													children: rosterCharacters.slice(4).map((c) => /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+														type: "button",
+														onClick: () => setDraft(resolveCharacterConfig(c)),
+														className: `flex items-center gap-2 rounded-xl border p-1.5 text-right ${draft.id === c.id ? "border-[#f5c542] bg-[#241c50] text-[#fce38a]" : "border-[#6d5dfc]/25 bg-[#171336] text-[#d5d0ff]"}`,
+														children: [/* @__PURE__ */ import_jsx_runtime.jsx(CharacterPortraitAvatar, {
+															character: c,
+															sizeClass: "h-9 w-8 rounded-md shrink-0"
+														}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+															className: "min-w-0 flex-1 truncate text-xs font-bold",
+															children: c.nameAr
+														})]
+													}, c.id))
+												})]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "space-y-2 border-t border-[#6d5dfc]/20 pt-3",
+												children: [
+													/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+														className: "block text-xs text-[#c4bfff]",
+														children: "استيراد وتصدير النماذج (VRM / GLB / JSON)"
+													}),
+													/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+														ref: fileInputRef,
+														type: "file",
+														accept: ".vrm,.glb,.gltf,.json",
+														onChange: handleImportModelFile,
+														className: "hidden"
+													}),
+													/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+														className: "flex flex-wrap gap-1.5",
+														children: [
+															/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+																type: "button",
+																onClick: () => fileInputRef.current?.click(),
+																className: "inline-flex items-center gap-1 rounded-xl border border-[#f5c542]/45 bg-[#171336] px-2.5 py-1.5 text-[11px] font-bold text-[#fce38a]",
+																children: [/* @__PURE__ */ import_jsx_runtime.jsx(Upload, {
+																	className: "h-3.5 w-3.5",
+																	"aria-hidden": "true"
+																}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "استيراد ملف" })]
+															}),
+															/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+																type: "button",
+																disabled: isExporting,
+																onClick: () => void handleDownloadAssetGlb(),
+																className: "inline-flex items-center gap-1 rounded-xl border border-[#6d5dfc]/35 bg-[#171336] px-2.5 py-1.5 text-[11px] font-bold text-[#e5e1ff] hover:border-[#f5c542]",
+																children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, {
+																	className: "h-3.5 w-3.5 text-[#f5c542]",
+																	"aria-hidden": "true"
+																}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "تصدير GLB" })]
+															}),
+															/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+																type: "button",
+																onClick: () => exportCharacterAsJson(draft),
+																className: "inline-flex items-center gap-1 rounded-xl border border-[#6d5dfc]/35 bg-[#171336] px-2.5 py-1.5 text-[11px] font-bold text-[#e5e1ff] hover:border-[#f5c542]",
+																children: [/* @__PURE__ */ import_jsx_runtime.jsx(FileJson, {
+																	className: "h-3.5 w-3.5 text-[#f5c542]",
+																	"aria-hidden": "true"
+																}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "JSON" })]
+															}),
+															/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+																type: "button",
+																onClick: handleSaveAsNew,
+																className: "inline-flex items-center gap-1 rounded-xl border border-[#6d5dfc]/35 bg-[#171336] px-2.5 py-1.5 text-[11px] font-bold text-[#e5e1ff] hover:border-[#f5c542]",
+																children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, {
+																	className: "h-3.5 w-3.5 text-[#f5c542]",
+																	"aria-hidden": "true"
+																}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "نسخة جديدة" })]
+															}),
+															draft.customModelId && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+																type: "button",
+																onClick: () => setDraft((p) => ({
+																	...p,
+																	customModelId: void 0,
+																	customModelName: void 0
+																})),
+																className: "rounded-xl border border-red-400/40 px-2 py-1.5 text-[11px] text-red-300",
+																children: "إزالة النموذج المرفق"
+															}),
+															draft.isCustom && onDeleteCharacter && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+																type: "button",
+																onClick: () => onDeleteCharacter(draft.id),
+																className: "inline-flex items-center gap-1 rounded-xl border border-red-400/40 px-2.5 py-1.5 text-[11px] font-bold text-red-300",
+																children: [/* @__PURE__ */ import_jsx_runtime.jsx(Trash2, {
+																	className: "h-3 w-3",
+																	"aria-hidden": "true"
+																}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "حذف" })]
+															})
+														]
+													})
+												]
+											})
+										] })]
+									}),
+									activeSection === "clothing" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "space-y-3.5",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "flex items-center justify-between border-b border-[#6d5dfc]/25 pb-2",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+													className: "text-sm font-extrabold text-[#fce38a]",
+													children: "الملابس والفساتين"
 												}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 													type: "button",
-													disabled: isExporting,
-													onClick: () => void handleDownloadAssetGlb(item),
-													title: "تصدير ملف ثلاثي الأبعاد GLB",
-													className: "inline-flex items-center gap-1 rounded-md border border-white/20 bg-[#0e1424] px-2 py-1 text-[11px] font-bold text-white/85 hover:border-[#d4af37] disabled:opacity-50",
-													children: /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "GLB" })
+													onClick: () => {
+														setAssetFilter("outfit");
+														setShowAssetCatalog(true);
+														setActiveSection("character");
+													},
+													className: "text-[11px] font-bold text-[#a78bfa] hover:text-[#fce38a]",
+													children: "+ تنزيل أزياء"
 												})]
-											})]
-										}, item.id);
-									})
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#d4af37]/25 bg-[#0b101d] p-2.5",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-										className: "text-[11px] font-bold text-white/80",
-										children: "تصدير / استيراد ملفات جهازك:"
-									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "flex flex-wrap items-center gap-1.5",
-										children: [
-											/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-												type: "button",
-												disabled: isExporting,
-												onClick: () => void handleDownloadAssetGlb(),
-												className: "inline-flex items-center gap-1 rounded-md border border-[#d4af37]/55 bg-[#12192e] px-2.5 py-1 text-[11px] font-bold text-[#f5d77f] hover:bg-[#192340] disabled:opacity-50",
-												children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, {
-													className: "h-3 w-3",
-													"aria-hidden": "true"
-												}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "تنزيل الشخصية GLB" })]
 											}),
-											/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-												type: "button",
-												onClick: handleDownloadCharacterJson,
-												className: "inline-flex items-center gap-1 rounded-md border border-white/20 bg-[#101627] px-2.5 py-1 text-[11px] font-bold text-white/85 hover:border-[#d4af37]",
-												children: [/* @__PURE__ */ import_jsx_runtime.jsx(FileJson, {
-													className: "h-3 w-3 text-[#d4af37]",
-													"aria-hidden": "true"
-												}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "تنزيل JSON" })]
+											/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+												className: "flex flex-wrap gap-1 rounded-xl bg-[#171336] p-1",
+												children: [
+													["sets", "أطقم"],
+													["tops", "قمصان"],
+													["bottoms", "فساتين وتنانير"],
+													["outerwear", "معاطف"],
+													["footwear", "أحذية"]
+												].map(([subKey, label]) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+													type: "button",
+													onClick: () => setClothingSubTab(subKey),
+													className: `rounded-lg px-2 py-1 text-[11px] font-bold transition-colors ${clothingSubTab === subKey ? "bg-[#f5c542] text-[#090818]" : "text-[#d5d0ff]/80 hover:text-white"}`,
+													children: label
+												}, subKey))
 											}),
-											/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-												type: "button",
-												onClick: () => fileInputRef.current?.click(),
-												className: "inline-flex items-center gap-1 rounded-md border border-white/20 bg-[#101627] px-2.5 py-1 text-[11px] font-bold text-white/85 hover:border-[#d4af37]",
-												children: [/* @__PURE__ */ import_jsx_runtime.jsx(Upload, {
-													className: "h-3 w-3 text-[#d4af37]",
-													"aria-hidden": "true"
-												}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "استيراد" })]
+											clothingSubTab === "sets" && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+												className: "grid grid-cols-3 gap-2",
+												children: OUTFIT_OPTIONS.filter(([val]) => isOutfitInstalled(val, installedIds)).map(([val, label]) => renderThumbCard(val, label, draft.outfitStyle === val, val === "royal_gown" ? "bottom_royal_dress" : `outer_${deriveClothingPartsFromOutfit(val).outerwearStyle}`, () => applyFullOutfitPreset(val)))
+											}),
+											clothingSubTab === "tops" && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+												className: "grid grid-cols-3 gap-2",
+												children: TOP_OPTIONS.map(([val, label]) => renderThumbCard(val, label, resolved.topStyle === val, `top_${val}`, () => updateField("topStyle", val)))
+											}),
+											clothingSubTab === "bottoms" && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+												className: "grid grid-cols-3 gap-2",
+												children: BOTTOM_OPTIONS.map(([val, label]) => renderThumbCard(val, label, resolved.bottomStyle === val, `bottom_${val}`, () => updateField("bottomStyle", val)))
+											}),
+											clothingSubTab === "outerwear" && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+												className: "grid grid-cols-3 gap-2",
+												children: OUTERWEAR_OPTIONS.map(([val, label]) => renderThumbCard(val, label, resolved.outerwearStyle === val, `outer_${val}`, () => updateField("outerwearStyle", val)))
+											}),
+											clothingSubTab === "footwear" && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+												className: "grid grid-cols-2 gap-2",
+												children: FOOTWEAR_OPTIONS.map(([val, label]) => renderThumbCard(val, label, resolved.footwearStyle === val, `shoe_${val}`, () => updateField("footwearStyle", val)))
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "space-y-2.5 border-t border-[#6d5dfc]/25 pt-3",
+												children: [
+													/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+														className: "block text-xs font-extrabold text-[#fce38a]",
+														children: "معايير الملابس الدقيقة (Parameters)"
+													}),
+													renderParamSlider("skirtFlare", "اتساع التنورة / الحاشية (Skirt Flare)", resolved.skirtFlare, .72, 1.45, .01, resolved.skirtFlare.toFixed(2), (v) => updateField("skirtFlare", v)),
+													renderParamSlider("skirtLength", "طول التنورة / المعطف (Skirt Length)", resolved.skirtLength, .75, 1.35, .01, resolved.skirtLength.toFixed(2), (v) => updateField("skirtLength", v)),
+													renderParamSlider("cuffTightness", "اتساع الأكمام (Cuff Tightness)", resolved.cuffTightness, .8, 1.25, .01, resolved.cuffTightness.toFixed(2), (v) => updateField("cuffTightness", v))
+												]
 											})
 										]
-									})]
-								})
-							]
-						})
-					]
-				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "space-y-3 border-t border-white/10 pt-3",
-					children: [statusNotice && /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-						className: "flex items-center gap-1.5 text-xs font-bold text-[#f5d77f]",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, {
-							className: "h-3.5 w-3.5 shrink-0 text-[#d4af37]",
-							"aria-hidden": "true"
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: statusNotice })]
-					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex flex-wrap items-center justify-between gap-2",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex flex-wrap items-center gap-2",
-							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									}),
+									activeSection === "hair" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "space-y-4",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "flex items-center justify-between border-b border-[#6d5dfc]/25 pb-2",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+													className: "text-sm font-extrabold text-[#fce38a]",
+													children: "تسريحات الشعر والألوان"
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+													type: "button",
+													onClick: () => {
+														setAssetFilter("hair");
+														setShowAssetCatalog(true);
+														setActiveSection("character");
+													},
+													className: "text-[11px] font-bold text-[#a78bfa] hover:text-[#fce38a]",
+													children: "+ تنزيل تسريحات"
+												})]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+												className: "grid grid-cols-3 gap-2",
+												children: HAIR_OPTIONS.filter(([style]) => isHairInstalled(style, installedIds)).map(([style, label]) => renderThumbCard(style, label, draft.hairStyle === style, `hair_${style}`, () => updateField("hairStyle", style)))
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "space-y-3 border-t border-[#6d5dfc]/25 pt-3",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+													className: "space-y-1.5",
+													children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+														className: "block text-xs font-bold text-[#d5d0ff]",
+														children: "لون الشعر"
+													}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+														className: "flex flex-wrap items-center gap-2",
+														children: [HAIR_SWATCHES.map((hex) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+															type: "button",
+															"aria-label": `لون شعر ${hex}`,
+															onClick: () => updateField("hairColor", hex),
+															className: `h-7 w-7 rounded-lg border-2 ${draft.hairColor === hex ? "scale-110 border-[#f5c542]" : "border-white/25"}`,
+															style: { backgroundColor: hex }
+														}, hex)), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+															type: "color",
+															value: draft.hairColor,
+															onChange: (e) => updateField("hairColor", e.target.value),
+															className: "h-7 w-8 cursor-pointer rounded border border-white/20 bg-transparent"
+														})]
+													})]
+												}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+													className: "space-y-1.5",
+													children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+														className: "block text-xs font-bold text-[#d5d0ff]",
+														children: "خصلات الإضاءة"
+													}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+														className: "flex flex-wrap items-center gap-2",
+														children: [EYE_SWATCHES.map((hex) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+															type: "button",
+															"aria-label": `لون خصلات ${hex}`,
+															onClick: () => updateField("hairHighlightColor", hex),
+															className: `h-6 w-6 rounded-lg border-2 ${resolved.hairHighlightColor === hex ? "scale-110 border-[#f5c542]" : "border-white/25"}`,
+															style: { backgroundColor: hex }
+														}, hex)), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+															type: "color",
+															value: resolved.hairHighlightColor,
+															onChange: (e) => updateField("hairHighlightColor", e.target.value),
+															className: "h-6 w-7 cursor-pointer rounded border border-white/20 bg-transparent"
+														})]
+													})]
+												})]
+											})
+										]
+									}),
+									activeSection === "face" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "space-y-4",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+												className: "border-b border-[#6d5dfc]/25 pb-2 text-sm font-extrabold text-[#fce38a]",
+												children: "ملامح الوجه الأنمي"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "space-y-1.5",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: "block text-xs font-bold text-[#d5d0ff]",
+													children: "شكل الوجه والفك"
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+													className: "grid grid-cols-3 gap-2",
+													children: [
+														["oval", "بيضاوي"],
+														["soft", "ناعم"],
+														["sharp", "حاد"]
+													].map(([val, label]) => renderThumbCard(val, label, resolved.faceShape === val, `face_${val}`, () => updateField("faceShape", val)))
+												})]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "space-y-1.5",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: "block text-xs font-bold text-[#d5d0ff]",
+													children: "العينان"
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+													className: "grid grid-cols-4 gap-1.5",
+													children: [
+														["determined", "حازمة"],
+														["gentle", "ناعمة"],
+														["mystic", "سحرية"],
+														["sharp", "حادة"]
+													].map(([val, label]) => renderThumbCard(val, label, draft.eyeStyle === val, `eye_${val}`, () => updateField("eyeStyle", val)))
+												})]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "space-y-1.5",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: "block text-xs font-bold text-[#d5d0ff]",
+													children: "الحواجب"
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+													className: "grid grid-cols-4 gap-1.5",
+													children: [
+														["arched", "مقوّسة"],
+														["straight", "مستقيمة"],
+														["bold", "عريضة"],
+														["gentle", "لطيفة"]
+													].map(([val, label]) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+														type: "button",
+														onClick: () => updateField("eyebrowStyle", val),
+														className: `rounded-xl border py-2 text-xs font-bold ${resolved.eyebrowStyle === val ? "border-[#f5c542] bg-[#241c50] text-[#fce38a]" : "border-[#6d5dfc]/25 bg-[#171336] text-[#d5d0ff]"}`,
+														children: label
+													}, val))
+												})]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "grid grid-cols-2 gap-3",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+													className: "space-y-1.5",
+													children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+														className: "block text-xs font-bold text-[#d5d0ff]",
+														children: "الأنف"
+													}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+														className: "grid grid-cols-3 gap-1",
+														children: [
+															["delicate", "رقيق"],
+															["defined", "محدّد"],
+															["anime", "بسيط"]
+														].map(([val, label]) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+															type: "button",
+															onClick: () => updateField("noseStyle", val),
+															className: `rounded-lg border py-1.5 text-[11px] font-bold ${resolved.noseStyle === val ? "border-[#f5c542] bg-[#241c50] text-[#fce38a]" : "border-[#6d5dfc]/25 bg-[#171336] text-[#d5d0ff]"}`,
+															children: label
+														}, val))
+													})]
+												}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+													className: "space-y-1.5",
+													children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+														className: "block text-xs font-bold text-[#d5d0ff]",
+														children: "الفم والتعبير"
+													}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+														className: "grid grid-cols-3 gap-1",
+														children: [
+															["confident", "واثق"],
+															["smile", "مبتسم"],
+															["serious", "جاد"],
+															["calm", "هادئ"],
+															["smirk", "ساخر"]
+														].map(([val, label]) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+															type: "button",
+															onClick: () => setDraft((p) => ({
+																...p,
+																mouthStyle: val,
+																expression: val === "smile" ? "smile" : val === "serious" ? "serious" : "confident"
+															})),
+															className: `rounded-lg border py-1.5 text-[11px] font-bold ${resolved.mouthStyle === val ? "border-[#f5c542] bg-[#241c50] text-[#fce38a]" : "border-[#6d5dfc]/25 bg-[#171336] text-[#d5d0ff]"}`,
+															children: label
+														}, val))
+													})]
+												})]
+											})
+										]
+									}),
+									activeSection === "accessories" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "space-y-4",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "flex items-center justify-between border-b border-[#6d5dfc]/25 pb-2",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+													className: "text-sm font-extrabold text-[#fce38a]",
+													children: "الإكسسوارات والأسلحة"
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+													type: "button",
+													onClick: () => {
+														setAssetFilter("accessory");
+														setShowAssetCatalog(true);
+														setActiveSection("character");
+													},
+													className: "text-[11px] font-bold text-[#a78bfa] hover:text-[#fce38a]",
+													children: "+ تنزيل إضافات"
+												})]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "space-y-1.5",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: "block text-xs font-bold text-[#d5d0ff]",
+													children: "النظارات والأقنعة"
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+													className: "grid grid-cols-2 gap-2 sm:grid-cols-4",
+													children: EYEWEAR_OPTIONS.map(([val, label]) => renderThumbCard(val, label, resolved.eyewear === val, val === "none" ? "outer_none" : `eye_acc_${val}`, () => updateField("eyewear", val)))
+												})]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "space-y-1.5",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: "block text-xs font-bold text-[#d5d0ff]",
+													children: "القبعات والتيجان والقرون"
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+													className: "grid grid-cols-3 gap-2",
+													children: HEADWEAR_OPTIONS.map(([val, label]) => renderThumbCard(val, label, resolved.headwear === val, val === "none" ? "outer_none" : `hat_${val}`, () => updateField("headwear", val)))
+												})]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "space-y-1.5",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: "block text-xs font-bold text-[#d5d0ff]",
+													children: "الأحزمة والخصر"
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+													className: "grid grid-cols-2 gap-2 sm:grid-cols-4",
+													children: WAIST_OPTIONS.map(([val, label]) => renderThumbCard(val, label, resolved.waistAccessory === val, val === "none" ? "outer_none" : `waist_${val}`, () => updateField("waistAccessory", val)))
+												})]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "space-y-1.5",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: "block text-xs font-bold text-[#d5d0ff]",
+													children: "إضافات الظهر والأكتاف"
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+													className: "grid grid-cols-3 gap-2",
+													children: BACK_ACCESSORY_OPTIONS.filter(([val]) => isAccessoryInstalled(val, installedIds)).map(([val, label]) => renderThumbCard(val, label, draft.accessory === val, val === "none" ? "outer_none" : "default", () => updateField("accessory", val)))
+												})]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "space-y-1.5",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: "block text-xs font-bold text-[#d5d0ff]",
+													children: "الأسلحة المحمولة"
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+													className: "grid grid-cols-3 gap-2",
+													children: WEAPON_OPTIONS.filter(([val]) => isWeaponInstalled(val, installedIds)).map(([val, label]) => renderThumbCard(val, label, draft.weaponStyle === val, val === "none" ? "outer_none" : "default", () => updateField("weaponStyle", val)))
+												})]
+											})
+										]
+									}),
+									activeSection === "colors" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "space-y-4",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+												className: "border-b border-[#6d5dfc]/25 pb-2 text-sm font-extrabold text-[#fce38a]",
+												children: "الألوان والخامات والإضاءة"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "space-y-1.5",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: "block text-xs font-bold text-[#d5d0ff]",
+													children: "أسلوب التظليل والخامات"
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+													className: "grid grid-cols-2 gap-2",
+													children: [["anime_pbr", "أنمي PBR واقعي"], ["cel_toon", "تظليل أنمي كرتوني"]].map(([mode, label]) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+														type: "button",
+														onClick: () => updateField("materialMode", mode),
+														className: `rounded-xl border p-2.5 text-center text-xs font-bold transition-colors ${resolved.materialMode === mode ? "border-[#f5c542] bg-[#241c50] text-[#fce38a]" : "border-[#6d5dfc]/25 bg-[#171336] text-[#d5d0ff]"}`,
+														children: label
+													}, mode))
+												})]
+											}),
+											[
+												[
+													"skinColor",
+													"لون البشرة",
+													SKIN_SWATCHES,
+													draft.skinColor
+												],
+												[
+													"eyeColor",
+													"لون العيون والطاقة",
+													EYE_SWATCHES,
+													draft.eyeColor
+												],
+												[
+													"outfitPrimaryColor",
+													"لون القميص / الزي الأساسي",
+													OUTFIT_SWATCHES,
+													draft.outfitPrimaryColor
+												],
+												[
+													"outfitSecondaryColor",
+													"لون السروال / المعطف / الفستان",
+													OUTFIT_SWATCHES,
+													draft.outfitSecondaryColor
+												],
+												[
+													"footwearColor",
+													"لون الأحذية",
+													OUTFIT_SWATCHES,
+													resolved.footwearColor
+												],
+												[
+													"accentColor",
+													"لون الزخارف الذهبية والمعادن",
+													ACCENT_SWATCHES,
+													draft.accentColor
+												]
+											].map(([fieldKey, label, swatches, currentVal]) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "space-y-1.5",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: "block text-xs font-bold text-[#d5d0ff]",
+													children: label
+												}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+													className: "flex flex-wrap items-center gap-2",
+													children: [swatches.map((hex) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+														type: "button",
+														"aria-label": `${label} ${hex}`,
+														onClick: () => updateField(fieldKey, hex),
+														className: `h-6 w-6 rounded-lg border-2 ${currentVal === hex ? "scale-110 border-[#f5c542]" : "border-white/25"}`,
+														style: { backgroundColor: hex }
+													}, hex)), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+														type: "color",
+														value: currentVal,
+														onChange: (e) => updateField(fieldKey, e.target.value),
+														className: "h-6 w-7 cursor-pointer rounded border border-white/20 bg-transparent"
+													})]
+												})]
+											}, fieldKey))
+										]
+									}),
+									activeSection === "body" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "space-y-4",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+												className: "border-b border-[#6d5dfc]/25 pb-2 text-sm font-extrabold text-[#fce38a]",
+												children: "بنية الجسم والنسب"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+												className: "grid grid-cols-3 gap-2",
+												children: [
+													["agile", "رشيق"],
+													["balanced", "متوازن"],
+													["armored", "عريض / قوي"]
+												].map(([val, label]) => renderThumbCard(val, label, draft.bodyBuild === val, "anim_idle", () => setDraft((prev) => ({
+													...prev,
+													bodyBuild: val,
+													shoulderWidth: val === "armored" ? 1.12 : val === "agile" ? .93 : 1,
+													hipWidth: val === "armored" ? 1.05 : val === "agile" ? .97 : 1
+												}))))
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "space-y-3 border-t border-[#6d5dfc]/25 pt-3",
+												children: [
+													renderParamSlider("headScale", "حجم الرأس (Head Scale)", resolved.headScale, .88, 1.14, .01, `${Math.round(resolved.headScale * 100)}%`, (v) => updateField("headScale", v)),
+													renderParamSlider("heightScale", "الطول العام (Height)", resolved.heightScale, .88, 1.14, .01, `${Math.round(resolved.heightScale * 100)}%`, (v) => updateField("heightScale", v)),
+													renderParamSlider("shoulderWidth", "عرض الكتفين (Shoulder Width)", resolved.shoulderWidth, .86, 1.18, .01, `${Math.round(resolved.shoulderWidth * 100)}%`, (v) => updateField("shoulderWidth", v)),
+													renderParamSlider("shoulderSlope", "ميل الأكتاف (Shoulder Slope)", resolved.shoulderSlope, -.025, .025, .002, resolved.shoulderSlope.toFixed(3), (v) => updateField("shoulderSlope", v)),
+													renderParamSlider("waistWidth", "نحافة الخصر (Waist Width)", resolved.waistWidth, .82, 1.16, .01, `${Math.round(resolved.waistWidth * 100)}%`, (v) => updateField("waistWidth", v)),
+													renderParamSlider("hipWidth", "عرض الحوض (Hip Width)", resolved.hipWidth, .86, 1.18, .01, `${Math.round(resolved.hipWidth * 100)}%`, (v) => updateField("hipWidth", v))
+												]
+											})
+										]
+									}),
+									activeSection === "animations" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "space-y-3",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+											className: "border-b border-[#6d5dfc]/25 pb-2 text-sm font-extrabold text-[#fce38a]",
+											children: "معاينة الحركات واختبار الملابس"
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "grid grid-cols-1 gap-2",
+											children: ANIMATION_OPTIONS.map((anim) => {
+												const active = previewAnim === anim.id;
+												return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+													type: "button",
+													onClick: () => setPreviewAnim(anim.id),
+													className: `flex items-center gap-3 rounded-xl border p-2.5 text-right transition-colors ${active ? "border-[#f5c542] bg-[#241c50] text-[#fce38a]" : "border-[#6d5dfc]/25 bg-[#171336] text-[#e5e1ff] hover:border-[#8b5cf6]"}`,
+													children: [/* @__PURE__ */ import_jsx_runtime.jsx(StudioOptionThumbnail, {
+														kind: `anim_${anim.id}`,
+														accent: resolved.accentColor,
+														secondary: resolved.eyeColor
+													}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+														className: "min-w-0 flex-1",
+														children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+															className: "text-xs font-bold",
+															children: anim.label
+														}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+															className: "text-[11px] text-[#c4bfff]/65",
+															children: anim.desc
+														})]
+													})]
+												}, anim.id);
+											})
+										})]
+									})
+								]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "grid shrink-0 grid-cols-2 gap-2.5",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: handleToggleMotionPreview,
+									"aria-pressed": motionBarOpen,
+									className: "inline-flex items-center justify-center gap-2 rounded-xl border border-[#a78bfa]/50 bg-gradient-to-b from-[#7c3aed] to-[#5b21b6] px-3 py-2.5 text-xs font-extrabold text-white shadow-[0_6px_20px_rgba(109,40,217,0.45)] hover:brightness-110",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Play, {
+										className: "h-4 w-4 fill-current",
+										"aria-hidden": "true"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "معاينة الحركة" })]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 									type: "button",
 									onClick: handleSaveCurrent,
-									className: "inline-flex items-center gap-1.5 rounded-lg border border-[#d4af37]/60 bg-[#0d1220] px-3.5 py-2 text-xs font-bold text-white hover:border-[#f5d77f] hover:text-[#f5d77f]",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Check, {
-										className: "h-3.5 w-3.5 text-[#d4af37]",
+									className: "inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#fcd34d] to-[#d99b1e] px-3 py-2.5 text-xs font-extrabold text-[#090818] shadow-[0_6px_20px_rgba(245,197,66,0.35)] hover:brightness-105",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Save, {
+										className: "h-4 w-4",
 										"aria-hidden": "true"
-									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "حفظ التعديلات" })]
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-									type: "button",
-									onClick: handleSaveAsNew,
-									className: "inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-[#0d1220] px-3 py-2 text-xs font-bold text-white/85 hover:border-[#d4af37]",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, {
-										className: "h-3.5 w-3.5 text-[#d4af37]",
-										"aria-hidden": "true"
-									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "حفظ كشخصية جديدة" })]
-								}),
-								draft.isCustom && onDeleteCharacter && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-									type: "button",
-									onClick: () => onDeleteCharacter(draft.id),
-									className: "inline-flex items-center gap-1 rounded-lg border border-red-400/35 px-2.5 py-2 text-xs font-bold text-red-300 hover:bg-red-500/10",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Trash2, {
-										className: "h-3.5 w-3.5",
-										"aria-hidden": "true"
-									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "حذف" })]
-								})
-							]
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-							type: "button",
-							onClick: handleEnterWorld,
-							className: "inline-flex items-center gap-2 rounded-lg bg-gradient-to-b from-[#f5d77f] to-[#c99b26] px-4 py-2 text-xs font-extrabold text-[#05070d] shadow-[0_0_18px_rgba(212,175,55,0.28)] hover:scale-[1.02] sm:text-sm",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Play, {
-								className: "h-4 w-4 fill-current",
-								"aria-hidden": "true"
-							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "حفظ وتجربة الشخصية" })]
-						})]
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "حفظ التغييرات" })]
+								})]
+							})
+						]
 					})]
-				})]
-			})]
+				})
+			]
 		})]
 	});
 }
@@ -70683,7 +75495,9 @@ var ANIM_LABELS = {
 	walk: "مشي",
 	run: "جري",
 	jump: "قفز",
-	land: "هبوط"
+	land: "هبوط",
+	sit: "جلوس",
+	crouch: "انحناء"
 };
 function shortestAngleDiff(current, target) {
 	let diff = (target - current + Math.PI) % (Math.PI * 2) - Math.PI;
