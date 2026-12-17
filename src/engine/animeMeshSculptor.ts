@@ -1,7 +1,11 @@
 import * as THREE from 'three';
 import type { ResolvedCharacterConfig } from '../data/characterSystem';
 import type { CharacterMaterialSet } from './proceduralTextures';
-import { bindMeshToSkeleton, type HumanoidSkeletonRig } from './skeletonBuilder';
+import {
+  bindMeshToSkeleton,
+  SKELETON_ANCHORS,
+  type HumanoidSkeletonRig,
+} from './skeletonBuilder';
 
 export type BoneWeightPair = [number, number];
 
@@ -195,16 +199,23 @@ function buildArticulatedHandGeometry(
   const prefix = side === 1 ? 'Left' : 'Right';
   const handBone = rig.boneIndex[`${prefix}Hand`];
   const wristX = side * (rig.shoulderX + rig.upperArmX);
-  const wristY = 0.89 + 0.11 + 0.18 + 0.165 - 0.015 - 0.245 - 0.225;
+  const wristY =
+    SKELETON_ANCHORS.hipRestY +
+    SKELETON_ANCHORS.spineOffsetY +
+    SKELETON_ANCHORS.chestOffsetY +
+    SKELETON_ANCHORS.shoulderOffsetY +
+    SKELETON_ANCHORS.upperArmDropY +
+    SKELETON_ANCHORS.upperArmLenY +
+    SKELETON_ANCHORS.lowerArmLenY;
 
   const parts: THREE.BufferGeometry[] = [];
 
-  // 1. Ergonomic bevelled palm (not a sphere!)
+  // 1. Ergonomic bevelled palm
   const palmRings: LoftRing[] = [
-    { x: wristX, y: wristY + 0.008, z: 0, rx: 0.016, rz: 0.025, weights: [[handBone, 1]] },
-    { x: wristX, y: wristY - 0.018, z: 0.003, rx: 0.018, rz: 0.036, weights: [[handBone, 1]] },
-    { x: wristX, y: wristY - 0.052, z: 0.002, rx: 0.015, rz: 0.039, weights: [[handBone, 1]] },
-    { x: wristX, y: wristY - 0.072, z: 0, rx: 0.012, rz: 0.034, weights: [[handBone, 1]] },
+    { x: wristX, y: wristY + 0.008, z: 0, rx: 0.014, rz: 0.023, weights: [[handBone, 1]] },
+    { x: wristX, y: wristY - 0.018, z: 0.003, rx: 0.015, rz: 0.032, weights: [[handBone, 1]] },
+    { x: wristX, y: wristY - 0.048, z: 0.002, rx: 0.013, rz: 0.034, weights: [[handBone, 1]] },
+    { x: wristX, y: wristY - 0.066, z: 0, rx: 0.01, rz: 0.03, weights: [[handBone, 1]] },
   ];
   parts.push(
     createLoftedSkinnedGeometry(palmRings, {
@@ -226,11 +237,11 @@ function buildArticulatedHandGeometry(
     tiltZ: number;
     tiltX: number;
   }> = [
-    { key: 'Thumb', ox: -side * 0.01, oy: -0.024, oz: 0.03, len1: 0.024, len2: 0.022, r: 0.0085, tiltZ: -side * 0.35, tiltX: 0.32 },
-    { key: 'Index', ox: -side * 0.003, oy: -0.072, oz: 0.025, len1: 0.028, len2: 0.023, r: 0.0072, tiltZ: 0, tiltX: 0.05 },
-    { key: 'Middle', ox: 0, oy: -0.076, oz: 0.008, len1: 0.031, len2: 0.025, r: 0.0074, tiltZ: 0, tiltX: 0 },
-    { key: 'Ring', ox: 0, oy: -0.073, oz: -0.009, len1: 0.028, len2: 0.023, r: 0.007, tiltZ: 0, tiltX: -0.03 },
-    { key: 'Pinky', ox: side * 0.003, oy: -0.067, oz: -0.024, len1: 0.022, len2: 0.018, r: 0.006, tiltZ: 0, tiltX: -0.08 },
+    { key: 'Thumb', ox: -side * 0.009, oy: -0.022, oz: 0.026, len1: 0.022, len2: 0.02, r: 0.0076, tiltZ: -side * 0.34, tiltX: 0.3 },
+    { key: 'Index', ox: -side * 0.003, oy: -0.066, oz: 0.022, len1: 0.026, len2: 0.021, r: 0.0064, tiltZ: 0, tiltX: 0.05 },
+    { key: 'Middle', ox: 0, oy: -0.07, oz: 0.007, len1: 0.029, len2: 0.023, r: 0.0066, tiltZ: 0, tiltX: 0 },
+    { key: 'Ring', ox: 0, oy: -0.067, oz: -0.008, len1: 0.026, len2: 0.021, r: 0.0062, tiltZ: 0, tiltX: -0.03 },
+    { key: 'Pinky', ox: side * 0.003, oy: -0.061, oz: -0.022, len1: 0.02, len2: 0.017, r: 0.0054, tiltZ: 0, tiltX: -0.08 },
   ];
 
   for (const f of fingerDefs) {
@@ -346,35 +357,40 @@ export function buildSculptedAnimeBody(
   const hw = config.hipWidth;
   const slope = config.shoulderSlope;
   const limbScale =
-    config.bodyBuild === 'armored' ? 1.08 : config.bodyBuild === 'agile' ? 0.94 : 1.0;
+    config.bodyBuild === 'armored' ? 1.06 : config.bodyBuild === 'agile' ? 0.92 : 0.98;
 
-  // 1. Continuous Torso + Pelvis + Neck Anatomical Loft
+  // 1. Sleek 7.4-Head Heroic Torso + Clavicles + Neck Loft (trim pelvis so trousers/skirts enclose cleanly!)
   const torsoGeo = createLoftedSkinnedGeometry(
     [
-      { x: 0, y: 0.785, z: 0, rx: 0.065 * hw, rz: 0.065, weights: [[bIdx.Hips, 1]] },
-      { x: 0, y: 0.85, z: 0, rx: 0.148 * hw, rz: 0.102, frontBulge: 0.008, weights: [[bIdx.Hips, 1]] },
-      { x: 0, y: 0.925, z: 0, rx: 0.142 * hw, rz: 0.098, frontBulge: 0.005, weights: [[bIdx.Hips, 0.75], [bIdx.Spine, 0.25]] },
-      { x: 0, y: 1.01, z: 0, rx: 0.118 * ww, rz: 0.085, weights: [[bIdx.Hips, 0.25], [bIdx.Spine, 0.75]] },
-      { x: 0, y: 1.11, z: 0, rx: 0.132 * sw, rz: 0.096, frontBulge: 0.014, weights: [[bIdx.Spine, 0.45], [bIdx.Chest, 0.55]] },
-      { x: 0, y: 1.24, z: 0, rx: 0.156 * sw, rz: 0.106, frontBulge: 0.022, weights: [[bIdx.Chest, 1]] },
-      { x: 0, y: 1.35 + slope, z: 0, rx: 0.148 * sw, rz: 0.092, frontBulge: 0.008, weights: [[bIdx.Chest, 0.85], [bIdx.Neck, 0.15]] },
-      { x: 0, y: 1.395 + slope * 0.4, z: 0, rx: 0.064, rz: 0.06, weights: [[bIdx.Chest, 0.2], [bIdx.Neck, 0.8]] },
-      { x: 0, y: 1.485, z: 0, rx: 0.049, rz: 0.052, weights: [[bIdx.Neck, 0.65], [bIdx.Head, 0.35]] },
-      { x: 0, y: 1.545, z: 0, rx: 0.044, rz: 0.048, weights: [[bIdx.Head, 1]] },
+      { x: 0, y: 0.855, z: 0, rx: 0.04 * hw, rz: 0.04, weights: [[bIdx.Hips, 1]] },
+      { x: 0, y: 0.915, z: 0, rx: 0.106 * hw, rz: 0.068, frontBulge: 0.005, weights: [[bIdx.Hips, 1]] },
+      { x: 0, y: 0.985, z: 0, rx: 0.114 * hw, rz: 0.074, frontBulge: 0.004, weights: [[bIdx.Hips, 0.72], [bIdx.Spine, 0.28]] },
+      { x: 0, y: 1.08, z: 0, rx: 0.102 * ww, rz: 0.074, weights: [[bIdx.Hips, 0.22], [bIdx.Spine, 0.78]] },
+      { x: 0, y: 1.19, z: 0, rx: 0.12 * sw, rz: 0.084, frontBulge: 0.014, weights: [[bIdx.Spine, 0.4], [bIdx.Chest, 0.6]] },
+      { x: 0, y: 1.32, z: 0, rx: 0.136 * sw, rz: 0.09, frontBulge: 0.02, weights: [[bIdx.Chest, 1]] },
+      { x: 0, y: 1.395 + slope * 0.7, z: 0, rx: 0.108 * sw, rz: 0.074, frontBulge: 0.008, weights: [[bIdx.Chest, 0.86], [bIdx.Neck, 0.14]] },
+      { x: 0, y: 1.44 + slope * 0.3, z: 0, rx: 0.052, rz: 0.048, weights: [[bIdx.Chest, 0.35], [bIdx.Neck, 0.65]] },
+      { x: 0, y: 1.485, z: 0, rx: 0.036, rz: 0.038, weights: [[bIdx.Neck, 0.7], [bIdx.Head, 0.3]] },
+      { x: 0, y: 1.545, z: 0, rx: 0.035, rz: 0.037, weights: [[bIdx.Head, 1]] },
     ],
     { radialSegments: 24, capBottom: true, capTop: true },
   );
   root.add(bindMeshToSkeleton(torsoGeo, materials.skin, rig));
 
-  // 2. Smooth Continuous Arms (Shoulder -> Bicep -> Elbow -> Forearm -> Wrist) + 5-Finger Hands
+  // 2. Graceful Sloped-Shoulder Continuous Arms (tucked inside torso -> sloped deltoid -> elbow -> forearm -> wrist)
   ([1, -1] as const).forEach((side) => {
     const pfx = side === 1 ? 'Left' : 'Right';
     const shX = side * rig.shoulderX;
     const armX = side * (rig.shoulderX + rig.upperArmX);
-    const armTopY = 0.89 + 0.11 + 0.18 + 0.165 + slope;
-    const uaY = armTopY - 0.015;
-    const elY = uaY - 0.245;
-    const wrY = elY - 0.225;
+    const armTopY =
+      SKELETON_ANCHORS.hipRestY +
+      SKELETON_ANCHORS.spineOffsetY +
+      SKELETON_ANCHORS.chestOffsetY +
+      SKELETON_ANCHORS.shoulderOffsetY +
+      slope;
+    const uaY = armTopY + SKELETON_ANCHORS.upperArmDropY;
+    const elY = uaY + SKELETON_ANCHORS.upperArmLenY;
+    const wrY = elY + SKELETON_ANCHORS.lowerArmLenY;
 
     const bSh = bIdx[`${pfx}Shoulder`];
     const bUa = bIdx[`${pfx}UpperArm`];
@@ -383,15 +399,15 @@ export function buildSculptedAnimeBody(
 
     const armGeo = createLoftedSkinnedGeometry(
       [
-        { x: wrX(armX), y: wrY, z: 0, rx: 0.025 * limbScale, rz: 0.028 * limbScale, weights: [[bLa, 0.35], [bHa, 0.65]] },
-        { x: armX, y: wrY + 0.095, z: 0, rx: 0.034 * limbScale, rz: 0.036 * limbScale, weights: [[bLa, 1]] },
-        { x: armX, y: elY + 0.015, z: 0, rx: 0.038 * limbScale, rz: 0.038 * limbScale, weights: [[bUa, 0.48], [bLa, 0.52]] },
-        { x: armX, y: (uaY + elY) * 0.5, z: 0, rx: 0.044 * limbScale, rz: 0.045 * limbScale, weights: [[bUa, 1]] },
-        { x: armX, y: uaY, z: 0, rx: 0.05 * limbScale, rz: 0.049 * limbScale, weights: [[bSh, 0.35], [bUa, 0.65]] },
-        { x: (shX + armX) * 0.5, y: armTopY - 0.004, z: 0, rx: 0.046 * limbScale, rz: 0.052 * limbScale, weights: [[bIdx.Chest, 0.3], [bSh, 0.7]] },
-        { x: shX * 0.9, y: armTopY - 0.018, z: 0, rx: 0.032, rz: 0.045, weights: [[bIdx.Chest, 0.85], [bSh, 0.15]] },
+        { x: wrX(armX), y: wrY, z: 0, rx: 0.02 * limbScale, rz: 0.023 * limbScale, weights: [[bLa, 0.35], [bHa, 0.65]] },
+        { x: armX, y: wrY + 0.1, z: 0, rx: 0.027 * limbScale, rz: 0.029 * limbScale, weights: [[bLa, 1]] },
+        { x: armX, y: elY + 0.015, z: 0, rx: 0.031 * limbScale, rz: 0.032 * limbScale, weights: [[bUa, 0.48], [bLa, 0.52]] },
+        { x: armX, y: (uaY + elY) * 0.5, z: 0, rx: 0.035 * limbScale, rz: 0.036 * limbScale, weights: [[bUa, 1]] },
+        { x: armX, y: uaY - 0.004, z: 0, rx: 0.036 * limbScale, rz: 0.038 * limbScale, weights: [[bSh, 0.35], [bUa, 0.65]] },
+        { x: THREE.MathUtils.lerp(shX, armX, 0.48), y: armTopY - 0.028, z: 0, rx: 0.032 * limbScale, rz: 0.038 * limbScale, weights: [[bIdx.Chest, 0.4], [bSh, 0.6]] },
+        { x: shX * 0.68, y: armTopY - 0.016, z: 0, rx: 0.028, rz: 0.034, weights: [[bIdx.Chest, 0.88], [bSh, 0.12]] },
       ],
-      { radialSegments: 16, capBottom: true, capTop: true },
+      { radialSegments: 16, capBottom: true, capTop: false },
     );
     root.add(bindMeshToSkeleton(armGeo, materials.skin, rig));
 
@@ -399,13 +415,13 @@ export function buildSculptedAnimeBody(
     root.add(bindMeshToSkeleton(handGeo, materials.skin, rig));
   });
 
-  // 3. Smooth Continuous Legs (Hip -> Thigh -> Knee -> Calf -> Ankle)
+  // 3. Long Sleek Legs (Hip -> Thigh -> Knee -> Calf -> Ankle)
   ([1, -1] as const).forEach((side) => {
     const pfx = side === 1 ? 'Left' : 'Right';
     const lx = side * rig.hipJointX;
-    const hipY = 0.85;
-    const kneeY = hipY - 0.415;
-    const ankleY = kneeY - 0.385;
+    const hipY = 0.895;
+    const kneeY = hipY - 0.435;
+    const ankleY = kneeY - 0.41;
 
     const bUl = bIdx[`${pfx}UpperLeg`];
     const bLl = bIdx[`${pfx}LowerLeg`];
@@ -413,13 +429,13 @@ export function buildSculptedAnimeBody(
 
     const legGeo = createLoftedSkinnedGeometry(
       [
-        { x: lx, y: ankleY - 0.015, z: 0, rx: 0.034 * limbScale, rz: 0.037 * limbScale, weights: [[bLl, 0.4], [bFt, 0.6]] },
-        { x: lx, y: ankleY + 0.08, z: 0, rx: 0.037 * limbScale, rz: 0.04 * limbScale, weights: [[bLl, 1]] },
-        { x: lx, y: kneeY - 0.14, z: -0.006, rx: 0.052 * limbScale, rz: 0.055 * limbScale, weights: [[bLl, 1]] },
-        { x: lx, y: kneeY, z: 0.004, rx: 0.049 * limbScale, rz: 0.051 * limbScale, weights: [[bUl, 0.48], [bLl, 0.52]] },
-        { x: lx, y: (hipY + kneeY) * 0.5, z: 0.004, rx: 0.064 * limbScale, rz: 0.068 * limbScale, weights: [[bUl, 1]] },
-        { x: lx, y: hipY - 0.04, z: 0, rx: 0.073 * hw, rz: 0.075, weights: [[bUl, 0.8], [bIdx.Hips, 0.2]] },
-        { x: lx * 0.82, y: hipY + 0.045, z: 0, rx: 0.062 * hw, rz: 0.068, weights: [[bIdx.Hips, 1]] },
+        { x: lx, y: ankleY - 0.014, z: 0, rx: 0.03 * limbScale, rz: 0.033 * limbScale, weights: [[bLl, 0.4], [bFt, 0.6]] },
+        { x: lx, y: ankleY + 0.09, z: 0, rx: 0.033 * limbScale, rz: 0.036 * limbScale, weights: [[bLl, 1]] },
+        { x: lx, y: kneeY - 0.15, z: -0.005, rx: 0.048 * limbScale, rz: 0.051 * limbScale, weights: [[bLl, 1]] },
+        { x: lx, y: kneeY, z: 0.004, rx: 0.045 * limbScale, rz: 0.047 * limbScale, weights: [[bUl, 0.48], [bLl, 0.52]] },
+        { x: lx, y: (hipY + kneeY) * 0.5, z: 0.004, rx: 0.06 * limbScale, rz: 0.063 * limbScale, weights: [[bUl, 1]] },
+        { x: lx, y: hipY - 0.04, z: 0, rx: 0.068 * hw, rz: 0.07, weights: [[bUl, 0.8], [bIdx.Hips, 0.2]] },
+        { x: lx * 0.82, y: hipY + 0.045, z: 0, rx: 0.058 * hw, rz: 0.064, weights: [[bIdx.Hips, 1]] },
       ],
       { radialSegments: 16, capBottom: true, capTop: true },
     );
@@ -431,9 +447,11 @@ function wrX(x: number): number {
   return x;
 }
 
+const HEAD_CENTER_Y = 0.112;
+
 /**
- * Sculpts an anime head with tapered jawline, cheeks, ears, and fitted front face patch
- * attached cleanly to the Head bone and scaled by config.headScale.
+ * Sculpts an anime/stylized head with refined cheekbones, contoured nose & chin,
+ * inner-concha ears, and planar-UV mapped front face patch so eyes never warp.
  */
 export function buildSculptedAnimeHead(
   rig: HumanoidSkeletonRig,
@@ -445,102 +463,104 @@ export function buildSculptedAnimeHead(
   headHolder.scale.setScalar(config.headScale);
   rig.head.add(headHolder);
 
-  // Deform a high-resolution sphere into an anatomical anime head/chin silhouette
   const jawTaper =
-    config.faceShape === 'sharp' ? 0.72 : config.faceShape === 'soft' ? 0.9 : 0.8;
-  const cheekFullness = config.faceShape === 'soft' ? 1.05 : 0.98;
+    config.faceShape === 'sharp' ? 0.70 : config.faceShape === 'soft' ? 0.84 : 0.78;
+  const cheekFullness = config.faceShape === 'soft' ? 1.0 : 0.96;
 
-  const skullGeo = new THREE.SphereGeometry(0.168, 28, 22);
-  const pos = skullGeo.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    let x = pos.getX(i);
-    let y = pos.getY(i);
-    let z = pos.getZ(i);
+  const deformHeadVertex = (x: number, y: number, z: number, outBoost = 0) => {
+    // Sleek anime oval cranium (~0.242m tall) with smooth continuous V-jaw contour
+    let nx = x * 0.94;
+    let ny = y * 1.04;
+    let nz = z * 0.99;
 
-    // Subtle cheek taper & anime pointed chin below the midline
-    if (y < 0.01) {
-      const t = Math.min(1, Math.abs(y) / 0.168);
-      const narrow = THREE.MathUtils.lerp(1.0, jawTaper, t * t);
-      x *= narrow;
-      if (z > 0) {
-        // Gentle chin point forward & downward
-        z *= THREE.MathUtils.lerp(1.0, 0.84, t);
-        if (Math.abs(x) < 0.05 && y < -0.1) {
-          y -= 0.012 * t;
-          z += 0.008 * t;
-        }
+    if (ny < 0.025) {
+      const t = THREE.MathUtils.clamp((0.025 - ny) / 0.148, 0, 1);
+      const tSmooth = t * t * (3 - 2 * t);
+      nx *= THREE.MathUtils.lerp(cheekFullness, jawTaper, tSmooth);
+      if (nz > 0) {
+        nz *= THREE.MathUtils.lerp(1.0, 0.88, tSmooth);
+        const chinCenter = Math.max(0, 1 - Math.abs(nx) / 0.06);
+        ny -= 0.005 * tSmooth * chinCenter;
+        nz += 0.004 * tSmooth * chinCenter;
       } else {
-        // Sub-occipital taper
-        z *= THREE.MathUtils.lerp(1.0, 0.78, t);
+        nz *= THREE.MathUtils.lerp(1.0, 0.74, tSmooth);
       }
     } else {
-      x *= cheekFullness;
+      nx *= cheekFullness;
     }
 
-    // Subtle nose ridge contour right at front center
-    if (z > 0.12 && y < 0.01 && y > -0.055 && Math.abs(x) < 0.025) {
-      const ridge = (1 - Math.abs(x) / 0.025) * (1 - Math.abs(y + 0.025) / 0.045);
-      z += Math.max(0, ridge) * 0.016;
+    // Subtle recessed eye sockets for natural light falloff
+    if (nz > 0.07 && ny > -0.01 && ny < 0.036 && Math.abs(nx) > 0.014 && Math.abs(nx) < 0.056) {
+      const ex = (Math.abs(nx) - 0.032) / 0.022;
+      const ey = (ny - 0.013) / 0.022;
+      const sock = Math.max(0, 1 - (ex * ex + ey * ey));
+      nz -= sock * 0.0055;
     }
 
-    pos.setXYZ(i, x, y, z);
+    // Contoured anime nose bridge + subtle tip
+    if (nz > 0.08 && ny < 0.015 && ny > -0.032 && Math.abs(nx) < 0.017) {
+      const ridgeX = 1 - Math.abs(nx) / 0.017;
+      const ridgeY = 1 - Math.abs(ny + 0.012) / 0.024;
+      nz += Math.max(0, ridgeX * ridgeY) * 0.014;
+    }
+
+    if (outBoost !== 0) {
+      const len = Math.hypot(nx, ny, nz) || 1;
+      nx += (nx / len) * outBoost;
+      ny += (ny / len) * outBoost;
+      nz += (nz / len) * outBoost;
+    }
+    return [nx, ny, nz] as const;
+  };
+
+  const skullGeo = new THREE.SphereGeometry(0.118, 32, 24);
+  const pos = skullGeo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const [nx, ny, nz] = deformHeadVertex(pos.getX(i), pos.getY(i), pos.getZ(i), 0);
+    pos.setXYZ(i, nx, ny, nz);
   }
   skullGeo.computeVertexNormals();
 
   const skullMesh = new THREE.Mesh(skullGeo, materials.skin);
-  skullMesh.position.y = 0.155;
+  skullMesh.position.y = HEAD_CENTER_Y;
   skullMesh.castShadow = true;
   skullMesh.receiveShadow = true;
   headHolder.add(skullMesh);
 
-  // Sculpted front face patch matching the deformed jaw curvature cleanly
+  // Planar-UV Front Face Patch so eyes, brows, nose & mouth map distortion-free
   const faceGeo = new THREE.SphereGeometry(
-    0.17,
+    0.118,
+    28,
     24,
-    20,
-    Math.PI * 0.18,
-    Math.PI * 0.64,
+    Math.PI * 0.17,
+    Math.PI * 0.66,
     Math.PI * 0.16,
-    Math.PI * 0.7,
+    Math.PI * 0.72,
   );
   const fPos = faceGeo.attributes.position;
+  const fUv = faceGeo.attributes.uv;
   for (let i = 0; i < fPos.count; i++) {
-    let x = fPos.getX(i);
-    let y = fPos.getY(i);
-    let z = fPos.getZ(i);
-    if (y < 0.01) {
-      const t = Math.min(1, Math.abs(y) / 0.17);
-      x *= THREE.MathUtils.lerp(1.0, jawTaper, t * t);
-      if (z > 0) {
-        z *= THREE.MathUtils.lerp(1.0, 0.84, t);
-        if (Math.abs(x) < 0.05 && y < -0.1) {
-          y -= 0.012 * t;
-          z += 0.008 * t;
-        }
-      }
-    } else {
-      x *= cheekFullness;
-    }
-    if (z > 0.12 && y < 0.01 && y > -0.055 && Math.abs(x) < 0.025) {
-      const ridge = (1 - Math.abs(x) / 0.025) * (1 - Math.abs(y + 0.025) / 0.045);
-      z += Math.max(0, ridge) * 0.0165;
-    }
-    fPos.setXYZ(i, x, y, z);
+    const [nx, ny, nz] = deformHeadVertex(fPos.getX(i), fPos.getY(i), fPos.getZ(i), 0.0014);
+    fPos.setXYZ(i, nx, ny, nz);
+    const u = THREE.MathUtils.clamp(0.5 + nx / 0.21, 0.01, 0.99);
+    const v = THREE.MathUtils.clamp(0.5 + ny / 0.23, 0.01, 0.99);
+    fUv.setXY(i, u, v);
   }
+  fUv.needsUpdate = true;
   faceGeo.computeVertexNormals();
 
   const facePatch = new THREE.Mesh(faceGeo, materials.faceFront);
-  facePatch.position.y = 0.155;
+  facePatch.position.y = HEAD_CENTER_Y;
   facePatch.receiveShadow = true;
   headHolder.add(facePatch);
 
-  // Subtle sculpted anime ears on both sides
+  // Sculpted ears with inner helix shadow depression
   [-1, 1].forEach((side) => {
-    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 10), materials.skin);
-    ear.scale.set(0.42, 1.25, 0.72);
-    ear.position.set(side * 0.16, 0.135, -0.008);
-    ear.rotation.z = side * -0.18;
-    ear.rotation.y = side * 0.25;
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.02, 12, 10), materials.skin);
+    ear.scale.set(0.38, 1.25, 0.72);
+    ear.position.set(side * 0.112, HEAD_CENTER_Y - 0.01, -0.005);
+    ear.rotation.z = side * -0.16;
+    ear.rotation.y = side * 0.28;
     headHolder.add(ear);
   });
 
@@ -548,54 +568,68 @@ export function buildSculptedAnimeHead(
 }
 
 /**
- * Generates an arched, tapered 3D hair strand ribbon along a CatmullRomCurve3.
+ * Generates a Blender-style 7-point M/W-creased, razor-tapered 3D hair ribbon
+ * along a CatmullRomCurve3 using stable radial frames around headCenter (zero Frenet twists!).
  */
 function createHairRibbonGeometry(
   curvePoints: THREE.Vector3[],
   widthProfile: number[],
   thicknessProfile: number[],
-  segments = 12,
+  segments = 14,
+  headCenter: THREE.Vector3 = new THREE.Vector3(0, HEAD_CENTER_Y, 0),
 ): THREE.BufferGeometry {
   const curve = new THREE.CatmullRomCurve3(curvePoints);
-  const frames = curve.computeFrenetFrames(segments, false);
-  const crossPts = 5; // arched 5-point ribbon slice (left edge -> crest -> right edge + underside)
+  const crossPts = 7; // W-creased sculpted ridge profile (left -> groove -> center crest -> groove -> right -> underside)
   const positions: number[] = [];
   const uvs: number[] = [];
   const indices: number[] = [];
 
+  const tangent = new THREE.Vector3();
+  const radial = new THREE.Vector3();
+  const binormal = new THREE.Vector3();
+  const normal = new THREE.Vector3();
+
   for (let i = 0; i <= segments; i++) {
     const t = i / segments;
     const p = curve.getPointAt(t);
-    const N = frames.normals[i];
-    const B = frames.binormals[i];
+    curve.getTangentAt(t, tangent).normalize();
 
-    // Interpolate width and thickness along strand length
+    // Stable radial normal pointing away from head center orthogonalized against tangent
+    radial.subVectors(p, headCenter);
+    if (radial.lengthSq() < 0.0001) radial.set(0, 0, 1);
+    radial.addScaledVector(tangent, -radial.dot(tangent));
+    if (radial.lengthSq() < 0.0001) {
+      radial.set(0, 1, 0).addScaledVector(tangent, -tangent.y);
+    }
+    normal.copy(radial).normalize();
+    binormal.crossVectors(tangent, normal).normalize();
+
     const wIdx = t * (widthProfile.length - 1);
     const w0 = Math.floor(wIdx);
     const w1 = Math.min(widthProfile.length - 1, w0 + 1);
-    const wf = wIdx - w0;
-    const halfW = THREE.MathUtils.lerp(widthProfile[w0], widthProfile[w1], wf);
+    const halfW = THREE.MathUtils.lerp(widthProfile[w0], widthProfile[w1], wIdx - w0);
 
     const tIdx = t * (thicknessProfile.length - 1);
     const t0 = Math.floor(tIdx);
     const t1 = Math.min(thicknessProfile.length - 1, t0 + 1);
-    const tf = tIdx - t0;
-    const thick = THREE.MathUtils.lerp(thicknessProfile[t0], thicknessProfile[t1], tf);
+    const thick = THREE.MathUtils.lerp(thicknessProfile[t0], thicknessProfile[t1], tIdx - t0);
 
-    // Build closed Diamond/Lens cross section (5 profile samples wrapping around)
+    // Creased Blender-curve hair cross-section (sharp central crest + beveled flanks + tucked back)
     const offsets: Array<[number, number]> = [
-      [-halfW, 0],
-      [0, thick],
-      [halfW, 0],
+      [-halfW, -thick * 0.2],
+      [-halfW * 0.45, thick * 0.48],
+      [0, thick * 1.08],
+      [halfW * 0.45, thick * 0.48],
+      [halfW, -thick * 0.2],
       [0, -thick * 0.45],
-      [-halfW, 0],
+      [-halfW, -thick * 0.2],
     ];
 
     for (let j = 0; j < crossPts; j++) {
       const [uOff, nOff] = offsets[j];
-      const vx = p.x + B.x * uOff + N.x * nOff;
-      const vy = p.y + B.y * uOff + N.y * nOff;
-      const vz = p.z + B.z * uOff + N.z * nOff;
+      const vx = p.x + binormal.x * uOff + normal.x * nOff;
+      const vy = p.y + binormal.y * uOff + normal.y * nOff;
+      const vz = p.z + binormal.z * uOff + normal.z * nOff;
       positions.push(vx, vy, vz);
       uvs.push(j / (crossPts - 1), t);
     }
@@ -607,8 +641,8 @@ function createHairRibbonGeometry(
       const b = a + crossPts;
       const c = b + 1;
       const d = a + 1;
-      indices.push(a, b, d);
-      indices.push(b, c, d);
+      indices.push(a, d, b);
+      indices.push(b, d, c);
     }
   }
 
@@ -631,18 +665,52 @@ export function buildLayeredAnimeHair(
   hairBackGroup.scale.setScalar(config.headScale);
   rig.hairBackRoot.add(hairBackGroup);
 
-  // Fitted sculpted crown hair cap (sleek skull wrap without bulging edges)
-  const cap = new THREE.Mesh(
-    new THREE.SphereGeometry(0.181, 28, 22, 0, Math.PI * 2, 0, Math.PI * 0.66),
+  const headCenter = new THREE.Vector3(0, HEAD_CENTER_Y, 0);
+  const backHeadCenter = new THREE.Vector3(0, HEAD_CENTER_Y - 0.095, 0.055);
+
+  // 1. Matte Under-Hair Cranium Base Shell (covers scalp/occiput completely behind locks)
+  const underCap = new THREE.Mesh(
+    new THREE.SphereGeometry(0.123, 28, 20, 0, Math.PI * 2, 0, Math.PI * 0.78),
     materials.hair,
   );
-  cap.scale.set(1.01, 0.99, 1.03);
-  cap.position.set(0, 0.172, -0.012);
-  cap.rotation.x = -0.26;
-  cap.castShadow = true;
-  headHolder.add(cap);
+  underCap.scale.set(0.99, 1.04, 1.04);
+  underCap.position.set(0, HEAD_CENTER_Y + 0.006, -0.016);
+  underCap.rotation.x = -0.22;
+  underCap.castShadow = true;
+  headHolder.add(underCap);
 
-  // Subtle top anime ahoge / crest lock on spiky, wolf_cut, ponytail, twin_tails
+  // 2. Dense Overlapping Crown Strands radiating seamlessly from hair whorl (zero dome gaps!)
+  const crownCenter = new THREE.Vector3(0.01, HEAD_CENTER_Y + 0.126, -0.012);
+  for (let i = 0; i < 16; i++) {
+    const angle = (i / 16) * Math.PI * 2;
+    const isFrontSector = Math.cos(angle) > 0.25;
+    const rMid = isFrontSector ? 0.12 : 0.132;
+    const rEnd = isFrontSector ? 0.125 : 0.136;
+    const yEnd = isFrontSector ? HEAD_CENTER_Y + 0.062 : HEAD_CENTER_Y - 0.05;
+    const sinA = Math.sin(angle);
+    const cosA = Math.cos(angle);
+
+    const crownRibbon = createHairRibbonGeometry(
+      [
+        crownCenter.clone(),
+        new THREE.Vector3(sinA * (rMid * 0.56), HEAD_CENTER_Y + 0.118, cosA * (rMid * 0.56) - 0.01),
+        new THREE.Vector3(sinA * rMid, HEAD_CENTER_Y + 0.08, cosA * rMid - 0.008),
+        new THREE.Vector3(sinA * rEnd, yEnd, cosA * rEnd - 0.008),
+      ],
+      [0.02, 0.048, 0.044, 0.016],
+      [0.006, 0.011, 0.009, 0.004],
+      10,
+      headCenter,
+    );
+    const m = new THREE.Mesh(
+      crownRibbon,
+      i % 6 === 2 ? materials.hairHighlight : materials.hair,
+    );
+    m.castShadow = true;
+    headHolder.add(m);
+  }
+
+  // 3. Signature Ahoge Crest Lock on sporty/anime styles
   if (
     config.hairStyle === 'spiky' ||
     config.hairStyle === 'wolf_cut' ||
@@ -652,63 +720,76 @@ export function buildLayeredAnimeHair(
     const ahoge = new THREE.Mesh(
       createHairRibbonGeometry(
         [
-          new THREE.Vector3(0.0, 0.335, 0.01),
-          new THREE.Vector3(0.028, 0.405, 0.015),
-          new THREE.Vector3(0.072, 0.385, 0.0),
+          new THREE.Vector3(0.0, HEAD_CENTER_Y + 0.124, 0.0),
+          new THREE.Vector3(0.02, HEAD_CENTER_Y + 0.175, 0.01),
+          new THREE.Vector3(0.052, HEAD_CENTER_Y + 0.158, -0.006),
         ],
-        [0.014, 0.011, 0.002],
         [0.01, 0.008, 0.002],
+        [0.006, 0.005, 0.0015],
         8,
+        headCenter,
       ),
       materials.hairHighlight,
     );
     headHolder.add(ahoge);
   }
 
-  // Multi-strand swept anime bangs (8 feathered overlapping curved ribbons across forehead)
-  const bangConfigs: Array<{ x0: number; xTip: number; lenY: number; zCurve: number; w: number }> = [
-    { x0: -0.105, xTip: -0.118, lenY: 0.158, zCurve: 0.165, w: 0.028 },
-    { x0: -0.072, xTip: -0.056, lenY: 0.142, zCurve: 0.184, w: 0.026 },
-    { x0: -0.042, xTip: -0.026, lenY: 0.132, zCurve: 0.193, w: 0.024 },
-    { x0: -0.015, xTip: -0.004, lenY: 0.126, zCurve: 0.197, w: 0.023 },
-    { x0: 0.015, xTip: 0.008, lenY: 0.129, zCurve: 0.196, w: 0.024 },
-    { x0: 0.044, xTip: 0.032, lenY: 0.135, zCurve: 0.192, w: 0.025 },
-    { x0: 0.074, xTip: 0.062, lenY: 0.144, zCurve: 0.182, w: 0.026 },
-    { x0: 0.105, xTip: 0.118, lenY: 0.16, zCurve: 0.164, w: 0.028 },
+  // 4. Parted Eye-Framing Forehead Bangs (tapered gracefully right above eyebrows!)
+  const bangSpecs: Array<{
+    rx: number;
+    mx: number;
+    tx: number;
+    tipY: number;
+    zMid: number;
+    zTip: number;
+    w: number;
+    hi?: boolean;
+  }> = [
+    { rx: -0.04, mx: -0.094, tx: -0.104, tipY: HEAD_CENTER_Y + 0.012, zMid: 0.098, zTip: 0.094, w: 0.026 },
+    { rx: -0.022, mx: -0.068, tx: -0.072, tipY: HEAD_CENTER_Y + 0.026, zMid: 0.12, zTip: 0.116, w: 0.024, hi: true },
+    { rx: -0.006, mx: -0.042, tx: -0.045, tipY: HEAD_CENTER_Y + 0.032, zMid: 0.128, zTip: 0.124, w: 0.021 },
+    { rx: 0.004, mx: -0.01, tx: -0.014, tipY: HEAD_CENTER_Y + 0.034, zMid: 0.132, zTip: 0.128, w: 0.016 },
+    { rx: 0.012, mx: 0.022, tx: 0.018, tipY: HEAD_CENTER_Y + 0.033, zMid: 0.132, zTip: 0.128, w: 0.017 },
+    { rx: 0.022, mx: 0.048, tx: 0.052, tipY: HEAD_CENTER_Y + 0.029, zMid: 0.127, zTip: 0.123, w: 0.022, hi: true },
+    { rx: 0.032, mx: 0.074, tx: 0.082, tipY: HEAD_CENTER_Y + 0.024, zMid: 0.118, zTip: 0.112, w: 0.025 },
+    { rx: 0.046, mx: 0.096, tx: 0.104, tipY: HEAD_CENTER_Y + 0.012, zMid: 0.097, zTip: 0.092, w: 0.026 },
   ];
 
-  bangConfigs.forEach((b, idx) => {
-    const bangGeo = createHairRibbonGeometry(
+  // Swept-back hairstyles lift bangs slightly higher off brow (knight/samurai elegance)
+  const liftY =
+    config.hairStyle === 'crowned' || config.hairStyle === 'samurai_knot' ? 0.026 : 0;
+
+  bangSpecs.forEach((b) => {
+    const g = createHairRibbonGeometry(
       [
-        new THREE.Vector3(b.x0 * 0.52, 0.318, 0.062),
-        new THREE.Vector3(b.x0, 0.258, b.zCurve * 0.92),
-        new THREE.Vector3((b.x0 + b.xTip) * 0.52, 0.258 - b.lenY * 0.54, b.zCurve),
-        new THREE.Vector3(b.xTip, 0.258 - b.lenY, b.zCurve * 0.87),
+        new THREE.Vector3(b.rx, HEAD_CENTER_Y + 0.124, 0.02),
+        new THREE.Vector3(b.mx * 0.85, HEAD_CENTER_Y + 0.096, b.zMid * 0.94),
+        new THREE.Vector3(b.mx, HEAD_CENTER_Y + 0.058 + liftY * 0.5, b.zMid),
+        new THREE.Vector3(b.tx, b.tipY + liftY, b.zTip),
       ],
-      [b.w * 0.85, b.w, b.w * 0.62, 0.0025],
-      [0.013, 0.015, 0.01, 0.002],
+      [b.w * 0.78, b.w, b.w * 0.74, 0.0025],
+      [0.007, 0.011, 0.008, 0.002],
       12,
+      headCenter,
     );
-    const mesh = new THREE.Mesh(
-      bangGeo,
-      idx === 2 || idx === 5 ? materials.hairHighlight : materials.hair,
-    );
-    mesh.castShadow = true;
-    headHolder.add(mesh);
+    const m = new THREE.Mesh(g, b.hi ? materials.hairHighlight : materials.hair);
+    m.castShadow = true;
+    headHolder.add(m);
   });
 
-  // Layered temple framing locks curving past cheekbones (2 tiers per side)
+  // 5. Softly Draping Temple Side Locks framing cheeks naturally
   [-1, 1].forEach((side) => {
     const outerLock = createHairRibbonGeometry(
       [
-        new THREE.Vector3(side * 0.115, 0.265, 0.045),
-        new THREE.Vector3(side * 0.168, 0.165, 0.076),
-        new THREE.Vector3(side * 0.162, 0.055, 0.09),
-        new THREE.Vector3(side * 0.13, -0.04, 0.074),
+        new THREE.Vector3(side * 0.076, HEAD_CENTER_Y + 0.092, 0.02),
+        new THREE.Vector3(side * 0.108, HEAD_CENTER_Y + 0.014, 0.044),
+        new THREE.Vector3(side * 0.102, HEAD_CENTER_Y - 0.062, 0.042),
+        new THREE.Vector3(side * 0.088, HEAD_CENTER_Y - 0.125, 0.03),
       ],
-      [0.027, 0.029, 0.019, 0.0025],
-      [0.014, 0.014, 0.01, 0.002],
+      [0.02, 0.021, 0.014, 0.002],
+      [0.008, 0.009, 0.006, 0.002],
       12,
+      headCenter,
     );
     const mOuter = new THREE.Mesh(outerLock, materials.hair);
     mOuter.castShadow = true;
@@ -716,157 +797,162 @@ export function buildLayeredAnimeHair(
 
     const innerLock = createHairRibbonGeometry(
       [
-        new THREE.Vector3(side * 0.125, 0.25, 0.015),
-        new THREE.Vector3(side * 0.175, 0.145, 0.03),
-        new THREE.Vector3(side * 0.168, 0.02, 0.045),
-        new THREE.Vector3(side * 0.142, -0.085, 0.038),
+        new THREE.Vector3(side * 0.086, HEAD_CENTER_Y + 0.078, -0.008),
+        new THREE.Vector3(side * 0.114, HEAD_CENTER_Y - 0.004, 0.014),
+        new THREE.Vector3(side * 0.108, HEAD_CENTER_Y - 0.082, 0.018),
+        new THREE.Vector3(side * 0.096, HEAD_CENTER_Y - 0.145, 0.008),
       ],
-      [0.024, 0.026, 0.016, 0.0025],
-      [0.012, 0.012, 0.008, 0.002],
+      [0.019, 0.02, 0.013, 0.002],
+      [0.007, 0.008, 0.005, 0.002],
       12,
+      headCenter,
     );
     const mInner = new THREE.Mesh(innerLock, materials.hair);
     mInner.castShadow = true;
     headHolder.add(mInner);
   });
 
-  // Style-specific multi-strand volumetric back hair
+  // 6. Style-Specific Sculpted Back & Silhouette Hair (dense overlapping layers)
   const addBackRibbon = (
     pts: THREE.Vector3[],
     widths: number[],
     mat: THREE.Material = materials.hair,
+    thicks: number[] = [0.011, 0.013, 0.009, 0.0025],
   ) => {
-    const g = createHairRibbonGeometry(pts, widths, [0.018, 0.02, 0.014, 0.003], 12);
+    const g = createHairRibbonGeometry(pts, widths, thicks, 14, backHeadCenter);
     const m = new THREE.Mesh(g, mat);
     m.castShadow = true;
     hairBackGroup.add(m);
   };
 
   if (config.hairStyle === 'spiky') {
-    const angles = [-0.85, -0.45, -0.15, 0.15, 0.45, 0.85];
+    const angles = [-0.95, -0.58, -0.22, 0.22, 0.58, 0.95];
     angles.forEach((a, i) => {
-      const len = i % 2 === 0 ? 0.22 : 0.18;
-      const g = createHairRibbonGeometry(
-        [
-          new THREE.Vector3(Math.sin(a) * 0.08, 0.14, -0.01),
-          new THREE.Vector3(Math.sin(a) * 0.16, 0.14 + len * 0.45, -0.06),
-          new THREE.Vector3(Math.sin(a) * (0.19 + len * 0.4), 0.12 + len * 0.72, -0.14),
-        ],
-        [0.032, 0.026, 0.003],
-        [0.016, 0.013, 0.002],
-        8,
-      );
-      const spike = new THREE.Mesh(g, i === 2 ? materials.hairHighlight : materials.hair);
-      spike.castShadow = true;
-      hairBackGroup.add(spike);
-    });
-  } else if (config.hairStyle === 'flowing') {
-    const cols = [-0.14, -0.085, -0.03, 0.03, 0.085, 0.14];
-    cols.forEach((cx, i) => {
-      const flare = cx * 1.45;
+      const len = i % 2 === 0 ? 0.135 : 0.108;
       addBackRibbon(
         [
-          new THREE.Vector3(cx, 0.12, -0.02),
-          new THREE.Vector3(cx * 1.2, -0.05, -0.1),
-          new THREE.Vector3(flare, -0.24, -0.115),
-          new THREE.Vector3(flare * 1.08, -0.44, -0.085),
+          new THREE.Vector3(Math.sin(a) * 0.06, 0.082, -0.018),
+          new THREE.Vector3(Math.sin(a) * 0.115, 0.08 + len * 0.45, -0.064),
+          new THREE.Vector3(Math.sin(a) * (0.14 + len * 0.3), 0.05 + len * 0.65, -0.108),
         ],
-        [0.042, 0.048, 0.038, 0.005],
-        i === 1 || i === 4 ? materials.hairHighlight : materials.hair,
+        [0.032, 0.024, 0.003],
+        i === 2 ? materials.hairHighlight : materials.hair,
+        [0.01, 0.009, 0.002],
+      );
+    });
+    // Dense overlapping nape layers covering back occiput cleanly
+    [-0.08, -0.04, 0, 0.04, 0.08].forEach((nx) => {
+      addBackRibbon(
+        [
+          new THREE.Vector3(nx, 0.082, -0.028),
+          new THREE.Vector3(nx * 1.12, -0.018, -0.072),
+          new THREE.Vector3(nx * 1.04, -0.112, -0.05),
+        ],
+        [0.042, 0.036, 0.006],
+      );
+    });
+  } else if (config.hairStyle === 'flowing') {
+    const cols = [-0.112, -0.074, -0.036, 0, 0.036, 0.074, 0.112];
+    cols.forEach((cx, i) => {
+      const flare = cx * 1.26;
+      addBackRibbon(
+        [
+          new THREE.Vector3(cx * 0.85, 0.095, -0.028),
+          new THREE.Vector3(cx * 1.08, -0.06, -0.112),
+          new THREE.Vector3(flare, -0.24, -0.132),
+          new THREE.Vector3(flare * 1.05, -0.43, -0.125),
+        ],
+        [0.044, 0.048, 0.038, 0.006],
+        i === 1 || i === 5 ? materials.hairHighlight : materials.hair,
       );
     });
   } else if (config.hairStyle === 'ponytail') {
     const tie = new THREE.Mesh(
-      new THREE.TorusGeometry(0.038, 0.012, 8, 16),
+      new THREE.TorusGeometry(0.026, 0.008, 8, 16),
       materials.metalAccent,
     );
-    tie.position.set(0, 0.095, -0.105);
+    tie.position.set(0, 0.07, -0.088);
     hairBackGroup.add(tie);
 
-    [-0.035, 0, 0.035].forEach((ox, idx) => {
+    [-0.028, 0, 0.028].forEach((ox, idx) => {
       addBackRibbon(
         [
-          new THREE.Vector3(0, 0.095, -0.105),
-          new THREE.Vector3(ox * 0.9, 0.01, -0.2),
-          new THREE.Vector3(ox * 1.5, -0.18, -0.22),
-          new THREE.Vector3(ox * 1.1, -0.38, -0.16),
+          new THREE.Vector3(0, 0.07, -0.088),
+          new THREE.Vector3(ox * 0.85, -0.01, -0.165),
+          new THREE.Vector3(ox * 1.4, -0.19, -0.175),
+          new THREE.Vector3(ox * 1.05, -0.37, -0.125),
         ],
-        [0.028, 0.045, 0.032, 0.004],
+        [0.022, 0.034, 0.024, 0.003],
         idx === 1 ? materials.hairHighlight : materials.hair,
       );
     });
   } else if (config.hairStyle === 'bob') {
-    [-0.13, -0.065, 0, 0.065, 0.13].forEach((cx) => {
+    [-0.1, -0.052, 0, 0.052, 0.1].forEach((cx) => {
       addBackRibbon(
         [
-          new THREE.Vector3(cx, 0.11, -0.015),
-          new THREE.Vector3(cx * 1.28, -0.02, -0.09),
-          new THREE.Vector3(cx * 1.1, -0.16, -0.06),
+          new THREE.Vector3(cx * 0.85, 0.088, -0.015),
+          new THREE.Vector3(cx * 1.14, -0.016, -0.078),
+          new THREE.Vector3(cx * 0.94, -0.145, -0.052),
         ],
-        [0.042, 0.046, 0.012],
+        [0.046, 0.046, 0.009],
       );
     });
   } else if (config.hairStyle === 'crowned') {
-    const band = new THREE.Mesh(
-      new THREE.TorusGeometry(0.174, 0.015, 8, 24),
-      materials.metalAccent,
-    );
-    band.rotation.x = Math.PI / 2 - 0.16;
-    band.position.set(0, 0.245, -0.005);
-    headHolder.add(band);
-
-    [-0.08, 0, 0.08].forEach((cx) => {
+    // Sleek noble swept-back layered hair (dense back coverage)
+    [-0.095, -0.048, 0, 0.048, 0.095].forEach((cx, i) => {
       addBackRibbon(
         [
-          new THREE.Vector3(cx * 0.7, 0.11, -0.02),
-          new THREE.Vector3(cx * 1.1, 0.0, -0.12),
-          new THREE.Vector3(cx * 1.2, -0.14, -0.1),
+          new THREE.Vector3(cx * 0.72, 0.105, -0.012),
+          new THREE.Vector3(cx * 1.06, 0.016, -0.084),
+          new THREE.Vector3(cx * 0.96, -0.098, -0.064),
         ],
-        [0.038, 0.034, 0.006],
+        [0.044, 0.042, 0.007],
+        i === 2 ? materials.hairHighlight : materials.hair,
       );
     });
   } else if (config.hairStyle === 'twin_tails') {
     [-1, 1].forEach((side) => {
       const tie = new THREE.Mesh(
-        new THREE.TorusGeometry(0.034, 0.011, 8, 16),
+        new THREE.TorusGeometry(0.024, 0.007, 8, 16),
         materials.metalAccent,
       );
-      tie.position.set(side * 0.155, 0.085, -0.04);
+      tie.position.set(side * 0.118, 0.065, -0.028);
       tie.rotation.y = side * 0.5;
       hairBackGroup.add(tie);
 
       [0, 1].forEach((strand) => {
         addBackRibbon(
           [
-            new THREE.Vector3(side * 0.155, 0.085, -0.04),
-            new THREE.Vector3(side * (0.22 + strand * 0.03), -0.04, -0.085),
-            new THREE.Vector3(side * (0.24 + strand * 0.04), -0.24, -0.095),
-            new THREE.Vector3(side * (0.2 + strand * 0.03), -0.44, -0.055),
+            new THREE.Vector3(side * 0.118, 0.065, -0.028),
+            new THREE.Vector3(side * (0.175 + strand * 0.024), -0.04, -0.065),
+            new THREE.Vector3(side * (0.195 + strand * 0.028), -0.22, -0.072),
+            new THREE.Vector3(side * (0.165 + strand * 0.022), -0.39, -0.04),
           ],
-          [0.026, 0.036, 0.028, 0.004],
+          [0.022, 0.032, 0.026, 0.004],
           strand === 1 ? materials.hairHighlight : materials.hair,
         );
       });
     });
   } else if (config.hairStyle === 'samurai_knot') {
     const band = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.04, 0.04, 0.036, 14),
+      new THREE.CylinderGeometry(0.028, 0.028, 0.024, 14),
       materials.metalAccent,
     );
-    band.position.set(0, 0.34, -0.045);
+    band.position.set(0, HEAD_CENTER_Y + 0.125, -0.04);
     headHolder.add(band);
 
-    [-0.025, 0.025].forEach((ox) => {
+    [-0.018, 0.018].forEach((ox) => {
       const knot = new THREE.Mesh(
         createHairRibbonGeometry(
           [
-            new THREE.Vector3(ox * 0.4, 0.34, -0.045),
-            new THREE.Vector3(ox, 0.39, -0.11),
-            new THREE.Vector3(ox * 1.4, 0.31, -0.19),
+            new THREE.Vector3(ox * 0.35, HEAD_CENTER_Y + 0.125, -0.04),
+            new THREE.Vector3(ox, HEAD_CENTER_Y + 0.165, -0.088),
+            new THREE.Vector3(ox * 1.35, HEAD_CENTER_Y + 0.095, -0.145),
           ],
-          [0.028, 0.036, 0.005],
-          [0.018, 0.02, 0.003],
-          8,
+          [0.022, 0.028, 0.005],
+          [0.012, 0.014, 0.0025],
+          10,
+          headCenter,
         ),
         materials.hair,
       );
@@ -874,43 +960,39 @@ export function buildLayeredAnimeHair(
       headHolder.add(knot);
     });
   } else if (config.hairStyle === 'wolf_cut') {
-    [-0.14, -0.07, 0, 0.07, 0.14].forEach((cx, i) => {
+    [-0.108, -0.072, -0.036, 0, 0.036, 0.072, 0.108].forEach((cx, i) => {
       addBackRibbon(
         [
-          new THREE.Vector3(cx, 0.11, -0.02),
-          new THREE.Vector3(cx * 1.25, -0.03, -0.1),
-          new THREE.Vector3(cx * 1.38, -0.22, -0.095),
-          new THREE.Vector3(cx * 1.5, -0.32, -0.045),
+          new THREE.Vector3(cx * 0.82, 0.098, -0.02),
+          new THREE.Vector3(cx * 1.12, -0.022, -0.088),
+          new THREE.Vector3(cx * 1.2, -0.185, -0.086),
+          new THREE.Vector3(cx * 1.24, -0.265, -0.056),
         ],
-        [0.038, 0.042, 0.028, 0.004],
-        i % 2 === 1 ? materials.hairHighlight : materials.hair,
+        [0.054, 0.054, 0.042, 0.012],
+        i === 1 || i === 5 ? materials.hairHighlight : materials.hair,
       );
     });
   } else if (config.hairStyle === 'royal_braid') {
     const clasp = new THREE.Mesh(
-      new THREE.TorusGeometry(0.034, 0.01, 8, 16),
+      new THREE.TorusGeometry(0.024, 0.007, 8, 16),
       materials.metalAccent,
     );
-    clasp.position.set(0, 0.06, -0.115);
+    clasp.position.set(0, 0.045, -0.092);
     hairBackGroup.add(clasp);
 
-    for (let seg = 0; seg < 6; seg++) {
-      const sideOff = seg % 2 === 0 ? -0.016 : 0.016;
-      const r = 0.042 - seg * 0.004;
-      const knot = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), materials.hair);
-      knot.scale.set(1.1, 1.35, 0.85);
-      knot.position.set(sideOff, 0.01 - seg * 0.068, -0.12 - seg * 0.008);
-      knot.castShadow = true;
-      hairBackGroup.add(knot);
-    }
-    addBackRibbon(
-      [
-        new THREE.Vector3(0, -0.36, -0.165),
-        new THREE.Vector3(0, -0.45, -0.17),
-        new THREE.Vector3(0, -0.52, -0.155),
-      ],
-      [0.026, 0.02, 0.003],
-      materials.hairHighlight,
-    );
+    // Sculpted interlocking braid strands (replaced spheres with crisp braided V-locks!)
+    [-1, 1].forEach((side) => {
+      const braidPts: THREE.Vector3[] = [];
+      for (let seg = 0; seg <= 6; seg++) {
+        const t = seg / 6;
+        const zig = Math.sin(seg * Math.PI) * 0.016 * side + side * 0.011;
+        braidPts.push(new THREE.Vector3(zig, 0.035 - t * 0.36, -0.095 - t * 0.035));
+      }
+      addBackRibbon(
+        braidPts,
+        [0.022, 0.02, 0.016, 0.003],
+        side === 1 ? materials.hairHighlight : materials.hair,
+      );
+    });
   }
 }

@@ -41,6 +41,19 @@ export interface HumanoidSkeletonRig {
   hipJointX: number;
 }
 
+export const SKELETON_ANCHORS = {
+  hipRestY: 0.94,
+  spineOffsetY: 0.125,
+  chestOffsetY: 0.195,
+  shoulderOffsetY: 0.155,
+  upperArmDropY: -0.032,
+  upperArmLenY: -0.245,
+  lowerArmLenY: -0.235,
+  hipJointDropY: -0.045,
+  upperLegLenY: -0.435,
+  lowerLegLenY: -0.41,
+} as const;
+
 export function createHumanoidSkeleton(
   root: THREE.Group,
   config: ResolvedCharacterConfig,
@@ -64,34 +77,58 @@ export function createHumanoidSkeleton(
     return b;
   };
 
-  const hipRestY = 0.89;
+  const hipRestY = SKELETON_ANCHORS.hipRestY;
   const shoulderW = config.shoulderWidth;
   const hipW = config.hipWidth;
 
   const hips = makeBone('Hips', root, 0, hipRestY, 0);
-  const spine = makeBone('Spine', hips, 0, 0.11, 0);
-  const chest = makeBone('Chest', spine, 0, 0.18, 0);
-  const neck = makeBone('Neck', chest, 0, 0.21, 0);
-  const head = makeBone('Head', neck, 0, 0.085, 0);
-  const hairBackRoot = makeBone('HairBackRoot', head, 0, 0.09, -0.07);
+  const spine = makeBone('Spine', hips, 0, SKELETON_ANCHORS.spineOffsetY, 0);
+  const chest = makeBone('Chest', spine, 0, SKELETON_ANCHORS.chestOffsetY, 0);
+  const neck = makeBone('Neck', chest, 0, 0.192, 0);
+  const head = makeBone('Head', neck, 0, 0.056, 0);
+  const hairBackRoot = makeBone('HairBackRoot', head, 0, 0.095, -0.055);
 
   // Arms (+X is character's left, -X is character's right facing +Z)
-  const shoulderX = 0.068 * shoulderW;
-  const upperArmX = 0.118 * shoulderW;
+  const shoulderX = 0.048 * shoulderW;
+  const upperArmX = 0.096 * shoulderW;
 
   const buildArmChain = (side: 1 | -1, prefix: 'Left' | 'Right') => {
-    const shoulder = makeBone(`${prefix}Shoulder`, chest, side * shoulderX, 0.165, 0);
-    const upperArm = makeBone(`${prefix}UpperArm`, shoulder, side * upperArmX, -0.015, 0);
-    const lowerArm = makeBone(`${prefix}LowerArm`, upperArm, 0, -0.245, 0);
-    const hand = makeBone(`${prefix}Hand`, lowerArm, 0, -0.225, 0);
+    const shoulder = makeBone(
+      `${prefix}Shoulder`,
+      chest,
+      side * shoulderX,
+      SKELETON_ANCHORS.shoulderOffsetY,
+      0,
+    );
+    const upperArm = makeBone(
+      `${prefix}UpperArm`,
+      shoulder,
+      side * upperArmX,
+      SKELETON_ANCHORS.upperArmDropY,
+      0,
+    );
+    const lowerArm = makeBone(
+      `${prefix}LowerArm`,
+      upperArm,
+      0,
+      SKELETON_ANCHORS.upperArmLenY,
+      0,
+    );
+    const hand = makeBone(
+      `${prefix}Hand`,
+      lowerArm,
+      0,
+      SKELETON_ANCHORS.lowerArmLenY,
+      0,
+    );
 
     // 5 articulated fingers per hand (Thumb, Index, Middle, Ring, Pinky)
     const fingerSpecs: Array<{ name: string; x: number; y: number; z: number; segLen: number }> = [
-      { name: 'Thumb', x: -side * 0.008, y: -0.024, z: 0.028, segLen: 0.024 },
-      { name: 'Index', x: -side * 0.004, y: -0.074, z: 0.024, segLen: 0.028 },
-      { name: 'Middle', x: 0, y: -0.078, z: 0.008, segLen: 0.031 },
-      { name: 'Ring', x: 0, y: -0.075, z: -0.009, segLen: 0.028 },
-      { name: 'Pinky', x: side * 0.003, y: -0.069, z: -0.024, segLen: 0.022 },
+      { name: 'Thumb', x: -side * 0.008, y: -0.022, z: 0.025, segLen: 0.022 },
+      { name: 'Index', x: -side * 0.004, y: -0.068, z: 0.022, segLen: 0.026 },
+      { name: 'Middle', x: 0, y: -0.072, z: 0.007, segLen: 0.029 },
+      { name: 'Ring', x: 0, y: -0.069, z: -0.008, segLen: 0.026 },
+      { name: 'Pinky', x: side * 0.003, y: -0.063, z: -0.022, segLen: 0.02 },
     ];
 
     const fingers: THREE.Bone[][] = fingerSpecs.map((f) => {
@@ -107,12 +144,12 @@ export function createHumanoidSkeleton(
   const rightArmChain = buildArmChain(-1, 'Right');
 
   // Legs
-  const hipJointX = 0.088 * hipW;
+  const hipJointX = 0.084 * hipW;
   const buildLegChain = (side: 1 | -1, prefix: 'Left' | 'Right') => {
-    const upperLeg = makeBone(`${prefix}UpperLeg`, hips, side * hipJointX, -0.04, 0);
-    const lowerLeg = makeBone(`${prefix}LowerLeg`, upperLeg, 0, -0.415, 0);
-    const foot = makeBone(`${prefix}Foot`, lowerLeg, 0, -0.385, 0);
-    const toe = makeBone(`${prefix}Toe`, foot, 0, -0.048, 0.088);
+    const upperLeg = makeBone(`${prefix}UpperLeg`, hips, side * hipJointX, -0.045, 0);
+    const lowerLeg = makeBone(`${prefix}LowerLeg`, upperLeg, 0, -0.435, 0);
+    const foot = makeBone(`${prefix}Foot`, lowerLeg, 0, -0.41, 0);
+    const toe = makeBone(`${prefix}Toe`, foot, 0, -0.046, 0.088);
     return { upperLeg, lowerLeg, foot, toe };
   };
 
@@ -120,13 +157,13 @@ export function createHumanoidSkeleton(
   const rightLegChain = buildLegChain(-1, 'Right');
 
   // Secondary cloth/cape/skirt deformation bones (prevent clipping on run/jump/sit)
-  const capeRoot = makeBone('CapeRoot', chest, 0, 0.18, -0.105);
-  const capeMid = makeBone('CapeMid', capeRoot, 0, -0.34, -0.02);
+  const capeRoot = makeBone('CapeRoot', chest, 0, 0.18, -0.095);
+  const capeMid = makeBone('CapeMid', capeRoot, 0, -0.36, -0.025);
 
   const skirtFront = makeBone('SkirtFront', hips, 0, -0.01, 0.095);
   const skirtBack = makeBone('SkirtBack', hips, 0, -0.01, -0.095);
-  const skirtLeft = makeBone('SkirtLeft', hips, 0.125 * hipW, -0.01, 0);
-  const skirtRight = makeBone('SkirtRight', hips, -0.125 * hipW, -0.01, 0);
+  const skirtLeft = makeBone('SkirtLeft', hips, 0.12 * hipW, -0.01, 0);
+  const skirtRight = makeBone('SkirtRight', hips, -0.12 * hipW, -0.01, 0);
 
   // Capture clean bind pose matrices
   root.updateMatrixWorld(true);

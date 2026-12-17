@@ -6,12 +6,17 @@ import {
   type LoftRing,
 } from './animeMeshSculptor';
 import type { CharacterMaterialSet } from './proceduralTextures';
-import { bindMeshToSkeleton, type HumanoidSkeletonRig } from './skeletonBuilder';
+import {
+  bindMeshToSkeleton,
+  SKELETON_ANCHORS,
+  type HumanoidSkeletonRig,
+} from './skeletonBuilder';
 
 /**
- * Assigns per-vertex 4-bone directional flare weights around a skirt / coat hem
- * so legs raising in Run, Jump, Sit, or Crouch push the corresponding cloth sector
- * cleanly outward without clipping.
+ * Assigns directional flare weights around skirt / coat hems so leg swings
+ * in Run / Jump / Sit / Crouch push cloth cleanly outward without clipping.
+ * When `bottomUp` is true (e.g. coats built from hem to collar), only rows
+ * `0..hemRowsEnd` receive flare weights so waist/chest/collar stay locked to Spine/Chest/Neck.
  */
 function applyDirectionalSkirtWeights(
   geometry: THREE.BufferGeometry,
@@ -20,15 +25,20 @@ function applyDirectionalSkirtWeights(
   radialSegments: number,
   hemRowsStart: number,
   frontGapHalfAngle = 0,
+  bottomUp = false,
+  hemRowsEnd?: number,
 ): void {
   const bIdx = rig.boneIndex;
   const skinIdxAttr = geometry.attributes.skinIndex as THREE.BufferAttribute;
   const skinWtAttr = geometry.attributes.skinWeight as THREE.BufferAttribute;
   const vertsPerRing = radialSegments + 1;
+  const endRow = hemRowsEnd ?? rowCount - 1;
 
-  for (let r = hemRowsStart; r < rowCount; r++) {
-    const t = (r - hemRowsStart) / Math.max(1, rowCount - 1 - hemRowsStart);
-    const flareBlend = Math.min(1, t * 1.15);
+  for (let r = hemRowsStart; r <= endRow && r < rowCount; r++) {
+    const t = bottomUp
+      ? 1 - (r - hemRowsStart) / Math.max(1, endRow - hemRowsStart + 0.6)
+      : (r - hemRowsStart) / Math.max(1, endRow - hemRowsStart);
+    const flareBlend = THREE.MathUtils.clamp(t * 0.92, 0, 0.92);
     const hipsWt = 1 - flareBlend;
 
     for (let s = 0; s <= radialSegments; s++) {
@@ -96,54 +106,66 @@ function buildTopGarment(
   const slope = config.shoulderSlope;
   const cuffK = config.cuffTightness;
   const limbScale =
-    config.bodyBuild === 'armored' ? 1.08 : config.bodyBuild === 'agile' ? 0.94 : 1.0;
+    config.bodyBuild === 'armored' ? 1.06 : config.bodyBuild === 'agile' ? 0.92 : 0.98;
 
-  // Radial clearance +0.011m over base skin torso so body skin never pokes through
-  const pad = 0.011;
-  const hemDrop =
-    config.topStyle === 'tunic'
-      ? 0.855
-      : config.topStyle === 'kimono_top'
-        ? 0.865
-        : 0.895;
+  // Radial clearance +0.011m over 7.4-head sculpted torso (y = 0.835..1.445)
+  const pad = 0.01;
+  const isTucked =
+    config.topStyle === 'shirt' ||
+    config.topStyle === 'cyber_inner' ||
+    config.topStyle === 'mage_bodice';
+  const hemDrop = isTucked ? 0.945 : config.topStyle === 'tunic' ? 0.94 : 0.915;
 
   const topRings: LoftRing[] = [
-    { x: 0, y: hemDrop, z: 0, rx: 0.148 * hw + pad, rz: 0.102 + pad, frontBulge: 0.008, weights: [[bIdx.Hips, 0.88], [bIdx.Spine, 0.12]] },
-    { x: 0, y: 0.94, z: 0, rx: 0.14 * hw + pad, rz: 0.097 + pad, frontBulge: 0.006, weights: [[bIdx.Hips, 0.65], [bIdx.Spine, 0.35]] },
-    { x: 0, y: 1.01, z: 0, rx: 0.12 * ww + pad, rz: 0.087 + pad, weights: [[bIdx.Hips, 0.25], [bIdx.Spine, 0.75]] },
-    { x: 0, y: 1.11, z: 0, rx: 0.134 * sw + pad, rz: 0.098 + pad, frontBulge: 0.016, weights: [[bIdx.Spine, 0.45], [bIdx.Chest, 0.55]] },
-    { x: 0, y: 1.24, z: 0, rx: 0.158 * sw + pad, rz: 0.108 + pad, frontBulge: 0.025, weights: [[bIdx.Chest, 1]] },
-    { x: 0, y: 1.35 + slope, z: 0, rx: 0.15 * sw + pad, rz: 0.095 + pad, frontBulge: 0.01, weights: [[bIdx.Chest, 0.88], [bIdx.Neck, 0.12]] },
-    { x: 0, y: 1.388 + slope * 0.4, z: 0, rx: 0.082, rz: 0.074, weights: [[bIdx.Chest, 0.4], [bIdx.Neck, 0.6]] },
+    {
+      x: 0,
+      y: hemDrop,
+      z: 0,
+      rx: (isTucked ? 0.114 * ww : 0.126 * hw) + (isTucked ? 0.007 : 0.01),
+      rz: (isTucked ? 0.076 : 0.082) + (isTucked ? 0.007 : 0.01),
+      frontBulge: 0.004,
+      weights: [[bIdx.Hips, 0.78], [bIdx.Spine, 0.22]],
+    },
+    { x: 0, y: 0.995, z: 0, rx: 0.116 * hw + (isTucked ? 0.008 : pad), rz: 0.078 + (isTucked ? 0.008 : pad), frontBulge: 0.005, weights: [[bIdx.Hips, 0.65], [bIdx.Spine, 0.35]] },
+    { x: 0, y: 1.08, z: 0, rx: 0.104 * ww + pad, rz: 0.076 + pad, weights: [[bIdx.Hips, 0.22], [bIdx.Spine, 0.78]] },
+    { x: 0, y: 1.19, z: 0, rx: 0.121 * sw + pad, rz: 0.085 + pad, frontBulge: 0.014, weights: [[bIdx.Spine, 0.42], [bIdx.Chest, 0.58]] },
+    { x: 0, y: 1.32, z: 0, rx: 0.137 * sw + pad, rz: 0.091 + pad, frontBulge: 0.021, weights: [[bIdx.Chest, 1]] },
+    { x: 0, y: 1.398 + slope * 0.7, z: 0, rx: 0.112 * sw + pad, rz: 0.076 + pad, frontBulge: 0.008, weights: [[bIdx.Chest, 0.86], [bIdx.Neck, 0.14]] },
+    { x: 0, y: 1.445 + slope * 0.3, z: 0, rx: 0.068, rz: 0.06, weights: [[bIdx.Chest, 0.35], [bIdx.Neck, 0.65]] },
   ];
 
-  const topMat = materials.primaryFabric;
-
-  const topGeo = createLoftedSkinnedGeometry(topRings, {
-    radialSegments: 24,
-    hemThickness: 0.008,
-    hemDepth: 0.012,
-  });
+  const topMat =
+    config.topStyle === 'combat_vest' ? materials.secondaryFabric : materials.primaryFabric;
+  const topGeo = createLoftedSkinnedGeometry(topRings, { radialSegments: 24 });
   root.add(bindMeshToSkeleton(topGeo, topMat, rig));
 
-  // Raised collar / lapel detail
+  // Tailored Collar / Lapel
   if (config.topStyle !== 'mage_bodice') {
     const collarGeo = createLoftedSkinnedGeometry(
       [
-        { x: 0, y: 1.385 + slope * 0.4, z: 0, rx: 0.086, rz: 0.078, weights: [[bIdx.Chest, 0.4], [bIdx.Neck, 0.6]] },
-        { x: 0, y: 1.435 + slope * 0.25, z: 0, rx: 0.074, rz: 0.07, frontGapHalfAngle: config.topStyle === 'cyber_inner' ? 0 : 0.25, weights: [[bIdx.Neck, 1]] },
+        { x: 0, y: 1.44 + slope * 0.3, z: 0, rx: 0.07, rz: 0.062, weights: [[bIdx.Chest, 0.35], [bIdx.Neck, 0.65]] },
+        {
+          x: 0,
+          y: 1.488 + slope * 0.2,
+          z: 0,
+          rx: 0.058,
+          rz: 0.055,
+          frontGapHalfAngle: config.topStyle === 'cyber_inner' ? 0 : 0.26,
+          weights: [[bIdx.Neck, 1]],
+        },
       ],
-      { radialSegments: 20, hemThickness: 0.006, hemDepth: 0.008 },
+      { radialSegments: 20 },
     );
     root.add(bindMeshToSkeleton(collarGeo, materials.secondaryFabric, rig));
   }
 
-  // Top-specific layered trim & sleeves
+  // Tailored Sleeves synced cleanly to sloped SKELETON_ANCHORS
   const hasLongSleeves =
     config.topStyle === 'shirt' ||
     config.topStyle === 'tunic' ||
     config.topStyle === 'kimono_top' ||
-    config.topStyle === 'cyber_inner';
+    config.topStyle === 'cyber_inner' ||
+    config.topStyle === 'combat_vest';
   const hasShortSleeves = config.topStyle === 'mage_bodice' && config.bottomStyle !== 'royal_dress';
 
   if (hasLongSleeves || hasShortSleeves) {
@@ -151,71 +173,136 @@ function buildTopGarment(
       const pfx = side === 1 ? 'Left' : 'Right';
       const shX = side * rig.shoulderX;
       const armX = side * (rig.shoulderX + rig.upperArmX);
-      const armTopY = 0.89 + 0.11 + 0.18 + 0.165 + slope;
-      const uaY = armTopY - 0.015;
-      const elY = uaY - 0.245;
-      const wrY = elY - 0.225;
+      const armTopY =
+        SKELETON_ANCHORS.hipRestY +
+        SKELETON_ANCHORS.spineOffsetY +
+        SKELETON_ANCHORS.chestOffsetY +
+        SKELETON_ANCHORS.shoulderOffsetY +
+        slope;
+      const uaY = armTopY + SKELETON_ANCHORS.upperArmDropY;
+      const elY = uaY + SKELETON_ANCHORS.upperArmLenY;
+      const wrY = elY + SKELETON_ANCHORS.lowerArmLenY;
 
       const bSh = bIdx[`${pfx}Shoulder`];
       const bUa = bIdx[`${pfx}UpperArm`];
       const bLa = bIdx[`${pfx}LowerArm`];
 
-      const sleeveEndY = hasShortSleeves ? uaY - 0.13 : wrY + 0.032;
-      const sleeveEndFlared = (config.topStyle === 'kimono_top' ? 1.45 : 1.08) * cuffK;
+      const sleeveEndY = hasShortSleeves ? uaY - 0.115 : wrY + 0.038;
+      const sleeveEndFlared = (config.topStyle === 'kimono_top' ? 1.42 : 1.06) * cuffK;
       const sPad = 0.011;
 
-      const rings: LoftRing[] = hasShortSleeves
+      const sleeveRings: LoftRing[] = hasShortSleeves
         ? [
-            { x: armX, y: sleeveEndY, z: 0, rx: 0.048 * limbScale * cuffK + sPad, rz: 0.048 * limbScale * cuffK + sPad, weights: [[bUa, 1]] },
-            { x: armX, y: uaY, z: 0, rx: 0.052 * limbScale + sPad, rz: 0.051 * limbScale + sPad, weights: [[bSh, 0.35], [bUa, 0.65]] },
-            { x: (shX + armX) * 0.5, y: armTopY - 0.002, z: 0, rx: 0.049 * limbScale + sPad, rz: 0.054 * limbScale + sPad, weights: [[bIdx.Chest, 0.3], [bSh, 0.7]] },
+            { x: armX, y: sleeveEndY, z: 0, rx: 0.037 * limbScale * cuffK + sPad, rz: 0.037 * limbScale * cuffK + sPad, weights: [[bUa, 1]] },
+            { x: armX, y: uaY - 0.004, z: 0, rx: 0.037 * limbScale + sPad, rz: 0.039 * limbScale + sPad, weights: [[bSh, 0.35], [bUa, 0.65]] },
+            { x: THREE.MathUtils.lerp(shX, armX, 0.48), y: armTopY - 0.018, z: 0, rx: 0.034 * limbScale + sPad, rz: 0.04 * limbScale + sPad, weights: [[bIdx.Chest, 0.4], [bSh, 0.6]] },
+            { x: shX * 0.68, y: armTopY - 0.006, z: 0, rx: 0.03 * limbScale + sPad, rz: 0.036 * limbScale + sPad, weights: [[bIdx.Chest, 0.88], [bSh, 0.12]] },
           ]
         : [
-            { x: armX, y: sleeveEndY, z: 0, rx: 0.032 * sleeveEndFlared * limbScale + sPad, rz: 0.034 * sleeveEndFlared * limbScale + sPad, weights: [[bLa, 1]] },
-            { x: armX, y: elY + 0.015, z: 0, rx: 0.041 * limbScale + sPad, rz: 0.041 * limbScale + sPad, weights: [[bUa, 0.48], [bLa, 0.52]] },
-            { x: armX, y: (uaY + elY) * 0.5, z: 0, rx: 0.047 * limbScale + sPad, rz: 0.047 * limbScale + sPad, weights: [[bUa, 1]] },
-            { x: armX, y: uaY, z: 0, rx: 0.052 * limbScale + sPad, rz: 0.051 * limbScale + sPad, weights: [[bSh, 0.35], [bUa, 0.65]] },
-            { x: (shX + armX) * 0.5, y: armTopY - 0.002, z: 0, rx: 0.049 * limbScale + sPad, rz: 0.054 * limbScale + sPad, weights: [[bIdx.Chest, 0.3], [bSh, 0.7]] },
+            { x: armX, y: sleeveEndY, z: 0, rx: 0.026 * sleeveEndFlared * limbScale + sPad, rz: 0.028 * sleeveEndFlared * limbScale + sPad, weights: [[bLa, 1]] },
+            { x: armX, y: elY + 0.015, z: 0, rx: 0.033 * limbScale + sPad, rz: 0.034 * limbScale + sPad, weights: [[bUa, 0.48], [bLa, 0.52]] },
+            { x: armX, y: (uaY + elY) * 0.5, z: 0, rx: 0.037 * limbScale + sPad, rz: 0.038 * limbScale + sPad, weights: [[bUa, 1]] },
+            { x: armX, y: uaY - 0.004, z: 0, rx: 0.037 * limbScale + sPad, rz: 0.039 * limbScale + sPad, weights: [[bSh, 0.35], [bUa, 0.65]] },
+            { x: THREE.MathUtils.lerp(shX, armX, 0.48), y: armTopY - 0.018, z: 0, rx: 0.034 * limbScale + sPad, rz: 0.04 * limbScale + sPad, weights: [[bIdx.Chest, 0.4], [bSh, 0.6]] },
+            { x: shX * 0.68, y: armTopY - 0.006, z: 0, rx: 0.03 * limbScale + sPad, rz: 0.036 * limbScale + sPad, weights: [[bIdx.Chest, 0.88], [bSh, 0.12]] },
           ];
 
-      const sleeveGeo = createLoftedSkinnedGeometry(rings, {
-        radialSegments: 16,
-        hemThickness: 0.007,
-        hemDepth: 0.01,
-      });
-      root.add(bindMeshToSkeleton(sleeveGeo, materials.primaryFabric, rig));
+      const sleeveMat =
+        config.topStyle === 'combat_vest' ? materials.secondaryFabric : materials.primaryFabric;
+      const sleeveGeo = createLoftedSkinnedGeometry(sleeveRings, { radialSegments: 16, capTop: false });
+      root.add(bindMeshToSkeleton(sleeveGeo, sleeveMat, rig));
 
-      // Cuff band on wrist for tailored look
+      // Tailored cuff or armored vambrace gauntlet on forearm
       if (hasLongSleeves) {
+        const isArmored = config.topStyle === 'combat_vest';
+        const cuffTop = isArmored ? sleeveEndY + 0.13 : sleeveEndY + 0.028;
         const cuffGeo = createLoftedSkinnedGeometry(
           [
-            { x: armX, y: sleeveEndY - 0.006, z: 0, rx: 0.034 * sleeveEndFlared * limbScale + sPad + 0.003, rz: 0.036 * sleeveEndFlared * limbScale + sPad + 0.003, weights: [[bLa, 1]] },
-            { x: armX, y: sleeveEndY + 0.035, z: 0, rx: 0.033 * sleeveEndFlared * limbScale + sPad + 0.003, rz: 0.035 * sleeveEndFlared * limbScale + sPad + 0.003, weights: [[bLa, 1]] },
+            {
+              x: armX,
+              y: sleeveEndY - 0.003,
+              z: 0,
+              rx: 0.027 * sleeveEndFlared * limbScale + sPad + 0.002,
+              rz: 0.029 * sleeveEndFlared * limbScale + sPad + 0.002,
+              weights: [[bLa, 1]],
+            },
+            {
+              x: armX,
+              y: cuffTop,
+              z: 0,
+              rx: (isArmored ? 0.035 : 0.027 * sleeveEndFlared) * limbScale + sPad + 0.003,
+              rz: (isArmored ? 0.037 : 0.029 * sleeveEndFlared) * limbScale + sPad + 0.003,
+              weights: [[bLa, 1]],
+            },
           ],
-          { radialSegments: 16, hemThickness: 0.005, hemDepth: 0.006 },
+          { radialSegments: 16 },
         );
-        root.add(bindMeshToSkeleton(cuffGeo, materials.metalAccent, rig));
+        root.add(
+          bindMeshToSkeleton(
+            cuffGeo,
+            isArmored ? materials.primaryFabric : materials.metalAccent,
+            rig,
+          ),
+        );
       }
     });
   }
 
-  // Front chest placket / armor plate accent
-  if (config.topStyle === 'combat_vest' || config.topStyle === 'mage_bodice') {
-    const plateGeo = createLoftedSkinnedGeometry(
+  // Sculpted Breastplate (combat_vest) OR Royal Corset Panel + halter straps (mage_bodice)
+  if (config.topStyle === 'combat_vest') {
+    const cuirassGeo = createLoftedSkinnedGeometry(
       [
-        { x: 0, y: 1.07, z: 0.01, rx: 0.132 * sw + 0.018, rz: 0.102 + 0.018, frontBulge: 0.018, weights: [[bIdx.Spine, 0.3], [bIdx.Chest, 0.7]] },
-        { x: 0, y: 1.25, z: 0.01, rx: 0.162 * sw + 0.018, rz: 0.114 + 0.018, frontBulge: 0.024, weights: [[bIdx.Chest, 1]] },
-        { x: 0, y: 1.35, z: 0.008, rx: 0.15 * sw + 0.016, rz: 0.098 + 0.016, weights: [[bIdx.Chest, 1]] },
+        { x: 0, y: 1.005, z: 0.004, rx: 0.114 * ww + 0.017, rz: 0.086 + 0.016, frontBulge: 0.012, weights: [[bIdx.Hips, 0.2], [bIdx.Spine, 0.8]] },
+        { x: 0, y: 1.15, z: 0.006, rx: 0.124 * sw + 0.018, rz: 0.092 + 0.017, frontBulge: 0.018, weights: [[bIdx.Spine, 0.45], [bIdx.Chest, 0.55]] },
+        { x: 0, y: 1.31, z: 0.008, rx: 0.142 * sw + 0.018, rz: 0.098 + 0.017, frontBulge: 0.024, weights: [[bIdx.Chest, 1]] },
+        { x: 0, y: 1.395 + slope * 0.6, z: 0.004, rx: 0.112 * sw + 0.015, rz: 0.08 + 0.014, weights: [[bIdx.Chest, 0.9], [bIdx.Neck, 0.1]] },
       ],
-      { radialSegments: 20, hemThickness: 0.006, hemDepth: 0.008 },
+      { radialSegments: 22 },
     );
-    root.add(
-      bindMeshToSkeleton(
-        plateGeo,
-        config.topStyle === 'combat_vest' ? materials.metalAccent : materials.secondaryFabric,
-        rig,
-      ),
+    root.add(bindMeshToSkeleton(cuirassGeo, materials.primaryFabric, rig));
+
+    // Sleek sculpted metallic pectoral trim & collar gorget (no bulky barrel hoop)
+    const gorgetGeo = createLoftedSkinnedGeometry(
+      [
+        { x: 0, y: 1.35 + slope * 0.4, z: 0.006, rx: 0.122 * sw + 0.016, rz: 0.086 + 0.016, frontBulge: 0.018, weights: [[bIdx.Chest, 0.85], [bIdx.Neck, 0.15]] },
+        { x: 0, y: 1.42 + slope * 0.4, z: 0.004, rx: 0.088 * sw + 0.012, rz: 0.072 + 0.012, frontBulge: 0.008, weights: [[bIdx.Chest, 0.55], [bIdx.Neck, 0.45]] },
+      ],
+      { radialSegments: 20 },
     );
+    root.add(bindMeshToSkeleton(gorgetGeo, materials.metalAccent, rig));
+  } else if (config.topStyle === 'mage_bodice') {
+    const bodiceGeo = createLoftedSkinnedGeometry(
+      [
+        { x: 0, y: 0.985, z: 0.002, rx: 0.12 * hw + 0.015, rz: 0.082 + 0.015, frontBulge: 0.008, weights: [[bIdx.Hips, 0.6], [bIdx.Spine, 0.4]] },
+        { x: 0, y: 1.09, z: 0.004, rx: 0.106 * ww + 0.015, rz: 0.078 + 0.015, frontBulge: 0.01, weights: [[bIdx.Spine, 0.75], [bIdx.Chest, 0.25]] },
+        { x: 0, y: 1.23, z: 0.006, rx: 0.128 * sw + 0.015, rz: 0.088 + 0.015, frontBulge: 0.018, weights: [[bIdx.Spine, 0.2], [bIdx.Chest, 0.8]] },
+        { x: 0, y: 1.33, z: 0.006, rx: 0.138 * sw + 0.015, rz: 0.092 + 0.015, frontBulge: 0.022, weights: [[bIdx.Chest, 1]] },
+      ],
+      { radialSegments: 22 },
+    );
+    root.add(bindMeshToSkeleton(bodiceGeo, materials.secondaryFabric, rig));
+
+    // Delicate tailored gold bodice trim + graceful shoulder straps up to neck collar
+    const rimGeo = createLoftedSkinnedGeometry(
+      [
+        { x: 0, y: 1.32, z: 0.007, rx: 0.14 * sw + 0.016, rz: 0.094 + 0.016, frontBulge: 0.023, weights: [[bIdx.Chest, 1]] },
+        { x: 0, y: 1.34, z: 0.007, rx: 0.138 * sw + 0.016, rz: 0.092 + 0.016, frontBulge: 0.022, weights: [[bIdx.Chest, 1]] },
+      ],
+      { radialSegments: 22 },
+    );
+    root.add(bindMeshToSkeleton(rimGeo, materials.metalAccent, rig));
+
+    [-1, 1].forEach((side) => {
+      const strapGeo = createLoftedSkinnedGeometry(
+        [
+          { x: side * 0.084 * sw, y: 1.32, z: 0.068, rx: 0.013, rz: 0.008, weights: [[bIdx.Chest, 1]] },
+          { x: side * 0.068 * sw, y: 1.405 + slope * 0.5, z: 0.01, rx: 0.015, rz: 0.02, weights: [[bIdx.Chest, 0.8], [bIdx.Neck, 0.2]] },
+          { x: side * 0.076 * sw, y: 1.32, z: -0.064, rx: 0.013, rz: 0.008, weights: [[bIdx.Chest, 1]] },
+        ],
+        { radialSegments: 8 },
+      );
+      root.add(bindMeshToSkeleton(strapGeo, materials.secondaryFabric, rig));
+    });
   }
 }
 
@@ -229,145 +316,151 @@ function buildBottomGarment(
   const hw = config.hipWidth;
   const ww = config.waistWidth;
   const limbScale =
-    config.bodyBuild === 'armored' ? 1.08 : config.bodyBuild === 'agile' ? 0.94 : 1.0;
+    config.bodyBuild === 'armored' ? 1.06 : config.bodyBuild === 'agile' ? 0.92 : 0.98;
 
   const isSkirt =
     config.bottomStyle === 'pleated_skirt' ||
     config.bottomStyle === 'scholar_skirt' ||
     config.bottomStyle === 'royal_dress';
 
-  // Protective inner fitted shorts / waist brief (always +0.012m over pelvis & hips)
+  // Fitted Pelvis / Waist Bridge enclosing lower torso & bridging tops of legs with zero skin poke-through!
   const pelvisShortsGeo = createLoftedSkinnedGeometry(
-    [
-      { x: 0, y: 0.77, z: 0, rx: 0.135 * hw + 0.014, rz: 0.095 + 0.014, weights: [[bIdx.Hips, 1]] },
-      { x: 0, y: 0.86, z: 0, rx: 0.152 * hw + 0.014, rz: 0.105 + 0.014, weights: [[bIdx.Hips, 1]] },
-      { x: 0, y: 0.955, z: 0, rx: 0.135 * ww + 0.014, rz: 0.092 + 0.014, weights: [[bIdx.Hips, 0.7], [bIdx.Spine, 0.3]] },
-    ],
-    { radialSegments: 22, capBottom: true, hemThickness: 0.006, hemDepth: 0.008 },
+    isSkirt
+      ? [
+          { x: 0, y: 0.835, z: 0, rx: 0.122 * hw + 0.013, rz: 0.082 + 0.013, weights: [[bIdx.Hips, 1]] },
+          { x: 0, y: 0.905, z: 0, rx: 0.132 * hw + 0.014, rz: 0.088 + 0.014, weights: [[bIdx.Hips, 1]] },
+          { x: 0, y: 0.995, z: 0, rx: 0.122 * ww + 0.014, rz: 0.084 + 0.014, weights: [[bIdx.Hips, 0.72], [bIdx.Spine, 0.28]] },
+        ]
+      : [
+          { x: 0, y: 0.838, z: 0, rx: 0.098 * hw, rz: 0.076, weights: [[bIdx.Hips, 1]] },
+          { x: 0, y: 0.895, z: 0, rx: 0.132 * hw + 0.015, rz: 0.088 + 0.015, weights: [[bIdx.Hips, 1]] },
+          { x: 0, y: 0.945, z: 0, rx: 0.13 * hw + 0.015, rz: 0.088 + 0.015, weights: [[bIdx.Hips, 0.9], [bIdx.Spine, 0.1]] },
+          { x: 0, y: 1.005, z: 0, rx: 0.118 * ww + 0.015, rz: 0.082 + 0.015, weights: [[bIdx.Hips, 0.68], [bIdx.Spine, 0.32]] },
+        ],
+    { radialSegments: 22, capBottom: true },
   );
   root.add(bindMeshToSkeleton(pelvisShortsGeo, materials.secondaryFabric, rig));
 
   if (isSkirt) {
-    // Inner safety short legs so jumps/crouches never show gaps
+    // Inner safety shorts on upper thighs
     ([1, -1] as const).forEach((side) => {
       const pfx = side === 1 ? 'Left' : 'Right';
       const lx = side * rig.hipJointX;
       const legShortGeo = createLoftedSkinnedGeometry(
         [
-          { x: lx, y: 0.67, z: 0, rx: 0.068 * limbScale + 0.01, rz: 0.07 + 0.01, weights: [[bIdx[`${pfx}UpperLeg`], 1]] },
-          { x: lx, y: 0.83, z: 0, rx: 0.078 * hw + 0.012, rz: 0.08 + 0.012, weights: [[bIdx[`${pfx}UpperLeg`], 0.85], [bIdx.Hips, 0.15]] },
+          { x: lx, y: 0.70, z: 0, rx: 0.064 * limbScale + 0.01, rz: 0.066 + 0.01, weights: [[bIdx[`${pfx}UpperLeg`], 1]] },
+          { x: lx, y: 0.87, z: 0, rx: 0.072 * hw + 0.012, rz: 0.074 + 0.012, weights: [[bIdx[`${pfx}UpperLeg`], 0.82], [bIdx.Hips, 0.18]] },
         ],
-        { radialSegments: 14, hemThickness: 0.005, hemDepth: 0.008 },
+        { radialSegments: 14 },
       );
       root.add(bindMeshToSkeleton(legShortGeo, materials.secondaryFabric, rig));
     });
 
     const isRoyalDress = config.bottomStyle === 'royal_dress';
     const baseLen = isRoyalDress
-      ? 0.49
+      ? 0.56
       : config.bottomStyle === 'scholar_skirt'
-        ? 0.56
-        : 0.4;
+        ? 0.60
+        : 0.42;
     const skirtLen = baseLen * config.skirtLength;
     const flareK = config.skirtFlare;
     const pleatCount = isRoyalDress ? 14 : config.bottomStyle === 'pleated_skirt' ? 16 : 12;
-    const pleatAmp = isRoyalDress ? 0.015 : config.bottomStyle === 'pleated_skirt' ? 0.013 : 0.008;
+    const pleatAmp = isRoyalDress ? 0.014 : config.bottomStyle === 'pleated_skirt' ? 0.012 : 0.008;
     const radSegs = 32;
-    const bottomY = Math.max(0.18, 0.93 - skirtLen);
-    const flareRx = (isRoyalDress ? 0.365 : config.bottomStyle === 'scholar_skirt' ? 0.34 : 0.285) * flareK;
-    const flareRz = (isRoyalDress ? 0.335 : config.bottomStyle === 'scholar_skirt' ? 0.3 : 0.25) * flareK;
+    const waistY = 1.005;
+    const bottomY = Math.max(0.18, waistY - skirtLen);
+    const flareRx = (isRoyalDress ? 0.35 : config.bottomStyle === 'scholar_skirt' ? 0.32 : 0.27) * flareK;
+    const flareRz = (isRoyalDress ? 0.32 : config.bottomStyle === 'scholar_skirt' ? 0.28 : 0.24) * flareK;
 
     if (isRoyalDress) {
-      // Inner ivory/accent petticoat skirt layer slightly longer (+0.04m)
-      const pettiLen = skirtLen + 0.045;
-      const pettiBottomY = Math.max(0.14, 0.93 - pettiLen);
+      // Ivory inner lace/petticoat strictly tucked -0.036m inside outer skirt until extending cleanly below hem
+      const pettiBottomY = Math.max(0.14, bottomY - 0.045);
       const pettiGeo = createLoftedSkinnedGeometry(
         [
-          { x: 0, y: 0.92, z: 0, rx: 0.142 * hw + 0.016, rz: 0.1 + 0.016, pleatAmp: 0, pleatCount: 20, weights: [[bIdx.Hips, 1]] },
-          { x: 0, y: 0.84, z: 0, rx: 0.18 * hw * flareK, rz: 0.14 * flareK, pleatAmp: 0.008, pleatCount: 20, weights: [[bIdx.Hips, 1]] },
-          { x: 0, y: pettiBottomY, z: 0, rx: flareRx * 0.95, rz: flareRz * 0.95, pleatAmp: 0.014, pleatCount: 20, weights: [[bIdx.Hips, 1]] },
+          { x: 0, y: waistY - 0.01, z: 0, rx: 0.118 * hw, rz: 0.082, pleatAmp: 0, pleatCount: 20, weights: [[bIdx.Hips, 1]] },
+          { x: 0, y: 0.89, z: 0, rx: 0.132 * hw, rz: 0.095, pleatAmp: 0, pleatCount: 20, weights: [[bIdx.Hips, 1]] },
+          { x: 0, y: bottomY + 0.02, z: 0, rx: Math.max(0.14, flareRx * 0.78), rz: Math.max(0.12, flareRz * 0.78), pleatAmp: 0, pleatCount: 20, weights: [[bIdx.Hips, 1]] },
+          { x: 0, y: pettiBottomY, z: 0, rx: flareRx * 0.9, rz: flareRz * 0.9, pleatAmp: 0.011, pleatCount: 20, weights: [[bIdx.Hips, 1]] },
         ],
-        { radialSegments: radSegs, hemThickness: 0.007, hemDepth: 0.01 },
+        { radialSegments: radSegs },
       );
+      applyDirectionalSkirtWeights(pettiGeo, rig, 4, radSegs, 1, 0);
       root.add(bindMeshToSkeleton(pettiGeo, materials.primaryFabric, rig));
     }
 
+    // Outer pleated skirt (no inverted hemThickness fold -> DoubleSide guarantees crisp solid hem!)
     const skirtRings: LoftRing[] = [
-      { x: 0, y: 0.93, z: 0, rx: 0.144 * hw + 0.018, rz: 0.102 + 0.018, pleatAmp: 0, pleatCount, weights: [[bIdx.Hips, 1]] },
-      { x: 0, y: 0.86, z: 0, rx: 0.168 * hw + 0.02, rz: 0.128 + 0.02, pleatAmp: pleatAmp * 0.45, pleatCount, weights: [[bIdx.Hips, 1]] },
-      { x: 0, y: 0.93 - skirtLen * 0.48, z: 0, rx: THREE.MathUtils.lerp(0.175 * hw, flareRx, 0.55), rz: THREE.MathUtils.lerp(0.135, flareRz, 0.55), pleatAmp: pleatAmp * 0.85, pleatCount, weights: [[bIdx.Hips, 1]] },
+      { x: 0, y: waistY, z: 0, rx: 0.135 * hw + 0.018, rz: 0.094 + 0.018, pleatAmp: 0, pleatCount, weights: [[bIdx.Hips, 1]] },
+      { x: 0, y: 0.905, z: 0, rx: 0.165 * hw + 0.02, rz: 0.122 + 0.02, pleatAmp: pleatAmp * 0.45, pleatCount, weights: [[bIdx.Hips, 1]] },
+      { x: 0, y: waistY - skirtLen * 0.52, z: 0, rx: THREE.MathUtils.lerp(0.17 * hw, flareRx, 0.58), rz: THREE.MathUtils.lerp(0.128, flareRz, 0.58), pleatAmp: pleatAmp * 0.82, pleatCount, weights: [[bIdx.Hips, 1]] },
       { x: 0, y: bottomY, z: 0, rx: flareRx, rz: flareRz, pleatAmp, pleatCount, weights: [[bIdx.Hips, 1]] },
     ];
 
-    const skirtGeo = createLoftedSkinnedGeometry(skirtRings, {
-      radialSegments: radSegs,
-      hemThickness: 0.009,
-      hemDepth: 0.014,
-    });
-    applyDirectionalSkirtWeights(skirtGeo, rig, 6, radSegs, 2, 0);
+    const skirtGeo = createLoftedSkinnedGeometry(skirtRings, { radialSegments: radSegs });
+    applyDirectionalSkirtWeights(skirtGeo, rig, skirtRings.length, radSegs, 1, 0);
     root.add(bindMeshToSkeleton(skirtGeo, materials.secondaryFabric, rig));
 
     if (isRoyalDress) {
-      // Gold embroidered skirt hem trim ring
+      // Flush gold embroidered border flush along skirt bottom edge
       const hemTrimGeo = createLoftedSkinnedGeometry(
         [
-          { x: 0, y: bottomY + 0.028, z: 0, rx: flareRx * 0.975, rz: flareRz * 0.975, pleatAmp: pleatAmp * 0.9, pleatCount, weights: [[bIdx.Hips, 1]] },
-          { x: 0, y: bottomY - 0.004, z: 0, rx: flareRx + 0.005, rz: flareRz + 0.005, pleatAmp, pleatCount, weights: [[bIdx.Hips, 1]] },
+          { x: 0, y: bottomY + 0.026, z: 0, rx: flareRx * 0.97 + 0.002, rz: flareRz * 0.97 + 0.002, pleatAmp: pleatAmp * 0.94, pleatCount, weights: [[bIdx.Hips, 1]] },
+          { x: 0, y: bottomY - 0.002, z: 0, rx: flareRx + 0.003, rz: flareRz + 0.003, pleatAmp, pleatCount, weights: [[bIdx.Hips, 1]] },
         ],
-        { radialSegments: radSegs, hemThickness: 0.006, hemDepth: 0.008 },
+        { radialSegments: radSegs },
       );
-      applyDirectionalSkirtWeights(hemTrimGeo, rig, 4, radSegs, 0, 0);
+      applyDirectionalSkirtWeights(hemTrimGeo, rig, 2, radSegs, 0, 0);
       root.add(bindMeshToSkeleton(hemTrimGeo, materials.metalAccent, rig));
     }
     return;
   }
 
-  // Trousers / Cargo Pants / Armored Greaves (full upper+lower leg tailored sleeves!)
-  const legPad = config.bottomStyle === 'cargo_pants' ? 0.017 : 0.013;
+  // Tailored Trousers / Cargo Pants / Armored Greaves (synced to hipY = 0.895, kneeY = 0.460, ankleY = 0.050)
+  const legPad = config.bottomStyle === 'cargo_pants' ? 0.015 : 0.012;
   ([1, -1] as const).forEach((side) => {
     const pfx = side === 1 ? 'Left' : 'Right';
     const lx = side * rig.hipJointX;
-    const hipY = 0.85;
-    const kneeY = hipY - 0.415;
-    const ankleY = kneeY - 0.385;
+    const hipY = 0.895;
+    const kneeY = hipY - 0.435; // 0.460
+    const ankleY = kneeY - 0.41; // 0.050
 
     const bUl = bIdx[`${pfx}UpperLeg`];
     const bLl = bIdx[`${pfx}LowerLeg`];
 
     const pantGeo = createLoftedSkinnedGeometry(
       [
-        { x: lx, y: ankleY + 0.095, z: 0, rx: 0.044 * limbScale + legPad, rz: 0.046 * limbScale + legPad, weights: [[bLl, 1]] },
-        { x: lx, y: kneeY - 0.14, z: -0.004, rx: 0.056 * limbScale + legPad, rz: 0.059 * limbScale + legPad, weights: [[bLl, 1]] },
-        { x: lx, y: kneeY, z: 0.004, rx: 0.053 * limbScale + legPad, rz: 0.055 * limbScale + legPad, weights: [[bUl, 0.48], [bLl, 0.52]] },
-        { x: lx, y: (hipY + kneeY) * 0.5, z: 0.004, rx: 0.068 * limbScale + legPad, rz: 0.072 * limbScale + legPad, weights: [[bUl, 1]] },
-        { x: lx, y: hipY - 0.03, z: 0, rx: 0.077 * hw + legPad, rz: 0.079 + legPad, weights: [[bUl, 0.82], [bIdx.Hips, 0.18]] },
-        { x: lx * 0.84, y: hipY + 0.055, z: 0, rx: 0.07 * hw + legPad, rz: 0.074 + legPad, weights: [[bIdx.Hips, 1]] },
+        { x: lx, y: ankleY + 0.085, z: 0, rx: 0.036 * limbScale + legPad, rz: 0.039 * limbScale + legPad, weights: [[bLl, 1]] },
+        { x: lx, y: kneeY - 0.145, z: -0.004, rx: 0.049 * limbScale + legPad, rz: 0.052 * limbScale + legPad, weights: [[bLl, 1]] },
+        { x: lx, y: kneeY, z: 0.004, rx: 0.046 * limbScale + legPad, rz: 0.048 * limbScale + legPad, weights: [[bUl, 0.48], [bLl, 0.52]] },
+        { x: lx, y: (hipY + kneeY) * 0.5, z: 0.004, rx: 0.062 * limbScale + legPad, rz: 0.065 * limbScale + legPad, weights: [[bUl, 1]] },
+        { x: lx, y: hipY - 0.035, z: 0, rx: 0.072 * hw + legPad, rz: 0.074 + legPad, weights: [[bUl, 0.8], [bIdx.Hips, 0.2]] },
+        { x: lx * 0.78, y: hipY + 0.068, z: 0, rx: 0.068 * hw + legPad, rz: 0.072 + legPad, weights: [[bIdx.Hips, 1]] },
       ],
-      { radialSegments: 16, hemThickness: 0.007, hemDepth: 0.01 },
+      { radialSegments: 16 },
     );
     root.add(bindMeshToSkeleton(pantGeo, materials.secondaryFabric, rig));
 
-    // Cargo pockets weighted to UpperLeg
+    // Sleek flush cargo pockets on upper-mid outer thigh (matched to pants/grip tones, never white!)
     if (config.bottomStyle === 'cargo_pants') {
-      const pocketX = lx + side * (0.068 * limbScale + legPad + 0.01);
+      const pocketX = lx + side * (0.056 * limbScale + legPad);
       const pocketGeo = createLoftedSkinnedGeometry(
         [
-          { x: pocketX, y: kneeY + 0.13, z: 0.008, rx: 0.018, rz: 0.042, weights: [[bUl, 1]] },
-          { x: pocketX, y: kneeY + 0.25, z: 0.008, rx: 0.018, rz: 0.042, weights: [[bUl, 1]] },
+          { x: pocketX, y: kneeY + 0.145, z: 0.004, rx: 0.008, rz: 0.028, weights: [[bUl, 1]] },
+          { x: pocketX, y: kneeY + 0.24, z: 0.004, rx: 0.008, rz: 0.028, weights: [[bUl, 1]] },
         ],
         { radialSegments: 10, capBottom: true, capTop: true },
       );
-      root.add(bindMeshToSkeleton(pocketGeo, materials.primaryFabric, rig));
+      root.add(bindMeshToSkeleton(pocketGeo, materials.secondaryFabric, rig));
     }
 
-    // Armored thigh/knee greave plates weighted cleanly to UpperLeg / LowerLeg
+    // Armored knee cop & shin greave plates
     if (config.bottomStyle === 'armored_greaves') {
       const kneePlateGeo = createLoftedSkinnedGeometry(
         [
-          { x: lx, y: kneeY - 0.045, z: 0.018, rx: 0.056 * limbScale, rz: 0.052 * limbScale, frontGapHalfAngle: Math.PI * 0.45, weights: [[bUl, 0.45], [bLl, 0.55]] },
-          { x: lx, y: kneeY + 0.05, z: 0.02, rx: 0.058 * limbScale, rz: 0.054 * limbScale, frontGapHalfAngle: Math.PI * 0.45, weights: [[bUl, 0.55], [bLl, 0.45]] },
+          { x: lx, y: kneeY - 0.045, z: 0.012, rx: 0.05 * limbScale, rz: 0.048 * limbScale, frontGapHalfAngle: Math.PI * 0.45, weights: [[bUl, 0.42], [bLl, 0.58]] },
+          { x: lx, y: kneeY + 0.048, z: 0.014, rx: 0.052 * limbScale, rz: 0.05 * limbScale, frontGapHalfAngle: Math.PI * 0.45, weights: [[bUl, 0.58], [bLl, 0.42]] },
         ],
-        { radialSegments: 12, hemThickness: 0.006, hemDepth: 0.006 },
+        { radialSegments: 12 },
       );
       root.add(bindMeshToSkeleton(kneePlateGeo, materials.metalAccent, rig));
     }
@@ -391,18 +484,27 @@ function buildOuterwearGarment(
   const flareK = config.skirtFlare;
   const lenK = config.skirtLength;
   const limbScale =
-    config.bodyBuild === 'armored' ? 1.08 : config.bodyBuild === 'agile' ? 0.94 : 1.0;
+    config.bodyBuild === 'armored' ? 1.06 : config.bodyBuild === 'agile' ? 0.92 : 0.98;
 
   if (config.outerwearStyle === 'shoulder_cape') {
-    // Sculpted layered cape hanging behind back on CapeRoot -> CapeMid bones
     const bCap1 = bIdx.CapeRoot;
     const bCap2 = bIdx.CapeMid;
+    // Shoulder mantle collar hugging upper back
+    const mantleGeo = createLoftedSkinnedGeometry(
+      [
+        { x: 0, y: 1.37 + slope * 0.6, z: -0.01, rx: 0.155 * sw, rz: 0.105, frontGapHalfAngle: 0.55, weights: [[bIdx.Chest, 0.9], [bCap1, 0.1]] },
+        { x: 0, y: 1.44 + slope * 0.3, z: -0.008, rx: 0.115 * sw, rz: 0.09, frontGapHalfAngle: 0.45, weights: [[bIdx.Chest, 0.6], [bIdx.Neck, 0.4]] },
+      ],
+      { radialSegments: 20 },
+    );
+    root.add(bindMeshToSkeleton(mantleGeo, materials.outerwearFabric, rig));
+
     const capeGeo = createLoftedSkinnedGeometry(
       [
-        { x: 0, y: 1.38 + slope, z: -0.095, rx: 0.16 * sw, rz: 0.035, weights: [[bIdx.Chest, 0.8], [bCap1, 0.2]] },
-        { x: 0, y: 1.08, z: -0.135, rx: 0.22 * sw * flareK, rz: 0.04, weights: [[bCap1, 0.85], [bCap2, 0.15]] },
-        { x: 0, y: 0.72, z: -0.165, rx: 0.29 * sw * flareK, rz: 0.042, pleatAmp: 0.012, pleatCount: 8, weights: [[bCap1, 0.3], [bCap2, 0.7]] },
-        { x: 0, y: Math.max(0.24, 0.94 - 0.5 * lenK), z: -0.185, rx: 0.34 * sw * flareK, rz: 0.045, pleatAmp: 0.016, pleatCount: 8, weights: [[bCap2, 1]] },
+        { x: 0, y: 1.41 + slope, z: -0.09, rx: 0.14 * sw, rz: 0.025, weights: [[bIdx.Chest, 0.85], [bCap1, 0.15]] },
+        { x: 0, y: 1.12, z: -0.13, rx: 0.21 * sw * flareK, rz: 0.032, weights: [[bCap1, 0.8], [bCap2, 0.2]] },
+        { x: 0, y: 0.74, z: -0.16, rx: 0.28 * sw * flareK, rz: 0.035, pleatAmp: 0.01, pleatCount: 8, weights: [[bCap1, 0.3], [bCap2, 0.7]] },
+        { x: 0, y: Math.max(0.24, 0.98 - 0.52 * lenK), z: -0.18, rx: 0.33 * sw * flareK, rz: 0.038, pleatAmp: 0.014, pleatCount: 8, weights: [[bCap2, 1]] },
       ],
       { radialSegments: 16, capBottom: true, capTop: true },
     );
@@ -410,76 +512,102 @@ function buildOuterwearGarment(
     return;
   }
 
-  // Jacket / Tactical Coat / Long Coat / Shogun Haori
-  const cPad = 0.025; // clean clearance over top garment (+0.011m)
+  // Jacket / Tactical Coat / Long Coat / Shogun Haori (tailored, open-front, zero collar warping!)
+  const cPad = 0.026;
   const isCropped = config.outerwearStyle === 'cropped_jacket';
   const isLong = config.outerwearStyle === 'long_coat';
   const radSegs = 28;
-  const openAngle = config.outerwearStyle === 'shogun_haori' ? 0.48 : 0.38;
+  const openAngle = config.outerwearStyle === 'shogun_haori' ? 0.46 : isCropped ? 0.34 : 0.38;
 
   const tailDropY = isLong
-    ? Math.max(0.2, 0.93 - 0.47 * lenK)
-    : Math.max(0.35, 0.93 - 0.29 * lenK);
+    ? Math.max(0.24, 0.98 - 0.48 * lenK)
+    : Math.max(0.38, 0.98 - 0.28 * lenK);
 
+  const hasLowerTail = !isCropped;
   const coatRings: LoftRing[] = [
-    ...(isLong || config.outerwearStyle === 'tactical_coat' || config.outerwearStyle === 'shogun_haori'
+    ...(hasLowerTail
       ? [
           {
             x: 0,
             y: tailDropY,
-            z: -0.01,
-            rx: (isLong ? 0.28 : 0.23) * hw * flareK,
-            rz: (isLong ? 0.235 : 0.195) * flareK,
-            frontGapHalfAngle: openAngle + 0.18,
-            pleatAmp: 0.008,
+            z: -0.008,
+            rx: (isLong ? 0.26 : 0.21) * hw * flareK,
+            rz: (isLong ? 0.22 : 0.18) * flareK,
+            frontGapHalfAngle: openAngle + 0.16,
+            pleatAmp: 0.007,
             pleatCount: 12,
             weights: [[bIdx.Hips, 1]] as BoneWeightPair[],
           },
+          {
+            x: 0,
+            y: 0.89,
+            z: -0.004,
+            rx: 0.15 * hw + cPad,
+            rz: 0.104 + cPad,
+            frontGapHalfAngle: openAngle + 0.05,
+            weights: [[bIdx.Hips, 0.9], [bIdx.Spine, 0.1]] as BoneWeightPair[],
+          },
         ]
       : []),
-    { x: 0, y: isCropped ? 0.94 : 0.87, z: -0.005, rx: 0.158 * hw + cPad, rz: 0.112 + cPad, frontGapHalfAngle: openAngle, weights: [[bIdx.Hips, 0.85], [bIdx.Spine, 0.15]] },
-    { x: 0, y: 1.02, z: 0, rx: 0.132 * ww + cPad, rz: 0.095 + cPad, frontGapHalfAngle: openAngle * 0.9, weights: [[bIdx.Hips, 0.2], [bIdx.Spine, 0.8]] },
-    { x: 0, y: 1.15, z: 0, rx: 0.145 * sw + cPad, rz: 0.105 + cPad, frontBulge: 0.016, frontGapHalfAngle: openAngle * 0.82, weights: [[bIdx.Spine, 0.4], [bIdx.Chest, 0.6]] },
-    { x: 0, y: 1.32 + slope, z: 0, rx: 0.168 * sw + cPad, rz: 0.112 + cPad, frontBulge: 0.02, frontGapHalfAngle: openAngle * 0.72, weights: [[bIdx.Chest, 1]] },
-    { x: 0, y: 1.4 + slope * 0.5, z: 0, rx: 0.112, rz: 0.092, frontGapHalfAngle: openAngle * 0.85, weights: [[bIdx.Chest, 0.6], [bIdx.Neck, 0.4]] },
+    { x: 0, y: isCropped ? 0.942 : 0.98, z: 0, rx: 0.132 * hw + cPad, rz: 0.092 + cPad, frontGapHalfAngle: openAngle, weights: [[bIdx.Hips, 0.6], [bIdx.Spine, 0.4]] },
+    { x: 0, y: 1.08, z: 0, rx: 0.112 * ww + cPad, rz: 0.082 + cPad, frontGapHalfAngle: openAngle * 0.9, weights: [[bIdx.Hips, 0.2], [bIdx.Spine, 0.8]] },
+    { x: 0, y: 1.19, z: 0, rx: 0.125 * sw + cPad, rz: 0.088 + cPad, frontBulge: 0.015, frontGapHalfAngle: openAngle * 0.82, weights: [[bIdx.Spine, 0.4], [bIdx.Chest, 0.6]] },
+    { x: 0, y: 1.32, z: 0, rx: 0.142 * sw + cPad, rz: 0.096 + cPad, frontBulge: 0.02, frontGapHalfAngle: openAngle * 0.72, weights: [[bIdx.Chest, 1]] },
+    { x: 0, y: 1.402 + slope * 0.7, z: 0, rx: 0.118 * sw + cPad * 0.7, rz: 0.082 + cPad * 0.7, frontGapHalfAngle: openAngle * 0.78, weights: [[bIdx.Chest, 0.82], [bIdx.Neck, 0.18]] },
+    { x: 0, y: 1.452 + slope * 0.3, z: -0.004, rx: 0.082, rz: 0.072, frontGapHalfAngle: openAngle * 0.85, weights: [[bIdx.Chest, 0.45], [bIdx.Neck, 0.55]] },
   ];
 
-  const coatGeo = createLoftedSkinnedGeometry(coatRings, {
-    radialSegments: radSegs,
-    hemThickness: 0.009,
-    hemDepth: 0.012,
-  });
-
-  if (!isCropped) {
-    applyDirectionalSkirtWeights(coatGeo, rig, coatRings.length + 2, radSegs, 0, openAngle + 0.18);
+  const coatGeo = createLoftedSkinnedGeometry(coatRings, { radialSegments: radSegs });
+  if (hasLowerTail) {
+    // ONLY rows 0 & 1 (below waist!) get leg-clearance skirt bone weights; upper torso/collar stays locked!
+    applyDirectionalSkirtWeights(coatGeo, rig, coatRings.length, radSegs, 0, openAngle + 0.12, true, 1);
   }
   root.add(bindMeshToSkeleton(coatGeo, materials.outerwearFabric, rig));
 
-  // Outer jacket/coat sleeves (+0.019m clearance over arm/top sleeves)
+  // Streetwear Hoodie Collar Hood (drapes comfortably around back collar)
+  if (isCropped) {
+    const hoodCollarGeo = createLoftedSkinnedGeometry(
+      [
+        { x: 0, y: 1.44 + slope * 0.3, z: -0.01, rx: 0.088, rz: 0.082, frontGapHalfAngle: 0.62, weights: [[bIdx.Chest, 0.45], [bIdx.Neck, 0.55]] },
+        { x: 0, y: 1.498 + slope * 0.2, z: -0.038, rx: 0.102, rz: 0.088, frontGapHalfAngle: 0.92, weights: [[bIdx.Chest, 0.35], [bIdx.Neck, 0.65]] },
+        { x: 0, y: 1.462 + slope * 0.2, z: -0.074, rx: 0.074, rz: 0.058, frontGapHalfAngle: 1.15, weights: [[bIdx.Chest, 0.7], [bIdx.Neck, 0.3]] },
+      ],
+      { radialSegments: 20 },
+    );
+    root.add(bindMeshToSkeleton(hoodCollarGeo, materials.outerwearFabric, rig));
+  }
+
+  // Tailored Rounded-Shoulder Outerwear Sleeves synced to sloped SKELETON_ANCHORS (zero white top poke-through!)
   ([1, -1] as const).forEach((side) => {
     const pfx = side === 1 ? 'Left' : 'Right';
     const shX = side * rig.shoulderX;
     const armX = side * (rig.shoulderX + rig.upperArmX);
-    const armTopY = 0.89 + 0.11 + 0.18 + 0.165 + slope;
-    const uaY = armTopY - 0.015;
-    const elY = uaY - 0.245;
-    const wrY = elY - 0.225;
+    const armTopY =
+      SKELETON_ANCHORS.hipRestY +
+      SKELETON_ANCHORS.spineOffsetY +
+      SKELETON_ANCHORS.chestOffsetY +
+      SKELETON_ANCHORS.shoulderOffsetY +
+      slope;
+    const uaY = armTopY + SKELETON_ANCHORS.upperArmDropY;
+    const elY = uaY + SKELETON_ANCHORS.upperArmLenY;
+    const wrY = elY + SKELETON_ANCHORS.lowerArmLenY;
 
     const bSh = bIdx[`${pfx}Shoulder`];
     const bUa = bIdx[`${pfx}UpperArm`];
     const bLa = bIdx[`${pfx}LowerArm`];
 
-    const wide = (config.outerwearStyle === 'shogun_haori' ? 1.42 : 1.08) * cuffK;
-    const jPad = 0.02;
+    const wide = (config.outerwearStyle === 'shogun_haori' ? 1.4 : 1.07) * cuffK;
+    const jPad = 0.017;
 
     const sleeveGeo = createLoftedSkinnedGeometry(
       [
-        { x: armX, y: wrY + 0.05, z: 0, rx: 0.036 * wide * limbScale + jPad, rz: 0.038 * wide * limbScale + jPad, weights: [[bLa, 1]] },
-        { x: armX, y: elY + 0.015, z: 0, rx: 0.044 * wide * limbScale + jPad, rz: 0.044 * wide * limbScale + jPad, weights: [[bUa, 0.48], [bLa, 0.52]] },
-        { x: armX, y: uaY, z: 0, rx: 0.055 * limbScale + jPad, rz: 0.054 * limbScale + jPad, weights: [[bSh, 0.35], [bUa, 0.65]] },
-        { x: (shX + armX) * 0.5, y: armTopY, z: 0, rx: 0.052 * limbScale + jPad, rz: 0.056 * limbScale + jPad, weights: [[bIdx.Chest, 0.3], [bSh, 0.7]] },
+        { x: armX, y: wrY + 0.056, z: 0, rx: 0.029 * wide * limbScale + jPad, rz: 0.031 * wide * limbScale + jPad, weights: [[bLa, 1]] },
+        { x: armX, y: elY + 0.015, z: 0, rx: 0.036 * wide * limbScale + jPad, rz: 0.037 * wide * limbScale + jPad, weights: [[bUa, 0.48], [bLa, 0.52]] },
+        { x: armX, y: uaY - 0.004, z: 0, rx: 0.04 * limbScale + jPad, rz: 0.042 * limbScale + jPad, weights: [[bSh, 0.35], [bUa, 0.65]] },
+        { x: THREE.MathUtils.lerp(shX, armX, 0.48), y: armTopY - 0.014, z: 0, rx: 0.036 * limbScale + jPad * 0.9, rz: 0.043 * limbScale + jPad * 0.9, weights: [[bIdx.Chest, 0.4], [bSh, 0.6]] },
+        { x: shX * 0.64, y: armTopY - 0.003, z: 0, rx: 0.032 * limbScale + jPad * 0.75, rz: 0.039 * limbScale + jPad * 0.75, weights: [[bIdx.Chest, 0.88], [bSh, 0.12]] },
       ],
-      { radialSegments: 16, hemThickness: 0.008, hemDepth: 0.01 },
+      { radialSegments: 16, capTop: false },
     );
     root.add(bindMeshToSkeleton(sleeveGeo, materials.outerwearFabric, rig));
   });
@@ -493,84 +621,63 @@ function buildFootwearGarment(
 ): void {
   const bIdx = rig.boneIndex;
   const limbScale =
-    config.bodyBuild === 'armored' ? 1.08 : config.bodyBuild === 'agile' ? 0.94 : 1.0;
+    config.bodyBuild === 'armored' ? 1.06 : config.bodyBuild === 'agile' ? 0.92 : 0.98;
 
   const isTall = config.footwearStyle === 'tall_boots' || config.footwearStyle === 'armored_boots';
   const shaftTopOffset =
-    config.footwearStyle === 'tech_sneakers' ? 0.09 : isTall ? 0.33 : 0.19;
+    config.footwearStyle === 'tech_sneakers' ? 0.085 : isTall ? 0.33 : 0.185;
 
   ([1, -1] as const).forEach((side) => {
     const pfx = side === 1 ? 'Left' : 'Right';
     const lx = side * rig.hipJointX;
-    const kneeY = 0.85 - 0.415;
-    const ankleY = kneeY - 0.385; // 0.050
+    const ankleY = 0.050; // exact ankle bone Y
 
     const bLl = bIdx[`${pfx}LowerLeg`];
     const bFt = bIdx[`${pfx}Foot`];
     const bTo = bIdx[`${pfx}Toe`];
 
-    // 1. Sculpted boot/sneaker upper shaft rising smoothly along LowerLeg -> Ankle
+    // 1. Sleek Boot / Sneaker Upper Shaft
     const shaftGeo = createLoftedSkinnedGeometry(
       [
-        { x: lx, y: 0.022, z: 0.022, rx: 0.05 * limbScale, rz: 0.072, weights: [[bFt, 0.8], [bTo, 0.2]] },
-        { x: lx, y: ankleY, z: 0.006, rx: 0.045 * limbScale + 0.016, rz: 0.052 + 0.016, weights: [[bLl, 0.35], [bFt, 0.65]] },
-        { x: lx, y: ankleY + shaftTopOffset * 0.5, z: 0, rx: 0.048 * limbScale + 0.018, rz: 0.052 + 0.018, weights: [[bLl, 0.9], [bFt, 0.1]] },
-        { x: lx, y: ankleY + shaftTopOffset, z: 0, rx: 0.054 * limbScale + 0.02, rz: 0.058 + 0.02, weights: [[bLl, 1]] },
+        { x: lx, y: 0.022, z: 0.02, rx: 0.044 * limbScale, rz: 0.064, weights: [[bFt, 0.8], [bTo, 0.2]] },
+        { x: lx, y: ankleY, z: 0.005, rx: 0.039 * limbScale + 0.015, rz: 0.044 + 0.015, weights: [[bLl, 0.38], [bFt, 0.62]] },
+        { x: lx, y: ankleY + shaftTopOffset * 0.5, z: 0, rx: 0.042 * limbScale + 0.016, rz: 0.045 + 0.016, weights: [[bLl, 0.9], [bFt, 0.1]] },
+        { x: lx, y: ankleY + shaftTopOffset, z: 0, rx: 0.047 * limbScale + 0.017, rz: 0.05 + 0.017, weights: [[bLl, 1]] },
       ],
-      { radialSegments: 16, capBottom: true, hemThickness: 0.008, hemDepth: 0.01 },
+      { radialSegments: 16, capBottom: true },
     );
     root.add(bindMeshToSkeleton(shaftGeo, materials.footwear, rig));
 
-    // 2. Ergonomic sculpted toe box & rubber/armored sole planted squarely on y = 0.0
-    const shoeBaseGeo = createLoftedSkinnedGeometry(
-      [
-        { x: lx, y: 0.002, z: -0.028, rx: 0.053, rz: 0.036, weights: [[bFt, 1]] },
-        { x: lx, y: 0.002, z: 0.035, rx: 0.055, rz: 0.044, weights: [[bFt, 0.7], [bTo, 0.3]] },
-        { x: lx, y: 0.002, z: 0.105, rx: 0.051, rz: 0.038, weights: [[bTo, 1]] },
-        { x: lx, y: 0.004, z: 0.15, rx: 0.036, rz: 0.022, weights: [[bTo, 1]] },
-      ],
-      { radialSegments: 14, capBottom: true, capTop: true },
-    );
-    // Flatten sole base to y >= 0 and round top vamp cleanly
-    const pos = shoeBaseGeo.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      const y = pos.getY(i);
-      const z = pos.getZ(i);
-      const heightBoost = z < 0.02 ? 0.052 : z < 0.09 ? 0.045 : 0.032;
-      pos.setY(i, y >= 0.002 ? (y > 0.003 ? heightBoost : 0.024) : 0);
-    }
-    // Wait: let's sculpt explicit outsole + upper vamp loft along Y so sole stays flat at y=0!
-    shoeBaseGeo.dispose();
-
+    // 2. Sculpted Contoured Outsole & Toe Box planted squarely on y = 0.0
     const soleGeo = createLoftedSkinnedGeometry(
       [
-        { x: lx, y: 0.0, z: 0.048, rx: 0.056, rz: 0.108, weights: [[bFt, 0.6], [bTo, 0.4]] },
-        { x: lx, y: 0.022, z: 0.048, rx: 0.058, rz: 0.112, weights: [[bFt, 0.6], [bTo, 0.4]] },
-        { x: lx, y: 0.052, z: 0.042, rx: 0.05, rz: 0.095, weights: [[bFt, 0.75], [bTo, 0.25]] },
+        { x: lx, y: 0.0, z: 0.046, rx: 0.05, rz: 0.098, weights: [[bFt, 0.55], [bTo, 0.45]] },
+        { x: lx, y: 0.02, z: 0.046, rx: 0.052, rz: 0.102, weights: [[bFt, 0.55], [bTo, 0.45]] },
+        { x: lx, y: 0.048, z: 0.04, rx: 0.045, rz: 0.088, weights: [[bFt, 0.72], [bTo, 0.28]] },
       ],
       { radialSegments: 16, capBottom: true, capTop: true },
     );
     root.add(bindMeshToSkeleton(soleGeo, materials.darkGrip, rig));
 
-    // Metallic ankle strap / armor cuff accent
+    // Contrast ankle collar / metallic strap accent
     if (config.footwearStyle !== 'tech_sneakers') {
       const strapGeo = createLoftedSkinnedGeometry(
         [
-          { x: lx, y: ankleY + 0.03, z: 0.005, rx: 0.048 * limbScale + 0.02, rz: 0.054 + 0.02, weights: [[bLl, 0.5], [bFt, 0.5]] },
-          { x: lx, y: ankleY + 0.065, z: 0.005, rx: 0.049 * limbScale + 0.02, rz: 0.055 + 0.02, weights: [[bLl, 0.7], [bFt, 0.3]] },
+          { x: lx, y: ankleY + 0.032, z: 0.004, rx: 0.043 * limbScale + 0.018, rz: 0.048 + 0.018, weights: [[bLl, 0.5], [bFt, 0.5]] },
+          { x: lx, y: ankleY + 0.062, z: 0.004, rx: 0.044 * limbScale + 0.018, rz: 0.049 + 0.018, weights: [[bLl, 0.75], [bFt, 0.25]] },
         ],
-        { radialSegments: 16, hemThickness: 0.004, hemDepth: 0.005 },
+        { radialSegments: 16 },
       );
       root.add(bindMeshToSkeleton(strapGeo, materials.metalAccent, rig));
     } else {
       const sneakerTrimGeo = createLoftedSkinnedGeometry(
         [
-          { x: lx, y: 0.012, z: 0.05, rx: 0.06, rz: 0.114, weights: [[bFt, 0.6], [bTo, 0.4]] },
-          { x: lx, y: 0.026, z: 0.05, rx: 0.059, rz: 0.112, weights: [[bFt, 0.6], [bTo, 0.4]] },
+          { x: lx, y: 0.011, z: 0.047, rx: 0.053, rz: 0.104, weights: [[bFt, 0.55], [bTo, 0.45]] },
+          { x: lx, y: 0.023, z: 0.047, rx: 0.052, rz: 0.102, weights: [[bFt, 0.55], [bTo, 0.45]] },
         ],
         { radialSegments: 16 },
       );
-      root.add(bindMeshToSkeleton(sneakerTrimGeo, materials.metalAccent, rig));
+      root.add(bindMeshToSkeleton(sneakerTrimGeo, materials.primaryFabric, rig));
     }
   });
 }
@@ -585,109 +692,193 @@ function buildWaistAndShoulderGear(
   const hw = config.hipWidth;
   const ww = config.waistWidth;
   const sw = config.shoulderWidth;
+  const slope = config.shoulderSlope;
   let capeOrScarf: THREE.Object3D | undefined;
   let auraRing: THREE.Object3D | undefined;
 
-  // 1. Waist Accessory (Skinned to Hips + Spine + Skirt flare)
+  // 1. Waist Accessory (synced cleanly between trousers bPad=+0.018 and coat cPad=+0.026)
   if (config.waistAccessory !== 'none') {
-    const bPad = 0.028;
+    const bPad = 0.018;
     const beltGeo = createLoftedSkinnedGeometry(
       [
-        { x: 0, y: 0.91, z: 0, rx: 0.146 * hw + bPad, rz: 0.104 + bPad, weights: [[bIdx.Hips, 0.85], [bIdx.Spine, 0.15]] },
-        { x: 0, y: 0.968, z: 0, rx: 0.136 * ww + bPad, rz: 0.095 + bPad, weights: [[bIdx.Hips, 0.65], [bIdx.Spine, 0.35]] },
+        { x: 0, y: 0.965, z: 0, rx: 0.132 * hw + bPad, rz: 0.092 + bPad, weights: [[bIdx.Hips, 0.72], [bIdx.Spine, 0.28]] },
+        { x: 0, y: 1.02, z: 0, rx: 0.12 * ww + bPad, rz: 0.086 + bPad, weights: [[bIdx.Hips, 0.42], [bIdx.Spine, 0.58]] },
       ],
-      { radialSegments: 22, hemThickness: 0.008, hemDepth: 0.008 },
+      { radialSegments: 22 },
     );
     root.add(
       bindMeshToSkeleton(
         beltGeo,
-        config.waistAccessory === 'ornate_obi' ? materials.primaryFabric : materials.metalAccent,
+        config.waistAccessory === 'ornate_obi' ? materials.metalAccent : materials.darkGrip,
         rig,
       ),
     );
+
+    // Sleek front metallic belt buckle
+    const buckle = new THREE.Mesh(
+      new THREE.BoxGeometry(0.044, 0.036, 0.018),
+      materials.metalAccent,
+    );
+    buckle.position.set(0, 0.055, 0.104 + bPad * 0.6);
+    rig.hips.add(buckle);
 
     if (config.waistAccessory === 'belt_pouches') {
       [-1, 1].forEach((side) => {
         const pouchGeo = createLoftedSkinnedGeometry(
           [
-            { x: side * (0.165 * hw + 0.02), y: 0.84, z: 0.02, rx: 0.028, rz: 0.044, weights: [[bIdx.Hips, 1]] },
-            { x: side * (0.165 * hw + 0.02), y: 0.93, z: 0.02, rx: 0.028, rz: 0.044, weights: [[bIdx.Hips, 1]] },
+            { x: side * (0.124 * hw + 0.014), y: 0.905, z: 0.015, rx: 0.016, rz: 0.03, weights: [[bIdx.Hips, 1]] },
+            { x: side * (0.124 * hw + 0.014), y: 0.975, z: 0.015, rx: 0.016, rz: 0.03, weights: [[bIdx.Hips, 1]] },
           ],
           { radialSegments: 10, capBottom: true, capTop: true },
         );
         root.add(bindMeshToSkeleton(pouchGeo, materials.darkGrip, rig));
       });
     } else if (config.waistAccessory === 'knight_tassets') {
+      // Sleek curved hip tasset plates hugging upper thighs cleanly
       const tassetGeo = createLoftedSkinnedGeometry(
         [
-          { x: 0, y: 0.72, z: 0, rx: 0.21 * hw, rz: 0.15, frontGapHalfAngle: 0.65, weights: [[bIdx.Hips, 1]] },
-          { x: 0, y: 0.92, z: 0, rx: 0.158 * hw + 0.026, rz: 0.115 + 0.026, frontGapHalfAngle: 0.65, weights: [[bIdx.Hips, 1]] },
+          { x: 0, y: 0.79, z: 0, rx: 0.158 * hw + 0.012, rz: 0.106 + 0.012, frontGapHalfAngle: 0.76, weights: [[bIdx.Hips, 1]] },
+          { x: 0, y: 0.96, z: 0, rx: 0.132 * hw + 0.016, rz: 0.092 + 0.016, frontGapHalfAngle: 0.76, weights: [[bIdx.Hips, 1]] },
         ],
-        { radialSegments: 20, hemThickness: 0.008, hemDepth: 0.01 },
+        { radialSegments: 22 },
       );
-      applyDirectionalSkirtWeights(tassetGeo, rig, 4, 20, 0, 0.65);
+      applyDirectionalSkirtWeights(tassetGeo, rig, 2, 22, 0, 0.76, true, 0);
       root.add(bindMeshToSkeleton(tassetGeo, materials.metalAccent, rig));
     }
   }
 
-  // 2. Back / Shoulder Accessory (Scarf, Cloak, Pauldrons, Energy Wings, Floating Orbs)
+  // 2. Back / Shoulder Accessory
   if (config.accessory === 'dark_scarf' || config.accessory === 'hunter_cloak') {
+    const isCloak = config.accessory === 'hunter_cloak';
+    // Sculpted layered neck cowl / mantle hugging shoulders cleanly
     const collarGeo = createLoftedSkinnedGeometry(
       [
-        { x: 0, y: 1.37, z: 0, rx: 0.132, rz: 0.112, weights: [[bIdx.Chest, 0.6], [bIdx.Neck, 0.4]] },
-        { x: 0, y: 1.445, z: 0, rx: 0.115, rz: 0.105, weights: [[bIdx.Chest, 0.3], [bIdx.Neck, 0.7]] },
+        { x: 0, y: isCloak ? 1.37 + slope * 0.5 : 1.42 + slope * 0.4, z: -0.004, rx: isCloak ? 0.15 * sw : 0.098, rz: isCloak ? 0.114 : 0.084, weights: [[bIdx.Chest, 0.72], [bIdx.Neck, 0.28]] },
+        { x: 0, y: 1.475 + slope * 0.2, z: -0.004, rx: 0.078, rz: 0.072, weights: [[bIdx.Chest, 0.25], [bIdx.Neck, 0.75]] },
       ],
-      { radialSegments: 20, hemThickness: 0.014, hemDepth: 0.014 },
+      { radialSegments: 22 },
     );
-    root.add(bindMeshToSkeleton(collarGeo, materials.secondaryFabric, rig));
+    root.add(bindMeshToSkeleton(collarGeo, isCloak ? materials.primaryFabric : materials.secondaryFabric, rig));
 
-    const scarfPivot = new THREE.Group();
-    scarfPivot.position.set(0, 0, 0);
-    rig.capeRoot.add(scarfPivot);
-    const scarfLen = config.accessory === 'hunter_cloak' ? 0.8 : 0.58;
-    const scarfW = config.accessory === 'hunter_cloak' ? 0.38 : 0.17;
-    const scarfMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(scarfW, scarfLen, 0.02),
-      materials.secondaryFabric,
-    );
-    scarfMesh.position.set(0, -scarfLen * 0.46, -0.028);
-    scarfMesh.rotation.x = 0.12;
-    scarfMesh.castShadow = true;
-    scarfPivot.add(scarfMesh);
-    capeOrScarf = scarfPivot;
+    // Flowing curved cloth drapes rigged to Chest -> CapeRoot -> CapeMid (zero box planks!)
+    const bCap1 = bIdx.CapeRoot;
+    const bCap2 = bIdx.CapeMid;
+    const drapeMat = isCloak ? materials.primaryFabric : materials.secondaryFabric;
+
+    if (isCloak) {
+      const cloakGeo = createLoftedSkinnedGeometry(
+        [
+          { x: 0, y: 1.41 + slope * 0.4, z: -0.088, rx: 0.136 * sw, rz: 0.024, weights: [[bIdx.Chest, 0.85], [bCap1, 0.15]] },
+          { x: 0, y: 1.15, z: -0.128, rx: 0.192 * sw, rz: 0.028, pleatAmp: 0.008, pleatCount: 6, weights: [[bCap1, 0.82], [bCap2, 0.18]] },
+          { x: 0, y: 0.82, z: -0.152, rx: 0.242 * sw, rz: 0.032, pleatAmp: 0.012, pleatCount: 6, weights: [[bCap1, 0.25], [bCap2, 0.75]] },
+          { x: 0, y: 0.56, z: -0.168, rx: 0.265 * sw, rz: 0.025, pleatAmp: 0.014, pleatCount: 6, weights: [[bCap2, 1]] },
+        ],
+        { radialSegments: 16, capBottom: true, capTop: true },
+      );
+      root.add(bindMeshToSkeleton(cloakGeo, drapeMat, rig));
+    } else {
+      // Sculpted dual scarf tails sweeping smoothly off left/center back
+      [-0.032, 0.028].forEach((offsetX, idx) => {
+        const tailLenY = idx === 0 ? 0.78 : 0.90;
+        const scarfTailGeo = createLoftedSkinnedGeometry(
+          [
+            { x: offsetX * 0.6, y: 1.44, z: -0.082, rx: 0.044, rz: 0.014, weights: [[bIdx.Chest, 0.85], [bCap1, 0.15]] },
+            { x: offsetX * 1.2, y: 1.24, z: -0.118, rx: 0.056, rz: 0.016, weights: [[bCap1, 0.8], [bCap2, 0.2]] },
+            { x: offsetX * 1.5, y: (1.24 + tailLenY) * 0.5, z: -0.135, rx: 0.06, rz: 0.014, weights: [[bCap1, 0.3], [bCap2, 0.7]] },
+            { x: offsetX * 1.7, y: tailLenY, z: -0.145, rx: 0.038, rz: 0.008, weights: [[bCap2, 1]] },
+          ],
+          { radialSegments: 12, capBottom: true, capTop: true },
+        );
+        root.add(bindMeshToSkeleton(scarfTailGeo, drapeMat, rig));
+      });
+    }
   } else if (config.accessory === 'pauldrons') {
     ([1, -1] as const).forEach((side) => {
       const pShoulder = side === 1 ? rig.leftShoulder : rig.rightShoulder;
+      // Sleek sculpted layered shoulder plate seated snugly over sloped deltoid cap
       const pauldron = new THREE.Mesh(
-        new THREE.SphereGeometry(0.105, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.56),
+        new THREE.SphereGeometry(0.072, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.5),
         materials.metalAccent,
       );
-      pauldron.position.set(side * (0.095 * sw), 0.02, 0);
-      pauldron.rotation.z = -side * 0.32;
+      pauldron.scale.set(0.9, 0.46, 0.84);
+      pauldron.position.set(side * (0.072 * sw), -0.012, 0);
+      pauldron.rotation.z = -side * 0.42;
       pauldron.castShadow = true;
       pShoulder.add(pauldron);
     });
+  } else if (config.accessory === 'explorer_pack') {
+    // Sleek stylized Explorer Backpack + warm leather bedroll + gold clasps
+    const pack = new THREE.Group();
+    pack.position.set(0, 0.015, -0.105);
+
+    const bedrollMat = new THREE.MeshStandardMaterial({
+      color: '#7a5c43',
+      roughness: 0.84,
+      metalness: 0.05,
+    });
+
+    const mainBag = new THREE.Mesh(
+      new THREE.BoxGeometry(0.185, 0.24, 0.095),
+      materials.darkGrip,
+    );
+    mainBag.castShadow = true;
+    pack.add(mainBag);
+
+    const topFlap = new THREE.Mesh(
+      new THREE.BoxGeometry(0.195, 0.064, 0.105),
+      materials.outerwearFabric,
+    );
+    topFlap.position.set(0, 0.1, -0.004);
+    topFlap.castShadow = true;
+    pack.add(topFlap);
+
+    const bedroll = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.032, 0.032, 0.2, 14),
+      bedrollMat,
+    );
+    bedroll.rotation.z = Math.PI / 2;
+    bedroll.position.set(0, 0.15, -0.015);
+    bedroll.castShadow = true;
+    pack.add(bedroll);
+
+    [-0.055, 0.055].forEach((bx) => {
+      const clasp = new THREE.Mesh(
+        new THREE.BoxGeometry(0.02, 0.04, 0.014),
+        materials.metalAccent,
+      );
+      clasp.position.set(bx, 0.085, -0.055);
+      pack.add(clasp);
+
+      // Shoulder strap wrap tucked smoothly around chest/back without poking collar corners
+      const strap = new THREE.Mesh(
+        new THREE.BoxGeometry(0.024, 0.16, 0.16),
+        materials.darkGrip,
+      );
+      strap.position.set(bx * 1.38, 0.01, 0.075);
+      pack.add(strap);
+    });
+
+    rig.chest.add(pack);
   } else if (config.accessory === 'energy_wings') {
     const wingsPivot = new THREE.Group();
     rig.capeRoot.add(wingsPivot);
     [-1, 1].forEach((side) => {
-      const wing = new THREE.Mesh(
-        new THREE.BoxGeometry(0.56, 0.2, 0.014),
-        materials.emissiveGlow,
-      );
-      wing.position.set(side * 0.31, 0.05, -0.06);
-      wing.rotation.z = side * 0.42;
-      wing.rotation.y = -side * 0.28;
-      wingsPivot.add(wing);
-
-      const lowerWing = new THREE.Mesh(
-        new THREE.BoxGeometry(0.38, 0.12, 0.014),
-        materials.metalAccent,
-      );
-      lowerWing.position.set(side * 0.24, -0.14, -0.05);
-      lowerWing.rotation.z = side * 0.18;
-      lowerWing.rotation.y = -side * 0.28;
-      wingsPivot.add(lowerWing);
+      const feathers: Array<{ len: number; y: number; rotZ: number; w: number; glow: boolean }> = [
+        { len: 0.56, y: 0.09, rotZ: side * 0.45, w: 0.085, glow: true },
+        { len: 0.45, y: -0.02, rotZ: side * 0.26, w: 0.072, glow: false },
+        { len: 0.34, y: -0.13, rotZ: side * 0.1, w: 0.06, glow: true },
+      ];
+      feathers.forEach((f) => {
+        const blade = new THREE.Mesh(
+          new THREE.ConeGeometry(f.w * 0.5, f.len, 4),
+          f.glow ? materials.emissiveGlow : materials.metalAccent,
+        );
+        blade.scale.set(0.25, 1, 0.85);
+        blade.position.set(side * (f.len * 0.48 + 0.06), f.y, -0.05);
+        blade.rotation.z = f.rotZ - side * Math.PI * 0.5;
+        blade.rotation.y = -side * 0.24;
+        wingsPivot.add(blade);
+      });
     });
     capeOrScarf = wingsPivot;
   } else if (config.accessory === 'floating_orbs') {
@@ -696,8 +887,8 @@ function buildWaistAndShoulderGear(
     rig.chest.add(orbGroup);
     for (let i = 0; i < 4; i++) {
       const a = (i * Math.PI) / 2;
-      const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.048, 0), materials.emissiveGlow);
-      orb.position.set(Math.cos(a) * 0.36, Math.sin(a) * 0.2, -0.05);
+      const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.04, 0), materials.emissiveGlow);
+      orb.position.set(Math.cos(a) * 0.32, Math.sin(a) * 0.18, -0.04);
       orbGroup.add(orb);
     }
     auraRing = orbGroup;
@@ -711,13 +902,13 @@ function buildHeadAccessories(
   config: ResolvedCharacterConfig,
   materials: CharacterMaterialSet,
 ): void {
-  // Eyewear (Glasses / Tactical Shades / Cyber Visor)
+  // Exact match to HEAD_CENTER_Y = 0.112, skull radii (0.113, 0.124, 0.119), eyes at y = 0.125, x = ±0.034
   if (config.eyewear === 'round_glasses' || config.eyewear === 'tactical_glasses') {
     const glasses = new THREE.Group();
-    glasses.position.set(0, 0.145, 0.162);
+    glasses.position.set(0, 0.123, 0.123);
 
     const bridge = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.003, 0.003, 0.028, 6),
+      new THREE.CylinderGeometry(0.0022, 0.0022, 0.018, 6),
       materials.metalAccent,
     );
     bridge.rotation.z = Math.PI / 2;
@@ -726,112 +917,169 @@ function buildHeadAccessories(
     [-1, 1].forEach((side) => {
       const frame =
         config.eyewear === 'round_glasses'
-          ? new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.0038, 8, 20), materials.metalAccent)
-          : new THREE.Mesh(new THREE.BoxGeometry(0.064, 0.032, 0.006), materials.darkGrip);
-      frame.position.set(side * 0.048, 0, 0.004);
+          ? new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.0026, 8, 24), materials.metalAccent)
+          : new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.025, 0.004), materials.darkGrip);
+      frame.position.set(side * 0.036, 0, 0.002);
       glasses.add(frame);
 
       const lens =
         config.eyewear === 'round_glasses'
-          ? new THREE.Mesh(new THREE.CircleGeometry(0.03, 18), materials.glassLens)
-          : new THREE.Mesh(new THREE.PlaneGeometry(0.056, 0.024), materials.emissiveGlow);
-      lens.position.set(side * 0.048, 0, 0.006);
+          ? new THREE.Mesh(new THREE.CircleGeometry(0.025, 18), materials.glassLens)
+          : new THREE.Mesh(new THREE.PlaneGeometry(0.042, 0.021), materials.emissiveGlow);
+      lens.position.set(side * 0.036, 0, 0.003);
       glasses.add(lens);
 
       const temple = new THREE.Mesh(
-        new THREE.BoxGeometry(0.004, 0.005, 0.14),
+        new THREE.BoxGeometry(0.003, 0.0035, 0.115),
         materials.metalAccent,
       );
-      temple.position.set(side * 0.084, 0.002, -0.065);
+      temple.position.set(side * 0.086, 0.002, -0.056);
+      temple.rotation.y = side * 0.44;
       glasses.add(temple);
     });
 
     headHolder.add(glasses);
   } else if (config.eyewear === 'visor_mask') {
     const visor = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.184, 0.184, 0.062, 18, 1, true, -Math.PI * 0.34, Math.PI * 0.68),
+      new THREE.CylinderGeometry(0.124, 0.124, 0.038, 20, 1, true, -Math.PI * 0.32, Math.PI * 0.64),
       materials.emissiveGlow,
     );
-    visor.position.set(0, 0.155, 0.01);
+    visor.position.set(0, 0.127, 0.005);
     headHolder.add(visor);
   }
 
-  // Headwear (Beret, Cap, Crown, Oni Horns, Halo)
+  // Headwear calibrated tightly to HEAD_CENTER_Y = 0.112 (crown top ≈ y=0.236)
   if (config.headwear === 'beret_hat') {
     const beret = new THREE.Group();
-    beret.position.set(0.02, 0.3, -0.01);
+    beret.position.set(0.015, 0.218, -0.012);
     beret.rotation.z = -0.18;
+    beret.rotation.x = -0.12;
 
     const rim = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.175, 0.178, 0.035, 22),
+      new THREE.CylinderGeometry(0.12, 0.122, 0.024, 24),
       materials.darkGrip,
     );
     beret.add(rim);
 
     const crown = new THREE.Mesh(
-      new THREE.SphereGeometry(0.205, 20, 12),
+      new THREE.SphereGeometry(0.144, 20, 12),
       materials.outerwearFabric,
     );
-    crown.scale.set(1.06, 0.42, 1.06);
-    crown.position.y = 0.042;
+    crown.scale.set(1.06, 0.38, 1.06);
+    crown.position.y = 0.028;
     crown.castShadow = true;
     beret.add(crown);
 
-    const badge = new THREE.Mesh(new THREE.OctahedronGeometry(0.022, 0), materials.metalAccent);
-    badge.position.set(-0.08, 0.018, 0.165);
+    const badge = new THREE.Mesh(new THREE.OctahedronGeometry(0.016, 0), materials.metalAccent);
+    badge.position.set(-0.056, 0.012, 0.114);
     beret.add(badge);
 
     headHolder.add(beret);
   } else if (config.headwear === 'hunter_cap') {
     const cap = new THREE.Group();
-    cap.position.set(0, 0.275, -0.005);
+    cap.position.set(0, 0.204, -0.008);
+    cap.rotation.x = -0.16;
 
     const dome = new THREE.Mesh(
-      new THREE.SphereGeometry(0.182, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.52),
+      new THREE.SphereGeometry(0.126, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.5),
       materials.primaryFabric,
     );
+    dome.scale.set(0.99, 0.88, 1.03);
     dome.castShadow = true;
     cap.add(dome);
 
     const visor = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.19, 0.21, 0.014, 16, 1, false, -Math.PI * 0.32, Math.PI * 0.64),
+      new THREE.CylinderGeometry(0.13, 0.148, 0.01, 18, 1, false, -Math.PI * 0.28, Math.PI * 0.56),
       materials.darkGrip,
     );
-    visor.position.set(0, 0.01, 0.065);
-    visor.rotation.x = 0.18;
+    visor.position.set(0, 0.006, 0.048);
+    visor.rotation.x = 0.16;
     cap.add(visor);
 
     headHolder.add(cap);
+  } else if (config.headwear === 'wizard_hat') {
+    const hat = new THREE.Group();
+    hat.position.set(0, 0.206, -0.01);
+    hat.rotation.x = -0.12;
+
+    const brim = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.126, 0.242, 0.014, 28),
+      materials.outerwearFabric,
+    );
+    brim.castShadow = true;
+    hat.add(brim);
+
+    const band = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.127, 0.131, 0.022, 24),
+      materials.metalAccent,
+    );
+    band.position.y = 0.012;
+    hat.add(band);
+
+    // Single seamless lofted curved spire (zero clipping two-cone seam!)
+    const coneGeo = createLoftedSkinnedGeometry(
+      [
+        { x: 0, y: 0.01, z: 0, rx: 0.125, rz: 0.125, weights: [[0, 1]] },
+        { x: 0, y: 0.09, z: -0.006, rx: 0.088, rz: 0.088, weights: [[0, 1]] },
+        { x: 0.006, y: 0.175, z: -0.024, rx: 0.052, rz: 0.052, weights: [[0, 1]] },
+        { x: 0.016, y: 0.245, z: -0.056, rx: 0.024, rz: 0.024, weights: [[0, 1]] },
+        { x: 0.026, y: 0.278, z: -0.092, rx: 0.004, rz: 0.004, weights: [[0, 1]] },
+      ],
+      { radialSegments: 24, capTop: true },
+    );
+    const coneMesh = new THREE.Mesh(coneGeo, materials.outerwearFabric);
+    coneMesh.castShadow = true;
+    hat.add(coneMesh);
+
+    headHolder.add(hat);
   } else if (config.headwear === 'halo_crown') {
     const halo = new THREE.Mesh(
-      new THREE.TorusGeometry(0.21, 0.011, 8, 30),
+      new THREE.TorusGeometry(0.145, 0.007, 8, 32),
       materials.emissiveGlow,
     );
-    halo.position.set(0, 0.38, -0.045);
-    halo.rotation.x = Math.PI * 0.38;
+    halo.position.set(0, 0.258, -0.072);
+    halo.rotation.x = Math.PI * 0.36;
     headHolder.add(halo);
   } else if (config.headwear === 'oni_horns') {
     [-1, 1].forEach((side) => {
       const horn = new THREE.Mesh(
-        new THREE.ConeGeometry(0.028, 0.15, 10),
+        new THREE.ConeGeometry(0.018, 0.105, 10),
         materials.metalAccent,
       );
-      horn.position.set(side * 0.085, 0.3, 0.09);
-      horn.rotation.set(0.32, 0, -side * 0.38);
+      horn.position.set(side * 0.056, 0.208, 0.066);
+      horn.rotation.set(0.32, 0, -side * 0.36);
       horn.castShadow = true;
       headHolder.add(horn);
     });
   } else if (config.headwear === 'royal_tiara') {
-    const tiara = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.155, 0.165, 0.048, 12, 1, true, -Math.PI * 0.36, Math.PI * 0.72),
+    const tiaraGroup = new THREE.Group();
+    tiaraGroup.position.set(0, 0.194, 0.004);
+    tiaraGroup.rotation.x = -0.12;
+
+    const circlet = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.121, 0.123, 0.016, 18, 1, true, -Math.PI * 0.34, Math.PI * 0.68),
       materials.metalAccent,
     );
-    tiara.position.set(0, 0.325, 0.025);
-    headHolder.add(tiara);
+    tiaraGroup.add(circlet);
 
-    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.024, 0), materials.emissiveGlow);
-    gem.position.set(0, 0.355, 0.175);
-    headHolder.add(gem);
+    [
+      { angle: 0, h: 0.042 },
+      { angle: -0.34, h: 0.028 },
+      { angle: 0.34, h: 0.028 },
+    ].forEach((p) => {
+      const spire = new THREE.Mesh(
+        new THREE.ConeGeometry(0.009, p.h, 4),
+        materials.metalAccent,
+      );
+      spire.position.set(Math.sin(p.angle) * 0.122, p.h * 0.45, Math.cos(p.angle) * 0.122);
+      tiaraGroup.add(spire);
+    });
+
+    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.013, 0), materials.emissiveGlow);
+    gem.position.set(0, 0.012, 0.125);
+    tiaraGroup.add(gem);
+
+    headHolder.add(tiaraGroup);
   }
 }
 
@@ -843,102 +1091,107 @@ function buildWeaponsOnHands(
   let auraRing: THREE.Object3D | undefined;
 
   if (config.weaponStyle === 'dual_daggers') {
-    [rig.leftHand, rig.rightHand].forEach((handBone) => {
+    [rig.leftHand, rig.rightHand].forEach((handBone, idx) => {
+      const side = idx === 0 ? 1 : -1;
       const dagger = new THREE.Group();
-      dagger.position.set(0, -0.055, 0.025);
-      dagger.rotation.x = Math.PI * 0.44;
+      dagger.position.set(0, -0.052, 0.042);
+      dagger.rotation.x = Math.PI * 0.54;
+      dagger.rotation.z = side * 0.14;
 
-      const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.13, 8), materials.darkGrip);
+      const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.11, 8), materials.darkGrip);
       dagger.add(hilt);
 
-      const guard = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.016, 0.026), materials.metalAccent);
-      guard.position.y = 0.065;
+      const guard = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.014, 0.02), materials.metalAccent);
+      guard.position.y = 0.055;
       dagger.add(guard);
 
-      const blade = new THREE.Mesh(new THREE.ConeGeometry(0.024, 0.33, 4), materials.emissiveGlow);
-      blade.position.y = 0.23;
+      const blade = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.28, 4), materials.emissiveGlow);
+      blade.scale.set(0.55, 1, 1);
+      blade.position.y = 0.195;
       dagger.add(blade);
 
       handBone.add(dagger);
     });
   } else if (config.weaponStyle === 'aura_staff') {
     const staff = new THREE.Group();
-    staff.position.set(0, -0.055, 0.025);
-    staff.rotation.x = Math.PI * 0.46;
+    staff.position.set(0, -0.052, 0.038);
+    staff.rotation.x = Math.PI * 0.45;
 
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.014, 1.45, 10), materials.metalAccent);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.012, 1.42, 10), materials.metalAccent);
     pole.position.y = 0.22;
     pole.castShadow = true;
     staff.add(pole);
 
-    const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.072, 0), materials.emissiveGlow);
-    crystal.position.y = 1.02;
+    const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.064, 0), materials.emissiveGlow);
+    crystal.position.y = 0.99;
     staff.add(crystal);
 
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.011, 8, 24), materials.metalAccent);
-    ring.position.y = 1.02;
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.01, 8, 24), materials.metalAccent);
+    ring.position.y = 0.99;
     staff.add(ring);
     auraRing = ring;
 
     rig.rightHand.add(staff);
   } else if (config.weaponStyle === 'golden_spear') {
     const spear = new THREE.Group();
-    spear.position.set(0, -0.055, 0.022);
-    spear.rotation.x = Math.PI * 0.46;
+    spear.position.set(0, -0.052, 0.036);
+    spear.rotation.x = Math.PI * 0.45;
 
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.75, 10), materials.darkGrip);
-    shaft.position.y = 0.25;
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.68, 10), materials.darkGrip);
+    shaft.position.y = 0.24;
     shaft.castShadow = true;
     spear.add(shaft);
 
-    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.022, 0.1, 8), materials.metalAccent);
-    collar.position.y = 1.12;
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.02, 0.09, 8), materials.metalAccent);
+    collar.position.y = 1.07;
     spear.add(collar);
 
-    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.34, 4), materials.emissiveGlow);
-    tip.position.y = 1.32;
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.034, 0.31, 4), materials.emissiveGlow);
+    tip.scale.set(0.65, 1, 1);
+    tip.position.y = 1.25;
     spear.add(tip);
 
     rig.rightHand.add(spear);
   } else if (config.weaponStyle === 'rune_bow') {
     const bow = new THREE.Group();
-    bow.position.set(0, -0.055, 0.035);
-    bow.rotation.x = Math.PI * 0.15;
+    bow.position.set(0.015, -0.048, 0.048);
+    bow.rotation.x = Math.PI * 0.3;
+    bow.rotation.z = 0.22;
 
     const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, -0.45, -0.1),
-      new THREE.Vector3(0, -0.22, 0.08),
-      new THREE.Vector3(0, 0, 0.13),
-      new THREE.Vector3(0, 0.22, 0.08),
-      new THREE.Vector3(0, 0.45, -0.1),
+      new THREE.Vector3(0, -0.44, -0.14),
+      new THREE.Vector3(0, -0.22, -0.01),
+      new THREE.Vector3(0, 0, 0.04),
+      new THREE.Vector3(0, 0.22, -0.01),
+      new THREE.Vector3(0, 0.44, -0.14),
     ]);
-    const bowFrame = new THREE.Mesh(new THREE.TubeGeometry(curve, 20, 0.016, 8, false), materials.metalAccent);
+    const bowFrame = new THREE.Mesh(new THREE.TubeGeometry(curve, 20, 0.014, 8, false), materials.metalAccent);
     bowFrame.castShadow = true;
     bow.add(bowFrame);
 
     const bowString = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.004, 0.004, 0.9, 6),
+      new THREE.CylinderGeometry(0.0035, 0.0035, 0.88, 6),
       materials.emissiveGlow,
     );
-    bowString.position.z = -0.1;
+    bowString.position.z = -0.14;
     bow.add(bowString);
 
     rig.leftHand.add(bow);
   } else if (config.weaponStyle === 'katana_blade') {
     const katana = new THREE.Group();
-    katana.position.set(0, -0.055, 0.025);
+    katana.position.set(0, -0.052, 0.032);
     katana.rotation.x = Math.PI * 0.44;
 
-    const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.23, 8), materials.darkGrip);
+    const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.22, 8), materials.darkGrip);
     hilt.position.y = -0.02;
     katana.add(hilt);
 
-    const tsuba = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.044, 0.014, 14), materials.metalAccent);
-    tsuba.position.y = 0.095;
+    const tsuba = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.012, 14), materials.metalAccent);
+    tsuba.position.y = 0.09;
     katana.add(tsuba);
 
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.95, 0.032), materials.emissiveGlow);
-    blade.position.y = 0.58;
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.009, 0.92, 0.028), materials.emissiveGlow);
+    blade.position.y = 0.56;
     blade.castShadow = true;
     katana.add(blade);
 
@@ -946,36 +1199,36 @@ function buildWeaponsOnHands(
   } else if (config.weaponStyle === 'twin_chakrams') {
     [rig.leftHand, rig.rightHand].forEach((handBone) => {
       const chakram = new THREE.Group();
-      chakram.position.set(0, -0.055, 0.035);
+      chakram.position.set(0, -0.052, 0.04);
       chakram.rotation.y = Math.PI / 2;
 
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.015, 8, 24), materials.metalAccent);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.145, 0.013, 8, 24), materials.metalAccent);
       chakram.add(rim);
 
-      const innerGlow = new THREE.Mesh(new THREE.TorusGeometry(0.125, 0.008, 8, 24), materials.emissiveGlow);
+      const innerGlow = new THREE.Mesh(new THREE.TorusGeometry(0.118, 0.007, 8, 24), materials.emissiveGlow);
       chakram.add(innerGlow);
 
       handBone.add(chakram);
     });
   } else if (config.weaponStyle === 'greatsword') {
     const gs = new THREE.Group();
-    gs.position.set(0, -0.055, 0.028);
+    gs.position.set(0, -0.052, 0.035);
     gs.rotation.x = Math.PI * 0.44;
 
-    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.018, 0.28, 10), materials.darkGrip);
+    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.015, 0.26, 10), materials.darkGrip);
     gs.add(grip);
 
-    const cross = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.038, 0.052), materials.metalAccent);
-    cross.position.y = 0.15;
+    const cross = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.034, 0.045), materials.metalAccent);
+    cross.position.y = 0.14;
     gs.add(cross);
 
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.092, 1.15, 0.022), materials.metalAccent);
-    blade.position.y = 0.75;
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.082, 1.08, 0.018), materials.metalAccent);
+    blade.position.y = 0.71;
     blade.castShadow = true;
     gs.add(blade);
 
-    const core = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.96, 0.03), materials.emissiveGlow);
-    core.position.y = 0.71;
+    const core = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.9, 0.026), materials.emissiveGlow);
+    core.position.y = 0.68;
     gs.add(core);
 
     rig.rightHand.add(gs);

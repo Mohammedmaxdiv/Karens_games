@@ -32,6 +32,10 @@ export function CharacterPortraitAvatar({
     character.hairStyle === 'royal_braid' ||
     character.hairStyle === 'ponytail';
 
+  const hat = character.headwear;
+  const glasses = character.eyewear;
+  const outer = character.outfitSecondaryColor || cloth;
+
   return (
     <svg
       viewBox="0 0 64 76"
@@ -41,11 +45,16 @@ export function CharacterPortraitAvatar({
     >
       <defs>
         <linearGradient id={`bg-${character.id}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#2b215a" />
+          <stop offset="0%" stopColor="#2e2363" />
           <stop offset="100%" stopColor="#120f2b" />
         </linearGradient>
       </defs>
       <rect width="64" height="76" rx="10" fill={`url(#bg-${character.id})`} />
+
+      {/* Back Halo */}
+      {hat === 'halo_crown' && (
+        <ellipse cx="32" cy="11" rx="15" ry="4" stroke={eye} strokeWidth="2.2" />
+      )}
 
       {/* Back Hair Volume */}
       {isLongHair && (
@@ -58,15 +67,16 @@ export function CharacterPortraitAvatar({
         />
       )}
 
-      {/* Shoulders & Outfit Collar */}
+      {/* Shoulders & Layered Collar / Jacket */}
       <path
-        d="M11 76c1-13 9-20 21-20s20 7 21 20H11z"
-        fill={cloth}
+        d="M10 76c1-13 9-20 22-20s21 7 22 20H10z"
+        fill={outer}
         stroke={accent}
-        strokeOpacity="0.7"
-        strokeWidth="1.5"
+        strokeOpacity="0.65"
+        strokeWidth="1.4"
       />
-      <path d="M25 56l7 10 7-10" stroke={accent} strokeWidth="2" strokeLinecap="round" />
+      <path d="M22 56l10 14 10-14H22z" fill={cloth} />
+      <path d="M24 56l8 11 8-11" stroke={accent} strokeWidth="1.8" strokeLinecap="round" />
 
       {/* Neck & Face */}
       <rect x="27" y="45" width="10" height="12" rx="4" fill={skin} />
@@ -85,12 +95,24 @@ export function CharacterPortraitAvatar({
       <path d="M21.5 30.5q4-2.5 7.5-.5" stroke="#0d1020" strokeWidth="1.8" strokeLinecap="round" />
       <path d="M35 30q3.5-2 7.5.5" stroke="#0d1020" strokeWidth="1.8" strokeLinecap="round" />
 
+      {/* Glasses / Visor */}
+      {glasses === 'round_glasses' && (
+        <g stroke={accent} strokeWidth="1.2">
+          <circle cx="25.5" cy="34" r="5" fill="#9bd5ff" fillOpacity="0.2" />
+          <circle cx="38.5" cy="34" r="5" fill="#9bd5ff" fillOpacity="0.2" />
+          <path d="M30.5 34h3" />
+        </g>
+      )}
+      {glasses === 'visor_mask' && (
+        <rect x="19" y="30" width="26" height="7" rx="3" fill={eye} fillOpacity="0.7" />
+      )}
+
       {/* Delicate Mouth */}
       <path d="M29.5 43.2q2.5 1.8 5 0" stroke="#8a4b44" strokeWidth="1.5" strokeLinecap="round" />
 
-      {/* Front Crown Hair & Layered Bangs */}
+      {/* Front Crown Hair & Parted Bangs */}
       <path
-        d="M15 29c0-11 7-18 17-18s17 7 17 18c-3-4-6-6-9-4l-4 7-4-6-5 6-4-7c-3-1-6 1-8 4z"
+        d="M15 29c0-11 7-18 17-18s17 7 17 18c-3-4-6-6-9-4l-4 6-4-5-5 5-4-6c-3-1-6 1-8 4z"
         fill={hair}
       />
       <path
@@ -100,6 +122,33 @@ export function CharacterPortraitAvatar({
         strokeWidth="1.6"
         strokeLinecap="round"
       />
+
+      {/* Headwear Overlays */}
+      {hat === 'wizard_hat' && (
+        <g>
+          <ellipse cx="32" cy="18" rx="24" ry="4.5" fill={outer} stroke={accent} strokeWidth="1.1" />
+          <path d="M20 17L32 2l12 15H20z" fill={outer} />
+          <path d="M21 16h22" stroke={accent} strokeWidth="2.2" />
+        </g>
+      )}
+      {hat === 'hunter_cap' && (
+        <g>
+          <path d="M16 20c1-8 7-12 16-12s15 4 16 12H16z" fill={cloth} />
+          <path d="M15 20h34" stroke="#181a24" strokeWidth="3" strokeLinecap="round" />
+        </g>
+      )}
+      {hat === 'beret_hat' && (
+        <ellipse cx="34" cy="14" rx="17" ry="6" fill={outer} stroke={accent} strokeWidth="1.1" />
+      )}
+      {hat === 'royal_tiara' && (
+        <path d="M22 18l4-5 6 3 6-3 4 5" stroke={accent} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      )}
+      {hat === 'oni_horns' && (
+        <g fill={accent}>
+          <path d="M22 16l-4-9 7 7z" />
+          <path d="M42 16l4-9-7 7z" />
+        </g>
+      )}
     </svg>
   );
 }
@@ -353,6 +402,14 @@ export function StudioOptionThumbnail({
           <circle cx="16" cy="24" r="6" stroke={accent} strokeWidth="2" fill={secondary} fillOpacity="0.25" />
           <circle cx="32" cy="24" r="6" stroke={accent} strokeWidth="2" fill={secondary} fillOpacity="0.25" />
           <path d="M22 24h4" stroke={stroke} strokeWidth="2" />
+        </svg>
+      );
+
+    case 'hat_wizard_hat':
+      return (
+        <svg viewBox="0 0 48 48" className="h-8 w-8" fill="none" aria-hidden="true">
+          <path d="M13 31L24 9l11 22H13z" fill={accent} fillOpacity="0.24" stroke={stroke} strokeWidth="2" strokeLinejoin="round" />
+          <path d="M6 31h36" stroke={accent} strokeWidth="2.4" strokeLinecap="round" />
         </svg>
       );
 

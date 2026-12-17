@@ -167,6 +167,11 @@ export function CharacterTestArenaView({
       playerHolder.rotation.y = playerYaw;
       animator = new CharacterAnimator(asset);
       animator.setState('idle');
+      animator.update(0.016, 0, 0);
+      camera.position.copy(smoothedCamPos);
+      camera.lookAt(smoothedFocus);
+      arena.update(playerPos);
+      renderer.render(scene, camera);
       setIsLoading(false);
     });
 

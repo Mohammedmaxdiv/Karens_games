@@ -70,28 +70,26 @@ export function createFabricNormalAndRoughness(kind: FabricTextureKind): {
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       let h = 0.5;
-      let r = 190;
+      let r = 205;
       if (kind === 'woven') {
-        const warp = Math.sin(x * 0.785) * 0.5 + 0.5;
-        const weft = Math.sin(y * 0.785) * 0.5 + 0.5;
-        const checker = ((x >> 2) + (y >> 2)) & 1;
-        h = (checker ? warp : weft) * 0.65 + 0.2;
-        r = Math.round(175 + (1 - h) * 55);
+        // Fine micro-twill / denim-linen weave (no large wavy noise!)
+        const twill = Math.sin((x + y) * 1.57) * 0.16 + Math.sin(x * 3.14) * 0.08;
+        h = 0.5 + twill;
+        r = Math.round(205 + twill * 30);
       } else if (kind === 'leather') {
-        const cell =
-          Math.sin(x * 0.52 + Math.cos(y * 0.44)) *
-          Math.cos(y * 0.48 - Math.sin(x * 0.37));
-        h = 0.5 + cell * 0.35;
-        r = Math.round(115 + (0.5 - cell * 0.3) * 75);
+        // Subtle pebbled grain without macro waves
+        const pebble = Math.sin(x * 2.1 + y * 1.7) * Math.cos(y * 2.3 - x * 1.3) * 0.14;
+        h = 0.5 + pebble;
+        r = Math.round(135 + pebble * 40);
       } else if (kind === 'armor') {
-        const brush = Math.sin(y * 1.45) * 0.14 + Math.sin(x * 0.25) * 0.08;
+        const brush = Math.sin(y * 2.4) * 0.08;
         h = 0.5 + brush;
-        r = Math.round(58 + Math.abs(brush) * 80);
+        r = Math.round(62 + Math.abs(brush) * 40);
       } else {
-        // silk / smooth coat weave
-        const diag = Math.sin((x + y) * 0.55) * 0.22;
+        // Silky fine diagonal cloth
+        const diag = Math.sin((x + y) * 2.2) * 0.1;
         h = 0.5 + diag;
-        r = Math.round(135 + diag * 40);
+        r = Math.round(170 + diag * 25);
       }
 
       heights[y * size + x] = h;
@@ -103,8 +101,8 @@ export function createFabricNormalAndRoughness(kind: FabricTextureKind): {
     }
   }
 
-  const repeat = kind === 'armor' ? 2 : 4;
-  const strength = kind === 'woven' ? 1.8 : kind === 'leather' ? 2.1 : kind === 'armor' ? 0.9 : 1.1;
+  const repeat = kind === 'armor' ? 4 : 14;
+  const strength = kind === 'woven' ? 0.45 : kind === 'leather' ? 0.55 : kind === 'armor' ? 0.35 : 0.3;
   const normalMap = heightFieldToNormalTexture(size, size, heights, strength, repeat, repeat);
 
   const roughnessMap = new THREE.DataTexture(rough, size, size, THREE.RGBAFormat);
@@ -130,37 +128,34 @@ export function createHairStrandTextures(
   const ctx = canvas.getContext('2d');
 
   if (ctx) {
-    ctx.fillStyle = baseColor;
+    // Rich saturated base hair tone (roots subtly deeper, tips subtly tinted)
+    const rootGrad = ctx.createLinearGradient(0, 0, 0, 256);
+    const base = new THREE.Color(baseColor);
+    const darker = base.clone().multiplyScalar(0.68).getStyle();
+    const hi = new THREE.Color(highlightColor);
+    const tipBlend = base.clone().lerp(hi, 0.28).getStyle();
+
+    rootGrad.addColorStop(0, darker);
+    rootGrad.addColorStop(0.28, baseColor);
+    rootGrad.addColorStop(0.82, baseColor);
+    rootGrad.addColorStop(1, tipBlend);
+    ctx.fillStyle = rootGrad;
     ctx.fillRect(0, 0, 256, 256);
 
-    // Longitudinal anisotropic hair strand shading
-    for (let x = 0; x < 256; x += 4) {
-      const wave = Math.sin(x * 0.28) * 0.5 + 0.5;
-      ctx.fillStyle =
-        wave > 0.72
-          ? 'rgba(255, 255, 255, 0.11)'
-          : wave < 0.28
-            ? 'rgba(0, 0, 0, 0.16)'
-            : 'rgba(255, 255, 255, 0.03)';
-      ctx.fillRect(x, 0, 3, 256);
+    // Delicate longitudinal strand streaks (subtle depth, never metallic white!)
+    for (let x = 0; x < 256; x += 3) {
+      const n = Math.sin(x * 0.45) * 0.5 + 0.5;
+      ctx.fillStyle = n > 0.68 ? 'rgba(255,255,255,0.04)' : n < 0.32 ? 'rgba(0,0,0,0.16)' : 'rgba(0,0,0,0.04)';
+      ctx.fillRect(x, 0, 2, 256);
     }
 
-    // Horizontal anime angel-ring specular halo band near crown/mid-strand
-    const haloGrad = ctx.createLinearGradient(0, 62, 0, 128);
+    // Soft anime angel-ring sheen band (restrained so dark hair stays rich navy/black)
+    const haloGrad = ctx.createLinearGradient(0, 56, 0, 108);
     haloGrad.addColorStop(0, 'rgba(255,255,255,0)');
-    haloGrad.addColorStop(0.5, 'rgba(255,255,255,0.22)');
+    haloGrad.addColorStop(0.5, 'rgba(255,255,255,0.065)');
     haloGrad.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = haloGrad;
-    ctx.fillRect(0, 62, 256, 66);
-
-    // Soft tip gradient accent
-    const tipGrad = ctx.createLinearGradient(0, 175, 0, 256);
-    tipGrad.addColorStop(0, 'rgba(0,0,0,0)');
-    tipGrad.addColorStop(1, highlightColor);
-    ctx.globalAlpha = 0.28;
-    ctx.fillStyle = tipGrad;
-    ctx.fillRect(0, 175, 256, 81);
-    ctx.globalAlpha = 1;
+    ctx.fillRect(0, 56, 256, 52);
   }
 
   const map = new THREE.CanvasTexture(canvas);
@@ -173,227 +168,260 @@ export function createHairStrandTextures(
   const nHeights = new Float32Array(nSize * nSize);
   for (let y = 0; y < nSize; y++) {
     for (let x = 0; x < nSize; x++) {
-      nHeights[y * nSize + x] =
-        0.5 + Math.sin(x * 0.9) * 0.35 + Math.sin(x * 1.9 + y * 0.08) * 0.12;
+      nHeights[y * nSize + x] = 0.5 + Math.sin(x * 1.15) * 0.18;
     }
   }
-  const normalMap = heightFieldToNormalTexture(nSize, nSize, nHeights, 2.2, 2, 1);
+  const normalMap = heightFieldToNormalTexture(nSize, nSize, nHeights, 0.75, 2, 1);
 
   return { map, normalMap };
 }
 
+/**
+ * High-resolution 1024x1024 stylized anime/game face texture mapped via planar front UV.
+ * UV space: u = 0.5 + x / 0.22 (0.5 is nose bridge), v = 0.5 + (y - headCenterY) / 0.24
+ * Canvas Y = (1 - v) * 1024:
+ *   - Eyebrows: cy ~ 382
+ *   - Eyes:     cy ~ 448 (left ~ 388, right ~ 636)
+ *   - Nose:     cy ~ 566
+ *   - Mouth:    cy ~ 680
+ */
 export function createAnimeFaceTexture(
   config: ResolvedCharacterConfig,
 ): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 512;
+  canvas.width = 1024;
+  canvas.height = 1024;
   const ctx = canvas.getContext('2d');
 
   if (ctx) {
-    // Rich warm-cool anime skin base
     ctx.fillStyle = config.skinColor;
-    ctx.fillRect(0, 0, 512, 512);
+    ctx.fillRect(0, 0, 1024, 1024);
 
-    // Subtle forehead & jaw ambient anime shading
-    const jawShade = ctx.createRadialGradient(256, 252, 95, 256, 258, 265);
-    jawShade.addColorStop(0, 'rgba(255,255,255,0.04)');
-    jawShade.addColorStop(0.75, 'rgba(255,255,255,0)');
-    jawShade.addColorStop(1, 'rgba(128, 72, 64, 0.17)');
-    ctx.fillStyle = jawShade;
-    ctx.fillRect(0, 0, 512, 512);
+    // Warm subtle under-chin & temple shading for sculpted depth
+    const baseShade = ctx.createRadialGradient(512, 480, 160, 512, 500, 490);
+    baseShade.addColorStop(0, 'rgba(255,255,255,0.02)');
+    baseShade.addColorStop(0.64, 'rgba(255,255,255,0)');
+    baseShade.addColorStop(1, 'rgba(122, 62, 50, 0.22)');
+    ctx.fillStyle = baseShade;
+    ctx.fillRect(0, 0, 1024, 1024);
 
-    // Delicate anime cheek blush & soft radial warmth
+    // Soft cheek warmth / blush
     const drawBlush = (cx: number, cy: number) => {
-      const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, 42);
-      grad.addColorStop(0, 'rgba(242, 114, 122, 0.25)');
-      grad.addColorStop(1, 'rgba(242, 114, 122, 0)');
+      const grad = ctx.createRadialGradient(cx, cy, 12, cx, cy, 94);
+      grad.addColorStop(0, 'rgba(226, 94, 102, 0.3)');
+      grad.addColorStop(1, 'rgba(226, 94, 102, 0)');
       ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.arc(cx, cy, 42, 0, Math.PI * 2);
+      ctx.ellipse(cx, cy, 94, 58, 0, 0, Math.PI * 2);
       ctx.fill();
     };
-    drawBlush(160, 294);
-    drawBlush(352, 294);
+    drawBlush(312, 594);
+    drawBlush(712, 594);
 
-    // Eyes (VRoid / Anime studio crisp eye rendering)
+    // Crisp Expressive Anime Eyes (scaled for iconic anime focal presence)
     const drawEye = (cx: number, isLeft: boolean) => {
-      const cy = 248;
+      const cy = 456;
       const eyeH =
-        config.eyeStyle === 'gentle' ? 44 : config.eyeStyle === 'sharp' ? 31 : 39;
-      const eyeW = config.eyeStyle === 'sharp' ? 40 : 35;
+        config.eyeStyle === 'gentle'
+          ? 96
+          : config.eyeStyle === 'mystic'
+            ? 94
+            : config.eyeStyle === 'sharp'
+              ? 76
+              : 88;
+      const eyeW = config.eyeStyle === 'sharp' ? 114 : 108;
+      const tilt = config.eyeStyle === 'sharp' ? (isLeft ? 12 : -12) : isLeft ? 4 : -4;
+      const outerDir = isLeft ? -1 : 1;
 
-      // Upper eyelid crease shadow
-      ctx.fillStyle = 'rgba(84, 48, 52, 0.18)';
+      // Soft upper orbital socket shadow
+      const orbGrad = ctx.createLinearGradient(cx, cy - eyeH - 36, cx, cy - 8);
+      orbGrad.addColorStop(0, 'rgba(105, 58, 48, 0.24)');
+      orbGrad.addColorStop(1, 'rgba(105, 58, 48, 0)');
+      ctx.fillStyle = orbGrad;
       ctx.beginPath();
-      ctx.ellipse(cx, cy - 8, eyeW + 6, eyeH + 7, 0, Math.PI, Math.PI * 2);
+      ctx.ellipse(cx, cy - 20, eyeW + 18, eyeH + 16, 0, Math.PI, Math.PI * 2);
       ctx.fill();
 
-      // Sclera with top lash cast shadow
+      // Almond sclera shape (clipped cleanly)
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx - eyeW, cy + 6 - tilt * 0.4);
+      ctx.quadraticCurveTo(cx, cy - eyeH * 1.15, cx + eyeW, cy + 6 + tilt * 0.4);
+      ctx.quadraticCurveTo(cx, cy + eyeH * 0.96, cx - eyeW, cy + 6 - tilt * 0.4);
+      ctx.closePath();
+
       const scleraGrad = ctx.createLinearGradient(cx, cy - eyeH, cx, cy + eyeH);
-      scleraGrad.addColorStop(0, '#c6d0e3');
-      scleraGrad.addColorStop(0.24, '#fcfdff');
-      scleraGrad.addColorStop(1, '#f4f7fc');
+      scleraGrad.addColorStop(0, '#aebad4');
+      scleraGrad.addColorStop(0.24, '#f8fbff');
+      scleraGrad.addColorStop(1, '#edf2fb');
       ctx.fillStyle = scleraGrad;
+      ctx.fill();
+      ctx.clip();
+
+      // Dark limbal outer iris ring
+      const irisR = Math.min(eyeW * 0.58, eyeH * 0.92);
+      ctx.fillStyle = '#0a1020';
       ctx.beginPath();
-      ctx.ellipse(cx, cy, eyeW, eyeH, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, cy + 4, irisR, irisR * 1.08, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Crisp dark limbal iris ring
-      ctx.fillStyle = '#0e1526';
-      ctx.beginPath();
-      ctx.ellipse(cx, cy + 2, eyeW * 0.68, eyeH * 0.83, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Rich dual-tone anime iris gradient
-      const irisGrad = ctx.createLinearGradient(cx, cy - eyeH * 0.74, cx, cy + eyeH * 0.74);
-      irisGrad.addColorStop(0, '#0a0f1f');
-      irisGrad.addColorStop(0.38, config.eyeColor);
-      irisGrad.addColorStop(0.84, '#dff4ff');
+      // Multi-stop luminous iris gradient
+      const irisColor = new THREE.Color(config.eyeColor);
+      const deepIris = irisColor.clone().multiplyScalar(0.32).getStyle();
+      const brightIris = irisColor.clone().lerp(new THREE.Color('#ffffff'), 0.48).getStyle();
+      const irisGrad = ctx.createLinearGradient(cx, cy - irisR, cx, cy + irisR);
+      irisGrad.addColorStop(0, deepIris);
+      irisGrad.addColorStop(0.42, config.eyeColor);
+      irisGrad.addColorStop(0.84, brightIris);
       irisGrad.addColorStop(1, '#ffffff');
       ctx.fillStyle = irisGrad;
       ctx.beginPath();
-      ctx.ellipse(cx, cy + 2, eyeW * 0.62, eyeH * 0.76, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, cy + 4, irisR * 0.89, irisR * 0.97, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Luminous crescent bounce light in lower iris
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.48)';
+      // Lower crescent bounce gleam
+      ctx.fillStyle = 'rgba(255,255,255,0.48)';
       ctx.beginPath();
-      ctx.ellipse(cx, cy + eyeH * 0.38, eyeW * 0.4, eyeH * 0.16, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, cy + irisR * 0.54, irisR * 0.58, irisR * 0.22, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Deep dark pupil
-      ctx.fillStyle = '#070a12';
+      // Deep crisp pupil
+      ctx.fillStyle = '#050812';
       ctx.beginPath();
-      ctx.ellipse(cx, cy + 1, eyeW * 0.25, eyeH * 0.33, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, cy + 3, irisR * 0.4, irisR * 0.45, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Crisp multi-catchlights
+      // Sharp dual specular catchlights
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.ellipse(cx - 10, cy - 12, 9, 6.8, -0.25, 0, Math.PI * 2);
+      ctx.ellipse(cx - irisR * 0.35, cy - irisR * 0.34, irisR * 0.28, irisR * 0.21, -0.25, 0, Math.PI * 2);
       ctx.fill();
       ctx.beginPath();
-      ctx.arc(cx + 10, cy + 12, 4.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,0.75)';
-      ctx.beginPath();
-      ctx.arc(cx + 11, cy - 13, 3.2, 0, Math.PI * 2);
+      ctx.arc(cx + irisR * 0.34, cy + irisR * 0.36, irisR * 0.14, 0, Math.PI * 2);
       ctx.fill();
 
-      // Double lash fold + main winged upper eyelash
-      const tilt = config.eyeStyle === 'sharp' ? (isLeft ? 7 : -7) : 0;
-      const outerDir = isLeft ? -1 : 1;
-      ctx.strokeStyle = 'rgba(110, 62, 54, 0.42)';
-      ctx.lineWidth = 2.0;
-      ctx.beginPath();
-      ctx.moveTo(cx - eyeW + 4, cy - eyeH - 2 - tilt * 0.4);
-      ctx.quadraticCurveTo(cx, cy - eyeH - 13, cx + eyeW - 4, cy - eyeH - 2 + tilt * 0.4);
-      ctx.stroke();
+      ctx.restore();
 
-      ctx.strokeStyle = '#0c101b';
-      ctx.lineWidth = config.eyeStyle === 'mystic' ? 8.2 : 7.4;
+      // Double eyelid crease line
+      ctx.strokeStyle = 'rgba(102, 54, 46, 0.55)';
+      ctx.lineWidth = 3.6;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(cx - eyeW - 5, cy - 7 - tilt);
-      ctx.quadraticCurveTo(cx, cy - eyeH - 9, cx + eyeW + 5, cy - 7 + tilt);
+      ctx.moveTo(cx - eyeW + 10, cy - eyeH * 0.58 - tilt * 0.4);
+      ctx.quadraticCurveTo(cx, cy - eyeH * 1.18, cx + eyeW - 10, cy - eyeH * 0.58 + tilt * 0.4);
       ctx.stroke();
 
-      // Delicate outer wing flick
-      ctx.lineWidth = 3.4;
+      // Crisp rich dark upper eyelash & outer wing
+      ctx.strokeStyle = '#0c101b';
+      ctx.lineWidth = config.eyeStyle === 'mystic' ? 16.5 : 15.0;
+      ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(cx + outerDir * (eyeW + 2), cy - 8);
-      ctx.lineTo(cx + outerDir * (eyeW + 10), cy - 13);
+      ctx.moveTo(cx - eyeW - 8, cy + 4 - tilt * 0.45);
+      ctx.quadraticCurveTo(cx, cy - eyeH * 1.15, cx + eyeW + 8, cy + 4 + tilt * 0.45);
       ctx.stroke();
 
-      // Subtle lower eyelash accent
-      ctx.strokeStyle = 'rgba(20, 24, 38, 0.45)';
-      ctx.lineWidth = 2.4;
+      ctx.lineWidth = 8.0;
       ctx.beginPath();
-      ctx.moveTo(cx - eyeW * 0.65, cy + eyeH - 3);
-      ctx.quadraticCurveTo(cx, cy + eyeH + 3, cx + eyeW * 0.65, cy + eyeH - 3);
+      ctx.moveTo(cx + outerDir * (eyeW + 3), cy + 1);
+      ctx.lineTo(cx + outerDir * (eyeW + 24), cy - 15);
       ctx.stroke();
 
-      // Eyebrow based on eyebrowStyle
-      ctx.strokeStyle = config.hairColor;
-      ctx.lineWidth = config.eyebrowStyle === 'bold' ? 8.5 : 5.5;
+      // Delicate lower lid shadow line
+      ctx.strokeStyle = 'rgba(28, 24, 38, 0.56)';
+      ctx.lineWidth = 4.6;
+      ctx.beginPath();
+      ctx.moveTo(cx - eyeW * 0.65, cy + eyeH * 0.62);
+      ctx.quadraticCurveTo(cx, cy + eyeH * 0.78, cx + eyeW * 0.65, cy + eyeH * 0.62);
+      ctx.stroke();
+
+      // Sculpted Eyebrow (always crisp contrast even on white/silver hair)
+      const browColor = new THREE.Color(config.hairColor);
+      if (browColor.getHSL({ h: 0, s: 0, l: 0 }).l > 0.6) {
+        browColor.multiplyScalar(0.45);
+      }
+      ctx.strokeStyle = browColor.getStyle();
+      ctx.lineWidth = config.eyebrowStyle === 'bold' ? 15 : 11.5;
       ctx.lineCap = 'round';
       ctx.beginPath();
       const sign = isLeft ? 1 : -1;
+      const browY = cy - eyeH - 28;
       if (config.eyebrowStyle === 'straight') {
-        ctx.moveTo(cx - 32, cy - eyeH - 24);
-        ctx.lineTo(cx + 32, cy - eyeH - 24);
+        ctx.moveTo(cx - 82, browY);
+        ctx.lineTo(cx + 82, browY);
       } else if (config.eyebrowStyle === 'gentle') {
-        ctx.moveTo(cx - 30, cy - eyeH - 20 + sign * 4);
-        ctx.quadraticCurveTo(cx, cy - eyeH - 32, cx + 30, cy - eyeH - 20 - sign * 4);
+        ctx.moveTo(cx - 76, browY + sign * 8);
+        ctx.quadraticCurveTo(cx, browY - 18, cx + 76, browY - sign * 8);
       } else if (config.eyebrowStyle === 'bold') {
-        ctx.moveTo(cx - 33, cy - eyeH - 25 - sign * 7);
-        ctx.quadraticCurveTo(cx, cy - eyeH - 31, cx + 33, cy - eyeH - 21 + sign * 7);
+        ctx.moveTo(cx - 84, browY - sign * 12);
+        ctx.quadraticCurveTo(cx, browY - 22, cx + 84, browY + sign * 10);
       } else {
-        // arched
-        ctx.moveTo(cx - 32, cy - eyeH - 21 - sign * 4);
-        ctx.quadraticCurveTo(cx, cy - eyeH - 35, cx + 32, cy - eyeH - 21 + sign * 4);
+        ctx.moveTo(cx - 78, browY - sign * 8);
+        ctx.quadraticCurveTo(cx, browY - 28, cx + 78, browY + sign * 8);
       }
       ctx.stroke();
     };
 
-    drawEye(188, true);
-    drawEye(324, false);
+    drawEye(336, true);
+    drawEye(688, false);
 
-    // Nose based on noseStyle
-    ctx.strokeStyle = 'rgba(110, 62, 50, 0.42)';
+    // Contoured nose bridge & soft drop shadow
+    ctx.strokeStyle = 'rgba(110, 56, 44, 0.56)';
     ctx.lineCap = 'round';
     if (config.noseStyle === 'defined') {
-      ctx.lineWidth = 3.2;
+      ctx.lineWidth = 5.6;
       ctx.beginPath();
-      ctx.moveTo(256, 266);
-      ctx.lineTo(252, 297);
-      ctx.lineTo(259, 300);
+      ctx.moveTo(512, 504);
+      ctx.lineTo(504, 592);
+      ctx.lineTo(522, 600);
       ctx.stroke();
     } else if (config.noseStyle === 'anime') {
-      ctx.fillStyle = 'rgba(110, 62, 50, 0.45)';
+      ctx.fillStyle = 'rgba(110, 56, 44, 0.58)';
       ctx.beginPath();
-      ctx.arc(255, 296, 3.2, 0, Math.PI * 2);
+      ctx.ellipse(512, 596, 10, 6, 0, 0, Math.PI * 2);
       ctx.fill();
     } else {
-      ctx.lineWidth = 2.6;
+      ctx.lineWidth = 4.8;
       ctx.beginPath();
-      ctx.moveTo(256, 275);
-      ctx.lineTo(253, 296);
+      ctx.moveTo(512, 524);
+      ctx.lineTo(506, 590);
       ctx.stroke();
     }
 
-    // Mouth based on mouthStyle
-    ctx.strokeStyle = '#7c3f38';
-    ctx.lineWidth = 4.2;
+    // Crisp Expressive Mouth & Lip Shading
+    ctx.strokeStyle = '#682a26';
+    ctx.lineWidth = 7.6;
     ctx.lineCap = 'round';
     ctx.beginPath();
+    const mouthY = 698;
     if (config.mouthStyle === 'smile') {
-      ctx.moveTo(234, 333);
-      ctx.quadraticCurveTo(256, 353, 278, 333);
+      ctx.moveTo(452, mouthY - 8);
+      ctx.quadraticCurveTo(512, mouthY + 34, 572, mouthY - 8);
       ctx.stroke();
-      ctx.fillStyle = 'rgba(220, 102, 108, 0.25)';
+      ctx.fillStyle = 'rgba(210, 92, 98, 0.34)';
       ctx.beginPath();
-      ctx.ellipse(256, 344, 14, 4, 0, 0, Math.PI * 2);
+      ctx.ellipse(512, mouthY + 20, 34, 10, 0, 0, Math.PI * 2);
       ctx.fill();
     } else if (config.mouthStyle === 'smirk') {
-      ctx.moveTo(238, 338);
-      ctx.quadraticCurveTo(260, 344, 282, 326);
+      ctx.moveTo(462, mouthY + 4);
+      ctx.quadraticCurveTo(518, mouthY + 14, 574, mouthY - 16);
       ctx.stroke();
     } else if (config.mouthStyle === 'calm') {
-      ctx.moveTo(240, 336);
-      ctx.quadraticCurveTo(256, 341, 272, 336);
+      ctx.moveTo(468, mouthY);
+      ctx.quadraticCurveTo(512, mouthY + 11, 556, mouthY);
       ctx.stroke();
     } else if (config.mouthStyle === 'serious') {
-      ctx.moveTo(238, 338);
-      ctx.lineTo(274, 337);
+      ctx.moveTo(464, mouthY + 2);
+      ctx.lineTo(560, mouthY);
       ctx.stroke();
     } else {
-      // confident
-      ctx.moveTo(236, 336);
-      ctx.quadraticCurveTo(260, 345, 280, 330);
+      ctx.moveTo(462, mouthY + 3);
+      ctx.quadraticCurveTo(518, mouthY + 22, 570, mouthY - 10);
       ctx.stroke();
     }
+    ctx.fillStyle = 'rgba(178, 86, 80, 0.24)';
+    ctx.beginPath();
+    ctx.ellipse(512, mouthY + 18, 30, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   const texture = new THREE.CanvasTexture(canvas);
@@ -403,7 +431,7 @@ export function createAnimeFaceTexture(
 }
 
 export function createToonGradientMap(): THREE.DataTexture {
-  const colors = new Uint8Array([78, 138, 208, 255]);
+  const colors = new Uint8Array([84, 148, 212, 255]);
   const gradientMap = new THREE.DataTexture(colors, 4, 1, THREE.RedFormat);
   gradientMap.minFilter = THREE.NearestFilter;
   gradientMap.magFilter = THREE.NearestFilter;
@@ -423,6 +451,13 @@ export function createCharacterMaterialSet(
   const armorMaps = createFabricNormalAndRoughness('armor');
   const silkMaps = createFabricNormalAndRoughness('silk');
   const hairMaps = createHairStrandTextures(config.hairColor, config.hairHighlightColor);
+  const hairHighlightTone = new THREE.Color(config.hairColor)
+    .lerp(new THREE.Color(config.hairHighlightColor), 0.065)
+    .getStyle();
+  const hairHighlightMaps = createHairStrandTextures(
+    hairHighlightTone,
+    config.hairHighlightColor,
+  );
   const faceTex = createAnimeFaceTexture(config);
 
   const skin = isToon
@@ -432,10 +467,11 @@ export function createCharacterMaterialSet(
       })
     : new THREE.MeshPhysicalMaterial({
         color: config.skinColor,
-        roughness: 0.64,
+        roughness: 0.84,
         metalness: 0.0,
-        sheen: 0.16,
-        sheenRoughness: 0.78,
+        envMapIntensity: 0.08,
+        sheen: 0.04,
+        sheenRoughness: 0.92,
         sheenColor: new THREE.Color('#ffd3c4'),
       });
 
@@ -446,10 +482,11 @@ export function createCharacterMaterialSet(
       })
     : new THREE.MeshPhysicalMaterial({
         map: faceTex,
-        roughness: 0.62,
+        roughness: 0.82,
         metalness: 0.0,
-        sheen: 0.14,
-        sheenRoughness: 0.8,
+        envMapIntensity: 0.08,
+        sheen: 0.04,
+        sheenRoughness: 0.92,
         sheenColor: new THREE.Color('#ffd8cc'),
       });
 
@@ -457,87 +494,94 @@ export function createCharacterMaterialSet(
     ? new THREE.MeshToonMaterial({
         map: hairMaps.map,
         normalMap: hairMaps.normalMap,
-        normalScale: new THREE.Vector2(0.35, 0.35),
+        normalScale: new THREE.Vector2(0.16, 0.16),
         gradientMap: toonGradient,
       })
-    : new THREE.MeshPhysicalMaterial({
+    : new THREE.MeshStandardMaterial({
         map: hairMaps.map,
         normalMap: hairMaps.normalMap,
-        normalScale: new THREE.Vector2(0.42, 0.42),
-        roughness: 0.36,
-        metalness: 0.08,
-        anisotropy: 0.75,
-        clearcoat: 0.35,
-        clearcoatRoughness: 0.4,
+        normalScale: new THREE.Vector2(0.16, 0.16),
+        roughness: 0.66,
+        metalness: 0.01,
+        envMapIntensity: 0.16,
       });
 
   const hairHighlight = isToon
     ? new THREE.MeshToonMaterial({
-        color: config.hairHighlightColor,
+        map: hairHighlightMaps.map,
+        normalMap: hairHighlightMaps.normalMap,
+        normalScale: new THREE.Vector2(0.16, 0.16),
         gradientMap: toonGradient,
       })
-    : new THREE.MeshPhysicalMaterial({
-        color: config.hairHighlightColor,
-        roughness: 0.34,
-        metalness: 0.12,
-        clearcoat: 0.4,
+    : new THREE.MeshStandardMaterial({
+        map: hairHighlightMaps.map,
+        normalMap: hairHighlightMaps.normalMap,
+        normalScale: new THREE.Vector2(0.16, 0.16),
+        roughness: 0.62,
+        metalness: 0.02,
+        envMapIntensity: 0.18,
       });
 
   const primaryFabric = isToon
     ? new THREE.MeshToonMaterial({
         color: config.outfitPrimaryColor,
         normalMap: wovenMaps.normalMap,
-        normalScale: new THREE.Vector2(0.4, 0.4),
+        normalScale: new THREE.Vector2(0.14, 0.14),
         gradientMap: toonGradient,
+        side: THREE.DoubleSide,
       })
     : new THREE.MeshPhysicalMaterial({
         color: config.outfitPrimaryColor,
         normalMap: wovenMaps.normalMap,
-        normalScale: new THREE.Vector2(0.55, 0.55),
+        normalScale: new THREE.Vector2(0.14, 0.14),
         roughnessMap: wovenMaps.roughnessMap,
-        roughness: 0.84,
-        metalness: 0.06,
-        sheen: 0.42,
-        sheenRoughness: 0.7,
-        sheenColor: new THREE.Color(config.outfitPrimaryColor).lerp(new THREE.Color('#ffffff'), 0.35),
+        roughness: 0.88,
+        metalness: 0.02,
+        envMapIntensity: 0.22,
+        sheen: 0.12,
+        sheenRoughness: 0.84,
+        sheenColor: new THREE.Color(config.outfitPrimaryColor).lerp(new THREE.Color('#ffffff'), 0.2),
+        side: THREE.DoubleSide,
       });
 
   const secondaryFabric = isToon
     ? new THREE.MeshToonMaterial({
         color: config.outfitSecondaryColor,
         normalMap: silkMaps.normalMap,
-        normalScale: new THREE.Vector2(0.35, 0.35),
+        normalScale: new THREE.Vector2(0.12, 0.12),
         gradientMap: toonGradient,
+        side: THREE.DoubleSide,
       })
     : new THREE.MeshPhysicalMaterial({
         color: config.outfitSecondaryColor,
         normalMap: silkMaps.normalMap,
-        normalScale: new THREE.Vector2(0.45, 0.45),
+        normalScale: new THREE.Vector2(0.12, 0.12),
         roughnessMap: silkMaps.roughnessMap,
-        roughness: 0.68,
-        metalness: 0.14,
-        sheen: 0.35,
-        sheenRoughness: 0.55,
+        roughness: 0.84,
+        metalness: 0.02,
+        envMapIntensity: 0.22,
+        sheen: 0.1,
+        sheenRoughness: 0.78,
+        side: THREE.DoubleSide,
       });
 
   const outerwearFabric = isToon
     ? new THREE.MeshToonMaterial({
         color: config.outfitSecondaryColor,
         normalMap: leatherMaps.normalMap,
-        normalScale: new THREE.Vector2(0.45, 0.45),
+        normalScale: new THREE.Vector2(0.14, 0.14),
         gradientMap: toonGradient,
         side: THREE.DoubleSide,
       })
     : new THREE.MeshPhysicalMaterial({
         color: config.outfitSecondaryColor,
         normalMap: leatherMaps.normalMap,
-        normalScale: new THREE.Vector2(0.55, 0.55),
+        normalScale: new THREE.Vector2(0.14, 0.14),
         roughnessMap: leatherMaps.roughnessMap,
-        roughness: 0.58,
-        metalness: 0.12,
-        sheen: 0.28,
-        clearcoat: 0.14,
-        clearcoatRoughness: 0.5,
+        roughness: 0.76,
+        metalness: 0.04,
+        envMapIntensity: 0.24,
+        sheen: 0.1,
         side: THREE.DoubleSide,
       });
 
@@ -545,44 +589,45 @@ export function createCharacterMaterialSet(
     ? new THREE.MeshToonMaterial({
         color: config.footwearColor,
         normalMap: leatherMaps.normalMap,
+        normalScale: new THREE.Vector2(0.18, 0.18),
         gradientMap: toonGradient,
       })
-    : new THREE.MeshPhysicalMaterial({
+    : new THREE.MeshStandardMaterial({
         color: config.footwearColor,
         normalMap: leatherMaps.normalMap,
-        normalScale: new THREE.Vector2(0.65, 0.65),
+        normalScale: new THREE.Vector2(0.2, 0.2),
         roughnessMap: leatherMaps.roughnessMap,
-        roughness: 0.42,
-        metalness: 0.22,
-        clearcoat: 0.32,
-        clearcoatRoughness: 0.35,
+        roughness: 0.52,
+        metalness: 0.12,
+        envMapIntensity: 0.42,
       });
 
   const metalAccent = new THREE.MeshPhysicalMaterial({
     color: config.accentColor,
     normalMap: armorMaps.normalMap,
-    normalScale: new THREE.Vector2(0.32, 0.32),
+    normalScale: new THREE.Vector2(0.15, 0.15),
     roughnessMap: armorMaps.roughnessMap,
-    roughness: 0.24,
-    metalness: 0.9,
-    anisotropy: 0.65,
-    clearcoat: 0.25,
+    roughness: 0.26,
+    metalness: 0.85,
+    envMapIntensity: 0.9,
+    clearcoat: 0.2,
   });
 
   const darkGrip = new THREE.MeshStandardMaterial({
-    color: '#171a22',
+    color: '#1b1d26',
     normalMap: leatherMaps.normalMap,
-    normalScale: new THREE.Vector2(0.4, 0.4),
-    roughness: 0.62,
-    metalness: 0.2,
+    normalScale: new THREE.Vector2(0.18, 0.18),
+    roughness: 0.68,
+    metalness: 0.12,
+    envMapIntensity: 0.35,
   });
 
   const emissiveGlow = new THREE.MeshStandardMaterial({
     color: config.eyeColor,
     emissive: config.eyeColor,
-    emissiveIntensity: 1.45,
-    roughness: 0.22,
-    metalness: 0.3,
+    emissiveIntensity: 1.25,
+    roughness: 0.25,
+    metalness: 0.25,
   });
 
   const glassLens = new THREE.MeshPhysicalMaterial({

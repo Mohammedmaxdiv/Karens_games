@@ -147,7 +147,7 @@ function mapInitialTab(tab?: EditorTab): {
   return { section: 'character', showCatalog: false };
 }
 
-const SKIN_SWATCHES = ['#fae0ce', '#f3cfb6', '#e7be9f', '#d29e78', '#a87453', '#6f4833'];
+const SKIN_SWATCHES = ['#f5ceb6', '#ebc0a4', '#dfb392', '#c8926e', '#9e6b4a', '#6f4833'];
 const HAIR_SWATCHES = ['#1b2234', '#3a2b22', '#d4af37', '#e4e9f5', '#56ccf2', '#7c3aed', '#9b2236'];
 const EYE_SWATCHES = ['#f5c443', '#56ccf2', '#58e2a7', '#ff6b6b', '#b88cff', '#ffffff'];
 const OUTFIT_SWATCHES = ['#191f2e', '#eef2fb', '#485468', '#1a3833', '#3b1c2e', '#281d4f'];
@@ -222,6 +222,7 @@ const HEADWEAR_OPTIONS: Array<[HeadwearStyle, string]> = [
   ['none', 'بدون'],
   ['beret_hat', 'قبعة بيريه'],
   ['hunter_cap', 'قبعة صياد'],
+  ['wizard_hat', 'قبعة الساحر'],
   ['royal_tiara', 'تاج ملكي'],
   ['halo_crown', 'هالة ضوئية'],
   ['oni_horns', 'قرون أسطورية'],
@@ -237,6 +238,7 @@ const WAIST_OPTIONS: Array<[WaistAccessoryStyle, string]> = [
 const BACK_ACCESSORY_OPTIONS: Array<[AccessoryStyle, string]> = [
   ['dark_scarf', 'وشاح عنق'],
   ['hunter_cloak', 'عباءة صيد'],
+  ['explorer_pack', 'حقيبة مستكشف'],
   ['pauldrons', 'دروع أكتاف'],
   ['energy_wings', 'أجنحة طاقة'],
   ['floating_orbs', 'كرات أثيرية'],
@@ -345,14 +347,14 @@ export function CharacterStudioEditor({
     const width = Math.max(container.clientWidth, 1);
     const height = Math.max(container.clientHeight, 1);
     const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 80);
-    camera.position.set(0.0, 1.02, 4.25);
+    camera.position.set(0.0, 1.02, 4.18);
     cameraRef.current = camera;
 
     const studio = createStudioRenderer(container, scene, { maxPixelRatio: 2 });
     const { renderer, isSoftwareGl } = studio;
 
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(0, 0.9, 0);
+    controls.target.set(0, 0.94, 0);
     controls.enablePan = false;
     controls.minDistance = 1.4;
     controls.maxDistance = 6.2;
@@ -369,12 +371,12 @@ export function CharacterStudioEditor({
     };
     controls.addEventListener('start', onControlStart);
 
-    // Calibrated Anime Studio 3-Point Lighting (clean soft key + violet bounce + cyan rim)
-    const hemi = new THREE.HemisphereLight('#c4c9ff', '#1c153c', 1.05);
+    // Calibrated Anime Studio 3-Point Lighting (rich skin volume + soft violet bounce + cyan rim)
+    const hemi = new THREE.HemisphereLight('#c4c9ff', '#1c153c', 0.52);
     scene.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight('#fff4e2', 2.15);
-    keyLight.position.set(2.5, 4.6, 3.9);
+    const keyLight = new THREE.DirectionalLight('#fff2de', 1.18);
+    keyLight.position.set(2.8, 4.4, 3.6);
     keyLight.castShadow = !isSoftwareGl;
     keyLight.shadow.mapSize.set(1024, 1024);
     keyLight.shadow.camera.near = 0.5;
@@ -387,27 +389,40 @@ export function CharacterStudioEditor({
     keyLight.shadow.normalBias = 0.02;
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight('#a5b4fc', 0.78);
+    const fillLight = new THREE.DirectionalLight('#a5b4fc', 0.36);
     fillLight.position.set(-3.2, 2.2, 3.2);
     scene.add(fillLight);
 
-    const rimLight = new THREE.DirectionalLight('#7dd3fc', 1.4);
+    const rimLight = new THREE.DirectionalLight('#7dd3fc', 0.88);
     rimLight.position.set(-2.2, 3.2, -3.5);
     scene.add(rimLight);
 
-    // Glowing Dual-Ring Neon Pedestal matching KARIN STUDIO reference
+    // Seamless radial-fade stage floor + Glowing Dual-Ring Neon Pedestal
+    const floorCanvas = document.createElement('canvas');
+    floorCanvas.width = 256;
+    floorCanvas.height = 256;
+    const fCtx = floorCanvas.getContext('2d');
+    if (fCtx) {
+      const fGrad = fCtx.createRadialGradient(128, 128, 12, 128, 128, 124);
+      fGrad.addColorStop(0, '#241b4e');
+      fGrad.addColorStop(0.32, '#1a143a');
+      fGrad.addColorStop(0.72, '#14102d');
+      fGrad.addColorStop(1, '#13102b');
+      fCtx.fillStyle = fGrad;
+      fCtx.fillRect(0, 0, 256, 256);
+    }
+    const floorTex = new THREE.CanvasTexture(floorCanvas);
+    floorTex.colorSpace = THREE.SRGBColorSpace;
+
     const pedestalGroup = new THREE.Group();
     const studioFloor = new THREE.Mesh(
-      new THREE.CircleGeometry(8.5, 48),
-      new THREE.MeshStandardMaterial({
-        color: '#0e0b22',
-        roughness: 0.42,
-        metalness: 0.38,
+      new THREE.CircleGeometry(10.5, 48),
+      new THREE.MeshBasicMaterial({
+        map: floorTex,
       }),
     );
     studioFloor.rotation.x = -Math.PI / 2;
     studioFloor.position.y = -0.11;
-    studioFloor.receiveShadow = true;
     pedestalGroup.add(studioFloor);
 
     const baseDisc = new THREE.Mesh(
@@ -507,18 +522,24 @@ export function CharacterStudioEditor({
 
       const goal = cameraGoalRef.current;
       if (goal) {
-        camera.position.x = THREE.MathUtils.damp(camera.position.x, goal.pos.x, 8, dt);
-        camera.position.y = THREE.MathUtils.damp(camera.position.y, goal.pos.y, 8, dt);
-        camera.position.z = THREE.MathUtils.damp(camera.position.z, goal.pos.z, 8, dt);
-        controls.target.x = THREE.MathUtils.damp(controls.target.x, goal.target.x, 8, dt);
-        controls.target.y = THREE.MathUtils.damp(controls.target.y, goal.target.y, 8, dt);
-        controls.target.z = THREE.MathUtils.damp(controls.target.z, goal.target.z, 8, dt);
-
-        if (
-          camera.position.distanceToSquared(goal.pos) < 0.0008 &&
-          controls.target.distanceToSquared(goal.target) < 0.0008
-        ) {
+        if (isSoftwareGl) {
+          camera.position.copy(goal.pos);
+          controls.target.copy(goal.target);
           cameraGoalRef.current = null;
+        } else {
+          camera.position.x = THREE.MathUtils.damp(camera.position.x, goal.pos.x, 14, dt);
+          camera.position.y = THREE.MathUtils.damp(camera.position.y, goal.pos.y, 14, dt);
+          camera.position.z = THREE.MathUtils.damp(camera.position.z, goal.pos.z, 14, dt);
+          controls.target.x = THREE.MathUtils.damp(controls.target.x, goal.target.x, 14, dt);
+          controls.target.y = THREE.MathUtils.damp(controls.target.y, goal.target.y, 14, dt);
+          controls.target.z = THREE.MathUtils.damp(controls.target.z, goal.target.z, 14, dt);
+
+          if (
+            camera.position.distanceToSquared(goal.pos) < 0.0008 &&
+            controls.target.distanceToSquared(goal.target) < 0.0008
+          ) {
+            cameraGoalRef.current = null;
+          }
         }
       }
 
@@ -583,6 +604,7 @@ export function CharacterStudioEditor({
       holder.add(asset.root);
       const animator = new CharacterAnimator(asset);
       animator.setState(previewAnimRef.current);
+      animator.update(0.016, 0, 0);
       animatorRef.current = animator;
       setIsLoadingModel(false);
     });
@@ -606,27 +628,27 @@ export function CharacterStudioEditor({
   const setCameraPreset = (preset: CameraViewPreset) => {
     setActiveCameraPreset(preset);
     const scaleH = resolved.heightScale;
-    const midY = 0.9 * scaleH;
-    const faceY = 1.54 * scaleH;
+    const midY = 0.91 * scaleH;
+    const faceY = 1.62 * scaleH;
 
     if (preset === 'front' || preset === 'full') {
       cameraGoalRef.current = {
-        pos: new THREE.Vector3(0, midY + 0.12, 4.25 * scaleH),
+        pos: new THREE.Vector3(0, midY + 0.08, 4.18 * scaleH),
         target: new THREE.Vector3(0, midY, 0),
       };
     } else if (preset === 'side') {
       cameraGoalRef.current = {
-        pos: new THREE.Vector3(4.15 * scaleH, midY + 0.12, 0.25),
+        pos: new THREE.Vector3(4.1 * scaleH, midY + 0.08, 0.2),
         target: new THREE.Vector3(0, midY, 0),
       };
     } else if (preset === 'back') {
       cameraGoalRef.current = {
-        pos: new THREE.Vector3(0, midY + 0.14, -4.25 * scaleH),
+        pos: new THREE.Vector3(0, midY + 0.1, -4.18 * scaleH),
         target: new THREE.Vector3(0, midY, 0),
       };
     } else if (preset === 'face') {
       cameraGoalRef.current = {
-        pos: new THREE.Vector3(0.12, faceY + 0.04, 1.85),
+        pos: new THREE.Vector3(0.06, faceY + 0.02, 1.48),
         target: new THREE.Vector3(0, faceY, 0),
       };
     }
@@ -1137,9 +1159,11 @@ export function CharacterStudioEditor({
           )}
 
           {/* Bottom "عرض من:" Camera View Selector Card matching Image 2 */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-3 flex items-center justify-center px-3">
-            <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 rounded-2xl border border-[#6d5dfc]/40 bg-[#12102c]/95 px-3 py-1.5 shadow-[0_8px_24px_rgba(4,3,15,0.6)]">
-              <span className="pl-1 text-[11px] font-bold text-[#c7c0ff]">عرض من:</span>
+          <div className="pointer-events-none absolute inset-x-0 bottom-3 flex items-center justify-center px-2 sm:px-3">
+            <div className="pointer-events-auto flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-2xl border border-[#6d5dfc]/40 bg-[#12102c]/95 px-2.5 py-1.5 shadow-[0_8px_24px_rgba(4,3,15,0.6)] sm:gap-1.5 sm:px-3">
+              <span className="hidden pl-1 text-[11px] font-bold text-[#c7c0ff] sm:inline whitespace-nowrap">
+                عرض من:
+              </span>
               {(
                 [
                   ['front', 'أمام'],
@@ -1153,7 +1177,7 @@ export function CharacterStudioEditor({
                   key={camKey}
                   type="button"
                   onClick={() => setCameraPreset(camKey)}
-                  className={`rounded-xl px-3 py-1 text-xs font-extrabold transition-all whitespace-nowrap shrink-0 ${
+                  className={`rounded-xl px-2.5 py-1 text-[11px] font-extrabold transition-all whitespace-nowrap shrink-0 sm:px-3 sm:text-xs ${
                     activeCameraPreset === camKey
                       ? 'bg-gradient-to-b from-[#fcd34d] to-[#d99b1e] text-[#090818] shadow-[0_0_12px_rgba(245,197,66,0.35)]'
                       : 'border border-[#6d5dfc]/30 bg-[#19153c] text-[#e5e1ff]/85 hover:border-[#f5c542]/60 hover:text-white'
@@ -1233,8 +1257,8 @@ export function CharacterStudioEditor({
                     + استكشف الأصول
                   </button>
                 </div>
-                <div className="grid grid-cols-4 gap-2">
-                  {rosterCharacters.slice(0, 4).map((c) => {
+                <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6 lg:grid-cols-3">
+                  {rosterCharacters.slice(0, 6).map((c) => {
                     const isCurrent = draft.id === c.id;
                     return (
                       <button
@@ -1249,7 +1273,7 @@ export function CharacterStudioEditor({
                       >
                         <CharacterPortraitAvatar
                           character={c}
-                          sizeClass="h-14 w-full rounded-lg"
+                          sizeClass="h-12 w-full rounded-lg"
                         />
                         <span
                           className={`w-full truncate text-center text-[10px] font-bold ${
@@ -1467,13 +1491,13 @@ export function CharacterStudioEditor({
                           </label>
                         </div>
 
-                        {rosterCharacters.length > 4 && (
+                        {rosterCharacters.length > 6 && (
                           <div className="space-y-1.5">
                             <span className="block text-xs text-[#c4bfff]">
                               باقي الشخصيات المحفوظة
                             </span>
                             <div className="grid grid-cols-2 gap-1.5">
-                              {rosterCharacters.slice(4).map((c) => (
+                              {rosterCharacters.slice(6).map((c) => (
                                 <button
                                   key={c.id}
                                   type="button"

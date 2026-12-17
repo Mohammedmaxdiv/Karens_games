@@ -464,6 +464,7 @@ export function isAccessoryInstalled(
     'halo_crown',
     'pauldrons',
     'hunter_cloak',
+    'explorer_pack',
     'none',
   ];
   if (base.includes(style)) return true;

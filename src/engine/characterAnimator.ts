@@ -351,9 +351,9 @@ export class CharacterAnimator {
     if (overrideHipY !== null) {
       tgtHipY = overrideHipY;
     } else {
-      const upperLen = 0.415;
-      const lowerLen = 0.385;
-      const footHeight = 0.048 + 0.04;
+      const upperLen = 0.435;
+      const lowerLen = 0.41;
+      const footHeight = 0.046 + 0.049;
       const leftDrop =
         upperLen * Math.cos(tgtLeftLegX) +
         lowerLen * Math.cos(tgtLeftLegX + tgtLeftShinX) +

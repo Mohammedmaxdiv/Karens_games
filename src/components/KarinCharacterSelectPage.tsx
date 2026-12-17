@@ -7,7 +7,6 @@ import {
   Play,
   Plus,
   Sparkles,
-  User,
   UserCog,
 } from 'lucide-react';
 import { KARIN_CHARACTER_PRESETS } from '../data/karinCharacters';
@@ -20,6 +19,7 @@ import {
   type KarinCharacterConfig,
 } from '../data/characterSystem';
 import { CharacterStudioEditor, type EditorTab } from './CharacterStudioEditor';
+import { CharacterPortraitAvatar } from './StudioOptionThumbnails';
 
 interface KarinCharacterSelectPageProps {
   currentCharacterName?: string;
@@ -231,22 +231,13 @@ export function KarinCharacterSelectPage({
                   <div
                     className="flex h-full w-full flex-col items-center justify-center gap-3 p-4"
                     style={{
-                      background: `radial-gradient(circle at 50% 35%, ${character.outfitPrimaryColor} 0%, #090d1a 75%)`,
+                      background: `radial-gradient(circle at 50% 35%, ${character.outfitPrimaryColor} 0%, #090d1a 78%)`,
                     }}
                   >
-                    <div
-                      className="flex h-20 w-20 items-center justify-center rounded-full border-2 shadow-lg"
-                      style={{
-                        borderColor: character.accentColor,
-                        backgroundColor: character.outfitSecondaryColor,
-                      }}
-                    >
-                      <User
-                        className="h-10 w-10"
-                        style={{ color: character.eyeColor }}
-                        aria-hidden="true"
-                      />
-                    </div>
+                    <CharacterPortraitAvatar
+                      character={character}
+                      sizeClass="h-44 w-36 rounded-2xl border border-white/15 shadow-[0_12px_28px_rgba(0,0,0,0.55)]"
+                    />
                     <div className="flex items-center gap-1.5">
                       {[
                         character.hairColor,
@@ -256,14 +247,11 @@ export function KarinCharacterSelectPage({
                       ].map((hex, i) => (
                         <span
                           key={`${hex}_${i}`}
-                          className="h-3.5 w-3.5 rounded-full border border-white/30"
+                          className="h-3 w-3 rounded-full border border-white/30"
                           style={{ backgroundColor: hex }}
                         />
                       ))}
                     </div>
-                    <span className="text-xs font-bold text-white/85">
-                      {character.customModelName ? character.customModelName : 'شخصية مخصصة 3D'}
-                    </span>
                   </div>
                 )}
 
