@@ -45,10 +45,10 @@ export const SKELETON_ANCHORS = {
   hipRestY: 0.94,
   spineOffsetY: 0.125,
   chestOffsetY: 0.195,
-  shoulderOffsetY: 0.155,
-  upperArmDropY: -0.032,
-  upperArmLenY: -0.245,
-  lowerArmLenY: -0.235,
+  shoulderOffsetY: 0.15,
+  upperArmDropY: -0.046,
+  upperArmLenY: -0.24,
+  lowerArmLenY: -0.23,
   hipJointDropY: -0.045,
   upperLegLenY: -0.435,
   lowerLegLenY: -0.41,
@@ -89,8 +89,9 @@ export function createHumanoidSkeleton(
   const hairBackRoot = makeBone('HairBackRoot', head, 0, 0.095, -0.055);
 
   // Arms (+X is character's left, -X is character's right facing +Z)
-  const shoulderX = 0.048 * shoulderW;
-  const upperArmX = 0.096 * shoulderW;
+  // Positioned closer inside torso deltoid socket so arms rotate seamlessly with zero gap
+  const shoulderX = 0.052 * shoulderW;
+  const upperArmX = 0.09 * shoulderW;
 
   const buildArmChain = (side: 1 | -1, prefix: 'Left' | 'Right') => {
     const shoulder = makeBone(

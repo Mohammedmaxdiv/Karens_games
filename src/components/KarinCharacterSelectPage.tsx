@@ -56,7 +56,7 @@ export function KarinCharacterSelectPage({
     () => (initialOpenEditor ? getActiveKarinCharacter() : null),
   );
   const [editorInitialTab, setEditorInitialTab] =
-    useState<EditorTab>('appearance');
+    useState<EditorTab>('character');
   const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
@@ -341,7 +341,7 @@ export function KarinCharacterSelectPage({
           <button
             type="button"
             onClick={() => {
-              setEditorInitialTab('appearance');
+              setEditorInitialTab('character');
               setEditorTarget({ ...selectedCharacter });
             }}
             className="inline-flex items-center gap-2 rounded-lg border border-[#d4af37]/60 bg-transparent px-4 py-2.5 text-sm font-bold text-white transition-colors duration-200 hover:border-[#f5d77f] hover:bg-[#d4af37]/10 hover:text-[#f5d77f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d77f] whitespace-nowrap shrink-0"

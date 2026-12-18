@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import type { VRM } from '@pixiv/three-vrm';
 import {
   loadOfflineModelBinary,
   resolveCharacterConfig,
@@ -16,6 +17,11 @@ import {
   createHumanoidSkeleton,
   type HumanoidSkeletonRig,
 } from './skeletonBuilder';
+import {
+  parseVrmBinary,
+  VrmExpressionController,
+  type VrmMaterialInfo,
+} from './vrmStudioManager';
 
 export interface CharacterJointRig {
   hips: THREE.Object3D;
@@ -58,6 +64,10 @@ export interface LoadedCharacterAsset {
   baseHeight: number;
   hipRestY: number;
   hasWeapon: boolean;
+  vrm?: VRM;
+  vrmExpression?: VrmExpressionController;
+  vrmMaterials?: VrmMaterialInfo[];
+  vrmMetaName?: string;
 }
 
 function mapHumanoidRigFromSkeleton(
@@ -158,6 +168,54 @@ export async function loadCharacterModel(
     try {
       const binary = await loadOfflineModelBinary(config.customModelId);
       if (binary) {
+        const targetHeight = 1.72 * config.heightScale;
+
+        // First try real @pixiv/three-vrm parser (CharacterStudio pipeline)
+        try {
+          const vrmLoaded = await parseVrmBinary(binary.slice(0), targetHeight);
+          const hum = vrmLoaded.vrm.humanoid;
+          const getBone = (name: Parameters<NonNullable<typeof hum>['getNormalizedBoneNode']>[0]) =>
+            hum?.getNormalizedBoneNode(name) ?? undefined;
+
+          const rig: Partial<CharacterJointRig> = {
+            hips: getBone('hips'),
+            spine: getBone('spine'),
+            torso: getBone('chest') ?? getBone('upperChest'),
+            head: getBone('head'),
+            leftShoulder: getBone('leftShoulder'),
+            leftArm: getBone('leftUpperArm'),
+            leftForearm: getBone('leftLowerArm'),
+            leftHand: getBone('leftHand'),
+            rightShoulder: getBone('rightShoulder'),
+            rightArm: getBone('rightUpperArm'),
+            rightForearm: getBone('rightLowerArm'),
+            rightHand: getBone('rightHand'),
+            leftLeg: getBone('leftUpperLeg'),
+            leftShin: getBone('leftLowerLeg'),
+            leftFoot: getBone('leftFoot'),
+            rightLeg: getBone('rightUpperLeg'),
+            rightShin: getBone('rightLowerLeg'),
+            rightFoot: getBone('rightFoot'),
+          };
+
+          const vrmExpression = new VrmExpressionController(vrmLoaded.vrm);
+          return {
+            root: vrmLoaded.root,
+            rig,
+            clips: [],
+            isExternalModel: true,
+            baseHeight: targetHeight,
+            hipRestY: rig.hips ? rig.hips.position.y : 0,
+            hasWeapon: false,
+            vrm: vrmLoaded.vrm,
+            vrmExpression,
+            vrmMaterials: vrmLoaded.materials,
+            vrmMetaName: vrmLoaded.metaName,
+          };
+        } catch {
+          // Not a VRM file — fall through to standard GLB/GLTF loader
+        }
+
         const loader = new GLTFLoader();
         const gltf = await loader.parseAsync(binary, '');
         const modelRoot = new THREE.Group();
@@ -170,7 +228,6 @@ export async function loadCharacterModel(
         box.getCenter(center);
 
         const rawHeight = size.y > 0.05 ? size.y : 1.7;
-        const targetHeight = 1.72 * config.heightScale;
         const normScale = targetHeight / rawHeight;
 
         importedScene.scale.multiplyScalar(normScale);

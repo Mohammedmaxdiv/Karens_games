@@ -166,6 +166,10 @@ export class CharacterAnimator {
       this.asset.rig.auraRing.rotation.y += safeDt * 0.65;
     }
 
+    if (this.asset.vrmExpression) {
+      this.asset.vrmExpression.update(safeDt);
+    }
+
     if (this.hasClipAnimation && this.mixer) {
       this.mixer.update(safeDt);
       if (this.state === 'land' && !this.clipMap.land) {
@@ -429,16 +433,18 @@ export class CharacterAnimator {
       rig.head.rotation.x = this.curHeadX;
       rig.head.rotation.y = this.curHeadY;
     }
+    // VRM humanoid normalized bones rest in horizontal T-pose (+X left, -Z forward after rotateVRM0); drop arms down.
+    const isVrmRig = Boolean(this.asset.vrm);
     if (rig.leftArm) {
       rig.leftArm.rotation.x = this.curLeftArmX;
-      rig.leftArm.rotation.z = this.curLeftArmZ;
+      rig.leftArm.rotation.z = isVrmRig ? 1.24 - this.curLeftArmZ * 0.5 : this.curLeftArmZ;
     }
     if (rig.leftForearm) {
       rig.leftForearm.rotation.x = this.curLeftForeX;
     }
     if (rig.rightArm) {
       rig.rightArm.rotation.x = this.curRightArmX;
-      rig.rightArm.rotation.z = this.curRightArmZ;
+      rig.rightArm.rotation.z = isVrmRig ? -1.24 - this.curRightArmZ * 0.5 : this.curRightArmZ;
     }
     if (rig.rightForearm) {
       rig.rightForearm.rotation.x = this.curRightForeX;
@@ -494,5 +500,10 @@ export class CharacterAnimator {
     };
     applyHandFingers(rig.leftFingers, 1);
     applyHandFingers(rig.rightFingers, -1);
+
+    // Sync VRM normalized bones -> raw skeleton & step spring bones AFTER all rotations are written.
+    if (this.asset.vrm) {
+      this.asset.vrm.update(safeDt);
+    }
   }
 }

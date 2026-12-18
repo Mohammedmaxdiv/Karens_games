@@ -83,6 +83,14 @@ import {
   exportCharacterAsJson,
 } from '../engine/studioExporter';
 import {
+  applyVrmMaterialTint,
+  CHARACTER_STUDIO_PRESETS,
+  fetchCharacterStudioSampleVrm,
+  type CharacterStudioPresetManifest,
+  type VrmEmotionKey,
+  type VrmMaterialInfo,
+} from '../engine/vrmStudioManager';
+import {
   CharacterPortraitAvatar,
   StudioOptionThumbnail,
 } from './StudioOptionThumbnails';
@@ -315,10 +323,21 @@ export function CharacterStudioEditor({
   const [activeCameraPreset, setActiveCameraPreset] = useState<CameraViewPreset>('front');
   const [isExporting, setIsExporting] = useState(false);
   const [isLoadingModel, setIsLoadingModel] = useState(false);
+  const [isFetchingVrmSample, setIsFetchingVrmSample] = useState<string | null>(null);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
+  const [activeVrmMeta, setActiveVrmMeta] = useState<{
+    name: string;
+    availableEmotions: VrmEmotionKey[];
+    activeEmotion: VrmEmotionKey;
+    materials: VrmMaterialInfo[];
+  } | null>(null);
 
   const viewportRef = useRef<HTMLDivElement | null>(null);
+  const inspectorScrollRef = useRef<HTMLDivElement | null>(null);
   const animatorRef = useRef<CharacterAnimator | null>(null);
+  const activeVrmAssetRef = useRef<{
+    setEmotion: (e: VrmEmotionKey) => void;
+  } | null>(null);
   const characterHolderRef = useRef<THREE.Group | null>(null);
   const previewAnimRef = useRef<CharacterAnimState>('idle');
   const autoRotateRef = useRef(false);
@@ -332,6 +351,13 @@ export function CharacterStudioEditor({
 
   previewAnimRef.current = previewAnim;
   autoRotateRef.current = autoRotate;
+
+  // Always reset inspector scroll to top when switching sections so active content is immediately visible
+  useEffect(() => {
+    if (inspectorScrollRef.current) {
+      inspectorScrollRef.current.scrollTop = 0;
+    }
+  }, [activeSection, showAssetCatalog]);
 
   const resolved = resolveCharacterConfig(draft);
 
@@ -606,6 +632,21 @@ export function CharacterStudioEditor({
       animator.setState(previewAnimRef.current);
       animator.update(0.016, 0, 0);
       animatorRef.current = animator;
+      if (asset.vrm && asset.vrmExpression) {
+        const expr = asset.vrmExpression;
+        activeVrmAssetRef.current = {
+          setEmotion: (e) => expr.setEmotion(e),
+        };
+        setActiveVrmMeta({
+          name: asset.vrmMetaName || draft.customModelName || 'VRM Avatar',
+          availableEmotions: expr.getAvailableEmotions(),
+          activeEmotion: expr.getEmotion(),
+          materials: asset.vrmMaterials ?? [],
+        });
+      } else {
+        activeVrmAssetRef.current = null;
+        setActiveVrmMeta(null);
+      }
       setIsLoadingModel(false);
     });
 
@@ -750,6 +791,44 @@ export function CharacterStudioEditor({
     } finally {
       e.target.value = '';
     }
+  };
+
+  const handleLoadCharacterStudioPreset = async (
+    preset: CharacterStudioPresetManifest,
+  ) => {
+    setIsFetchingVrmSample(preset.id);
+    setStatusNotice(`جاري تحميل نموذج ${preset.nameAr} من مستودع M3-org/CharacterStudio...`);
+    try {
+      const { buffer, fileName } = await fetchCharacterStudioSampleVrm(preset);
+      const modelId = `vrm_cs_${preset.id}_${Date.now()}`;
+      await saveOfflineModelBinary(modelId, buffer);
+      setDraft((prev) => ({
+        ...prev,
+        customModelId: modelId,
+        customModelName: fileName,
+      }));
+      setStatusNotice(`تم تحميل نموذج VRM الحقيقي: ${preset.nameAr}`);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'خطأ غير معروف';
+      setStatusNotice(`تعذر تحميل النموذج من GitHub: ${msg}`);
+    } finally {
+      setIsFetchingVrmSample(null);
+    }
+  };
+
+  const handleSetVrmEmotion = (emotion: VrmEmotionKey) => {
+    if (!activeVrmAssetRef.current) return;
+    activeVrmAssetRef.current.setEmotion(emotion);
+    setActiveVrmMeta((prev) => (prev ? { ...prev, activeEmotion: emotion } : null));
+  };
+
+  const handleClearCustomModel = () => {
+    setDraft((prev) => ({
+      ...prev,
+      customModelId: undefined,
+      customModelName: undefined,
+    }));
+    setStatusNotice('تمت العودة إلى مجسم KARINS القابل للتخصيص الكامل.');
   };
 
   const applyStudioItemToDraft = (item: StudioAssetPackItem) => {
@@ -1242,60 +1321,17 @@ export function CharacterStudioEditor({
                 mobilePanelOpen ? 'flex' : 'hidden lg:flex'
               }`}
             >
-              {/* TOP CARD: "الشخصيات الجاهزة" Preset Portrait Strip (Image 2) */}
-              <div className="shrink-0 rounded-2xl border border-[#6d5dfc]/35 bg-[#12102c]/95 p-3 shadow-[0_10px_30px_rgba(4,3,15,0.55)]">
-                <div className="mb-2 flex items-center justify-between">
-                  <h2 className="text-xs font-extrabold text-[#fce38a]">الشخصيات الجاهزة</h2>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveSection('character');
-                      setShowAssetCatalog(true);
-                    }}
-                    className="text-[11px] font-bold text-[#a78bfa] hover:text-[#fce38a]"
-                  >
-                    + استكشف الأصول
-                  </button>
-                </div>
-                <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6 lg:grid-cols-3">
-                  {rosterCharacters.slice(0, 6).map((c) => {
-                    const isCurrent = draft.id === c.id;
-                    return (
-                      <button
-                        key={c.id}
-                        type="button"
-                        onClick={() => setDraft(resolveCharacterConfig(c))}
-                        className={`group flex flex-col items-center gap-1 rounded-xl border p-1.5 transition-all ${
-                          isCurrent
-                            ? 'border-[#f5c542] bg-[#241c50] shadow-[0_0_16px_rgba(245,197,66,0.28)]'
-                            : 'border-[#6d5dfc]/30 bg-[#171336] hover:border-[#8b5cf6]'
-                        }`}
-                      >
-                        <CharacterPortraitAvatar
-                          character={c}
-                          sizeClass="h-12 w-full rounded-lg"
-                        />
-                        <span
-                          className={`w-full truncate text-center text-[10px] font-bold ${
-                            isCurrent ? 'text-[#fce38a]' : 'text-[#d5d0ff]'
-                          }`}
-                        >
-                          {c.nameAr}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* MAIN CARD: "تعديل الشكل" Customization & VRoid Parametric Inspector */}
-              <div className="min-h-0 flex-1 overflow-y-auto rounded-2xl border border-[#6d5dfc]/35 bg-[#12102c]/95 p-3.5 shadow-[0_10px_30px_rgba(4,3,15,0.55)]">
-                {/* 1. CHARACTER & STUDIO ASSETS */}
+              {/* CLEAN SINGLE-SECTION PANEL: Only the active section renders; others vanish completely */}
+              <div
+                ref={inspectorScrollRef}
+                className="min-h-0 flex-1 overflow-y-auto rounded-2xl border border-[#6d5dfc]/35 bg-[#12102c]/95 p-3.5 shadow-[0_10px_30px_rgba(4,3,15,0.55)]"
+              >
+                {/* 1. CHARACTER, PRESETS, STUDIO ASSETS & REAL M3-ORG CHARACTERSTUDIO VRM */}
                 {activeSection === 'character' && (
                   <div className="space-y-4">
                     <div className="flex items-center justify-between border-b border-[#6d5dfc]/25 pb-2">
                       <h3 className="text-sm font-extrabold text-[#fce38a]">
-                        {showAssetCatalog ? 'أصول الاستوديو القابلة للتنزيل' : 'تعديل الشكل والهوية'}
+                        {showAssetCatalog ? 'أصول الاستوديو القابلة للتنزيل' : 'الشخصية ونماذج VRM'}
                       </h3>
                       <button
                         type="button"
@@ -1306,7 +1342,7 @@ export function CharacterStudioEditor({
                             : 'border border-[#6d5dfc]/45 bg-[#1a1640] text-[#fce38a]'
                         }`}
                       >
-                        {showAssetCatalog ? 'العودة للتعديل' : 'المتجر / الأصول'}
+                        {showAssetCatalog ? 'العودة للشخصية' : 'متجر الأصول'}
                       </button>
                     </div>
 
@@ -1400,71 +1436,139 @@ export function CharacterStudioEditor({
                       </div>
                     ) : (
                       <>
-                        {/* Hair Color Quick Swatches + Hair & Face Shape Tiles (Matches Image 2 "تعديل الشكل"!) */}
-                        <div className="space-y-1.5">
-                          <span className="block text-xs font-bold text-[#d5d0ff]">لون الشعر</span>
-                          <div className="flex flex-wrap items-center gap-2">
-                            {HAIR_SWATCHES.map((hex) => (
+                        {/* Preset Character Roster lives ONLY inside the Character tab */}
+                        <div className="space-y-2">
+                          <span className="block text-xs font-bold text-[#d5d0ff]">
+                            الشخصيات الجاهزة
+                          </span>
+                          <div className="grid grid-cols-3 gap-2">
+                            {rosterCharacters.slice(0, 6).map((c) => {
+                              const isCurrent = draft.id === c.id && !draft.customModelId;
+                              return (
+                                <button
+                                  key={c.id}
+                                  type="button"
+                                  onClick={() => setDraft(resolveCharacterConfig(c))}
+                                  className={`group flex flex-col items-center gap-1 rounded-xl border p-1.5 transition-all ${
+                                    isCurrent
+                                      ? 'border-[#f5c542] bg-[#241c50] shadow-[0_0_16px_rgba(245,197,66,0.28)]'
+                                      : 'border-[#6d5dfc]/30 bg-[#171336] hover:border-[#8b5cf6]'
+                                  }`}
+                                >
+                                  <CharacterPortraitAvatar
+                                    character={c}
+                                    sizeClass="h-14 w-full rounded-lg"
+                                  />
+                                  <span
+                                    className={`w-full truncate text-center text-[11px] font-bold ${
+                                      isCurrent ? 'text-[#fce38a]' : 'text-[#d5d0ff]'
+                                    }`}
+                                  >
+                                    {c.nameAr}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        {/* Real M3-org/CharacterStudio (@pixiv/three-vrm) Integration Panel */}
+                        <div className="space-y-2.5 rounded-xl border border-[#8b5cf6]/40 bg-[#16113a] p-3">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-extrabold text-[#fce38a]">
+                              محرك VRM (M3-org/CharacterStudio)
+                            </span>
+                            {draft.customModelId && (
                               <button
-                                key={hex}
                                 type="button"
-                                aria-label={`لون شعر ${hex}`}
-                                onClick={() => updateField('hairColor', hex)}
-                                className={`h-7 w-7 rounded-lg border-2 transition-transform ${
-                                  draft.hairColor === hex
-                                    ? 'scale-110 border-[#f5c542] shadow-[0_0_10px_rgba(245,197,66,0.45)]'
-                                    : 'border-white/20'
-                                }`}
-                                style={{ backgroundColor: hex }}
-                              />
-                            ))}
-                            <input
-                              type="color"
-                              value={draft.hairColor}
-                              onChange={(e) => updateField('hairColor', e.target.value)}
-                              className="h-7 w-8 cursor-pointer rounded border border-white/20 bg-transparent"
-                            />
-                          </div>
-                        </div>
-
-                        <div className="space-y-1.5">
-                          <span className="block text-xs font-bold text-[#d5d0ff]">تسريحة الشعر</span>
-                          <div className="grid grid-cols-3 gap-2">
-                            {HAIR_OPTIONS.filter(([style]) =>
-                              isHairInstalled(style, installedIds),
-                            )
-                              .slice(0, 6)
-                              .map(([style, label]) =>
-                                renderThumbCard(
-                                  style,
-                                  label,
-                                  draft.hairStyle === style,
-                                  `hair_${style}`,
-                                  () => updateField('hairStyle', style),
-                                ),
-                              )}
-                          </div>
-                        </div>
-
-                        <div className="space-y-1.5">
-                          <span className="block text-xs font-bold text-[#d5d0ff]">شكل الوجه</span>
-                          <div className="grid grid-cols-3 gap-2">
-                            {(
-                              [
-                                ['oval', 'بيضاوي'],
-                                ['soft', 'ناعم'],
-                                ['sharp', 'حاد'],
-                              ] as Array<[FaceShape, string]>
-                            ).map(([val, label]) =>
-                              renderThumbCard(
-                                val,
-                                label,
-                                resolved.faceShape === val,
-                                `face_${val}`,
-                                () => updateField('faceShape', val),
-                              ),
+                                onClick={handleClearCustomModel}
+                                className="rounded-md bg-[#2a1d4f] px-2 py-0.5 text-[10px] font-bold text-[#fca5a5] hover:bg-[#3a2568]"
+                              >
+                                إزالة النموذج
+                              </button>
                             )}
                           </div>
+                          <p className="text-[11px] leading-relaxed text-[#c4bfff]/80">
+                            يمكنك تحميل نماذج أنمي VRM حقيقية من مستودع CharacterStudio المفتوح أو استيراد ملف .vrm/.glb خاص بك مع دعم التعبيرات والرمش وفيزياء الشعر.
+                          </p>
+                          <div className="grid grid-cols-1 gap-1.5">
+                            {CHARACTER_STUDIO_PRESETS.map((preset) => (
+                              <button
+                                key={preset.id}
+                                type="button"
+                                disabled={isFetchingVrmSample !== null}
+                                onClick={() => void handleLoadCharacterStudioPreset(preset)}
+                                className="flex items-center justify-between rounded-lg border border-[#6d5dfc]/35 bg-[#1b1544] px-2.5 py-2 text-right transition-colors hover:border-[#f5c542]"
+                              >
+                                <div className="min-w-0">
+                                  <div className="text-xs font-bold text-white">{preset.nameAr}</div>
+                                  <div className="truncate text-[10px] text-[#b4aef0]">
+                                    {preset.nameEn} · VRM
+                                  </div>
+                                </div>
+                                <span className="shrink-0 rounded-md bg-[#f5c542] px-2 py-1 text-[10px] font-extrabold text-[#090818]">
+                                  {isFetchingVrmSample === preset.id ? 'جاري التحميل...' : 'تحميل'}
+                                </span>
+                              </button>
+                            ))}
+                          </div>
+
+                          {/* Active VRM Expression & Material Controls */}
+                          {activeVrmMeta && (
+                            <div className="space-y-2.5 border-t border-[#6d5dfc]/25 pt-2.5">
+                              <div className="text-[11px] font-bold text-[#6ee7b7]">
+                                النشط: {activeVrmMeta.name}
+                              </div>
+                              {activeVrmMeta.availableEmotions.length > 1 && (
+                                <div className="space-y-1">
+                                  <span className="block text-[11px] font-bold text-[#d5d0ff]">
+                                    تعبيرات الوجه (VRM Expressions)
+                                  </span>
+                                  <div className="flex flex-wrap gap-1">
+                                    {activeVrmMeta.availableEmotions.map((em) => (
+                                      <button
+                                        key={em}
+                                        type="button"
+                                        onClick={() => handleSetVrmEmotion(em)}
+                                        className={`rounded-lg px-2 py-1 text-[10px] font-bold ${
+                                          activeVrmMeta.activeEmotion === em
+                                            ? 'bg-[#f5c542] text-[#090818]'
+                                            : 'bg-[#221b52] text-[#e5e1ff]'
+                                        }`}
+                                      >
+                                        {em}
+                                      </button>
+                                    ))}
+                                  </div>
+                                </div>
+                              )}
+                              {activeVrmMeta.materials.length > 0 && (
+                                <div className="space-y-1">
+                                  <span className="block text-[11px] font-bold text-[#d5d0ff]">
+                                    خامات النموذج ({activeVrmMeta.materials.length})
+                                  </span>
+                                  <div className="max-h-28 space-y-1 overflow-y-auto pl-1">
+                                    {activeVrmMeta.materials.slice(0, 10).map((matInfo) => (
+                                      <label
+                                        key={matInfo.id}
+                                        className="flex items-center justify-between gap-2 rounded-lg bg-[#120e2e] px-2 py-1 text-[10px]"
+                                      >
+                                        <span className="truncate text-[#e5e1ff]">{matInfo.name}</span>
+                                        <input
+                                          type="color"
+                                          defaultValue={matInfo.color}
+                                          onChange={(ev) =>
+                                            applyVrmMaterialTint(matInfo.material, ev.target.value)
+                                          }
+                                          className="h-5 w-7 cursor-pointer rounded border border-white/20 bg-transparent"
+                                        />
+                                      </label>
+                                    ))}
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          )}
                         </div>
 
                         {/* Name, Role, Saved Characters & VRM/GLB Import-Export */}

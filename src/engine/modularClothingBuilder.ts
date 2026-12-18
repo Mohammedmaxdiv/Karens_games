@@ -194,44 +194,72 @@ function buildTopGarment(
       const sleeveRings: LoftRing[] = hasShortSleeves
         ? [
             { x: armX, y: sleeveEndY, z: 0, rx: 0.037 * limbScale * cuffK + sPad, rz: 0.037 * limbScale * cuffK + sPad, weights: [[bUa, 1]] },
-            { x: armX, y: uaY - 0.004, z: 0, rx: 0.037 * limbScale + sPad, rz: 0.039 * limbScale + sPad, weights: [[bSh, 0.35], [bUa, 0.65]] },
-            { x: THREE.MathUtils.lerp(shX, armX, 0.48), y: armTopY - 0.018, z: 0, rx: 0.034 * limbScale + sPad, rz: 0.04 * limbScale + sPad, weights: [[bIdx.Chest, 0.4], [bSh, 0.6]] },
-            { x: shX * 0.68, y: armTopY - 0.006, z: 0, rx: 0.03 * limbScale + sPad, rz: 0.036 * limbScale + sPad, weights: [[bIdx.Chest, 0.88], [bSh, 0.12]] },
+            { x: armX, y: uaY - 0.032, z: 0, rx: 0.039 * limbScale + sPad, rz: 0.041 * limbScale + sPad, weights: [[bSh, 0.22], [bUa, 0.78]] },
+            { x: THREE.MathUtils.lerp(shX, armX, 0.96), y: uaY - 0.002, z: 0, rx: 0.042 * limbScale + sPad, rz: 0.044 * limbScale + sPad, weights: [[bIdx.Chest, 0.12], [bSh, 0.44], [bUa, 0.44]] },
+            { x: THREE.MathUtils.lerp(shX, armX, 0.78), y: uaY + 0.022, z: 0, rx: 0.041 * limbScale + sPad, rz: 0.045 * limbScale + sPad, weights: [[bIdx.Chest, 0.35], [bSh, 0.42], [bUa, 0.23]] },
+            { x: THREE.MathUtils.lerp(shX, armX, 0.48), y: armTopY - 0.01, z: 0, rx: 0.038 * limbScale + sPad, rz: 0.043 * limbScale + sPad, weights: [[bIdx.Chest, 0.72], [bSh, 0.28]] },
+            { x: shX * 0.52, y: armTopY - 0.008, z: 0, rx: 0.029 * limbScale + sPad, rz: 0.037 * limbScale + sPad, weights: [[bIdx.Chest, 1]] },
           ]
         : [
             { x: armX, y: sleeveEndY, z: 0, rx: 0.026 * sleeveEndFlared * limbScale + sPad, rz: 0.028 * sleeveEndFlared * limbScale + sPad, weights: [[bLa, 1]] },
-            { x: armX, y: elY + 0.015, z: 0, rx: 0.033 * limbScale + sPad, rz: 0.034 * limbScale + sPad, weights: [[bUa, 0.48], [bLa, 0.52]] },
+            { x: armX, y: elY + 0.015, z: 0, rx: 0.032 * limbScale + sPad, rz: 0.033 * limbScale + sPad, weights: [[bUa, 0.48], [bLa, 0.52]] },
             { x: armX, y: (uaY + elY) * 0.5, z: 0, rx: 0.037 * limbScale + sPad, rz: 0.038 * limbScale + sPad, weights: [[bUa, 1]] },
-            { x: armX, y: uaY - 0.004, z: 0, rx: 0.037 * limbScale + sPad, rz: 0.039 * limbScale + sPad, weights: [[bSh, 0.35], [bUa, 0.65]] },
-            { x: THREE.MathUtils.lerp(shX, armX, 0.48), y: armTopY - 0.018, z: 0, rx: 0.034 * limbScale + sPad, rz: 0.04 * limbScale + sPad, weights: [[bIdx.Chest, 0.4], [bSh, 0.6]] },
-            { x: shX * 0.68, y: armTopY - 0.006, z: 0, rx: 0.03 * limbScale + sPad, rz: 0.036 * limbScale + sPad, weights: [[bIdx.Chest, 0.88], [bSh, 0.12]] },
+            { x: armX, y: uaY - 0.032, z: 0, rx: 0.039 * limbScale + sPad, rz: 0.041 * limbScale + sPad, weights: [[bSh, 0.22], [bUa, 0.78]] },
+            { x: THREE.MathUtils.lerp(shX, armX, 0.96), y: uaY - 0.002, z: 0, rx: 0.042 * limbScale + sPad, rz: 0.044 * limbScale + sPad, weights: [[bIdx.Chest, 0.12], [bSh, 0.44], [bUa, 0.44]] },
+            { x: THREE.MathUtils.lerp(shX, armX, 0.78), y: uaY + 0.022, z: 0, rx: 0.041 * limbScale + sPad, rz: 0.045 * limbScale + sPad, weights: [[bIdx.Chest, 0.35], [bSh, 0.42], [bUa, 0.23]] },
+            { x: THREE.MathUtils.lerp(shX, armX, 0.48), y: armTopY - 0.01, z: 0, rx: 0.038 * limbScale + sPad, rz: 0.043 * limbScale + sPad, weights: [[bIdx.Chest, 0.72], [bSh, 0.28]] },
+            { x: shX * 0.52, y: armTopY - 0.008, z: 0, rx: 0.029 * limbScale + sPad, rz: 0.037 * limbScale + sPad, weights: [[bIdx.Chest, 1]] },
           ];
 
       const sleeveMat =
         config.topStyle === 'combat_vest' ? materials.secondaryFabric : materials.primaryFabric;
-      const sleeveGeo = createLoftedSkinnedGeometry(sleeveRings, { radialSegments: 16, capTop: false });
+      const sleeveGeo = createLoftedSkinnedGeometry(sleeveRings, { radialSegments: 20, capTop: true });
       root.add(bindMeshToSkeleton(sleeveGeo, sleeveMat, rig));
 
-      // Tailored cuff or armored vambrace gauntlet on forearm
-      if (hasLongSleeves) {
+      // Tucked inner cloth joint plug (prevents gap on extreme arm swings without bulging outward)
+      const sCapGeo = new THREE.SphereGeometry(0.037 * limbScale + sPad * 0.65, 14, 10);
+      sCapGeo.translate(armX - side * 0.024, uaY - 0.006, 0);
+      const scCount = sCapGeo.attributes.position.count;
+      const scIdx = new Uint16Array(scCount * 4);
+      const scWt = new Float32Array(scCount * 4);
+      for (let i = 0; i < scCount; i++) {
+        scIdx[i * 4] = bIdx.Chest;
+        scIdx[i * 4 + 1] = bSh;
+        scIdx[i * 4 + 2] = bUa;
+        scWt[i * 4] = 0.25;
+        scWt[i * 4 + 1] = 0.4;
+        scWt[i * 4 + 2] = 0.35;
+      }
+      sCapGeo.setAttribute('skinIndex', new THREE.BufferAttribute(scIdx, 4));
+      sCapGeo.setAttribute('skinWeight', new THREE.BufferAttribute(scWt, 4));
+      root.add(bindMeshToSkeleton(sCapGeo, sleeveMat, rig));
+
+      // Only draw top cuffs when NOT covered by long outerwear jacket/coat sleeves (prevents floating rings!)
+      const coveredByOuterwear =
+        config.outerwearStyle === 'cropped_jacket' ||
+        config.outerwearStyle === 'tactical_coat' ||
+        config.outerwearStyle === 'long_coat' ||
+        config.outerwearStyle === 'shogun_haori';
+
+      if (hasLongSleeves && !coveredByOuterwear) {
         const isArmored = config.topStyle === 'combat_vest';
         const cuffTop = isArmored ? sleeveEndY + 0.13 : sleeveEndY + 0.028;
         const cuffGeo = createLoftedSkinnedGeometry(
           [
             {
               x: armX,
-              y: sleeveEndY - 0.003,
+              y: sleeveEndY - 0.002,
               z: 0,
-              rx: 0.027 * sleeveEndFlared * limbScale + sPad + 0.002,
-              rz: 0.029 * sleeveEndFlared * limbScale + sPad + 0.002,
+              rx: 0.026 * sleeveEndFlared * limbScale + sPad + 0.001,
+              rz: 0.028 * sleeveEndFlared * limbScale + sPad + 0.001,
               weights: [[bLa, 1]],
             },
             {
               x: armX,
               y: cuffTop,
               z: 0,
-              rx: (isArmored ? 0.035 : 0.027 * sleeveEndFlared) * limbScale + sPad + 0.003,
-              rz: (isArmored ? 0.037 : 0.029 * sleeveEndFlared) * limbScale + sPad + 0.003,
+              rx: (isArmored ? 0.035 : 0.026 * sleeveEndFlared) * limbScale + sPad + 0.002,
+              rz: (isArmored ? 0.037 : 0.028 * sleeveEndFlared) * limbScale + sPad + 0.002,
               weights: [[bLa, 1]],
             },
           ],
@@ -601,15 +629,46 @@ function buildOuterwearGarment(
 
     const sleeveGeo = createLoftedSkinnedGeometry(
       [
-        { x: armX, y: wrY + 0.056, z: 0, rx: 0.029 * wide * limbScale + jPad, rz: 0.031 * wide * limbScale + jPad, weights: [[bLa, 1]] },
-        { x: armX, y: elY + 0.015, z: 0, rx: 0.036 * wide * limbScale + jPad, rz: 0.037 * wide * limbScale + jPad, weights: [[bUa, 0.48], [bLa, 0.52]] },
-        { x: armX, y: uaY - 0.004, z: 0, rx: 0.04 * limbScale + jPad, rz: 0.042 * limbScale + jPad, weights: [[bSh, 0.35], [bUa, 0.65]] },
-        { x: THREE.MathUtils.lerp(shX, armX, 0.48), y: armTopY - 0.014, z: 0, rx: 0.036 * limbScale + jPad * 0.9, rz: 0.043 * limbScale + jPad * 0.9, weights: [[bIdx.Chest, 0.4], [bSh, 0.6]] },
-        { x: shX * 0.64, y: armTopY - 0.003, z: 0, rx: 0.032 * limbScale + jPad * 0.75, rz: 0.039 * limbScale + jPad * 0.75, weights: [[bIdx.Chest, 0.88], [bSh, 0.12]] },
+        { x: armX, y: wrY + 0.052, z: 0, rx: 0.029 * wide * limbScale + jPad, rz: 0.031 * wide * limbScale + jPad, weights: [[bLa, 1]] },
+        { x: armX, y: elY + 0.015, z: 0, rx: 0.035 * wide * limbScale + jPad, rz: 0.036 * wide * limbScale + jPad, weights: [[bUa, 0.48], [bLa, 0.52]] },
+        { x: armX, y: (uaY + elY) * 0.5, z: 0, rx: 0.039 * limbScale + jPad, rz: 0.041 * limbScale + jPad, weights: [[bUa, 1]] },
+        { x: armX, y: uaY - 0.032, z: 0, rx: 0.041 * limbScale + jPad, rz: 0.043 * limbScale + jPad, weights: [[bSh, 0.22], [bUa, 0.78]] },
+        { x: THREE.MathUtils.lerp(shX, armX, 0.96), y: uaY - 0.002, z: 0, rx: 0.043 * limbScale + jPad * 0.94, rz: 0.045 * limbScale + jPad * 0.94, weights: [[bIdx.Chest, 0.12], [bSh, 0.44], [bUa, 0.44]] },
+        { x: THREE.MathUtils.lerp(shX, armX, 0.78), y: uaY + 0.022, z: 0, rx: 0.042 * limbScale + jPad * 0.9, rz: 0.046 * limbScale + jPad * 0.9, weights: [[bIdx.Chest, 0.35], [bSh, 0.42], [bUa, 0.23]] },
+        { x: THREE.MathUtils.lerp(shX, armX, 0.48), y: armTopY - 0.008, z: 0, rx: 0.039 * limbScale + jPad * 0.82, rz: 0.044 * limbScale + jPad * 0.82, weights: [[bIdx.Chest, 0.72], [bSh, 0.28]] },
+        { x: shX * 0.5, y: armTopY - 0.004, z: 0, rx: 0.032 * limbScale + jPad * 0.65, rz: 0.04 * limbScale + jPad * 0.65, weights: [[bIdx.Chest, 1]] },
       ],
-      { radialSegments: 16, capTop: false },
+      { radialSegments: 20, capTop: true },
     );
     root.add(bindMeshToSkeleton(sleeveGeo, materials.outerwearFabric, rig));
+
+    // Tucked inner jacket shoulder plug (zero glossy protruding sphere seam!)
+    const capGeo = new THREE.SphereGeometry(0.039 * limbScale + jPad * 0.62, 14, 10);
+    capGeo.translate(armX - side * 0.024, uaY - 0.006, 0);
+    const cCount = capGeo.attributes.position.count;
+    const cIdx = new Uint16Array(cCount * 4);
+    const cWt = new Float32Array(cCount * 4);
+    for (let i = 0; i < cCount; i++) {
+      cIdx[i * 4] = bIdx.Chest;
+      cIdx[i * 4 + 1] = bSh;
+      cIdx[i * 4 + 2] = bUa;
+      cWt[i * 4] = 0.25;
+      cWt[i * 4 + 1] = 0.4;
+      cWt[i * 4 + 2] = 0.35;
+    }
+    capGeo.setAttribute('skinIndex', new THREE.BufferAttribute(cIdx, 4));
+    capGeo.setAttribute('skinWeight', new THREE.BufferAttribute(cWt, 4));
+    root.add(bindMeshToSkeleton(capGeo, materials.outerwearFabric, rig));
+
+    // Single flush metallic cuff trim right at outerwear sleeve hem (zero floating bracelets!)
+    const cuffGeo = createLoftedSkinnedGeometry(
+      [
+        { x: armX, y: wrY + 0.048, z: 0, rx: 0.0295 * wide * limbScale + jPad + 0.001, rz: 0.0315 * wide * limbScale + jPad + 0.001, weights: [[bLa, 1]] },
+        { x: armX, y: wrY + 0.072, z: 0, rx: 0.03 * wide * limbScale + jPad + 0.0015, rz: 0.032 * wide * limbScale + jPad + 0.0015, weights: [[bLa, 1]] },
+      ],
+      { radialSegments: 16 },
+    );
+    root.add(bindMeshToSkeleton(cuffGeo, materials.metalAccent, rig));
   });
 }
 
@@ -1094,20 +1153,21 @@ function buildWeaponsOnHands(
     [rig.leftHand, rig.rightHand].forEach((handBone, idx) => {
       const side = idx === 0 ? 1 : -1;
       const dagger = new THREE.Group();
-      dagger.position.set(0, -0.052, 0.042);
-      dagger.rotation.x = Math.PI * 0.54;
-      dagger.rotation.z = side * 0.14;
+      dagger.position.set(side * 0.008, -0.056, 0.008);
+      // Graceful downward-back anime reverse grip (never pokes straight horizontally forward!)
+      dagger.rotation.x = -Math.PI * 0.78;
+      dagger.rotation.z = side * 0.12;
 
-      const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.11, 8), materials.darkGrip);
+      const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.105, 8), materials.darkGrip);
       dagger.add(hilt);
 
-      const guard = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.014, 0.02), materials.metalAccent);
-      guard.position.y = 0.055;
+      const guard = new THREE.Mesh(new THREE.BoxGeometry(0.056, 0.012, 0.018), materials.metalAccent);
+      guard.position.y = 0.052;
       dagger.add(guard);
 
-      const blade = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.28, 4), materials.emissiveGlow);
-      blade.scale.set(0.55, 1, 1);
-      blade.position.y = 0.195;
+      const blade = new THREE.Mesh(new THREE.ConeGeometry(0.015, 0.25, 4), materials.emissiveGlow);
+      blade.scale.set(0.45, 1, 1);
+      blade.position.y = 0.175;
       dagger.add(blade);
 
       handBone.add(dagger);
