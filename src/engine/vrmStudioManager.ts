@@ -39,30 +39,30 @@ export interface CharacterStudioPresetManifest {
 }
 
 /**
- * Official open-source M3-org/CharacterStudio avatar collections (CC0 / loot-assets).
- * Loaded on demand via user click so the app stays lightweight & works offline too.
+ * Offline bundled M3-org/CharacterStudio avatar collections (CC0 / loot-assets).
+ * Stored locally under /character-studio/loot-assets/ so avatars load with ZERO internet access.
  */
 export const CHARACTER_STUDIO_PRESETS: CharacterStudioPresetManifest[] = [
   {
     id: 'anata_female',
     nameAr: 'أناتا (فتاة)',
     nameEn: 'Anata Female',
-    descriptionAr: 'نموذج أنمي VRM مفتوح المصدر من M3-org/CharacterStudio',
-    manifestUrl: 'https://m3-org.github.io/loot-assets/anata/female/manifest.json',
+    descriptionAr: 'نموذج أنمي VRM مدمج محلياً (أوفلاين) من CharacterStudio',
+    manifestUrl: '/character-studio/loot-assets/anata/female/manifest.json',
   },
   {
     id: 'anata_male',
     nameAr: 'أناتا (شاب)',
     nameEn: 'Anata Male',
-    descriptionAr: 'نموذج أنمي VRM مفتوح المصدر من M3-org/CharacterStudio',
-    manifestUrl: 'https://m3-org.github.io/loot-assets/anata/male/manifest.json',
+    descriptionAr: 'نموذج أنمي VRM مدمج محلياً (أوفلاين) من CharacterStudio',
+    manifestUrl: '/character-studio/loot-assets/anata/male/manifest.json',
   },
   {
     id: 'on1force',
     nameAr: 'أوني فورس',
     nameEn: 'ON1FORCE',
-    descriptionAr: 'شخصية أسلوب سايبربانك من مجموعة CharacterStudio الرسمية',
-    manifestUrl: 'https://m3-org.github.io/loot-assets/0N1/manifest.json',
+    descriptionAr: 'شخصية مدمجة محلياً (أوفلاين) من مجموعة CharacterStudio',
+    manifestUrl: '/character-studio/loot-assets/0N1/manifest.json',
   },
 ];
 
@@ -379,7 +379,7 @@ export async function fetchCharacterStudioSampleVrm(
     throw new Error(`تعذر الوصول إلى ملف manifest (${res.status})`);
   }
   const manifest = await res.json();
-  const baseLoc: string = manifest.assetsLocation || 'https://m3-org.github.io/loot-assets/';
+  const baseLoc: string = manifest.assetsLocation || '/character-studio/loot-assets/';
   const traitsDir: string = manifest.traitsDirectory || '';
   const traits: Array<{
     trait: string;
@@ -412,7 +412,7 @@ export async function fetchCharacterStudioSampleVrm(
   const outfitPlan =
     preset.id === 'anata_female'
       ? [
-          pickTraitItem('Chest', ['divine_robe', 'linen_robe', 'leather_armor']),
+          pickTraitItem('Chest', ['divine_robe', 'linen_robe', 'plate_mail']),
           pickTraitItem('Waist', ['linen_sash', 'brightsilk_sash', 'leather_belt']),
           pickTraitItem('Hands', ['silk_gloves', 'ornate_gloves', 'gloves']),
           pickTraitItem('Shoes', ['leather_boots', 'divine_slippers', 'chain_boots']),
@@ -420,7 +420,7 @@ export async function fetchCharacterStudioSampleVrm(
         ]
       : preset.id === 'anata_male'
         ? [
-            pickTraitItem('Chest', ['leather_armor', 'plate_mail', 'studded_leather_armor']),
+            pickTraitItem('Chest', ['plate_mail', 'holy_chestplate', 'hard_leather_armor']),
             pickTraitItem('Waist', ['war_belt', 'leather_belt', 'heavy_belt']),
             pickTraitItem('Hands', ['gauntlets', 'leather_gloves', 'heavy_gloves']),
             pickTraitItem('Shoes', ['leather_boots', 'greaves', 'heavy_boots']),

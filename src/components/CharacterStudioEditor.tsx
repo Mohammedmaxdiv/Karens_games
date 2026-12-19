@@ -1489,7 +1489,7 @@ export function CharacterStudioEditor({
                             )}
                           </div>
                           <p className="text-[11px] leading-relaxed text-[#c4bfff]/80">
-                            يمكنك تحميل نماذج أنمي VRM حقيقية من مستودع CharacterStudio المفتوح أو استيراد ملف .vrm/.glb خاص بك مع دعم التعبيرات والرمش وفيزياء الشعر.
+                            النماذج الثلاثة الكاملة بالملابس مدمجة محلياً داخل التطبيق وتعمل بدون إنترنت، مع دعم التعبيرات والرمش وتلوين الخامات أو استيراد ملف .vrm/.glb خاص بك.
                           </p>
                           <div className="grid grid-cols-1 gap-1.5">
                             {CHARACTER_STUDIO_PRESETS.map((preset) => (

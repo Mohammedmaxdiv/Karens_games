@@ -1,0 +1,205 @@
+{
+  "assetsLocation": "/character-studio/loot-assets/",
+  "format": "vrm",
+  "traitsDirectory": "/0N1/",
+  "thumbnailsDirectory": "./loot/thumbnails/",
+  "exportScale": 1,
+  "animationPath": "/character-studio/loot-assets/animations/",
+  "traitIconsDirectorySvg": "./loot/icons/",
+  "defaultCullingLayer": -1,
+  "defaultCullingDistance": [
+    0.1,
+    0.01
+  ],
+  "requiredTraits": [
+    "Body"
+  ],
+  "initialTraits": [
+    "Body",
+    "Head",
+    "Hands",
+    "Shoes",
+    "Chest",
+    "Waist",
+    "Neck",
+    "Weapon"
+  ],
+  "randomTraits": [
+    "Body",
+    "Head",
+    "Hands",
+    "Shoes",
+    "Chest",
+    "Waist",
+    "Neck",
+    "Weapon"
+  ],
+  "colliderTraits": [
+    "Body"
+  ],
+  "offset": [
+    0.0,
+    0.48,
+    0.0
+  ],
+  "traits": [
+    {
+      "trait": "Body",
+      "name": "Body",
+      "icon": "",
+      "type": "mesh",
+      "iconGradient": "",
+      "iconSvg": "BODY.svg",
+      "cullingLayer": 0,
+      "cameraTarget": {
+        "distance": 3.0,
+        "height": 0.8
+      },
+      "cullingDistance": [
+        0.1,
+        0.01
+      ],
+      "collection": [
+        {
+          "id": "ash",
+          "name": "ash",
+          "directory": "Body/ash.vrm",
+          "thumbnail": "Body/ash.png"
+        }
+      ]
+    },
+    {
+      "trait": "Head",
+      "name": "Head",
+      "icon": "",
+      "type": "mesh",
+      "iconGradient": "",
+      "iconSvg": "HEAD.svg",
+      "cullingLayer": -1,
+      "cameraTarget": {
+        "distance": 3.0,
+        "height": 0.8
+      },
+      "cullingDistance": [
+        0.1,
+        0.01
+      ],
+      "collection": [
+        {
+          "id": "war_cap",
+          "name": "war cap",
+          "directory": "Head/war_cap.vrm",
+          "thumbnail": "Head/war_cap.png"
+        }
+      ]
+    },
+    {
+      "trait": "Hands",
+      "name": "Hands",
+      "icon": "",
+      "type": "mesh",
+      "iconGradient": "",
+      "iconSvg": "HANDS.svg",
+      "cullingLayer": -1,
+      "cameraTarget": {
+        "distance": 3.0,
+        "height": 0.8
+      },
+      "cullingDistance": [
+        0.1,
+        0.01
+      ],
+      "collection": [
+        {
+          "id": "heavy_gloves",
+          "name": "heavy gloves",
+          "directory": "Hands/heavy_gloves.vrm",
+          "thumbnail": "Hands/heavy_gloves.png"
+        }
+      ]
+    },
+    {
+      "trait": "Shoes",
+      "name": "Shoes",
+      "icon": "",
+      "type": "mesh",
+      "iconGradient": "",
+      "iconSvg": "SHOES.svg",
+      "cullingLayer": -1,
+      "cameraTarget": {
+        "distance": 3.0,
+        "height": 0.8
+      },
+      "cullingDistance": [
+        0.1,
+        0.01
+      ],
+      "collection": [
+        {
+          "id": "greaves",
+          "name": "greaves",
+          "directory": "Shoes/greaves.vrm",
+          "thumbnail": "Shoes/greaves.png"
+        }
+      ]
+    },
+    {
+      "trait": "Chest",
+      "name": "Chest",
+      "icon": "",
+      "type": "mesh",
+      "iconGradient": "",
+      "iconSvg": "CHEST.svg",
+      "cullingLayer": 0,
+      "cameraTarget": {
+        "distance": 3.0,
+        "height": 0.8
+      },
+      "cullingDistance": [
+        0.1,
+        0.01
+      ],
+      "collection": [
+        {
+          "id": "plate_mail",
+          "name": "plate mail",
+          "directory": "Chest/plate_mail.vrm",
+          "thumbnail": "Chest/plate_mail.png"
+        },
+        {
+          "id": "studded_leather_armor",
+          "name": "studded leather armor",
+          "directory": "Chest/studded_leather_armor.vrm",
+          "thumbnail": "Chest/studded_leather_armor.png"
+        }
+      ]
+    },
+    {
+      "trait": "Waist",
+      "name": "Waist",
+      "icon": "",
+      "type": "mesh",
+      "iconGradient": "",
+      "iconSvg": "WAIST.svg",
+      "cullingLayer": -1,
+      "cameraTarget": {
+        "distance": 3.0,
+        "height": 0.8
+      },
+      "cullingDistance": [
+        0.1,
+        0.01
+      ],
+      "collection": [
+        {
+          "id": "heavy_belt",
+          "name": "heavy belt",
+          "directory": "Waist/heavy_belt.vrm",
+          "thumbnail": "Waist/heavy_belt.png"
+        }
+      ]
+    }
+  ],
+  "textureCollections": [],
+  "colorCollections": []
+}

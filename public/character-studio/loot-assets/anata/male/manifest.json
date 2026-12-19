@@ -1,0 +1,227 @@
+{
+  "assetsLocation": "/character-studio/loot-assets/",
+  "format": "vrm",
+  "traitsDirectory": "/anata/male/",
+  "thumbnailsDirectory": "./loot/thumbnails/",
+  "exportScale": 1,
+  "animationPath": "/character-studio/loot-assets/animations/",
+  "traitIconsDirectorySvg": "./loot/icons/",
+  "defaultCullingLayer": -1,
+  "defaultCullingDistance": [
+    0.1,
+    0.01
+  ],
+  "requiredTraits": [
+    "Body"
+  ],
+  "initialTraits": [
+    "Body",
+    "Head",
+    "Hands",
+    "Shoes",
+    "Chest",
+    "Waist",
+    "Neck",
+    "Weapon"
+  ],
+  "randomTraits": [
+    "Body",
+    "Head",
+    "Hands",
+    "Shoes",
+    "Chest",
+    "Waist",
+    "Neck",
+    "Weapon"
+  ],
+  "colliderTraits": [
+    "Body"
+  ],
+  "offset": [
+    0.0,
+    0.48,
+    0.0
+  ],
+  "traits": [
+    {
+      "trait": "Body",
+      "name": "Body",
+      "icon": "",
+      "type": "mesh",
+      "iconGradient": "",
+      "iconSvg": "BODY.svg",
+      "cullingLayer": 0,
+      "cameraTarget": {
+        "distance": 3.0,
+        "height": 0.8
+      },
+      "cullingDistance": [
+        0.1,
+        0.01
+      ],
+      "collection": [
+        {
+          "id": "male",
+          "name": "male",
+          "directory": "Body/male.vrm",
+          "thumbnail": "Body/male.png",
+          "blendshapeTraits": [
+            {
+              "trait": "nose",
+              "name": "Nose",
+              "cameraTarget": {
+                "distance": 0.75,
+                "height": 1.5
+              },
+              "collection": [
+                {
+                  "id": "Nose_LONG",
+                  "name": "Long Nose"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trait": "Head",
+      "name": "Head",
+      "icon": "",
+      "type": "mesh",
+      "iconGradient": "",
+      "iconSvg": "HEAD.svg",
+      "cullingLayer": -1,
+      "cameraTarget": {
+        "distance": 3.0,
+        "height": 0.8
+      },
+      "cullingDistance": [
+        0.1,
+        0.01
+      ],
+      "collection": [
+        {
+          "id": "linen_hood",
+          "name": "linen hood",
+          "directory": "Head/linen_hood.vrm",
+          "thumbnail": "Head/linen_hood.png"
+        }
+      ]
+    },
+    {
+      "trait": "Hands",
+      "name": "Hands",
+      "icon": "",
+      "type": "mesh",
+      "iconGradient": "",
+      "iconSvg": "HANDS.svg",
+      "cullingLayer": -1,
+      "cameraTarget": {
+        "distance": 3.0,
+        "height": 0.8
+      },
+      "cullingDistance": [
+        0.1,
+        0.01
+      ],
+      "collection": [
+        {
+          "id": "gauntlets",
+          "name": "gauntlets",
+          "directory": "Hands/gauntlets.vrm",
+          "thumbnail": "Hands/gauntlets.png"
+        }
+      ]
+    },
+    {
+      "trait": "Shoes",
+      "name": "Shoes",
+      "icon": "",
+      "type": "mesh",
+      "iconGradient": "",
+      "iconSvg": "SHOES.svg",
+      "cullingLayer": -1,
+      "cameraTarget": {
+        "distance": 3.0,
+        "height": 0.8
+      },
+      "cullingDistance": [
+        0.1,
+        0.01
+      ],
+      "collection": [
+        {
+          "id": "leather_boots",
+          "name": "leather boots",
+          "directory": "Shoes/leather_boots.vrm",
+          "thumbnail": "Shoes/leather_boots.png"
+        }
+      ]
+    },
+    {
+      "trait": "Chest",
+      "name": "Chest",
+      "icon": "",
+      "type": "mesh",
+      "iconGradient": "",
+      "iconSvg": "CHEST.svg",
+      "cullingLayer": 0,
+      "cameraTarget": {
+        "distance": 3.0,
+        "height": 0.8
+      },
+      "cullingDistance": [
+        0.1,
+        0.01
+      ],
+      "collection": [
+        {
+          "id": "plate_mail",
+          "name": "plate mail",
+          "directory": "Chest/plate_mail.vrm",
+          "thumbnail": "Chest/plate_mail.png"
+        },
+        {
+          "id": "hard_leather_armor",
+          "name": "hard leather armor",
+          "directory": "Chest/hard_leather_armor.vrm",
+          "thumbnail": "Chest/hard_leather_armor.png"
+        },
+        {
+          "id": "holy_chestplate",
+          "name": "holy chestplate",
+          "directory": "Chest/holy_chestplate.vrm",
+          "thumbnail": "Chest/holy_chestplate.png"
+        }
+      ]
+    },
+    {
+      "trait": "Waist",
+      "name": "Waist",
+      "icon": "",
+      "type": "mesh",
+      "iconGradient": "",
+      "iconSvg": "WAIST.svg",
+      "cullingLayer": -1,
+      "cameraTarget": {
+        "distance": 3.0,
+        "height": 0.8
+      },
+      "cullingDistance": [
+        0.1,
+        0.01
+      ],
+      "collection": [
+        {
+          "id": "war_belt",
+          "name": "war belt",
+          "directory": "Waist/war_belt.vrm",
+          "thumbnail": "Waist/war_belt.png"
+        }
+      ]
+    }
+  ],
+  "textureCollections": [],
+  "colorCollections": []
+}
