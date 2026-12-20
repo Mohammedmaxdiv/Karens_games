@@ -1,27 +1,37 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import type { VRM } from '@pixiv/three-vrm';
 import {
   loadOfflineModelBinary,
   resolveCharacterConfig,
   type KarinCharacterConfig,
 } from '../data/characterSystem';
 import {
-  buildLayeredAnimeHair,
+  DEFAULT_KARIN_WARDROBE,
+  type KarinWardrobeSelection,
+} from '../data/karinWardrobeCatalog';
+import {
   buildSculptedAnimeBody,
   buildSculptedAnimeHead,
 } from './animeMeshSculptor';
-import { buildModularOutfitAndGear } from './modularClothingBuilder';
+import {
+  ClothSimulationManager,
+  type ClothBodyCollider,
+} from './clothSimulation';
 import { createCharacterMaterialSet } from './proceduralTextures';
 import {
   createHumanoidSkeleton,
   type HumanoidSkeletonRig,
 } from './skeletonBuilder';
 import {
-  parseVrmBinary,
-  VrmExpressionController,
-  type VrmMaterialInfo,
-} from './vrmStudioManager';
+  buildKarinAccessories,
+  buildKarinHair,
+  buildKarinHat,
+  buildKarinShoes,
+} from './wardrobeHeadFootAcc';
+import {
+  buildKarinBottom,
+  buildKarinTop,
+} from './wardrobeTopsBottoms';
 
 export interface CharacterJointRig {
   hips: THREE.Object3D;
@@ -64,16 +74,12 @@ export interface LoadedCharacterAsset {
   baseHeight: number;
   hipRestY: number;
   hasWeapon: boolean;
-  vrm?: VRM;
-  vrmExpression?: VrmExpressionController;
-  vrmMaterials?: VrmMaterialInfo[];
-  vrmMetaName?: string;
+  clothSim?: ClothSimulationManager;
+  clothWorldGroup?: THREE.Group;
 }
 
 function mapHumanoidRigFromSkeleton(
   skRig: HumanoidSkeletonRig,
-  capeOrScarf?: THREE.Object3D,
-  auraRing?: THREE.Object3D,
 ): CharacterJointRig {
   return {
     hips: skRig.hips,
@@ -98,9 +104,7 @@ function mapHumanoidRigFromSkeleton(
     rightShin: skRig.rightLowerLeg,
     rightFoot: skRig.rightFoot,
     rightToe: skRig.rightToe,
-    capeOrScarf,
     hairBack: skRig.hairBackRoot,
-    auraRing,
     skirtFront: skRig.skirtFront,
     skirtBack: skRig.skirtBack,
     skirtLeft: skRig.skirtLeft,
@@ -109,10 +113,65 @@ function mapHumanoidRigFromSkeleton(
   };
 }
 
+function buildBodyColliders(skRig: HumanoidSkeletonRig): ClothBodyCollider[] {
+  return [
+    // Torso cylinder (2cm+ clearance)
+    {
+      type: 'cylinder',
+      anchor: skRig.chest,
+      localOffset: new THREE.Vector3(0, -0.04, 0),
+      radius: 0.145,
+      halfHeight: 0.24,
+    },
+    // Hips / pelvis collider
+    {
+      type: 'cylinder',
+      anchor: skRig.hips,
+      localOffset: new THREE.Vector3(0, 0.02, 0),
+      radius: 0.148,
+      halfHeight: 0.14,
+    },
+    // Upper thighs
+    {
+      type: 'cylinder',
+      anchor: skRig.leftUpperLeg,
+      localOffset: new THREE.Vector3(0, -0.22, 0),
+      radius: 0.088,
+      halfHeight: 0.24,
+    },
+    {
+      type: 'cylinder',
+      anchor: skRig.rightUpperLeg,
+      localOffset: new THREE.Vector3(0, -0.22, 0),
+      radius: 0.088,
+      halfHeight: 0.24,
+    },
+    // Lower calves
+    {
+      type: 'cylinder',
+      anchor: skRig.leftLowerLeg,
+      localOffset: new THREE.Vector3(0, -0.2, 0),
+      radius: 0.072,
+      halfHeight: 0.22,
+    },
+    {
+      type: 'cylinder',
+      anchor: skRig.rightLowerLeg,
+      localOffset: new THREE.Vector3(0, -0.2, 0),
+      radius: 0.072,
+      halfHeight: 0.22,
+    },
+  ];
+}
+
 export function buildStylizedAnimeCharacter(
   rawConfig: KarinCharacterConfig,
+  wardrobeOverride?: KarinWardrobeSelection,
 ): LoadedCharacterAsset {
   const config = resolveCharacterConfig(rawConfig);
+  const wardrobe: KarinWardrobeSelection =
+    wardrobeOverride ?? config.wardrobe ?? DEFAULT_KARIN_WARDROBE;
+
   const root = new THREE.Group();
   root.name = `karin_char_${config.id}`;
 
@@ -121,16 +180,25 @@ export function buildStylizedAnimeCharacter(
 
   buildSculptedAnimeBody(root, skRig, config, materials);
   const headHolder = buildSculptedAnimeHead(skRig, config, materials);
-  buildLayeredAnimeHair(headHolder, skRig, config, materials);
-  const gearRefs = buildModularOutfitAndGear(root, skRig, headHolder, config, materials);
+
+  const clothSim = new ClothSimulationManager();
+  const colliders = buildBodyColliders(skRig);
+
+  buildKarinHair(headHolder, skRig, wardrobe, clothSim, colliders);
+  buildKarinHat(headHolder, wardrobe, clothSim);
+  buildKarinTop(skRig, config, wardrobe, clothSim, colliders);
+  buildKarinBottom(skRig, config, wardrobe, clothSim, colliders);
+  buildKarinShoes(skRig, wardrobe);
+  buildKarinAccessories(skRig, headHolder, config, wardrobe, clothSim, colliders);
 
   root.scale.setScalar(config.heightScale);
+  root.updateMatrixWorld(true);
 
-  const jointRig = mapHumanoidRigFromSkeleton(
-    skRig,
-    gearRefs.capeOrScarf,
-    gearRefs.auraRing,
-  );
+  const clothWorldGroup = new THREE.Group();
+  clothWorldGroup.name = `karin_cloth_${config.id}`;
+  clothSim.attachAll(clothWorldGroup);
+
+  const jointRig = mapHumanoidRigFromSkeleton(skRig);
 
   return {
     root,
@@ -139,7 +207,9 @@ export function buildStylizedAnimeCharacter(
     isExternalModel: false,
     baseHeight: 1.72 * config.heightScale,
     hipRestY: skRig.hipRestY,
-    hasWeapon: config.weaponStyle !== 'none',
+    hasWeapon: false,
+    clothSim,
+    clothWorldGroup,
   };
 }
 
@@ -169,53 +239,6 @@ export async function loadCharacterModel(
       const binary = await loadOfflineModelBinary(config.customModelId);
       if (binary) {
         const targetHeight = 1.72 * config.heightScale;
-
-        // First try real @pixiv/three-vrm parser (CharacterStudio pipeline)
-        try {
-          const vrmLoaded = await parseVrmBinary(binary.slice(0), targetHeight);
-          const hum = vrmLoaded.vrm.humanoid;
-          const getBone = (name: Parameters<NonNullable<typeof hum>['getNormalizedBoneNode']>[0]) =>
-            hum?.getNormalizedBoneNode(name) ?? undefined;
-
-          const rig: Partial<CharacterJointRig> = {
-            hips: getBone('hips'),
-            spine: getBone('spine'),
-            torso: getBone('chest') ?? getBone('upperChest'),
-            head: getBone('head'),
-            leftShoulder: getBone('leftShoulder'),
-            leftArm: getBone('leftUpperArm'),
-            leftForearm: getBone('leftLowerArm'),
-            leftHand: getBone('leftHand'),
-            rightShoulder: getBone('rightShoulder'),
-            rightArm: getBone('rightUpperArm'),
-            rightForearm: getBone('rightLowerArm'),
-            rightHand: getBone('rightHand'),
-            leftLeg: getBone('leftUpperLeg'),
-            leftShin: getBone('leftLowerLeg'),
-            leftFoot: getBone('leftFoot'),
-            rightLeg: getBone('rightUpperLeg'),
-            rightShin: getBone('rightLowerLeg'),
-            rightFoot: getBone('rightFoot'),
-          };
-
-          const vrmExpression = new VrmExpressionController(vrmLoaded.vrm);
-          return {
-            root: vrmLoaded.root,
-            rig,
-            clips: [],
-            isExternalModel: true,
-            baseHeight: targetHeight,
-            hipRestY: rig.hips ? rig.hips.position.y : 0,
-            hasWeapon: false,
-            vrm: vrmLoaded.vrm,
-            vrmExpression,
-            vrmMaterials: vrmLoaded.materials,
-            vrmMetaName: vrmLoaded.metaName,
-          };
-        } catch {
-          // Not a VRM file — fall through to standard GLB/GLTF loader
-        }
-
         const loader = new GLTFLoader();
         const gltf = await loader.parseAsync(binary, '');
         const modelRoot = new THREE.Group();
@@ -247,22 +270,22 @@ export async function loadCharacterModel(
         modelRoot.add(importedScene);
 
         const rig: Partial<CharacterJointRig> = {
-          hips: findBoneByAliases(importedScene, ['hips', 'jbipchips', 'pelvis', 'mixamorig:hips', 'mixamorighips']),
-          spine: findBoneByAliases(importedScene, ['spine', 'jbipcspine', 'mixamorigspine']),
-          torso: findBoneByAliases(importedScene, ['chest', 'spine2', 'jbipcchest', 'mixamorigspine2']),
-          head: findBoneByAliases(importedScene, ['head', 'jbipchead', 'mixamorighead']),
-          leftArm: findBoneByAliases(importedScene, ['leftupperarm', 'leftarm', 'jbip_l_upperarm', 'jbiplupperarm', 'mixamorigleftarm']),
-          leftForearm: findBoneByAliases(importedScene, ['leftlowerarm', 'leftforearm', 'jbipllowerarm', 'mixamorigleftforearm']),
-          leftHand: findBoneByAliases(importedScene, ['lefthand', 'jbiplhand', 'mixamoriglefthand']),
-          rightArm: findBoneByAliases(importedScene, ['rightupperarm', 'rightarm', 'jbiprupperarm', 'mixamorigrightarm']),
-          rightForearm: findBoneByAliases(importedScene, ['rightlowerarm', 'rightforearm', 'jbiprlowerarm', 'mixamorigrightforearm']),
-          rightHand: findBoneByAliases(importedScene, ['righthand', 'jbiprhand', 'mixamorigrighthand']),
-          leftLeg: findBoneByAliases(importedScene, ['leftupperleg', 'leftupleg', 'jbiplupperleg', 'mixamorigleftupleg']),
-          leftShin: findBoneByAliases(importedScene, ['leftlowerleg', 'leftleg', 'jbipllowerleg', 'mixamorigleftleg']),
-          leftFoot: findBoneByAliases(importedScene, ['leftfoot', 'jbiplfoot', 'mixamorigleftfoot']),
-          rightLeg: findBoneByAliases(importedScene, ['rightupperleg', 'rightupleg', 'jbiprupperleg', 'mixamorigrightupleg']),
-          rightShin: findBoneByAliases(importedScene, ['rightlowerleg', 'rightleg', 'jbiprlowerleg', 'mixamorigrightleg']),
-          rightFoot: findBoneByAliases(importedScene, ['rightfoot', 'jbiprfoot', 'mixamorigrightfoot']),
+          hips: findBoneByAliases(importedScene, ['hips', 'pelvis', 'mixamorighips']),
+          spine: findBoneByAliases(importedScene, ['spine', 'mixamorigspine']),
+          torso: findBoneByAliases(importedScene, ['chest', 'spine2', 'mixamorigspine2']),
+          head: findBoneByAliases(importedScene, ['head', 'mixamorighead']),
+          leftArm: findBoneByAliases(importedScene, ['leftupperarm', 'leftarm', 'mixamorigleftarm']),
+          leftForearm: findBoneByAliases(importedScene, ['leftlowerarm', 'leftforearm', 'mixamorigleftforearm']),
+          leftHand: findBoneByAliases(importedScene, ['lefthand', 'mixamoriglefthand']),
+          rightArm: findBoneByAliases(importedScene, ['rightupperarm', 'rightarm', 'mixamorigrightarm']),
+          rightForearm: findBoneByAliases(importedScene, ['rightlowerarm', 'rightforearm', 'mixamorigrightforearm']),
+          rightHand: findBoneByAliases(importedScene, ['righthand', 'mixamorigrighthand']),
+          leftLeg: findBoneByAliases(importedScene, ['leftupperleg', 'leftupleg', 'mixamorigleftupleg']),
+          leftShin: findBoneByAliases(importedScene, ['leftlowerleg', 'leftleg', 'mixamorigleftleg']),
+          leftFoot: findBoneByAliases(importedScene, ['leftfoot', 'mixamorigleftfoot']),
+          rightLeg: findBoneByAliases(importedScene, ['rightupperleg', 'rightupleg', 'mixamorigrightupleg']),
+          rightShin: findBoneByAliases(importedScene, ['rightlowerleg', 'rightleg', 'mixamorigrightleg']),
+          rightFoot: findBoneByAliases(importedScene, ['rightfoot', 'mixamorigrightfoot']),
         };
 
         return {
@@ -276,7 +299,7 @@ export async function loadCharacterModel(
         };
       }
     } catch {
-      // Fall back gracefully to stylized KARINS character rig
+      // Fall back cleanly to our Karin procedural character builder
     }
   }
 

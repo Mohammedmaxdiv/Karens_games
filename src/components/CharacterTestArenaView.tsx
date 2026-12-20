@@ -46,6 +46,7 @@ const ANIM_LABELS: Record<CharacterAnimState, string> = {
   land: 'هبوط',
   sit: 'جلوس',
   crouch: 'انحناء',
+  wave: 'تلويح',
 };
 
 function shortestAngleDiff(current: number, target: number): number {
@@ -164,6 +165,9 @@ export function CharacterTestArenaView({
         return;
       }
       playerHolder.add(asset.root);
+      if (asset.clothWorldGroup) {
+        scene.add(asset.clothWorldGroup);
+      }
       playerHolder.rotation.y = playerYaw;
       animator = new CharacterAnimator(asset);
       animator.setState('idle');

@@ -3,13 +3,11 @@ import { motion } from 'motion/react';
 import {
   ArrowRight,
   Check,
-  Download,
   Play,
   Plus,
   Sparkles,
   UserCog,
 } from 'lucide-react';
-import { KARIN_CHARACTER_PRESETS } from '../data/karinCharacters';
 import {
   activateKarinCharacter,
   createNewCustomCharacterTemplate,
@@ -18,8 +16,12 @@ import {
   loadAllKarinCharacters,
   type KarinCharacterConfig,
 } from '../data/characterSystem';
+import {
+  findWardrobeItem,
+  WARDROBE_COUNTS,
+} from '../data/karinWardrobeCatalog';
 import { CharacterStudioEditor, type EditorTab } from './CharacterStudioEditor';
-import { CharacterPortraitAvatar } from './StudioOptionThumbnails';
+import { MiniStudioViewport } from './MiniStudioViewport';
 
 interface KarinCharacterSelectPageProps {
   currentCharacterName?: string;
@@ -57,7 +59,6 @@ export function KarinCharacterSelectPage({
   );
   const [editorInitialTab, setEditorInitialTab] =
     useState<EditorTab>('character');
-  const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   const handleSelectCard = (character: KarinCharacterConfig) => {
@@ -133,18 +134,20 @@ export function KarinCharacterSelectPage({
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-      className="my-auto flex flex-col gap-6 py-2"
+      className="my-auto flex flex-col gap-5 py-2"
     >
-      {/* Top action bar inside KARIN character selection page */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#d4af37]/25 pb-4">
+      {/* Top action bar inside KARIN character screen */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#08eaa0]/25 pb-4">
         <div className="space-y-1">
-          <div className="flex items-center gap-2 text-xs font-medium text-[#d4af37]">
-            <span>عالم كارين</span>
+          <div className="flex items-center gap-2 text-xs font-medium text-[#08eaa0]">
+            <span>استوديو كارين</span>
             <span aria-hidden="true">·</span>
-            <span className="font-display-karins tracking-[0.16em]">KARIN</span>
+            <span className="font-display-karins tracking-[0.14em]">
+              KARIN STUDIO
+            </span>
           </div>
           <h2 className="text-xl font-bold text-white sm:text-2xl">
-            اختر تصميم شخصيتك أو خصّصها ثلاثياً
+            شخصيتك المباشرة داخل الاستوديو ({WARDROBE_COUNTS.total} قطعة)
           </h2>
         </div>
 
@@ -152,22 +155,10 @@ export function KarinCharacterSelectPage({
           <button
             type="button"
             onClick={() => {
-              setEditorInitialTab('assets');
-              setEditorTarget({ ...selectedCharacter });
-            }}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4af37]/55 bg-[#12182b]/90 px-3.5 py-2 text-xs font-bold text-[#f5d77f] transition-colors hover:border-[#f5d77f] hover:bg-[#192340] sm:text-sm"
-          >
-            <Download className="h-4 w-4" aria-hidden="true" />
-            <span>أصول الاستوديو</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setEditorInitialTab('identity');
+              setEditorInitialTab('character');
               setEditorTarget(createNewCustomCharacterTemplate(selectedCharacter));
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4af37]/50 bg-[#0b1020]/90 px-3.5 py-2 text-xs font-bold text-[#f5d77f] transition-colors hover:border-[#f5d77f] hover:bg-[#131b32] sm:text-sm"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#08eaa0]/55 bg-[#071a15] px-3.5 py-2 text-xs font-bold text-[#08eaa0] transition-colors hover:border-[#08eaa0] hover:bg-[#0d2a22] sm:text-sm"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             <span>إنشاء شخصية جديدة</span>
@@ -176,163 +167,141 @@ export function KarinCharacterSelectPage({
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-2 rounded-lg border border-[#d4af37]/45 bg-[#070912]/80 px-4 py-2 text-sm font-medium text-white transition-colors duration-200 hover:border-[#f5d77f] hover:text-[#f5d77f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d77f] whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-[#050b0e]/90 px-4 py-2 text-sm font-medium text-white transition-colors hover:border-[#08eaa0] hover:text-[#08eaa0] whitespace-nowrap shrink-0"
           >
-            <ArrowRight className="h-4 w-4 text-[#d4af37]" aria-hidden="true" />
+            <ArrowRight className="h-4 w-4 text-[#08eaa0]" aria-hidden="true" />
             <span>رجوع إلى العوالم</span>
           </button>
         </div>
       </div>
 
-      {/* Character Presets + Custom Saved Characters Grid */}
+      {/* Live Cloned Mini-Studio Character Cards (no fake preset portraits!) */}
       <section
-        aria-label="تصاميم الشخصيات في عالم كارين"
-        className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4"
+        aria-label="الشخصيات داخل استوديو كارين"
+        className={`grid gap-5 ${
+          characters.length === 1
+            ? 'mx-auto w-full max-w-md grid-cols-1'
+            : characters.length === 2
+              ? 'mx-auto w-full max-w-3xl grid-cols-1 sm:grid-cols-2'
+              : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+        }`}
       >
-        {characters.map((character) => {
+        {characters.map((character, idx) => {
           const isSelected = selectedCharacter.id === character.id;
           const isSavedActive =
             activeCharacter.id === character.id ||
             currentCharacterName === character.nameAr;
-          const presetMeta = KARIN_CHARACTER_PRESETS.find(
-            (p) => p.id === character.id,
-          );
-          const imageSrc = presetMeta?.imageSrc;
-          const hasImageError = Boolean(imageErrors[character.id]);
+          const w = character.wardrobe;
+          const topName = w ? findWardrobeItem('tops', w.topId)?.nameAr : undefined;
+          const shoeName = w ? findWardrobeItem('shoes', w.shoeId)?.nameAr : undefined;
+          const hairName = w ? findWardrobeItem('hairstyles', w.hairId)?.nameAr : undefined;
+          // Mount live 3D mini studio for active/first cards to keep WebGL context budget lean
+          const mountLive = idx < 3;
 
           return (
-            <button
+            <div
               key={character.id}
-              type="button"
+              role="button"
+              tabIndex={0}
               onClick={() => handleSelectCard(character)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  handleSelectCard(character);
+                }
+              }}
               aria-pressed={isSelected}
-              className={`group flex flex-col overflow-hidden rounded-xl border text-right transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d77f] ${
+              className={`group flex cursor-pointer flex-col overflow-hidden rounded-xl border text-right transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#08eaa0] ${
                 isSelected
-                  ? 'border-[#f5d77f] bg-[#0a0d17]/92 shadow-[0_0_28px_rgba(212,175,55,0.28)] -translate-y-0.5'
-                  : 'border-[#d4af37]/30 bg-[#070912]/80 hover:border-[#f5d77f]/70 hover:bg-[#0a0d17]/88 hover:-translate-y-0.5'
+                  ? 'border-[#08eaa0] bg-[#050b0e]/95 shadow-[0_0_28px_rgba(8,234,160,0.22)]'
+                  : 'border-[#253b40] bg-[#050b0e]/85 hover:border-[#08eaa0]/65'
               }`}
             >
-              {/* Portrait or Custom Character Visual Card */}
-              <div className="relative aspect-[3/4] w-full overflow-hidden border-b border-[#d4af37]/20 bg-[#090c17]">
-                {imageSrc && !hasImageError ? (
-                  <img
-                    src={imageSrc}
-                    alt={character.nameAr}
-                    referrerPolicy="no-referrer"
-                    onError={() =>
-                      setImageErrors((prev) => ({
-                        ...prev,
-                        [character.id]: true,
-                      }))
-                    }
-                    className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
+              {/* Cloned Live 3D Studio Viewport replacing the old static image */}
+              <div className="relative h-[300px] w-full overflow-hidden border-b border-[#08eaa0]/20 bg-[#071015] sm:h-[315px]">
+                {mountLive ? (
+                  <MiniStudioViewport
+                    character={character}
+                    active={isSelected}
+                    interactive
                   />
                 ) : (
-                  <div
-                    className="flex h-full w-full flex-col items-center justify-center gap-3 p-4"
-                    style={{
-                      background: `radial-gradient(circle at 50% 35%, ${character.outfitPrimaryColor} 0%, #090d1a 78%)`,
-                    }}
-                  >
-                    <CharacterPortraitAvatar
-                      character={character}
-                      sizeClass="h-44 w-36 rounded-2xl border border-white/15 shadow-[0_12px_28px_rgba(0,0,0,0.55)]"
-                    />
-                    <div className="flex items-center gap-1.5">
-                      {[
-                        character.hairColor,
-                        character.outfitPrimaryColor,
-                        character.accentColor,
-                        character.eyeColor,
-                      ].map((hex, i) => (
-                        <span
-                          key={`${hex}_${i}`}
-                          className="h-3 w-3 rounded-full border border-white/30"
-                          style={{ backgroundColor: hex }}
-                        />
-                      ))}
-                    </div>
+                  <div className="flex h-full w-full items-center justify-center bg-[#071015] text-xs text-white/60">
+                    افتح الشخصية في الاستوديو للمعاينة
                   </div>
                 )}
 
-                <div
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070912] via-[#070912]/20 to-transparent"
-                  aria-hidden="true"
-                />
+                <div className="pointer-events-none absolute top-3 right-3 flex items-center gap-1.5 rounded border border-[#08eaa0]/45 bg-[#050b0e]/90 px-2.5 py-0.5 text-[11px] font-bold text-[#08eaa0]">
+                  <span>عرض مباشر</span>
+                </div>
 
                 {isSavedActive && (
-                  <div className="pointer-events-none absolute top-3 left-3 border-b border-[#f5d77f]/75 bg-[#05070d]/85 px-2.5 py-0.5 text-xs font-bold text-[#f5d77f]">
-                    الشخصية المسجلة
+                  <div className="pointer-events-none absolute top-3 left-3 rounded border border-white/25 bg-[#050b0e]/90 px-2.5 py-0.5 text-[11px] font-bold text-white">
+                    مفعّلة
                   </div>
                 )}
+
+                <div className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 rounded bg-[#050b0e]/75 px-2.5 py-0.5 text-[10px] text-white/65">
+                  اسحب لتدوير الشخصية
+                </div>
               </div>
 
-              {/* Character Info */}
+              {/* Character Outfit Summary */}
               <div className="flex flex-1 flex-col justify-between gap-3 p-4">
                 <div className="space-y-1.5">
                   <div className="flex items-baseline justify-between gap-2">
-                    <h3 className="text-lg font-bold text-white transition-colors group-hover:text-[#f5d77f]">
+                    <h3 className="text-lg font-bold text-white group-hover:text-[#08eaa0]">
                       {character.nameAr}
                     </h3>
-                    {character.roleAr && (
-                      <span className="text-xs font-medium text-[#d4af37]">
-                        {character.roleAr}
-                      </span>
-                    )}
+                    <span className="text-xs font-medium text-[#5eb086]">
+                      استوديو ثلاثي الأبعاد
+                    </span>
                   </div>
 
-                  <p className="line-clamp-2 text-xs leading-relaxed text-white/75">
-                    {character.description}
+                  <p className="line-clamp-2 text-xs leading-relaxed text-white/70">
+                    {topName ? `${topName}` : 'ملابس مخصصة'}
+                    {hairName ? ` · ${hairName}` : ''}
+                    {shoeName ? ` · ${shoeName}` : ''}
                   </p>
                 </div>
 
-                {/* Subtle indicator for selection status */}
                 <div className="flex items-center justify-between border-t border-white/10 pt-2.5 text-xs">
-                  <span className="text-white/50 text-[11px]">
-                    {character.isCustom ? 'مخصّصة 3D' : 'تصميم جاهز 3D'}
+                  <span className="text-[11px] text-white/50">
+                    فيزياء قماش حية
                   </span>
                   {isSelected ? (
-                    <span className="font-semibold text-[#f5d77f] flex items-center gap-1">
-                      <Sparkles className="h-3 w-3 text-[#d4af37]" aria-hidden="true" />
+                    <span className="flex items-center gap-1 font-semibold text-[#08eaa0]">
+                      <Sparkles className="h-3 w-3" aria-hidden="true" />
                       مُختارة
                     </span>
                   ) : (
-                    <span className="text-white/40 group-hover:text-white/70">
+                    <span className="text-white/45 group-hover:text-white/75">
                       اضغط للاختيار
                     </span>
                   )}
                 </div>
               </div>
-            </button>
+            </div>
           );
         })}
       </section>
 
-      {/* Bottom Action Bar: Customize in 3D Studio, Confirm, or Enter 3D KARIN World */}
-      <section className="flex flex-col items-center justify-between gap-4 rounded-xl border border-[#d4af37]/30 bg-[#070912]/85 p-4 sm:flex-row">
+      {/* Bottom Action Bar */}
+      <section className="flex flex-col items-center justify-between gap-4 rounded-xl border border-[#08eaa0]/30 bg-[#050b0e]/92 p-4 sm:flex-row">
         <div className="text-center sm:text-right">
           <p className="text-sm font-medium text-white">
             الشخصية المحددة:{' '}
-            <span className="font-bold text-[#f5d77f]">
+            <span className="font-bold text-[#08eaa0]">
               {selectedCharacter.nameAr}
             </span>
-            {selectedCharacter.roleAr && (
-              <>
-                <span className="text-white/55"> · </span>
-                <span className="text-xs text-white/75">
-                  {selectedCharacter.roleAr}
-                </span>
-              </>
-            )}
           </p>
-
           {statusMessage ? (
-            <p className="mt-1 text-xs font-medium text-[#f5d77f]">
+            <p className="mt-1 text-xs font-medium text-[#08eaa0]">
               {statusMessage}
             </p>
           ) : (
             <p className="mt-1 text-xs text-white/60">
-              يمكنك تعديل تفاصيل الشخصية في المحرر ثلاثي الأبعاد أو فتح مساحة حرة لتجربتها.
+              يمكنك تغيير الملابس، الأحذية الحديثة، التسريحات، القبعات، الإكسسوارات والرياح مباشرة داخل الاستوديو.
             </p>
           )}
         </div>
@@ -344,25 +313,25 @@ export function KarinCharacterSelectPage({
               setEditorInitialTab('character');
               setEditorTarget({ ...selectedCharacter });
             }}
-            className="inline-flex items-center gap-2 rounded-lg border border-[#d4af37]/60 bg-transparent px-4 py-2.5 text-sm font-bold text-white transition-colors duration-200 hover:border-[#f5d77f] hover:bg-[#d4af37]/10 hover:text-[#f5d77f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d77f] whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 rounded-lg border border-[#08eaa0]/70 bg-[#08241d] px-4 py-2.5 text-sm font-bold text-[#08eaa0] transition-colors hover:bg-[#0d352a] whitespace-nowrap shrink-0"
           >
-            <UserCog className="h-4 w-4 text-[#d4af37]" aria-hidden="true" />
-            <span>تخصيص شخصية</span>
+            <UserCog className="h-4 w-4" aria-hidden="true" />
+            <span>تخصيص في الاستوديو</span>
           </button>
 
           <button
             type="button"
             onClick={handleConfirm}
-            className="inline-flex items-center gap-2 rounded-lg border border-[#f5d77f]/65 bg-[#101628] px-4 py-2.5 text-sm font-bold text-[#f5d77f] transition-colors hover:bg-[#17203a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d77f] whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-[#0b161b] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:border-[#08eaa0] whitespace-nowrap shrink-0"
           >
-            <Check className="h-4 w-4" aria-hidden="true" />
+            <Check className="h-4 w-4 text-[#08eaa0]" aria-hidden="true" />
             <span>اختيار الشخصية</span>
           </button>
 
           <button
             type="button"
             onClick={handleEnterWorldNow}
-            className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-b from-[#f5d77f] to-[#c99b26] px-5 py-2.5 text-sm font-extrabold text-[#05070d] shadow-[0_0_20px_rgba(212,175,55,0.28)] transition-transform duration-150 hover:scale-[1.02] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#08eaa0] px-5 py-2.5 text-sm font-extrabold text-[#04100d] shadow-[0_0_20px_rgba(8,234,160,0.3)] transition-transform hover:scale-[1.02] active:scale-[0.99] whitespace-nowrap shrink-0"
           >
             <Play className="h-4 w-4 fill-current" aria-hidden="true" />
             <span>تجربة الشخصية</span>

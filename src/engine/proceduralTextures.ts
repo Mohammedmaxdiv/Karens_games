@@ -237,7 +237,7 @@ export function createAnimeFaceTexture(
             : config.eyeStyle === 'sharp'
               ? 82
               : 96;
-      const eyeW = config.eyeStyle === 'sharp' ? 116 : 112;
+      const eyeW = config.eyeStyle === 'sharp' ? 120 : 116;
       const tilt = config.eyeStyle === 'sharp' ? (isLeft ? 10 : -10) : isLeft ? 3 : -3;
       const outerDir = isLeft ? -1 : 1;
 
@@ -330,8 +330,8 @@ export function createAnimeFaceTexture(
       ctx.stroke();
 
       // Lush curved upper eyelash & outer wing
-      ctx.strokeStyle = '#12101a';
-      ctx.lineWidth = config.eyeStyle === 'mystic' ? 19 : 17.5;
+      ctx.strokeStyle = '#0e0c14';
+      ctx.lineWidth = config.eyeStyle === 'mystic' ? 23 : 21.5;
       ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(cx - eyeW - 8, cy + 5 - tilt * 0.45);
@@ -400,12 +400,12 @@ export function createAnimeFaceTexture(
       ctx.fill();
     }
 
-    // Refined anime mouth line & soft lower lip shade (no cartoon U-smile!)
-    ctx.strokeStyle = '#733432';
-    ctx.lineWidth = 6.2;
+    // Refined anime mouth line & soft lower lip shade
+    ctx.strokeStyle = '#6c2927';
+    ctx.lineWidth = 8.5;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    const mouthY = 724;
+    const mouthY = 720;
     if (config.mouthStyle === 'smile') {
       ctx.moveTo(466, mouthY - 4);
       ctx.quadraticCurveTo(512, mouthY + 20, 558, mouthY - 4);

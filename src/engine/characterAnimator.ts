@@ -8,7 +8,8 @@ export type CharacterAnimState =
   | 'jump'
   | 'land'
   | 'sit'
-  | 'crouch';
+  | 'crouch'
+  | 'wave';
 
 interface ClipMap {
   idle?: THREE.AnimationAction;
@@ -18,6 +19,7 @@ interface ClipMap {
   land?: THREE.AnimationAction;
   sit?: THREE.AnimationAction;
   crouch?: THREE.AnimationAction;
+  wave?: THREE.AnimationAction;
 }
 
 export class CharacterAnimator {
@@ -164,10 +166,6 @@ export class CharacterAnimator {
     if (this.asset.rig.auraRing) {
       this.asset.rig.auraRing.rotation.z += safeDt * 1.35;
       this.asset.rig.auraRing.rotation.y += safeDt * 0.65;
-    }
-
-    if (this.asset.vrmExpression) {
-      this.asset.vrmExpression.update(safeDt);
     }
 
     if (this.hasClipAnimation && this.mixer) {
@@ -348,6 +346,20 @@ export class CharacterAnimator {
       tgtRightForeX = -0.45;
       tgtCapeX = 0.25;
       tgtFingerCurl = hasWeapon ? 0.72 : 0.3;
+    } else if (this.state === 'wave') {
+      const waveSwing = Math.sin(this.phase * 2.2);
+      tgtSpineX = 0.01;
+      tgtTorsoX = 0.01;
+      tgtTorsoY = -0.08;
+      tgtHeadX = -0.04;
+      tgtHeadY = 0.1 + Math.sin(this.phase * 0.8) * 0.05;
+      tgtRightArmX = -0.2;
+      tgtRightArmZ = -2.42 + waveSwing * 0.22;
+      tgtRightForeX = -0.35 + waveSwing * 0.15;
+      tgtLeftArmX = 0.06;
+      tgtLeftArmZ = 0.16;
+      tgtLeftForeX = -0.22;
+      tgtFingerCurl = 0.08;
     }
 
     // Analytical foot grounding so planted feet always touch y = 0 smoothly without sinking
@@ -433,18 +445,16 @@ export class CharacterAnimator {
       rig.head.rotation.x = this.curHeadX;
       rig.head.rotation.y = this.curHeadY;
     }
-    // VRM humanoid normalized bones rest in horizontal T-pose (+X left, -Z forward after rotateVRM0); drop arms down.
-    const isVrmRig = Boolean(this.asset.vrm);
     if (rig.leftArm) {
       rig.leftArm.rotation.x = this.curLeftArmX;
-      rig.leftArm.rotation.z = isVrmRig ? 1.24 - this.curLeftArmZ * 0.5 : this.curLeftArmZ;
+      rig.leftArm.rotation.z = this.curLeftArmZ;
     }
     if (rig.leftForearm) {
       rig.leftForearm.rotation.x = this.curLeftForeX;
     }
     if (rig.rightArm) {
       rig.rightArm.rotation.x = this.curRightArmX;
-      rig.rightArm.rotation.z = isVrmRig ? -1.24 - this.curRightArmZ * 0.5 : this.curRightArmZ;
+      rig.rightArm.rotation.z = this.curRightArmZ;
     }
     if (rig.rightForearm) {
       rig.rightForearm.rotation.x = this.curRightForeX;
@@ -501,9 +511,9 @@ export class CharacterAnimator {
     applyHandFingers(rig.leftFingers, 1);
     applyHandFingers(rig.rightFingers, -1);
 
-    // Sync VRM normalized bones -> raw skeleton & step spring bones AFTER all rotations are written.
-    if (this.asset.vrm) {
-      this.asset.vrm.update(safeDt);
+    if (this.asset.clothSim) {
+      this.asset.root.updateMatrixWorld(true);
+      this.asset.clothSim.update(safeDt);
     }
   }
 }

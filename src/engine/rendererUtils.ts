@@ -131,12 +131,14 @@ export function disposeObject3D(root: THREE.Object3D): void {
       }
     }
   });
+  root.clear();
 }
 
 function disposeMaterial(material: THREE.Material): void {
   const rec = material as unknown as Record<string, unknown>;
   for (const key of [
     'map',
+    'bumpMap',
     'normalMap',
     'roughnessMap',
     'metalnessMap',
@@ -146,7 +148,7 @@ function disposeMaterial(material: THREE.Material): void {
     'gradientMap',
   ]) {
     const tex = rec[key];
-    if (tex instanceof THREE.Texture) {
+    if (tex instanceof THREE.Texture && !tex.userData?.shared) {
       tex.dispose();
     }
   }
