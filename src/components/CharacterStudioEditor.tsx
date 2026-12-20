@@ -1,78 +1,92 @@
-import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type DragEvent,
+} from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import {
-  Check,
+  ArrowRight,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  CloudDownload,
   Download,
   Eye,
+  EyeOff,
   FileJson,
-  Home,
-  Maximize2,
-  Minimize2,
-  PackagePlus,
+  Grid2x2,
+  HardDrive,
+  Info,
+  Loader2,
+  PackageCheck,
   Palette,
+  Pause,
   Play,
-  Plus,
+  Rewind,
+  FastForward,
   RotateCcw,
   RotateCw,
   Save,
-  Scissors,
+  Shield,
   Shirt,
-  Sliders,
+  Shuffle,
+  SlidersHorizontal,
   Smile,
   Sparkles,
-  Star,
-  Trash2,
+  Sword,
   Upload,
   User,
+  Wrench,
+  X,
   ZoomIn,
   ZoomOut,
+  Check,
+  Crown,
+  Footprints,
+  Hand,
+  Gem,
 } from 'lucide-react';
+import type { VRM } from '@pixiv/three-vrm';
 import {
-  createNewCustomCharacterTemplate,
-  deriveClothingPartsFromOutfit,
-  loadAllKarinCharacters,
-  resolveCharacterConfig,
-  sanitizeCharacterConfig,
   saveOfflineModelBinary,
-  type AccessoryStyle,
-  type BodyBuild,
-  type BottomStyle,
-  type EyebrowStyle,
-  type EyeStyle,
-  type EyewearStyle,
-  type FaceShape,
-  type FootwearStyle,
-  type HairStyle,
-  type HeadwearStyle,
   type KarinCharacterConfig,
-  type MaterialRenderMode,
-  type MouthStyle,
-  type NoseStyle,
-  type OuterwearStyle,
-  type OutfitStyle,
-  type TopStyle,
-  type WaistAccessoryStyle,
-  type WeaponStyle,
 } from '../data/characterSystem';
 import {
-  installAllStudioAssets,
-  installStudioAsset,
-  isAccessoryInstalled,
-  isHairInstalled,
-  isOutfitInstalled,
-  isWeaponInstalled,
-  loadInstalledStudioAssetIds,
-  STUDIO_ASSET_CATALOG,
-  type StudioAssetCategory,
-  type StudioAssetPackItem,
-} from '../data/studioAssetCatalog';
-import { loadCharacterModel } from '../engine/characterBuilder';
-import { CharacterAnimator, type CharacterAnimState } from '../engine/characterAnimator';
+  CHARACTER_STUDIO_FULL_CATALOG,
+  CS_CATALOG_STATS,
+  CS_TRAIT_LABELS_AR,
+  CS_TRAIT_ORDER,
+  getCatalogItemsFor,
+  getDefaultEquippedKeys,
+  type CsCatalogItem,
+  type CsCollectionId,
+  type CsTraitCategory,
+} from '../data/characterStudioCatalog';
+import {
+  applyVrmMaterialTint,
+  buildEquippedVrmBundle,
+  disposeVrmResources,
+  listCachedTraitKeys,
+  parseVrmBinary,
+  resolveAndLoadTraitBinary,
+  VrmExpressionController,
+  type VrmEmotionKey,
+  type VrmMaterialInfo,
+} from '../engine/vrmStudioManager';
+import {
+  loadRetargetedMixamoClip,
+  STUDIO_ANIMATIONS,
+} from '../engine/vrmFbxAnimator';
+import {
+  loadSavedStudioState,
+  saveStudioState,
+} from '../engine/vrmStudioState';
 import {
   createStudioRenderer,
   disposeObject3D,
@@ -83,17 +97,10 @@ import {
   exportCharacterAsJson,
 } from '../engine/studioExporter';
 import {
-  applyVrmMaterialTint,
-  CHARACTER_STUDIO_PRESETS,
-  fetchCharacterStudioSampleVrm,
-  type CharacterStudioPresetManifest,
-  type VrmEmotionKey,
-  type VrmMaterialInfo,
-} from '../engine/vrmStudioManager';
-import {
-  CharacterPortraitAvatar,
-  StudioOptionThumbnail,
-} from './StudioOptionThumbnails';
+  CsEmeraldLine,
+  CsPanelTitle,
+  CsTokenBox,
+} from './CharacterStudioFrame';
 
 export type EditorTab =
   | 'character'
@@ -109,18 +116,8 @@ export type EditorTab =
   | 'gear'
   | 'assets';
 
-type StudioSection =
-  | 'character'
-  | 'clothing'
-  | 'hair'
-  | 'face'
-  | 'accessories'
-  | 'colors'
-  | 'body'
-  | 'animations';
-
-type CameraViewPreset = 'front' | 'side' | 'back' | 'face' | 'full';
-type ClothingSubTab = 'sets' | 'tops' | 'bottoms' | 'outerwear' | 'footwear';
+type ToolId = 'info' | 'emotions' | 'materials' | 'export' | null;
+type SourceFilter = 'all' | 'bundled' | 'cached' | 'remote';
 
 interface CharacterStudioEditorProps {
   initialCharacter: KarinCharacterConfig;
@@ -132,263 +129,463 @@ interface CharacterStudioEditorProps {
   onBack: () => void;
 }
 
-function mapInitialTab(tab?: EditorTab): {
-  section: StudioSection;
-  showCatalog: boolean;
-} {
-  if (tab === 'assets') return { section: 'character', showCatalog: true };
-  if (tab === 'identity') return { section: 'character', showCatalog: false };
-  if (tab === 'appearance') return { section: 'face', showCatalog: false };
-  if (tab === 'gear') return { section: 'clothing', showCatalog: false };
-  if (
-    tab === 'character' ||
-    tab === 'body' ||
-    tab === 'face' ||
-    tab === 'hair' ||
-    tab === 'clothing' ||
-    tab === 'accessories' ||
-    tab === 'colors' ||
-    tab === 'animations'
-  ) {
-    return { section: tab, showCatalog: false };
-  }
-  return { section: 'character', showCatalog: false };
+const COLLECTION_OPTIONS: Array<{
+  id: CsCollectionId;
+  label: string;
+  shortLabel: string;
+  count: number;
+}> = [
+  { id: 'anata_female', label: 'أناتا (فتاة)', shortLabel: 'فتاة', count: 96 },
+  { id: 'anata_male', label: 'أناتا (شاب)', shortLabel: 'شاب', count: 93 },
+  { id: 'on1force', label: 'أوني فورس', shortLabel: 'أوني', count: 106 },
+];
+
+const TRAIT_CAMERA_TARGETS: Record<
+  CsTraitCategory,
+  { targetY: number; distance: number; azimuth?: number }
+> = {
+  Body: { targetY: 0.74, distance: 3.95, azimuth: 0 },
+  Head: { targetY: 1.48, distance: 1.95, azimuth: 0 },
+  Chest: { targetY: 1.04, distance: 2.65, azimuth: 0 },
+  Hands: { targetY: 0.88, distance: 2.6, azimuth: 0 },
+  Waist: { targetY: 0.78, distance: 2.55, azimuth: 0 },
+  Shoes: { targetY: 0.16, distance: 2.35, azimuth: 0 },
+  Neck: { targetY: 1.28, distance: 2.05, azimuth: 0 },
+  Weapon: { targetY: 0.92, distance: 2.95, azimuth: 0.45 },
+};
+
+const TRAIT_ICON_IMG: Partial<Record<CsTraitCategory, string>> = {
+  Body: '/character-studio/runtime/ui/traits/body.png',
+  Head: '/character-studio/runtime/ui/traits/head.png',
+  Chest: '/character-studio/runtime/ui/traits/torso.png',
+  Waist: '/character-studio/runtime/ui/traits/legs.png',
+  Shoes: '/character-studio/runtime/ui/traits/shoes.png',
+  Neck: '/character-studio/runtime/ui/traits/accessories.png',
+};
+
+const TRAIT_FALLBACK_ICON: Record<CsTraitCategory, typeof User> = {
+  Body: User,
+  Head: Crown,
+  Chest: Shirt,
+  Hands: Hand,
+  Waist: Shield,
+  Shoes: Footprints,
+  Neck: Gem,
+  Weapon: Sword,
+};
+
+const EMOTION_LABELS_AR: Record<VrmEmotionKey, string> = {
+  neutral: 'محايد',
+  happy: 'سعيد',
+  angry: 'غاضب',
+  sad: 'حزين',
+  relaxed: 'مسترخٍ',
+  surprised: 'متفاجئ',
+};
+
+const QUICK_COLOR_SWATCHES = [
+  '#ffffff',
+  '#1e293b',
+  '#08eaa0',
+  '#38bdf8',
+  '#ffb65d',
+  '#f43f5e',
+  '#a78bfa',
+  '#8b5cf6',
+  '#e2c290',
+  '#475569',
+];
+
+function mapInitialTrait(tab?: EditorTab): CsTraitCategory | null {
+  if (!tab) return 'Chest';
+  if (tab === 'hair' || tab === 'face') return 'Head';
+  if (tab === 'clothing' || tab === 'gear') return 'Chest';
+  if (tab === 'accessories') return 'Neck';
+  if (tab === 'body') return 'Body';
+  if (tab === 'assets') return 'Chest';
+  return 'Chest';
 }
 
-const SKIN_SWATCHES = ['#f5ceb6', '#ebc0a4', '#dfb392', '#c8926e', '#9e6b4a', '#6f4833'];
-const HAIR_SWATCHES = ['#1b2234', '#3a2b22', '#d4af37', '#e4e9f5', '#56ccf2', '#7c3aed', '#9b2236'];
-const EYE_SWATCHES = ['#f5c443', '#56ccf2', '#58e2a7', '#ff6b6b', '#b88cff', '#ffffff'];
-const OUTFIT_SWATCHES = ['#191f2e', '#eef2fb', '#485468', '#1a3833', '#3b1c2e', '#281d4f'];
-const ACCENT_SWATCHES = ['#f5c542', '#f5d77f', '#60d6ff', '#a855f7', '#e85d75', '#6ee7b7'];
-
-const HAIR_OPTIONS: Array<[HairStyle, string]> = [
-  ['spiky', 'شائك'],
-  ['flowing', 'منسدل'],
-  ['ponytail', 'ذيل حصان'],
-  ['bob', 'قصير'],
-  ['crowned', 'متوّج'],
-  ['twin_tails', 'ذيلان'],
-  ['samurai_knot', 'ساموراي'],
-  ['wolf_cut', 'ذئبي'],
-  ['royal_braid', 'ضفيرة'],
-];
-
-const OUTFIT_OPTIONS: Array<[OutfitStyle, string]> = [
-  ['shadow_hunter', 'صياد الظل'],
-  ['royal_gown', 'فستان ملكي'],
-  ['aura_mage', 'ساحر الهالة'],
-  ['fortress_knight', 'فارس الحصن'],
-  ['rune_ranger', 'قناص الرونية'],
-  ['cyber_ronin', 'رونين سايبر'],
-  ['celestial_valkyrie', 'فالكيري'],
-  ['crimson_shogun', 'شوغون'],
-  ['astral_scholar', 'فلكي'],
-];
-
-const TOP_OPTIONS: Array<[TopStyle, string]> = [
-  ['tunic', 'سترة صياد'],
-  ['shirt', 'قميص كلاسيكي'],
-  ['combat_vest', 'صدرية قتالية'],
-  ['mage_bodice', 'كورسيه ملكي'],
-  ['cyber_inner', 'قميص سايبر'],
-  ['kimono_top', 'كيمونو محارب'],
-];
-
-const BOTTOM_OPTIONS: Array<[BottomStyle, string]> = [
-  ['trousers', 'سروال مفصّل'],
-  ['cargo_pants', 'سروال تكتيكي'],
-  ['royal_dress', 'فستان متعدد الطبقات'],
-  ['pleated_skirt', 'تنورة بطيات'],
-  ['scholar_skirt', 'تنورة طويلة'],
-  ['armored_greaves', 'سروال مدرّع'],
-];
-
-const OUTERWEAR_OPTIONS: Array<[OuterwearStyle, string]> = [
-  ['none', 'بدون غطاء'],
-  ['tactical_coat', 'معطف تكتيكي'],
-  ['long_coat', 'معطف طويل'],
-  ['cropped_jacket', 'هودي / سترة قصيرة'],
-  ['shogun_haori', 'معطف شوغون'],
-  ['shoulder_cape', 'عباءة كتف'],
-];
-
-const FOOTWEAR_OPTIONS: Array<[FootwearStyle, string]> = [
-  ['combat_boots', 'حذاء قتالي'],
-  ['armored_boots', 'حذاء مدرّع'],
-  ['tech_sneakers', 'حذاء رياضي'],
-  ['tall_boots', 'حذاء طويل'],
-];
-
-const EYEWEAR_OPTIONS: Array<[EyewearStyle, string]> = [
-  ['none', 'بدون'],
-  ['round_glasses', 'نظارة دائرية'],
-  ['tactical_glasses', 'نظارة تكتيكية'],
-  ['visor_mask', 'قناع طيفي'],
-];
-
-const HEADWEAR_OPTIONS: Array<[HeadwearStyle, string]> = [
-  ['none', 'بدون'],
-  ['beret_hat', 'قبعة بيريه'],
-  ['hunter_cap', 'قبعة صياد'],
-  ['wizard_hat', 'قبعة الساحر'],
-  ['royal_tiara', 'تاج ملكي'],
-  ['halo_crown', 'هالة ضوئية'],
-  ['oni_horns', 'قرون أسطورية'],
-];
-
-const WAIST_OPTIONS: Array<[WaistAccessoryStyle, string]> = [
-  ['belt_pouches', 'حزام وجيوب'],
-  ['ornate_obi', 'وشاح وفيونكة'],
-  ['knight_tassets', 'دروع خصر'],
-  ['none', 'بدون'],
-];
-
-const BACK_ACCESSORY_OPTIONS: Array<[AccessoryStyle, string]> = [
-  ['dark_scarf', 'وشاح عنق'],
-  ['hunter_cloak', 'عباءة صيد'],
-  ['explorer_pack', 'حقيبة مستكشف'],
-  ['pauldrons', 'دروع أكتاف'],
-  ['energy_wings', 'أجنحة طاقة'],
-  ['floating_orbs', 'كرات أثيرية'],
-  ['none', 'بدون'],
-];
-
-const WEAPON_OPTIONS: Array<[WeaponStyle, string]> = [
-  ['dual_daggers', 'خناجر'],
-  ['aura_staff', 'عصا هالة'],
-  ['golden_spear', 'رمح ذهبي'],
-  ['rune_bow', 'قوس الرونية'],
-  ['katana_blade', 'سيف كاتانا'],
-  ['twin_chakrams', 'شاكرام'],
-  ['greatsword', 'سيف عظيم'],
-  ['none', 'بدون سلاح'],
-];
-
-const ANIMATION_OPTIONS: Array<{ id: CharacterAnimState; label: string; desc: string }> = [
-  { id: 'idle', label: 'الوقوف (Idle)', desc: 'وقفة متوازنة وتنفس طبيعي' },
-  { id: 'walk', label: 'المشي (Walk)', desc: 'خطوة متزنة مع تأرجح الذراعين والملابس' },
-  { id: 'run', label: 'الجري (Run)', desc: 'اندفاع سريع وتمايل الشعر والعباءة' },
-  { id: 'jump', label: 'القفز (Jump)', desc: 'وضعية الانطلاق في الهواء' },
-  { id: 'land', label: 'الهبوط (Land)', desc: 'امتصاص الصدمة وثبات القدمين' },
-  { id: 'sit', label: 'الجلوس (Sit)', desc: 'اختبار ثني الركبتين دون اختراق الملابس' },
-  { id: 'crouch', label: 'الانحناء (Crouch)', desc: 'وضعية التسلل مع ثبات القدمين على الأرض' },
-];
-
-// Matches Image 2 left-rail section order + Body section
-const SECTION_ITEMS: Array<{
-  id: StudioSection;
-  label: string;
-  icon: typeof User;
-}> = [
-  { id: 'character', label: 'الشخصية', icon: User },
-  { id: 'clothing', label: 'الملابس', icon: Shirt },
-  { id: 'hair', label: 'الشعر', icon: Scissors },
-  { id: 'face', label: 'الوجه', icon: Smile },
-  { id: 'accessories', label: 'الإكسسوارات', icon: Sparkles },
-  { id: 'colors', label: 'الألوان', icon: Palette },
-  { id: 'body', label: 'الجسم', icon: Sliders },
-  { id: 'animations', label: 'الحركات', icon: Play },
-];
+function mapInitialTool(tab?: EditorTab): ToolId {
+  if (tab === 'colors') return 'materials';
+  if (tab === 'face') return 'emotions';
+  return null;
+}
 
 export function CharacterStudioEditor({
   initialCharacter,
   initialTab,
   onSaveAndActivate,
   onEnterWorldWithCharacter,
-  onAssetPackInstalled,
-  onDeleteCharacter,
   onBack,
 }: CharacterStudioEditorProps) {
-  const initialMapped = mapInitialTab(initialTab);
-  const [draft, setDraft] = useState<KarinCharacterConfig>(() =>
-    resolveCharacterConfig(initialCharacter),
-  );
-  const [rosterCharacters, setRosterCharacters] = useState<KarinCharacterConfig[]>(() =>
-    loadAllKarinCharacters(),
-  );
-  const [activeSection, setActiveSection] = useState<StudioSection>(initialMapped.section);
-  const [showAssetCatalog, setShowAssetCatalog] = useState<boolean>(
-    initialMapped.showCatalog,
-  );
-  const [clothingSubTab, setClothingSubTab] = useState<ClothingSubTab>('sets');
-  const [assetFilter, setAssetFilter] = useState<StudioAssetCategory | 'all'>('all');
-  const [installedIds, setInstalledIds] = useState<string[]>(() =>
-    loadInstalledStudioAssetIds(),
-  );
-  const [previewAnim, setPreviewAnim] = useState<CharacterAnimState>('idle');
-  const [motionBarOpen, setMotionBarOpen] = useState(false);
-  const [autoRotate, setAutoRotate] = useState(false);
-  const [previewMode, setPreviewMode] = useState(false);
-  const [mobilePanelOpen, setMobilePanelOpen] = useState(true);
-  const [activeCameraPreset, setActiveCameraPreset] = useState<CameraViewPreset>('front');
-  const [isExporting, setIsExporting] = useState(false);
-  const [isLoadingModel, setIsLoadingModel] = useState(false);
-  const [isFetchingVrmSample, setIsFetchingVrmSample] = useState<string | null>(null);
-  const [statusNotice, setStatusNotice] = useState<string | null>(null);
-  const [activeVrmMeta, setActiveVrmMeta] = useState<{
-    name: string;
-    availableEmotions: VrmEmotionKey[];
-    activeEmotion: VrmEmotionKey;
-    materials: VrmMaterialInfo[];
-  } | null>(null);
+  const initialState = useMemo(() => loadSavedStudioState(), []);
 
+  const [collectionId, setCollectionId] = useState<CsCollectionId>(
+    initialState.collectionId,
+  );
+  const [equippedByCol, setEquippedByCol] = useState<
+    Record<CsCollectionId, Partial<Record<CsTraitCategory, string>>>
+  >(initialState.equippedByCol);
+
+  const [selectedTraitGroup, setSelectedTraitGroup] =
+    useState<CsTraitCategory | null>(() => {
+      if (typeof window !== 'undefined' && window.innerWidth < 768) {
+        return null;
+      }
+      return mapInitialTrait(initialTab);
+    });
+  const [activeTool, setActiveTool] = useState<ToolId>(() => {
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      return null;
+    }
+    return mapInitialTool(initialTab);
+  });
+  const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all');
+  const [isPickingColor, setIsPickingColor] = useState(false);
+  const [pickedColor, setPickedColor] = useState('#08eaa0');
+  const [cachedKeys, setCachedKeys] = useState<Set<string>>(() => new Set());
+  const [thumbErrors, setThumbErrors] = useState<Record<string, boolean>>({});
+  const [iconErrors, setIconErrors] = useState<Record<string, boolean>>({});
+
+  // Bottom display menu controls (exact CharacterStudio-main BottomDisplayMenu parity)
+  const [animIndex, setAnimIndex] = useState<number>(
+    Math.min(
+      Math.max(initialState.lastAnimationIndex, 0),
+      STUDIO_ANIMATIONS.length - 1,
+    ),
+  );
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [animSpeed, setAnimSpeed] = useState(1);
+  const [mouseLookEnabled, setMouseLookEnabled] = useState(true);
+  const [wireframeMode, setWireframeMode] = useState(false);
+  const [autoRotate, setAutoRotate] = useState(false);
+  const [hudHidden, setHudHidden] = useState(false);
+
+  // Emotions state
+  const [availableEmotions, setAvailableEmotions] = useState<VrmEmotionKey[]>([
+    'neutral',
+  ]);
+  const [activeEmotion, setActiveEmotion] = useState<VrmEmotionKey>('neutral');
+  const [emotionIntensity, setEmotionIntensity] = useState(1);
+  const [constantEmotion, setConstantEmotion] = useState(false);
+
+  // Avatar & loading metadata
+  const [isLoadingModel, setIsLoadingModel] = useState(true);
+  const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [isExporting, setIsExporting] = useState(false);
+  const [isDraggingFile, setIsDraggingFile] = useState(false);
+  const [statusNotice, setStatusNotice] = useState<string | null>(null);
+  const [vrmMaterials, setVrmMaterials] = useState<VrmMaterialInfo[]>([]);
+  const [vrmInfo, setVrmInfo] = useState<{
+    name: string;
+    version: string;
+    meshCount: number;
+    loadedParts: number;
+  }>({
+    name: initialCharacter.nameAr || 'KARINS Avatar',
+    version: 'VRM 0.x',
+    meshCount: 0,
+    loadedParts: 0,
+  });
+
+  // WebGL & runtime refs
   const viewportRef = useRef<HTMLDivElement | null>(null);
-  const inspectorScrollRef = useRef<HTMLDivElement | null>(null);
-  const animatorRef = useRef<CharacterAnimator | null>(null);
-  const activeVrmAssetRef = useRef<{
-    setEmotion: (e: VrmEmotionKey) => void;
-  } | null>(null);
-  const characterHolderRef = useRef<THREE.Group | null>(null);
-  const previewAnimRef = useRef<CharacterAnimState>('idle');
-  const autoRotateRef = useRef(false);
+  const charHolderRef = useRef<THREE.Group | null>(null);
+  const activeVrmRef = useRef<VRM | null>(null);
+  const exprCtrlRef = useRef<VrmExpressionController | null>(null);
+  const mixerRef = useRef<THREE.AnimationMixer | null>(null);
+  const activeActionRef = useRef<THREE.AnimationAction | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
   const cameraGoalRef = useRef<{
     pos: THREE.Vector3;
     target: THREE.Vector3;
   } | null>(null);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const currentBundleRef = useRef<ArrayBuffer | null>(null);
+  const pointerNdcRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const uploadInputRef = useRef<HTMLInputElement | null>(null);
+  const noticeTimerRef = useRef<number | null>(null);
 
-  previewAnimRef.current = previewAnim;
+  // Keep latest reactive flags accessible inside tick loop without restarting WebGL
+  const isPlayingRef = useRef(isPlaying);
+  const animSpeedRef = useRef(animSpeed);
+  const mouseLookRef = useRef(mouseLookEnabled);
+  const autoRotateRef = useRef(autoRotate);
+  const emotionIntensityRef = useRef(emotionIntensity);
+  const constantEmotionRef = useRef(constantEmotion);
+
+  isPlayingRef.current = isPlaying;
+  animSpeedRef.current = animSpeed;
+  mouseLookRef.current = mouseLookEnabled;
   autoRotateRef.current = autoRotate;
+  emotionIntensityRef.current = emotionIntensity;
+  constantEmotionRef.current = constantEmotion;
 
-  // Always reset inspector scroll to top when switching sections so active content is immediately visible
-  useEffect(() => {
-    if (inspectorScrollRef.current) {
-      inspectorScrollRef.current.scrollTop = 0;
+  const showNotice = useCallback((msg: string, durationMs = 3600) => {
+    setStatusNotice(msg);
+    if (noticeTimerRef.current !== null) {
+      window.clearTimeout(noticeTimerRef.current);
     }
-  }, [activeSection, showAssetCatalog]);
+    noticeTimerRef.current = window.setTimeout(() => {
+      setStatusNotice(null);
+      noticeTimerRef.current = null;
+    }, durationMs);
+  }, []);
 
-  const resolved = resolveCharacterConfig(draft);
+  // Load IndexedDB cache index on mount
+  useEffect(() => {
+    void listCachedTraitKeys().then((keys) => {
+      setCachedKeys(new Set(keys));
+    });
+    return () => {
+      if (noticeTimerRef.current !== null) {
+        window.clearTimeout(noticeTimerRef.current);
+      }
+      if (emotionTimerRef.current !== null) {
+        window.clearTimeout(emotionTimerRef.current);
+      }
+    };
+  }, []);
 
-  // 1. Mount Studio WebGL Stage with Royal Indigo Backdrop & Glowing Violet/Cyan Pedestal
+  // Persist loadout state in localStorage whenever selection changes
+  useEffect(() => {
+    saveStudioState({
+      collectionId,
+      equippedByCol,
+      tintByTrait: {},
+      lastAnimationIndex: animIndex,
+    });
+  }, [collectionId, equippedByCol, animIndex]);
+
+  // Keep drawers mutually exclusive when viewport shrinks to mobile width
+  useEffect(() => {
+    const onResize = () => {
+      if (window.innerWidth < 768) {
+        setActiveTool((prevTool) => (selectedTraitGroup ? null : prevTool));
+      }
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [selectedTraitGroup]);
+
+  const currentEquipped = useMemo(
+    () => equippedByCol[collectionId] ?? getDefaultEquippedKeys(collectionId),
+    [equippedByCol, collectionId],
+  );
+
+  const activeItems = useMemo(() => {
+    if (!selectedTraitGroup) return [];
+    const raw = getCatalogItemsFor(collectionId, selectedTraitGroup);
+    return raw.filter((item) => {
+      if (sourceFilter === 'all') return true;
+      if (sourceFilter === 'bundled') return item.isBundledOffline;
+      if (sourceFilter === 'cached') {
+        return !item.isBundledOffline && cachedKeys.has(item.key);
+      }
+      return !item.isBundledOffline && !cachedKeys.has(item.key);
+    });
+  }, [collectionId, selectedTraitGroup, sourceFilter, cachedKeys]);
+
+  // Smooth camera transition helper matching CharacterStudio-main moveCamera({ targetY, distance })
+  const moveCameraTo = useCallback(
+    (targetY: number, distance: number, azimuth = 0, targetX = 0) => {
+      const target = new THREE.Vector3(targetX, targetY, 0);
+      const pos = new THREE.Vector3(
+        targetX + Math.sin(azimuth) * distance,
+        targetY + 0.08,
+        Math.cos(azimuth) * distance,
+      );
+      cameraGoalRef.current = { pos, target };
+    },
+    [],
+  );
+
+  const applyAnimationToVrm = useCallback(
+    async (index: number, vrm: VRM | null) => {
+      if (!vrm) return;
+      const spec = STUDIO_ANIMATIONS[index];
+      if (!spec?.url) return;
+      const clip = await loadRetargetedMixamoClip(
+        spec.url,
+        vrm,
+        mouseLookRef.current,
+      );
+      if (!clip || activeVrmRef.current !== vrm) return;
+
+      if (!mixerRef.current) {
+        mixerRef.current = new THREE.AnimationMixer(vrm.scene);
+      }
+      const nextAction = mixerRef.current.clipAction(clip);
+      nextAction.reset();
+      nextAction.timeScale = animSpeedRef.current;
+      nextAction.setEffectiveWeight(1);
+      nextAction.play();
+
+      if (activeActionRef.current && activeActionRef.current !== nextAction) {
+        activeActionRef.current.crossFadeTo(nextAction, 0.25, false);
+      }
+      activeActionRef.current = nextAction;
+    },
+    [],
+  );
+
+  const applyWireframeToScene = useCallback((enabled: boolean) => {
+    const vrm = activeVrmRef.current;
+    if (!vrm) return;
+    vrm.scene.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh)) return;
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      mats.forEach((mat) => {
+        if (!mat) return;
+        const m = mat as THREE.Material & { wireframe?: boolean };
+        if ('wireframe' in m) {
+          m.wireframe = enabled;
+          m.needsUpdate = true;
+        }
+      });
+    });
+  }, []);
+
+  // Re-apply wireframe when toggled
+  useEffect(() => {
+    applyWireframeToScene(wireframeMode);
+  }, [wireframeMode, applyWireframeToScene]);
+
+  // Re-apply animation clip when animIndex changes
+  useEffect(() => {
+    void applyAnimationToVrm(animIndex, activeVrmRef.current);
+  }, [animIndex, applyAnimationToVrm]);
+
+  // Keep action playback speed synced
+  useEffect(() => {
+    if (activeActionRef.current) {
+      activeActionRef.current.timeScale = isPlaying ? animSpeed : 0;
+    }
+  }, [isPlaying, animSpeed]);
+
+  // Load a VRM binary (or KCSB multi-trait bundle) into the live Three.js stage
+  const mountVrmBinary = useCallback(
+    async (buffer: ArrayBuffer, loadedParts: number, label: string) => {
+      const holder = charHolderRef.current;
+      if (!holder) return;
+
+      const parsed = await parseVrmBinary(buffer, 1.72);
+      currentBundleRef.current = buffer;
+
+      // Cleanly dispose previous VRM avatar & animation mixer
+      if (mixerRef.current) {
+        mixerRef.current.stopAllAction();
+        mixerRef.current = null;
+        activeActionRef.current = null;
+      }
+      if (activeVrmRef.current) {
+        disposeVrmResources(activeVrmRef.current);
+        activeVrmRef.current = null;
+      }
+      while (holder.children.length > 0) {
+        const old = holder.children[0];
+        holder.remove(old);
+        disposeObject3D(old);
+      }
+
+      holder.add(parsed.root);
+      activeVrmRef.current = parsed.vrm;
+      const exprCtrl = new VrmExpressionController(parsed.vrm);
+      exprCtrlRef.current = exprCtrl;
+
+      let meshCount = 0;
+      parsed.vrm.scene.traverse((obj) => {
+        if (obj instanceof THREE.Mesh) meshCount += 1;
+      });
+
+      setVrmMaterials(parsed.materials);
+      setAvailableEmotions(exprCtrl.getAvailableEmotions());
+      setActiveEmotion('neutral');
+      setVrmInfo({
+        name: label || parsed.metaName,
+        version: parsed.isVrm0 ? 'VRM 0.x' : 'VRM 1.0',
+        meshCount,
+        loadedParts,
+      });
+
+      if (wireframeMode) {
+        applyWireframeToScene(true);
+      }
+      await applyAnimationToVrm(animIndex, parsed.vrm);
+    },
+    [animIndex, applyAnimationToVrm, applyWireframeToScene, wireframeMode],
+  );
+
+  // Build & load equipped loadout for a collection (prefers local offline + IndexedDB cache)
+  const loadCollectionLoadout = useCallback(
+    async (
+      targetCol: CsCollectionId,
+      equippedMap: Partial<Record<CsTraitCategory, string>>,
+      quiet = false,
+    ) => {
+      setIsLoadingModel(true);
+      try {
+        const { buffer, loadedCount } = await buildEquippedVrmBundle(
+          targetCol,
+          equippedMap,
+          (msg) => showNotice(msg, 4000),
+        );
+        const colMeta = COLLECTION_OPTIONS.find((c) => c.id === targetCol);
+        await mountVrmBinary(
+          buffer,
+          loadedCount,
+          colMeta ? `${colMeta.label} · VRM` : targetCol,
+        );
+        if (!quiet) {
+          showNotice(
+            `تم تحميل ${colMeta?.label ?? targetCol} (${loadedCount} قطع مترابطة).`,
+          );
+        }
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'تعذر تحميل النموذج';
+        showNotice(`خطأ في التحميل: ${msg}`, 5000);
+      } finally {
+        setIsLoadingModel(false);
+      }
+    },
+    [mountVrmBinary, showNotice],
+  );
+
+  // 1. Initialize authentic CharacterStudio-main WebGL Stage once
   useEffect(() => {
     const container = viewportRef.current;
     if (!container) return;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#13102b');
-    scene.fog = new THREE.FogExp2('#13102b', 0.035);
+    scene.background = new THREE.Color('#0b1318');
+    scene.fog = new THREE.FogExp2('#0b1318', 0.045);
 
     const width = Math.max(container.clientWidth, 1);
     const height = Math.max(container.clientHeight, 1);
-    const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 80);
-    camera.position.set(0.0, 1.02, 4.18);
+    const camera = new THREE.PerspectiveCamera(34, width / height, 0.08, 60);
+    camera.position.set(0, 0.92, 3.95);
     cameraRef.current = camera;
 
     const studio = createStudioRenderer(container, scene, { maxPixelRatio: 2 });
     const { renderer, isSoftwareGl } = studio;
 
+    const handleContextLost = (e: Event) => {
+      e.preventDefault();
+      showNotice('تم فقدان سياق الرسوميات مؤقتاً، جاري الاستعادة...');
+    };
+    renderer.domElement.addEventListener('webglcontextlost', handleContextLost);
+
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(0, 0.94, 0);
+    controls.target.set(0, 0.74, 0);
     controls.enablePan = false;
-    controls.minDistance = 1.4;
-    controls.maxDistance = 6.2;
-    controls.minPolarAngle = 0.28;
-    controls.maxPolarAngle = Math.PI * 0.54;
+    controls.minDistance = 1.0;
+    controls.maxDistance = 6.5;
+    controls.minPolarAngle = 0.2;
+    controls.maxPolarAngle = Math.PI * 0.52;
     controls.enableDamping = !isSoftwareGl;
     controls.dampingFactor = 0.08;
-    controls.autoRotateSpeed = 1.65;
+    controls.autoRotateSpeed = 1.6;
     controls.update();
     controlsRef.current = controls;
 
@@ -397,133 +594,135 @@ export function CharacterStudioEditor({
     };
     controls.addEventListener('start', onControlStart);
 
-    // Calibrated Anime Studio 3-Point Lighting (rich skin volume + soft violet bounce + cyan rim)
-    const hemi = new THREE.HemisphereLight('#c4c9ff', '#1c153c', 0.52);
+    // Three-point studio rig calibrated for MToon / PBR VRM avatars (prevents blown-out whites)
+    const hemi = new THREE.HemisphereLight('#cce8df', '#122026', 0.48);
     scene.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight('#fff2de', 1.18);
-    keyLight.position.set(2.8, 4.4, 3.6);
+    const keyLight = new THREE.DirectionalLight('#fff2df', 0.85);
+    keyLight.position.set(2.4, 4.0, 3.4);
     keyLight.castShadow = !isSoftwareGl;
     keyLight.shadow.mapSize.set(1024, 1024);
     keyLight.shadow.camera.near = 0.5;
-    keyLight.shadow.camera.far = 16;
+    keyLight.shadow.camera.far = 14;
     keyLight.shadow.camera.left = -2.2;
     keyLight.shadow.camera.right = 2.2;
-    keyLight.shadow.camera.top = 2.8;
-    keyLight.shadow.camera.bottom = -1.2;
-    keyLight.shadow.bias = -0.0004;
+    keyLight.shadow.camera.top = 2.6;
+    keyLight.shadow.camera.bottom = -1.0;
+    keyLight.shadow.bias = -0.0005;
     keyLight.shadow.normalBias = 0.02;
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight('#a5b4fc', 0.36);
-    fillLight.position.set(-3.2, 2.2, 3.2);
+    const fillLight = new THREE.DirectionalLight('#93c5fd', 0.3);
+    fillLight.position.set(-3.0, 2.0, 2.4);
     scene.add(fillLight);
 
-    const rimLight = new THREE.DirectionalLight('#7dd3fc', 0.88);
-    rimLight.position.set(-2.2, 3.2, -3.5);
+    const rimLight = new THREE.DirectionalLight('#08eaa0', 0.65);
+    rimLight.position.set(-1.8, 2.8, -3.4);
     scene.add(rimLight);
 
-    // Seamless radial-fade stage floor + Glowing Dual-Ring Neon Pedestal
+    // CharacterStudio obsidian radial stage floor + emerald ring pedestal
     const floorCanvas = document.createElement('canvas');
     floorCanvas.width = 256;
     floorCanvas.height = 256;
     const fCtx = floorCanvas.getContext('2d');
     if (fCtx) {
-      const fGrad = fCtx.createRadialGradient(128, 128, 12, 128, 128, 124);
-      fGrad.addColorStop(0, '#241b4e');
-      fGrad.addColorStop(0.32, '#1a143a');
-      fGrad.addColorStop(0.72, '#14102d');
-      fGrad.addColorStop(1, '#13102b');
-      fCtx.fillStyle = fGrad;
+      const grad = fCtx.createRadialGradient(128, 128, 14, 128, 128, 126);
+      grad.addColorStop(0, '#16292d');
+      grad.addColorStop(0.36, '#0f1c22');
+      grad.addColorStop(0.75, '#0b1318');
+      grad.addColorStop(1, '#0b1318');
+      fCtx.fillStyle = grad;
       fCtx.fillRect(0, 0, 256, 256);
     }
     const floorTex = new THREE.CanvasTexture(floorCanvas);
     floorTex.colorSpace = THREE.SRGBColorSpace;
 
-    const pedestalGroup = new THREE.Group();
-    const studioFloor = new THREE.Mesh(
-      new THREE.CircleGeometry(10.5, 48),
+    const stageGroup = new THREE.Group();
+    const floor = new THREE.Mesh(
+      new THREE.CircleGeometry(10, 48),
+      new THREE.MeshBasicMaterial({ map: floorTex }),
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -0.02;
+    stageGroup.add(floor);
+
+    const pedestal = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.02, 1.12, 0.05, 56),
+      new THREE.MeshStandardMaterial({
+        color: '#0e191e',
+        roughness: 0.38,
+        metalness: 0.45,
+      }),
+    );
+    pedestal.position.y = -0.025;
+    pedestal.receiveShadow = true;
+    stageGroup.add(pedestal);
+
+    const emeraldRing = new THREE.Mesh(
+      new THREE.TorusGeometry(1.01, 0.012, 10, 72),
+      new THREE.MeshStandardMaterial({
+        color: '#08eaa0',
+        emissive: '#08eaa0',
+        emissiveIntensity: 1.5,
+        roughness: 0.25,
+      }),
+    );
+    emeraldRing.rotation.x = Math.PI / 2;
+    emeraldRing.position.y = 0.002;
+    stageGroup.add(emeraldRing);
+
+    const innerRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.72, 0.006, 8, 64),
       new THREE.MeshBasicMaterial({
-        map: floorTex,
-      }),
-    );
-    studioFloor.rotation.x = -Math.PI / 2;
-    studioFloor.position.y = -0.11;
-    pedestalGroup.add(studioFloor);
-
-    const baseDisc = new THREE.Mesh(
-      new THREE.CylinderGeometry(1.16, 1.32, 0.11, 56),
-      new THREE.MeshStandardMaterial({
-        color: '#19143a',
-        roughness: 0.32,
-        metalness: 0.55,
-      }),
-    );
-    baseDisc.position.y = -0.055;
-    baseDisc.receiveShadow = true;
-    pedestalGroup.add(baseDisc);
-
-    // Outer neon violet ring
-    const outerNeonRing = new THREE.Mesh(
-      new THREE.TorusGeometry(1.15, 0.022, 12, 72),
-      new THREE.MeshStandardMaterial({
-        color: '#8b5cf6',
-        emissive: '#7c3aed',
-        emissiveIntensity: 1.9,
-        roughness: 0.2,
-      }),
-    );
-    outerNeonRing.rotation.x = Math.PI / 2;
-    outerNeonRing.position.y = 0.008;
-    pedestalGroup.add(outerNeonRing);
-
-    // Inner bright cyan-blue neon ring
-    const innerNeonRing = new THREE.Mesh(
-      new THREE.TorusGeometry(0.84, 0.015, 10, 64),
-      new THREE.MeshStandardMaterial({
-        color: '#60a5fa',
-        emissive: '#38bdf8',
-        emissiveIntensity: 1.7,
-        roughness: 0.2,
-      }),
-    );
-    innerNeonRing.rotation.x = Math.PI / 2;
-    innerNeonRing.position.y = 0.006;
-    pedestalGroup.add(innerNeonRing);
-
-    // Soft glowing center disc aura
-    const centerAura = new THREE.Mesh(
-      new THREE.CircleGeometry(0.82, 48),
-      new THREE.MeshBasicMaterial({
-        color: '#4c1d95',
+        color: '#5eb086',
         transparent: true,
-        opacity: 0.24,
+        opacity: 0.45,
       }),
     );
-    centerAura.rotation.x = -Math.PI / 2;
-    centerAura.position.y = 0.004;
-    pedestalGroup.add(centerAura);
+    innerRing.rotation.x = Math.PI / 2;
+    innerRing.position.y = 0.001;
+    stageGroup.add(innerRing);
 
-    // Subtle vertical stage halo behind character
-    const stageHalo = new THREE.Mesh(
-      new THREE.TorusGeometry(1.9, 0.012, 8, 64),
+    // Subtle radial contact shadow plane beneath avatar feet
+    const shadowCanvas = document.createElement('canvas');
+    shadowCanvas.width = 128;
+    shadowCanvas.height = 128;
+    const sCtx = shadowCanvas.getContext('2d');
+    if (sCtx) {
+      const sg = sCtx.createRadialGradient(64, 64, 8, 64, 64, 60);
+      sg.addColorStop(0, 'rgba(0, 0, 0, 0.52)');
+      sg.addColorStop(0.55, 'rgba(0, 0, 0, 0.18)');
+      sg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      sCtx.fillStyle = sg;
+      sCtx.fillRect(0, 0, 128, 128);
+    }
+    const contactShadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.15, 1.15),
       new THREE.MeshBasicMaterial({
-        color: '#6d5dfc',
+        map: new THREE.CanvasTexture(shadowCanvas),
         transparent: true,
-        opacity: 0.26,
+        depthWrite: false,
       }),
     );
-    stageHalo.position.set(0, 1.05, -1.75);
-    pedestalGroup.add(stageHalo);
+    contactShadow.rotation.x = -Math.PI / 2;
+    contactShadow.position.y = 0.003;
+    stageGroup.add(contactShadow);
 
-    scene.add(pedestalGroup);
+    scene.add(stageGroup);
 
     const charHolder = new THREE.Group();
     scene.add(charHolder);
-    characterHolderRef.current = charHolder;
+    charHolderRef.current = charHolder;
+
+    const handlePointerMove = (e: PointerEvent) => {
+      const rect = container.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      pointerNdcRef.current.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNdcRef.current.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    };
+    window.addEventListener('pointermove', handlePointerMove);
 
     const handleResize = () => {
-      if (!container) return;
       const w = Math.max(container.clientWidth, 1);
       const h = Math.max(container.clientHeight, 1);
       camera.aspect = w / h;
@@ -532,17 +731,21 @@ export function CharacterStudioEditor({
     };
     window.addEventListener('resize', handleResize);
     const resizeObs =
-      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(handleResize) : null;
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(handleResize)
+        : null;
     resizeObs?.observe(container);
 
     let disposed = false;
     let frameId = 0;
     let timerId = 0;
-    const clock = new THREE.Clock();
+    let lastTime = performance.now();
 
     const tick = () => {
       if (disposed) return;
-      const dt = Math.min(clock.getDelta(), 0.05);
+      const now = performance.now();
+      const dt = Math.min(Math.max((now - lastTime) / 1000, 0.001), 0.05);
+      lastTime = now;
 
       controls.autoRotate = autoRotateRef.current && !isSoftwareGl;
 
@@ -553,16 +756,45 @@ export function CharacterStudioEditor({
           controls.target.copy(goal.target);
           cameraGoalRef.current = null;
         } else {
-          camera.position.x = THREE.MathUtils.damp(camera.position.x, goal.pos.x, 14, dt);
-          camera.position.y = THREE.MathUtils.damp(camera.position.y, goal.pos.y, 14, dt);
-          camera.position.z = THREE.MathUtils.damp(camera.position.z, goal.pos.z, 14, dt);
-          controls.target.x = THREE.MathUtils.damp(controls.target.x, goal.target.x, 14, dt);
-          controls.target.y = THREE.MathUtils.damp(controls.target.y, goal.target.y, 14, dt);
-          controls.target.z = THREE.MathUtils.damp(controls.target.z, goal.target.z, 14, dt);
-
+          camera.position.x = THREE.MathUtils.damp(
+            camera.position.x,
+            goal.pos.x,
+            10,
+            dt,
+          );
+          camera.position.y = THREE.MathUtils.damp(
+            camera.position.y,
+            goal.pos.y,
+            10,
+            dt,
+          );
+          camera.position.z = THREE.MathUtils.damp(
+            camera.position.z,
+            goal.pos.z,
+            10,
+            dt,
+          );
+          controls.target.x = THREE.MathUtils.damp(
+            controls.target.x,
+            goal.target.x,
+            10,
+            dt,
+          );
+          controls.target.y = THREE.MathUtils.damp(
+            controls.target.y,
+            goal.target.y,
+            10,
+            dt,
+          );
+          controls.target.z = THREE.MathUtils.damp(
+            controls.target.z,
+            goal.target.z,
+            10,
+            dt,
+          );
           if (
-            camera.position.distanceToSquared(goal.pos) < 0.0008 &&
-            controls.target.distanceToSquared(goal.target) < 0.0008
+            camera.position.distanceToSquared(goal.pos) < 0.0005 &&
+            controls.target.distanceToSquared(goal.target) < 0.0005
           ) {
             cameraGoalRef.current = null;
           }
@@ -571,10 +803,48 @@ export function CharacterStudioEditor({
 
       controls.update();
 
-      if (animatorRef.current) {
-        const anim = previewAnimRef.current;
-        const speed = anim === 'run' ? 6 : anim === 'walk' ? 2.5 : 0;
-        animatorRef.current.update(dt, speed, anim === 'jump' ? 2.5 : 0);
+      // Update Mixamo animation mixer
+      if (mixerRef.current && isPlayingRef.current) {
+        mixerRef.current.update(dt);
+      }
+
+      // Gentle cursor head look-at when Mouse Look is active
+      const vrm = activeVrmRef.current;
+      if (vrm && mouseLookRef.current) {
+        const headBone = vrm.humanoid?.getNormalizedBoneNode('head');
+        if (headBone) {
+          const tgtY = THREE.MathUtils.clamp(
+            pointerNdcRef.current.x * 0.35,
+            -0.4,
+            0.4,
+          );
+          const tgtX = THREE.MathUtils.clamp(
+            -pointerNdcRef.current.y * 0.22,
+            -0.25,
+            0.25,
+          );
+          headBone.rotation.y = THREE.MathUtils.damp(
+            headBone.rotation.y,
+            tgtY,
+            8,
+            dt,
+          );
+          headBone.rotation.x = THREE.MathUtils.damp(
+            headBone.rotation.x,
+            tgtX,
+            8,
+            dt,
+          );
+        }
+      }
+
+      // Update auto-blink + VRM expressions + spring bones
+      if (exprCtrlRef.current) {
+        exprCtrlRef.current.setIntensity(emotionIntensityRef.current);
+        exprCtrlRef.current.update(dt);
+      }
+      if (vrm) {
+        vrm.update(dt);
       }
 
       renderer.render(scene, camera);
@@ -588,6 +858,14 @@ export function CharacterStudioEditor({
       }
     };
 
+    // Immediately load initial CharacterStudio VRM avatar (offline bundled!)
+    const startState = loadSavedStudioState();
+    void loadCollectionLoadout(
+      startState.collectionId,
+      startState.equippedByCol[startState.collectionId],
+      true,
+    );
+
     if (isSoftwareGl) {
       tick();
     } else {
@@ -599,126 +877,253 @@ export function CharacterStudioEditor({
       cancelAnimationFrame(frameId);
       clearTimeout(timerId);
       controls.removeEventListener('start', onControlStart);
+      window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('resize', handleResize);
+      renderer.domElement.removeEventListener(
+        'webglcontextlost',
+        handleContextLost,
+      );
       resizeObs?.disconnect();
+      if (mixerRef.current) {
+        mixerRef.current.stopAllAction();
+        mixerRef.current = null;
+      }
+      if (activeVrmRef.current) {
+        disposeVrmResources(activeVrmRef.current);
+        activeVrmRef.current = null;
+      }
       controls.dispose();
       disposeObject3D(scene);
       studio.dispose();
-      characterHolderRef.current = null;
-      animatorRef.current = null;
+      charHolderRef.current = null;
       cameraRef.current = null;
       controlsRef.current = null;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // 2. Live rebuild of SkinnedMesh character whenever draft updates
-  useEffect(() => {
-    let cancelled = false;
-    setIsLoadingModel(true);
+  // --- Handlers matching CharacterStudio-main ---
 
-    void loadCharacterModel(draft).then((asset) => {
-      if (cancelled || !characterHolderRef.current) {
-        disposeObject3D(asset.root);
-        return;
+  const handleSelectTraitGroup = (trait: CsTraitCategory) => {
+    setIsPickingColor(false);
+    const isDesktop =
+      typeof window !== 'undefined' && window.innerWidth >= 1024;
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+    const offsetX = isDesktop ? 0.28 : 0;
+    if (selectedTraitGroup === trait) {
+      setSelectedTraitGroup(null);
+      moveCameraTo(0.74, 3.95, 0, 0);
+    } else {
+      if (isMobile) setActiveTool(null);
+      setSelectedTraitGroup(trait);
+      const target = TRAIT_CAMERA_TARGETS[trait];
+      moveCameraTo(
+        target.targetY,
+        target.distance,
+        target.azimuth ?? 0,
+        offsetX,
+      );
+    }
+  };
+
+  const handleSelectTool = (tool: Exclude<ToolId, null>) => {
+    const isDesktop =
+      typeof window !== 'undefined' && window.innerWidth >= 1024;
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+    const offsetX = isDesktop && selectedTraitGroup ? 0.22 : 0;
+    if (activeTool === tool) {
+      setActiveTool(null);
+      if (tool === 'emotions') moveCameraTo(0.74, 3.95, 0, offsetX);
+    } else {
+      if (isMobile) setSelectedTraitGroup(null);
+      setActiveTool(tool);
+      if (tool === 'emotions') {
+        moveCameraTo(1.48, 1.95, 0, offsetX);
       }
-      const holder = characterHolderRef.current;
-      while (holder.children.length > 0) {
-        const old = holder.children[0];
-        holder.remove(old);
-        disposeObject3D(old);
-      }
-      holder.add(asset.root);
-      const animator = new CharacterAnimator(asset);
-      animator.setState(previewAnimRef.current);
-      animator.update(0.016, 0, 0);
-      animatorRef.current = animator;
-      if (asset.vrm && asset.vrmExpression) {
-        const expr = asset.vrmExpression;
-        activeVrmAssetRef.current = {
-          setEmotion: (e) => expr.setEmotion(e),
-        };
-        setActiveVrmMeta({
-          name: asset.vrmMetaName || draft.customModelName || 'VRM Avatar',
-          availableEmotions: expr.getAvailableEmotions(),
-          activeEmotion: expr.getEmotion(),
-          materials: asset.vrmMaterials ?? [],
+    }
+  };
+
+  const handleSwitchCollection = async (nextCol: CsCollectionId) => {
+    if (nextCol === collectionId || busyKey !== null || isLoadingModel) return;
+    setCollectionId(nextCol);
+    const equipped = equippedByCol[nextCol] ?? getDefaultEquippedKeys(nextCol);
+    await loadCollectionLoadout(nextCol, equipped);
+  };
+
+  const handleEquipOrDownloadItem = async (item: CsCatalogItem) => {
+    if (busyKey !== null || isLoadingModel) return;
+    setBusyKey(item.key);
+    try {
+      const { source } = await resolveAndLoadTraitBinary(item, (msg) =>
+        showNotice(msg, 4500),
+      );
+      if (source === 'downloaded') {
+        setCachedKeys((prev) => {
+          const next = new Set(prev);
+          next.add(item.key);
+          return next;
         });
-      } else {
-        activeVrmAssetRef.current = null;
-        setActiveVrmMeta(null);
       }
+      const nextEquipped: Partial<Record<CsTraitCategory, string>> = {
+        ...currentEquipped,
+        [item.trait]: item.key,
+      };
+      setEquippedByCol((prev) => ({
+        ...prev,
+        [collectionId]: nextEquipped,
+      }));
+      await loadCollectionLoadout(collectionId, nextEquipped, true);
+      const srcLabel =
+        source === 'bundled'
+          ? 'مدمج محلياً'
+          : source === 'cached'
+            ? 'من ذاكرة الجهاز'
+            : 'تم تنزيله وحفظه';
+      showNotice(`تم تجهيز "${item.name}" (${srcLabel}).`);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'فشل الاتصال بالرابط';
+      showNotice(`تعذر تحميل "${item.name}": ${msg}`, 5000);
+    } finally {
+      setBusyKey(null);
+    }
+  };
+
+  const handleRemoveTrait = async (trait: CsTraitCategory) => {
+    if (trait === 'Body' || busyKey !== null || isLoadingModel) return;
+    setBusyKey(`remove:${trait}`);
+    try {
+      const nextEquipped = { ...currentEquipped };
+      delete nextEquipped[trait];
+      setEquippedByCol((prev) => ({
+        ...prev,
+        [collectionId]: nextEquipped,
+      }));
+      await loadCollectionLoadout(collectionId, nextEquipped, true);
+      showNotice(`تمت إزالة قطعة ${CS_TRAIT_LABELS_AR[trait]}.`);
+    } finally {
+      setBusyKey(null);
+    }
+  };
+
+  const handleRandomizeTrait = async (trait: CsTraitCategory) => {
+    const candidates = getCatalogItemsFor(collectionId, trait).filter(
+      (it) => it.isBundledOffline || cachedKeys.has(it.key),
+    );
+    if (candidates.length === 0) {
+      showNotice('لا توجد قطع محلية إضافية في هذا القسم حالياً.');
+      return;
+    }
+    const picked = candidates[Math.floor(Math.random() * candidates.length)];
+    await handleEquipOrDownloadItem(picked);
+  };
+
+  const handleRandomizeAvatar = async () => {
+    if (busyKey !== null || isLoadingModel) return;
+    const nextEquipped: Partial<Record<CsTraitCategory, string>> = {
+      ...currentEquipped,
+    };
+    for (const trait of CS_TRAIT_ORDER) {
+      const localPool = getCatalogItemsFor(collectionId, trait).filter(
+        (it) => it.isBundledOffline || cachedKeys.has(it.key),
+      );
+      if (localPool.length > 0) {
+        if (trait === 'Body' || Math.random() > 0.25) {
+          nextEquipped[trait] =
+            localPool[Math.floor(Math.random() * localPool.length)].key;
+        }
+      }
+    }
+    setEquippedByCol((prev) => ({
+      ...prev,
+      [collectionId]: nextEquipped,
+    }));
+    await loadCollectionLoadout(collectionId, nextEquipped, true);
+    showNotice('تم اختيار مظهر عشوائي من الأصول المحلية والمحفوظة.');
+  };
+
+  const handleApplyColorToAllOrSelected = (hex: string) => {
+    setPickedColor(hex);
+    if (vrmMaterials.length === 0) return;
+    const traitHint = (selectedTraitGroup ?? '').toLowerCase();
+    const matched = vrmMaterials.filter((m) =>
+      traitHint ? m.name.toLowerCase().includes(traitHint) : false,
+    );
+    const targets = matched.length > 0 ? matched : vrmMaterials.slice(0, 1);
+    targets.forEach((m) => applyVrmMaterialTint(m.material, hex));
+    setVrmMaterials((prev) =>
+      prev.map((m) =>
+        targets.some((t) => t.id === m.id) ? { ...m, color: hex } : m,
+      ),
+    );
+  };
+
+  const handleMaterialColorChange = (matId: string, hex: string) => {
+    const found = vrmMaterials.find((m) => m.id === matId);
+    if (!found) return;
+    applyVrmMaterialTint(found.material, hex);
+    setVrmMaterials((prev) =>
+      prev.map((m) => (m.id === matId ? { ...m, color: hex } : m)),
+    );
+  };
+
+  const emotionTimerRef = useRef<number | null>(null);
+
+  const handleSetEmotion = (emotion: VrmEmotionKey) => {
+    setActiveEmotion(emotion);
+    exprCtrlRef.current?.setEmotion(emotion);
+    if (emotionTimerRef.current !== null) {
+      window.clearTimeout(emotionTimerRef.current);
+      emotionTimerRef.current = null;
+    }
+    if (!constantEmotionRef.current && emotion !== 'neutral') {
+      emotionTimerRef.current = window.setTimeout(() => {
+        setActiveEmotion('neutral');
+        exprCtrlRef.current?.setEmotion('neutral');
+        emotionTimerRef.current = null;
+      }, 2600);
+    }
+  };
+
+  const handleUploadLocalVrm = async (file: File) => {
+    if (!file.name.toLowerCase().endsWith('.vrm')) {
+      showNotice('اختر ملف VRM صالح للرفع.');
+      return;
+    }
+    setIsLoadingModel(true);
+    try {
+      const buffer = await file.arrayBuffer();
+      await mountVrmBinary(buffer, 1, file.name);
+      showNotice(`تم تحميل الملف المخصّص: ${file.name}`);
+    } catch {
+      showNotice('تعذر قراءة ملف VRM المرفق.');
+    } finally {
       setIsLoadingModel(false);
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [draft]);
-
-  // 3. Sync animation pose immediately
-  useEffect(() => {
-    if (animatorRef.current) {
-      if (previewAnim === 'land') {
-        animatorRef.current.triggerLanding();
-      } else {
-        animatorRef.current.setState(previewAnim);
-      }
-    }
-  }, [previewAnim]);
-
-  const setCameraPreset = (preset: CameraViewPreset) => {
-    setActiveCameraPreset(preset);
-    const scaleH = resolved.heightScale;
-    const midY = 0.91 * scaleH;
-    const faceY = 1.62 * scaleH;
-
-    if (preset === 'front' || preset === 'full') {
-      cameraGoalRef.current = {
-        pos: new THREE.Vector3(0, midY + 0.08, 4.18 * scaleH),
-        target: new THREE.Vector3(0, midY, 0),
-      };
-    } else if (preset === 'side') {
-      cameraGoalRef.current = {
-        pos: new THREE.Vector3(4.1 * scaleH, midY + 0.08, 0.2),
-        target: new THREE.Vector3(0, midY, 0),
-      };
-    } else if (preset === 'back') {
-      cameraGoalRef.current = {
-        pos: new THREE.Vector3(0, midY + 0.1, -4.18 * scaleH),
-        target: new THREE.Vector3(0, midY, 0),
-      };
-    } else if (preset === 'face') {
-      cameraGoalRef.current = {
-        pos: new THREE.Vector3(0.06, faceY + 0.02, 1.48),
-        target: new THREE.Vector3(0, faceY, 0),
-      };
     }
   };
 
-  // Left/Right orbit arrows around character like Image 2
-  const handleTurnStep = (angleDelta: number) => {
+  const handleFileInputChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      void handleUploadLocalVrm(file);
+    }
+    e.target.value = '';
+  };
+
+  const handleDrop = (e: DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDraggingFile(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) {
+      void handleUploadLocalVrm(file);
+    }
+  };
+
+  const handleZoom = (delta: number) => {
     const cam = cameraRef.current;
     const ctrl = controlsRef.current;
     if (!cam || !ctrl) return;
     const offset = cam.position.clone().sub(ctrl.target);
-    const cos = Math.cos(angleDelta);
-    const sin = Math.sin(angleDelta);
-    const nextX = offset.x * cos - offset.z * sin;
-    const nextZ = offset.x * sin + offset.z * cos;
-    offset.x = nextX;
-    offset.z = nextZ;
-    cameraGoalRef.current = {
-      pos: ctrl.target.clone().add(offset),
-      target: ctrl.target.clone(),
-    };
-  };
-
-  const handleZoomStep = (delta: number) => {
-    const cam = cameraRef.current;
-    const ctrl = controlsRef.current;
-    if (!cam || !ctrl) return;
-    const offset = cam.position.clone().sub(ctrl.target);
-    const dist = THREE.MathUtils.clamp(offset.length() + delta, 1.4, 6.2);
+    const dist = THREE.MathUtils.clamp(offset.length() + delta, 1.0, 6.5);
     offset.setLength(dist);
     cameraGoalRef.current = {
       pos: ctrl.target.clone().add(offset),
@@ -726,540 +1131,410 @@ export function CharacterStudioEditor({
     };
   };
 
-  const updateField = <K extends keyof KarinCharacterConfig>(
-    key: K,
-    value: KarinCharacterConfig[K],
-  ) => {
-    setDraft((prev) => ({ ...prev, [key]: value }));
-    setStatusNotice(null);
-  };
-
-  const applyFullOutfitPreset = (style: OutfitStyle) => {
-    const parts = deriveClothingPartsFromOutfit(style);
-    setDraft((prev) => ({
-      ...prev,
-      outfitStyle: style,
-      topStyle: parts.topStyle,
-      bottomStyle: parts.bottomStyle,
-      outerwearStyle: parts.outerwearStyle,
-      footwearStyle: parts.footwearStyle,
-      waistAccessory: parts.waistAccessory,
-    }));
-    setStatusNotice(null);
-  };
-
-  const handleImportModelFile = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      if (file.name.toLowerCase().endsWith('.json')) {
-        const text = await file.text();
-        const parsed: unknown = JSON.parse(text);
-        const candidate =
-          typeof parsed === 'object' && parsed !== null && 'character' in parsed
-            ? (parsed as { character: unknown }).character
-            : parsed;
-        const clean = sanitizeCharacterConfig(candidate);
-        if (!clean) {
-          setStatusNotice('ملف JSON لا يحتوي على بيانات شخصية صالحة.');
-          return;
-        }
-        const imported: KarinCharacterConfig = {
-          ...clean,
-          id: `imported_${Date.now()}`,
-          isCustom: true,
-        };
-        setDraft(imported);
-        onSaveAndActivate(imported);
-        setRosterCharacters(loadAllKarinCharacters());
-        onAssetPackInstalled?.();
-        setStatusNotice(`تم استيراد الشخصية "${imported.nameAr}" بنجاح.`);
-        return;
-      }
-
-      const buffer = await file.arrayBuffer();
-      const modelId = `model_${draft.id}_${Date.now()}`;
-      await saveOfflineModelBinary(modelId, buffer);
-      setDraft((prev) => ({
-        ...prev,
+  const persistCurrentAvatarConfig = async (): Promise<KarinCharacterConfig> => {
+    const bundle = currentBundleRef.current;
+    if (bundle) {
+      const modelId = `vrm_cs_${initialCharacter.id}_${Date.now()}`;
+      await saveOfflineModelBinary(modelId, bundle);
+      return {
+        ...initialCharacter,
         customModelId: modelId,
-        customModelName: file.name,
-      }));
-      setStatusNotice(`تم استيراد النموذج محلياً: ${file.name}`);
-    } catch {
-      setStatusNotice('تعذر قراءة الملف. تأكد من أنه ملف VRM أو GLB أو JSON صالح.');
-    } finally {
-      e.target.value = '';
+        customModelName: `${collectionId}_custom.vrm`,
+      };
     }
+    return { ...initialCharacter };
   };
 
-  const handleLoadCharacterStudioPreset = async (
-    preset: CharacterStudioPresetManifest,
-  ) => {
-    setIsFetchingVrmSample(preset.id);
-    setStatusNotice(`جاري تحميل نموذج ${preset.nameAr} من مستودع M3-org/CharacterStudio...`);
-    try {
-      const { buffer, fileName } = await fetchCharacterStudioSampleVrm(preset);
-      const modelId = `vrm_cs_${preset.id}_${Date.now()}`;
-      await saveOfflineModelBinary(modelId, buffer);
-      setDraft((prev) => ({
-        ...prev,
-        customModelId: modelId,
-        customModelName: fileName,
-      }));
-      setStatusNotice(`تم تحميل نموذج VRM الحقيقي: ${preset.nameAr}`);
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'خطأ غير معروف';
-      setStatusNotice(`تعذر تحميل النموذج من GitHub: ${msg}`);
-    } finally {
-      setIsFetchingVrmSample(null);
-    }
-  };
-
-  const handleSetVrmEmotion = (emotion: VrmEmotionKey) => {
-    if (!activeVrmAssetRef.current) return;
-    activeVrmAssetRef.current.setEmotion(emotion);
-    setActiveVrmMeta((prev) => (prev ? { ...prev, activeEmotion: emotion } : null));
-  };
-
-  const handleClearCustomModel = () => {
-    setDraft((prev) => ({
-      ...prev,
-      customModelId: undefined,
-      customModelName: undefined,
-    }));
-    setStatusNotice('تمت العودة إلى مجسم KARINS القابل للتخصيص الكامل.');
-  };
-
-  const applyStudioItemToDraft = (item: StudioAssetPackItem) => {
-    if (item.characterPreset) {
-      setDraft(resolveCharacterConfig(item.characterPreset));
-      setStatusNotice(`تم تطبيق الشخصية "${item.characterPreset.nameAr}" على المعاينة.`);
-      return;
-    }
-    if (item.outfitStyle) {
-      const parts = deriveClothingPartsFromOutfit(item.outfitStyle);
-      setDraft((prev) => ({
-        ...prev,
-        outfitStyle: item.outfitStyle ?? prev.outfitStyle,
-        topStyle: parts.topStyle,
-        bottomStyle: parts.bottomStyle,
-        outerwearStyle: parts.outerwearStyle,
-        footwearStyle: parts.footwearStyle,
-      }));
-    } else {
-      setDraft((prev) => ({
-        ...prev,
-        hairStyle: item.hairStyle ?? prev.hairStyle,
-        weaponStyle: item.weaponStyle ?? prev.weaponStyle,
-        accessory: item.accessory ?? prev.accessory,
-      }));
-    }
-    setStatusNotice(`تم تطبيق "${item.nameAr}" على شخصيتك.`);
-  };
-
-  const handleInstallAndApplyAsset = (item: StudioAssetPackItem) => {
-    const nextIds = installStudioAsset(item.id);
-    setInstalledIds(nextIds);
-    applyStudioItemToDraft(item);
-    setRosterCharacters(loadAllKarinCharacters());
-    onAssetPackInstalled?.();
-  };
-
-  const handleInstallAllAssets = () => {
-    const nextIds = installAllStudioAssets();
-    setInstalledIds(nextIds);
-    setRosterCharacters(loadAllKarinCharacters());
-    onAssetPackInstalled?.();
-    setStatusNotice('تم تثبيت جميع شخصيات وتسريحات وملابس وإضافات الاستوديو.');
-  };
-
-  const handleDownloadAssetGlb = async (item?: StudioAssetPackItem) => {
+  const handleSaveAndActivate = async () => {
     setIsExporting(true);
     try {
-      if (!item) {
-        await exportCharacterAsGlb(draft);
-        setStatusNotice(`تم تنزيل ملف 3D (${draft.nameAr}.glb) بنجاح.`);
-      } else {
-        const tempConfig: KarinCharacterConfig = item.characterPreset
-          ? item.characterPreset
-          : {
-              ...draft,
-              nameAr: item.nameAr,
-              hairStyle: item.hairStyle ?? draft.hairStyle,
-              outfitStyle: item.outfitStyle ?? draft.outfitStyle,
-              weaponStyle: item.weaponStyle ?? draft.weaponStyle,
-              accessory: item.accessory ?? draft.accessory,
-            };
-        await exportCharacterAsGlb(tempConfig, item.id);
-        setStatusNotice(`تم تنزيل ملف 3D (${item.id}.glb).`);
-      }
+      const next = await persistCurrentAvatarConfig();
+      onSaveAndActivate(next);
+      showNotice('تم حفظ الشخصية وتفعيلها بنجاح.');
     } catch {
-      setStatusNotice('تعذر تصدير ملف GLB حالياً.');
+      showNotice('تعذر حفظ الشخصية حالياً.');
     } finally {
       setIsExporting(false);
     }
   };
 
-  const handleSaveCurrent = () => {
-    const cleanName = draft.nameAr.trim() || 'صياد كارين';
-    const next: KarinCharacterConfig = { ...draft, nameAr: cleanName };
-    setDraft(next);
-    onSaveAndActivate(next);
-    setRosterCharacters(loadAllKarinCharacters());
-    setStatusNotice(`تم حفظ التغييرات للشخصية "${cleanName}" بنجاح.`);
-  };
-
-  const handleSaveAsNew = () => {
-    const cleanName = draft.nameAr.trim() || 'صياد مخصّص';
-    const created: KarinCharacterConfig = {
-      ...createNewCustomCharacterTemplate(draft),
-      ...draft,
-      id: `custom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-      nameAr: cleanName,
-      isCustom: true,
-    };
-    setDraft(created);
-    onSaveAndActivate(created);
-    setRosterCharacters(loadAllKarinCharacters());
-    setStatusNotice(`تم إنشاء وحفظ الشخصية "${cleanName}".`);
-  };
-
-  const handleResetDraft = () => {
-    setDraft(resolveCharacterConfig(initialCharacter));
-    setPreviewAnim('idle');
-    setCameraPreset('front');
-    setStatusNotice('تمت إعادة ضبط التعديلات إلى الحالة المحفوظة.');
-  };
-
-  const handleEnterWorld = () => {
-    const cleanName = draft.nameAr.trim() || 'صياد كارين';
-    onEnterWorldWithCharacter({ ...draft, nameAr: cleanName });
-  };
-
-  const handleToggleMotionPreview = () => {
-    setMotionBarOpen((open) => !open);
-    if (previewAnim === 'idle') {
-      setPreviewAnim('walk');
+  const handleEnterArena = async () => {
+    setIsExporting(true);
+    try {
+      const next = await persistCurrentAvatarConfig();
+      onEnterWorldWithCharacter(next);
+    } finally {
+      setIsExporting(false);
     }
   };
 
-  // Visual option thumbnail tile (matches Image 1 checkmark tiles + Image 2 gold active highlight)
-  const renderThumbCard = (
-    key: string,
-    label: string,
-    selected: boolean,
-    thumbKind: string,
-    onClick: () => void,
-  ) => (
-    <button
-      key={key}
-      type="button"
-      onClick={onClick}
-      aria-pressed={selected}
-      className={`relative flex flex-col items-center justify-center gap-1 rounded-xl border p-2 text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5c542] ${
-        selected
-          ? 'border-[#f5c542] bg-[#241c4f] text-[#fce38a] shadow-[0_0_16px_rgba(245,197,66,0.22)]'
-          : 'border-[#6d5dfc]/25 bg-[#171336] text-[#e2ddff]/85 hover:border-[#8b5cf6]/65 hover:bg-[#1e1846] hover:text-white'
-      }`}
-    >
-      {selected && (
-        <span className="absolute top-1 left-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#f5c542] text-[#090818]">
-          <Check className="h-2.5 w-2.5 stroke-[3]" aria-hidden="true" />
-        </span>
-      )}
-      <StudioOptionThumbnail
-        kind={thumbKind}
-        accent={resolved.accentColor}
-        secondary={resolved.eyeColor}
-      />
-      <span className="w-full truncate text-[11px] font-bold">{label}</span>
-    </button>
-  );
+  const handleExportGlb = async () => {
+    setIsExporting(true);
+    try {
+      const next = await persistCurrentAvatarConfig();
+      await exportCharacterAsGlb(next, `${collectionId}_avatar`);
+      showNotice('تم تصدير ملف GLB بنجاح.');
+    } catch {
+      showNotice('تعذر تصدير ملف GLB حالياً.');
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
-  // VRoid-style Parametric Slider row (Image 1 precision sliders)
-  const renderParamSlider = (
-    key: string,
-    label: string,
-    value: number,
-    min: number,
-    max: number,
-    step: number,
-    displayText: string,
-    onChange: (nextVal: number) => void,
-  ) => (
-    <label key={key} className="block space-y-1">
-      <div className="flex items-center justify-between text-[11px]">
-        <span className="font-semibold text-[#e5e1ff]/90">{label}</span>
-        <span className="rounded bg-[#0d0a20] px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-[#fce38a]">
-          {displayText}
-        </span>
-      </div>
-      <input
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className="h-1.5 w-full cursor-pointer accent-[#f5c542]"
-      />
-    </label>
+  const handleExportJson = () => {
+    exportCharacterAsJson({
+      ...initialCharacter,
+      customModelName: `${collectionId}_custom.vrm`,
+    });
+    showNotice('تم تصدير ملف البيانات JSON.');
+  };
+
+  const handleResetToStarter = async () => {
+    const starter = getDefaultEquippedKeys(collectionId);
+    setEquippedByCol((prev) => ({
+      ...prev,
+      [collectionId]: starter,
+    }));
+    await loadCollectionLoadout(collectionId, starter);
+    moveCameraTo(0.74, 3.95, 0);
+  };
+
+  const cachedCount = cachedKeys.size;
+  const remoteRemaining = Math.max(
+    0,
+    CS_CATALOG_STATS.remoteDownloadable - cachedCount,
   );
+  const currentAnim = STUDIO_ANIMATIONS[animIndex] ?? STUDIO_ANIMATIONS[0];
 
   return (
-    <div className="fixed inset-0 z-40 flex flex-col overflow-hidden bg-[radial-gradient(circle_at_50%_35%,#271d59_0%,#14102f_58%,#090818_100%)] text-white">
-      {/* Studio Top Bar matching KARIN STUDIO header */}
-      <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#6d5dfc]/25 bg-[#0d0b22]/95 px-3 py-2 sm:px-5">
-        {/* Brand Emblem */}
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#f5c542]/50 bg-gradient-to-br from-[#f5c542]/25 to-[#7c3aed]/25 text-[#f5c542]">
-              <Star className="h-4 w-4 fill-current" aria-hidden="true" />
-            </span>
-            <span className="font-display-karins text-base font-extrabold tracking-[0.14em] text-[#fce38a] sm:text-lg">
-              KARIN STUDIO
-            </span>
+    <div
+      dir="rtl"
+      onDragOver={(e) => {
+        e.preventDefault();
+        if (!isDraggingFile) setIsDraggingFile(true);
+      }}
+      onDragLeave={() => setIsDraggingFile(false)}
+      onDrop={handleDrop}
+      className="fixed inset-0 z-40 overflow-hidden bg-[#0b1318] text-white select-none"
+    >
+      {/* FULL-SCREEN 3D VRM STAGE (100% Unobstructed Center) */}
+      <div ref={viewportRef} className="absolute inset-0 h-full w-full" />
+
+      {/* Drag & Drop .vrm overlay */}
+      {isDraggingFile && (
+        <div className="pointer-events-none absolute inset-0 z-50 flex items-center justify-center border-2 border-dashed border-[#08eaa0] bg-[#050b0e]/80">
+          <div className="space-y-2 text-center">
+            <Upload className="mx-auto h-10 w-10 text-[#08eaa0]" />
+            <p className="text-base font-bold text-[#08eaa0]">
+              أفلت ملف VRM لتحميله مباشرة
+            </p>
           </div>
-          <span className="hidden text-xs text-white/30 sm:inline">|</span>
-          <span className="hidden rounded-lg border border-[#6d5dfc]/35 bg-[#171336] px-2.5 py-1 text-xs font-bold text-[#e5e1ff] sm:inline-block">
-            {draft.nameAr || 'بدون اسم'}
+        </div>
+      )}
+
+      {/* Subtle Loading Overlay */}
+      {isLoadingModel && (
+        <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-[#050b0e]/45">
+          <div className="flex items-center gap-2.5 border border-[#08eaa0]/60 bg-[#050b0e]/95 px-5 py-2.5 text-sm font-bold text-[#08eaa0]">
+            <Loader2 className="h-4 w-4 animate-spin" />
+            <span>جاري تحميل الشخصية...</span>
+          </div>
+        </div>
+      )}
+
+      {/* Hidden VRM File Upload Input */}
+      <input
+        ref={uploadInputRef}
+        type="file"
+        accept=".vrm"
+        className="hidden"
+        onChange={handleFileInputChange}
+      />
+
+      {/* TOP BAR (Minimal Single-Row 3-Zone CharacterStudio Header) */}
+      <header className="absolute top-0 inset-x-0 z-30 flex h-12 flex-nowrap items-center justify-between gap-2 bg-[#050b0e]/95 px-2.5 sm:px-5">
+        <CsEmeraldLine position="bottom" />
+
+        {/* Zone 1: Brand + Collection Switcher */}
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+          <span
+            dir="ltr"
+            className="hidden text-sm font-extrabold tracking-[0.16em] text-[#08eaa0] whitespace-nowrap shrink-0 md:inline"
+          >
+            CHARACTER STUDIO
           </span>
+          <div className="flex min-w-0 items-center gap-0.5 overflow-x-auto border border-[#2c3b42] bg-[#0b1418] p-0.5">
+            {COLLECTION_OPTIONS.map((col) => {
+              const active = collectionId === col.id;
+              return (
+                <button
+                  key={col.id}
+                  type="button"
+                  disabled={isLoadingModel || busyKey !== null}
+                  onClick={() => void handleSwitchCollection(col.id)}
+                  className={`px-2 py-1 text-[11px] font-bold transition-colors whitespace-nowrap shrink-0 ${
+                    active
+                      ? 'bg-[#08eaa0] text-[#050b0e]'
+                      : 'text-white/75 hover:text-white'
+                  }`}
+                >
+                  <span className="sm:hidden">{col.shortLabel}</span>
+                  <span className="hidden sm:inline">{col.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Utility & Navigation Controls */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              setActiveSection('character');
-              setShowAssetCatalog((s) => !s);
-            }}
-            className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition-colors whitespace-nowrap shrink-0 ${
-              showAssetCatalog
-                ? 'border-[#f5c542] bg-[#f5c542] text-[#0b0918]'
-                : 'border-[#6d5dfc]/35 bg-[#171336] text-[#e5e1ff] hover:border-[#f5c542]/65'
-            }`}
-          >
-            <Download className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden md:inline">أصول الاستوديو</span>
-          </button>
+        {/* Zone 2: Quiet Unboxed Catalog Metadata */}
+        <div className="hidden items-center gap-2 text-xs text-white/70 tabular-nums lg:flex">
+          <span className="text-[#08eaa0] font-bold">
+            {CS_CATALOG_STATS.bundledOffline} مدمج
+          </span>
+          <span aria-hidden="true">·</span>
+          <span className="text-[#7dd3fc]">{cachedCount} محفوظ</span>
+          <span aria-hidden="true">·</span>
+          <span className="text-[#ffb65d]">{remoteRemaining} للتحميل</span>
+        </div>
 
+        {/* Zone 3: Primary Actions */}
+        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
           <button
             type="button"
-            onClick={handleResetDraft}
-            title="إعادة ضبط التعديلات"
-            className="inline-flex items-center gap-1 rounded-xl border border-[#6d5dfc]/35 bg-[#171336] px-2.5 py-1.5 text-xs font-bold text-[#e5e1ff] hover:border-[#f5c542] hover:text-[#fce38a] whitespace-nowrap shrink-0"
+            onClick={() => setHudHidden((h) => !h)}
+            title={hudHidden ? 'إظهار القوائم' : 'إخفاء القوائم'}
+            className="inline-flex h-8 items-center gap-1 border border-[#2c3b42] bg-[#0b1418] px-2 text-xs font-bold text-white/85 hover:border-[#08eaa0] hover:text-[#08eaa0] whitespace-nowrap shrink-0 sm:h-9 sm:px-2.5"
           >
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden lg:inline">إعادة ضبط</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setPreviewMode((m) => !m)}
-            aria-pressed={previewMode}
-            title="وضع المعاينة الكاملة"
-            className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition-colors whitespace-nowrap shrink-0 ${
-              previewMode
-                ? 'border-[#f5c542] bg-[#f5c542] text-[#0b0918]'
-                : 'border-[#6d5dfc]/35 bg-[#171336] text-[#e5e1ff] hover:border-[#f5c542]/65'
-            }`}
-          >
-            {previewMode ? (
-              <Minimize2 className="h-3.5 w-3.5" aria-hidden="true" />
+            {hudHidden ? (
+              <Eye className="h-3.5 w-3.5" />
             ) : (
-              <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <EyeOff className="h-3.5 w-3.5" />
             )}
-            <span className="hidden sm:inline">معاينة</span>
+            <span className="hidden sm:inline">
+              {hudHidden ? 'إظهار' : 'معاينة'}
+            </span>
           </button>
 
           <button
             type="button"
-            onClick={handleEnterWorld}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-b from-[#8b5cf6] to-[#6d28d9] px-3 py-1.5 text-xs font-extrabold text-white shadow-[0_0_16px_rgba(124,58,237,0.4)] hover:brightness-110 whitespace-nowrap shrink-0"
+            disabled={isExporting || isLoadingModel}
+            onClick={() => void handleSaveAndActivate()}
+            className="inline-flex h-8 items-center gap-1 bg-[#08eaa0] px-2.5 text-[11px] font-extrabold text-[#050b0e] hover:brightness-110 disabled:opacity-50 whitespace-nowrap shrink-0 sm:h-9 sm:gap-1.5 sm:px-3 sm:text-xs"
           >
-            <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+            <Save className="h-3.5 w-3.5" />
+            <span>حفظ</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={isExporting || isLoadingModel}
+            onClick={() => void handleEnterArena()}
+            className="inline-flex h-8 items-center gap-1 border border-[#08eaa0]/60 bg-[#0b231d] px-2 text-xs font-bold text-[#08eaa0] hover:bg-[#11352b] disabled:opacity-50 whitespace-nowrap shrink-0 sm:h-9 sm:gap-1.5 sm:px-3"
+          >
+            <Play className="h-3.5 w-3.5 fill-current" />
             <span className="hidden sm:inline">تجربة حرة</span>
-            <span className="sm:hidden">تجربة</span>
           </button>
 
           <button
             type="button"
             onClick={onBack}
-            title="العودة لاختيار الشخصيات"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#6d5dfc]/40 bg-[#171336] px-2.5 py-1.5 text-xs font-bold text-[#fce38a] hover:border-[#f5c542] whitespace-nowrap shrink-0"
+            className="inline-flex h-8 items-center gap-1 border border-[#2c3b42] bg-[#0b1418] px-2 text-xs font-bold text-white/85 hover:border-[#08eaa0] whitespace-nowrap shrink-0 sm:h-9 sm:px-2.5"
           >
-            <Home className="h-4 w-4" aria-hidden="true" />
-            <span className="hidden xl:inline">الشخصيات</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+            <span className="hidden md:inline">رجوع</span>
           </button>
         </div>
       </header>
 
-      {/* Main 3-Column KARIN Studio Workspace */}
-      <div className="relative flex min-h-0 flex-1 flex-col gap-3 p-2 sm:p-3 lg:flex-row">
-        {/* COLUMN 1: Left/Start Category Navigation Rail (Matches Image 2 Sidebar) */}
-        {!previewMode && (
-          <nav
-            aria-label="أقسام التخصيص"
-            className="order-2 hidden w-44 shrink-0 flex-col gap-1.5 overflow-y-auto rounded-2xl border border-[#6d5dfc]/35 bg-[#12102c]/95 p-2 shadow-[0_12px_36px_rgba(4,3,15,0.65)] lg:order-1 lg:flex xl:w-48"
-          >
-            {SECTION_ITEMS.map(({ id, label, icon: Icon }) => {
-              const active = activeSection === id;
+      {/* Live Status Toast */}
+      {statusNotice && (
+        <div className="pointer-events-none absolute top-14 left-1/2 z-40 -translate-x-1/2 border border-[#08eaa0]/70 bg-[#050b0e]/95 px-4 py-1.5 text-xs font-bold text-[#08eaa0]">
+          {statusNotice}
+        </div>
+      )}
+
+      {/* RIGHT FLOATING "Appearance" RAIL (Exact CharacterStudio-main sideMenu) */}
+      {!hudHidden && (
+        <aside
+          className={`absolute top-14 right-2 z-20 flex w-[60px] flex-col overflow-hidden border border-[#1d2e35] bg-[#050b0e]/90 md:top-16 md:right-3 md:bottom-28 md:max-h-none md:w-[172px] ${
+            selectedTraitGroup || activeTool
+              ? 'max-h-[calc(100dvh-40vh-172px)]'
+              : 'max-h-[calc(100dvh-168px)]'
+          }`}
+        >
+          <CsPanelTitle title="المظهر" compact />
+          <div className="flex-1 overflow-y-auto p-1 space-y-1 md:p-1.5">
+            {CS_TRAIT_ORDER.map((trait) => {
+              const active = selectedTraitGroup === trait;
+              const hasEquipped = Boolean(currentEquipped[trait]);
+              const iconImg = TRAIT_ICON_IMG[trait];
+              const FallbackIcon = TRAIT_FALLBACK_ICON[trait];
+
               return (
                 <button
-                  key={id}
+                  key={trait}
                   type="button"
-                  onClick={() => {
-                    setActiveSection(id);
-                    setShowAssetCatalog(false);
-                  }}
-                  className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 text-right transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5c542] ${
+                  onClick={() => handleSelectTraitGroup(trait)}
+                  className={`flex w-full items-center justify-center gap-2 p-1 text-right transition-colors md:justify-start ${
                     active
-                      ? 'border-[#f5c542] bg-gradient-to-l from-[#f5c542]/28 to-[#d4af37]/8 text-[#fce38a] shadow-[0_0_14px_rgba(245,197,66,0.2)]'
-                      : 'border-transparent bg-transparent text-[#d5d0ff]/80 hover:border-[#6d5dfc]/35 hover:bg-[#1a1640] hover:text-white'
+                      ? 'bg-[#0a231c] text-[#08eaa0]'
+                      : 'text-white/80 hover:bg-[#0d1a20] hover:text-white'
                   }`}
                 >
-                  <Icon
-                    className={`h-4 w-4 shrink-0 ${active ? 'text-[#f5c542]' : 'text-[#9d96e8]'}`}
-                    aria-hidden="true"
-                  />
-                  <span className="text-xs font-bold">{label}</span>
+                  <CsTokenBox
+                    asDiv
+                    active={active}
+                    rarity={hasEquipped && !active ? 'emerald' : 'none'}
+                    size="sm"
+                    title={CS_TRAIT_LABELS_AR[trait]}
+                  >
+                    {iconImg && !iconErrors[trait] ? (
+                      <img
+                        src={iconImg}
+                        alt={CS_TRAIT_LABELS_AR[trait]}
+                        onError={() =>
+                          setIconErrors((prev) => ({ ...prev, [trait]: true }))
+                        }
+                        className="h-6 w-6 object-contain opacity-90"
+                      />
+                    ) : (
+                      <FallbackIcon className="h-5 w-5 opacity-90" />
+                    )}
+                  </CsTokenBox>
+                  <div className="hidden min-w-0 flex-1 md:block">
+                    <div className="truncate text-xs font-bold">
+                      {CS_TRAIT_LABELS_AR[trait]}
+                    </div>
+                    <div className="truncate text-[10px] text-white/45 tabular-nums">
+                      {getCatalogItemsFor(collectionId, trait).length} قطعة
+                    </div>
+                  </div>
                 </button>
               );
             })}
-          </nav>
-        )}
+          </div>
+          <CsEmeraldLine position="bottom" />
+        </aside>
+      )}
 
-        {/* COLUMN 2: Center 3D Character Stage (Neon Pedestal + < > Turn Arrows + عرض من Bar) */}
-        <main className="relative order-1 min-h-0 flex-1 overflow-hidden rounded-2xl border border-[#6d5dfc]/30 bg-[#13102b] lg:order-2">
-          <div ref={viewportRef} className="h-full w-full" />
+      {/* ADJACENT TRAIT SELECTOR DRAWER (Bottom sheet on mobile, side drawer on md+) */}
+      {!hudHidden && selectedTraitGroup && (
+        <section className="absolute inset-x-2 bottom-[108px] z-30 flex h-[40vh] max-h-[360px] flex-col border border-[#1d2e35] bg-[#050b0e]/95 md:inset-x-auto md:top-16 md:right-[192px] md:bottom-28 md:z-20 md:h-auto md:max-h-none md:w-[260px]">
+          <div className="flex items-center justify-between border-b border-[#1d2e35] bg-[#050b0e] px-2.5 py-1.5 md:block md:border-b-0 md:p-0">
+            <CsPanelTitle
+              title={CS_TRAIT_LABELS_AR[selectedTraitGroup]}
+              className="border-b-0 px-0 py-0 md:border-b md:px-2.5 md:py-1.5"
+            />
+            <div className="flex items-center gap-1 md:hidden">
+              <button
+                type="button"
+                onClick={() => setIsPickingColor((c) => !c)}
+                aria-label="تلوين القطعة"
+                className={`flex h-7 w-7 items-center justify-center border ${
+                  isPickingColor
+                    ? 'border-[#08eaa0] bg-[#0a231c] text-[#08eaa0]'
+                    : 'border-[#1d2e35] bg-[#0b1418] text-white/80'
+                }`}
+              >
+                <Palette className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedTraitGroup(null);
+                  setIsPickingColor(false);
+                  moveCameraTo(0.74, 3.95, 0);
+                }}
+                aria-label="إغلاق القائمة"
+                className="flex h-7 w-7 items-center justify-center border border-[#1d2e35] bg-[#0b1418] text-white/80 hover:border-[#08eaa0] hover:text-[#08eaa0]"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
 
-          {/* Top-Left Zoom & Auto-Rotate Mini Pill */}
-          <div className="absolute top-3 left-3 flex items-center gap-1 rounded-xl border border-[#6d5dfc]/35 bg-[#12102c]/90 p-1">
+          {/* Close & Color Picker Side Tabs (Desktop md+) */}
+          <div className="absolute top-1 -left-9 hidden flex-col gap-1 md:flex">
             <button
               type="button"
-              aria-label="تقريب الكاميرا"
-              onClick={() => handleZoomStep(-0.65)}
-              className="rounded-lg p-1.5 text-[#d5d0ff] hover:bg-[#1f1a48] hover:text-[#fce38a]"
+              onClick={() => {
+                setSelectedTraitGroup(null);
+                setIsPickingColor(false);
+                moveCameraTo(0.74, 3.95, 0);
+              }}
+              aria-label="إغلاق القائمة"
+              title="إغلاق القائمة"
+              className="flex h-8 w-8 items-center justify-center border border-[#1d2e35] bg-[#050b0e]/95 text-white/80 hover:border-[#08eaa0] hover:text-[#08eaa0]"
             >
-              <ZoomIn className="h-4 w-4" aria-hidden="true" />
+              <X className="h-4 w-4" />
             </button>
             <button
               type="button"
-              aria-label="تبعيد الكاميرا"
-              onClick={() => handleZoomStep(0.65)}
-              className="rounded-lg p-1.5 text-[#d5d0ff] hover:bg-[#1f1a48] hover:text-[#fce38a]"
-            >
-              <ZoomOut className="h-4 w-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              aria-label="تدوير العرض تلقائياً"
-              aria-pressed={autoRotate}
-              onClick={() => setAutoRotate((r) => !r)}
-              className={`rounded-lg p-1.5 transition-colors ${
-                autoRotate
-                  ? 'bg-[#f5c542] text-[#0b0918]'
-                  : 'text-[#d5d0ff] hover:bg-[#1f1a48] hover:text-[#fce38a]'
+              onClick={() => setIsPickingColor((c) => !c)}
+              aria-label="تلوين القطعة"
+              title="تلوين القطعة"
+              className={`flex h-8 w-8 items-center justify-center border ${
+                isPickingColor
+                  ? 'border-[#08eaa0] bg-[#0a231c] text-[#08eaa0]'
+                  : 'border-[#1d2e35] bg-[#050b0e]/95 text-white/80 hover:border-[#08eaa0]'
               }`}
             >
-              <RotateCw className="h-4 w-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              aria-label="إظهار الجسم كاملاً"
-              onClick={() => setCameraPreset('full')}
-              className="rounded-lg p-1.5 text-[#d5d0ff] hover:bg-[#1f1a48] hover:text-[#fce38a]"
-            >
-              <Eye className="h-4 w-4" aria-hidden="true" />
+              <Palette className="h-4 w-4" />
             </button>
           </div>
 
-          {isLoadingModel && (
-            <div className="pointer-events-none absolute top-3 right-3 rounded-xl border border-[#f5c542]/45 bg-[#12102c]/95 px-3 py-1.5 text-xs font-bold text-[#fce38a]">
-              جاري تجهيز المجسم...
-            </div>
-          )}
-
-          {/* Flanking < and > 3D Rotation Arrows like Image 2 */}
-          <button
-            type="button"
-            aria-label="تدوير لليسار"
-            onClick={() => handleTurnStep(-Math.PI / 4)}
-            className="absolute top-1/2 left-3 -translate-y-1/2 rounded-full border border-[#6d5dfc]/40 bg-[#151233]/90 p-2 text-[#e5e1ff] hover:border-[#f5c542] hover:text-[#fce38a]"
-          >
-            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            aria-label="تدوير لليمين"
-            onClick={() => handleTurnStep(Math.PI / 4)}
-            className="absolute top-1/2 right-3 -translate-y-1/2 rounded-full border border-[#6d5dfc]/40 bg-[#151233]/90 p-2 text-[#e5e1ff] hover:border-[#f5c542] hover:text-[#fce38a]"
-          >
-            <ChevronRight className="h-5 w-5" aria-hidden="true" />
-          </button>
-
-          {statusNotice && (
-            <div className="pointer-events-none absolute top-14 left-1/2 -translate-x-1/2 rounded-xl border border-[#f5c542]/55 bg-[#12102c]/95 px-4 py-1.5 text-xs font-bold text-[#fce38a] shadow-lg">
-              {statusNotice}
-            </div>
-          )}
-
-          {/* Optional Floating Motion Strip toggled by "معاينة الحركة ▶" */}
-          {motionBarOpen && (
-            <div className="absolute inset-x-0 bottom-16 flex justify-center px-3">
-              <div className="flex flex-wrap items-center justify-center gap-1 rounded-xl border border-[#8b5cf6]/45 bg-[#12102c]/95 p-1.5 shadow-lg">
-                {(
-                  [
-                    ['idle', 'سكون'],
-                    ['walk', 'مشي'],
-                    ['run', 'جري'],
-                    ['jump', 'قفز'],
-                    ['sit', 'جلوس'],
-                    ['crouch', 'انحناء'],
-                  ] as Array<[CharacterAnimState, string]>
-                ).map(([animKey, label]) => (
+          {/* Inline Color Swatch Strip */}
+          {isPickingColor && (
+            <div className="border-b border-[#1d2e35] bg-[#081216] p-2 space-y-1.5">
+              <div className="flex items-center justify-between text-[10px] text-white/75">
+                <span>لون الخامة</span>
+                <input
+                  type="color"
+                  value={pickedColor}
+                  onChange={(e) =>
+                    handleApplyColorToAllOrSelected(e.target.value)
+                  }
+                  className="h-5 w-8 cursor-pointer bg-transparent"
+                />
+              </div>
+              <div className="flex flex-wrap gap-1">
+                {QUICK_COLOR_SWATCHES.map((hex) => (
                   <button
-                    key={animKey}
+                    key={hex}
                     type="button"
-                    onClick={() => setPreviewAnim(animKey)}
-                    className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
-                      previewAnim === animKey
-                        ? 'bg-[#8b5cf6] text-white'
-                        : 'text-[#d5d0ff] hover:bg-[#1f1a48]'
+                    onClick={() => handleApplyColorToAllOrSelected(hex)}
+                    style={{ backgroundColor: hex }}
+                    aria-label={hex}
+                    className={`h-5 w-5 border ${
+                      pickedColor.toLowerCase() === hex.toLowerCase()
+                        ? 'border-[#08eaa0] scale-110'
+                        : 'border-white/25'
                     }`}
-                  >
-                    {label}
-                  </button>
+                  />
                 ))}
               </div>
             </div>
           )}
 
-          {/* Bottom "عرض من:" Camera View Selector Card matching Image 2 */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-3 flex items-center justify-center px-2 sm:px-3">
-            <div className="pointer-events-auto flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-2xl border border-[#6d5dfc]/40 bg-[#12102c]/95 px-2.5 py-1.5 shadow-[0_8px_24px_rgba(4,3,15,0.6)] sm:gap-1.5 sm:px-3">
-              <span className="hidden pl-1 text-[11px] font-bold text-[#c7c0ff] sm:inline whitespace-nowrap">
-                عرض من:
-              </span>
+          {/* Source Filter Bar */}
+          <div className="flex items-center justify-between gap-1 border-b border-[#1d2e35] px-2 py-1.5">
+            <div className="flex flex-wrap gap-1">
               {(
                 [
-                  ['front', 'أمام'],
-                  ['side', 'جانب'],
-                  ['back', 'خلف'],
-                  ['face', 'الوجه'],
-                  ['full', 'كامل'],
-                ] as Array<[CameraViewPreset, string]>
-              ).map(([camKey, label]) => (
+                  ['all', 'الكل'],
+                  ['bundled', 'مدمج'],
+                  ['cached', 'محفوظ'],
+                  ['remote', 'تحميل'],
+                ] as Array<[SourceFilter, string]>
+              ).map(([id, label]) => (
                 <button
-                  key={camKey}
+                  key={id}
                   type="button"
-                  onClick={() => setCameraPreset(camKey)}
-                  className={`rounded-xl px-2.5 py-1 text-[11px] font-extrabold transition-all whitespace-nowrap shrink-0 sm:px-3 sm:text-xs ${
-                    activeCameraPreset === camKey
-                      ? 'bg-gradient-to-b from-[#fcd34d] to-[#d99b1e] text-[#090818] shadow-[0_0_12px_rgba(245,197,66,0.35)]'
-                      : 'border border-[#6d5dfc]/30 bg-[#19153c] text-[#e5e1ff]/85 hover:border-[#f5c542]/60 hover:text-white'
+                  onClick={() => setSourceFilter(id)}
+                  className={`px-1.5 py-0.5 text-[10px] font-bold transition-colors ${
+                    sourceFilter === id
+                      ? 'bg-[#08eaa0] text-[#050b0e]'
+                      : 'text-white/65 hover:text-white'
                   }`}
                 >
                   {label}
@@ -1267,1155 +1542,640 @@ export function CharacterStudioEditor({
               ))}
             </div>
           </div>
-        </main>
 
-        {/* COLUMN 3: Right/End Inspector Stack (Presets + Customize + Dual CTA Row) */}
-        {!previewMode && (
-          <aside
-            aria-label="لوحة التعديل والخصائص"
-            className={`order-3 flex shrink-0 flex-col gap-2.5 lg:w-[390px] xl:w-[425px] ${
-              mobilePanelOpen ? 'h-[47vh] lg:h-full' : 'h-12 lg:h-full'
-            }`}
-          >
-            {/* Mobile Drawer Collapse Header + Quick Mobile Section Pills */}
-            <div className="flex shrink-0 flex-col rounded-xl border border-[#6d5dfc]/35 bg-[#12102c] lg:hidden">
+          {/* TokenBox Grid: Randomize + None + All Real Items */}
+          <div className="flex-1 overflow-y-auto p-2">
+            <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-5 md:grid-cols-3">
+              {/* Randomize Trait Tile */}
               <button
                 type="button"
-                onClick={() => setMobilePanelOpen((o) => !o)}
-                className="flex h-11 items-center justify-between px-3.5 text-xs font-bold text-[#fce38a]"
+                disabled={busyKey !== null || isLoadingModel}
+                onClick={() => void handleRandomizeTrait(selectedTraitGroup)}
+                className="flex flex-col items-center gap-1 text-center"
               >
-                <span>
-                  تعديل الشكل · {SECTION_ITEMS.find((s) => s.id === activeSection)?.label}
+                <div className="flex h-16 w-full items-center justify-center border border-[#2c3b42] bg-[#0b1418] text-[#08eaa0] hover:border-[#08eaa0]">
+                  <Shuffle className="h-5 w-5" />
+                </div>
+                <span className="w-full truncate text-[9px] text-white/75">
+                  عشوائي
                 </span>
-                {mobilePanelOpen ? (
-                  <ChevronDown className="h-4 w-4" aria-hidden="true" />
-                ) : (
-                  <ChevronUp className="h-4 w-4" aria-hidden="true" />
-                )}
               </button>
-              {mobilePanelOpen && (
-                <div className="flex gap-1 overflow-x-auto border-t border-[#6d5dfc]/20 px-2 py-1.5">
-                  {SECTION_ITEMS.map(({ id, label }) => (
-                    <button
-                      key={id}
-                      type="button"
-                      onClick={() => {
-                        setActiveSection(id);
-                        setShowAssetCatalog(false);
-                      }}
-                      className={`rounded-lg px-2.5 py-1 text-[11px] font-bold whitespace-nowrap shrink-0 ${
-                        activeSection === id
-                          ? 'bg-[#f5c542] text-[#090818]'
-                          : 'bg-[#1a1640] text-[#d5d0ff]'
+
+              {/* Remove / None Tile (Optional Traits Only) */}
+              {selectedTraitGroup !== 'Body' && (
+                <button
+                  type="button"
+                  disabled={busyKey !== null || isLoadingModel}
+                  onClick={() => void handleRemoveTrait(selectedTraitGroup)}
+                  className="flex flex-col items-center gap-1 text-center"
+                >
+                  <div
+                    className={`flex h-16 w-full items-center justify-center border bg-[#0b1418] ${
+                      !currentEquipped[selectedTraitGroup]
+                        ? 'border-[#08eaa0] text-[#08eaa0]'
+                        : 'border-[#2c3b42] text-white/70 hover:border-[#08eaa0]'
+                    }`}
+                  >
+                    <X className="h-5 w-5" />
+                  </div>
+                  <span className="w-full truncate text-[9px] text-white/75">
+                    بدون
+                  </span>
+                </button>
+              )}
+
+              {/* All Real CharacterStudio VRM Items */}
+              {activeItems.map((item) => {
+                const isEquipped = currentEquipped[item.trait] === item.key;
+                const isCached = cachedKeys.has(item.key);
+                const isBusy = busyKey === item.key;
+                const showThumb =
+                  Boolean(item.thumbnailUrl) && !thumbErrors[item.key];
+                const sizeMb = (item.sizeKB / 1024).toFixed(1);
+
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    disabled={busyKey !== null || isLoadingModel}
+                    onClick={() => void handleEquipOrDownloadItem(item)}
+                    className="flex flex-col items-stretch gap-1 text-right"
+                  >
+                    <div
+                      className={`relative flex h-16 w-full items-center justify-center overflow-hidden border bg-[#081014] transition-colors ${
+                        isEquipped
+                          ? 'border-[#08eaa0] bg-[#0a231c]'
+                          : 'border-[#2c3b42] hover:border-[#08eaa0]/80'
                       }`}
                     >
-                      {label}
-                    </button>
-                  ))}
+                      {showThumb ? (
+                        <img
+                          src={item.thumbnailUrl!}
+                          alt={item.name}
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                          onError={() =>
+                            setThumbErrors((prev) => ({
+                              ...prev,
+                              [item.key]: true,
+                            }))
+                          }
+                          className="h-full w-full object-contain"
+                        />
+                      ) : (
+                        <Sparkles className="h-5 w-5 text-[#5eb086]/60" />
+                      )}
+
+                      {/* Status indicator corner */}
+                      <span
+                        title={
+                          item.isBundledOffline
+                            ? 'مدمج محلياً'
+                            : isCached
+                              ? 'محفوظ بالجهاز'
+                              : `تحميل (${sizeMb}MB)`
+                        }
+                        className={`absolute top-0.5 left-0.5 flex items-center gap-0.5 px-1 py-0.5 text-[8px] font-bold ${
+                          item.isBundledOffline
+                            ? 'bg-[#082d23]/95 text-[#08eaa0]'
+                            : isCached
+                              ? 'bg-[#0b2740]/95 text-[#7dd3fc]'
+                              : 'bg-[#2a1f0a]/95 text-[#ffb65d]'
+                        }`}
+                      >
+                        {item.isBundledOffline ? (
+                          <PackageCheck className="h-2.5 w-2.5" />
+                        ) : isCached ? (
+                          <HardDrive className="h-2.5 w-2.5" />
+                        ) : (
+                          <CloudDownload className="h-2.5 w-2.5" />
+                        )}
+                      </span>
+
+                      {isEquipped && (
+                        <span className="absolute top-0.5 right-0.5 flex h-3.5 w-3.5 items-center justify-center bg-[#08eaa0] text-[#050b0e]">
+                          <Check className="h-2.5 w-2.5 stroke-[3]" />
+                        </span>
+                      )}
+
+                      {isBusy && (
+                        <div className="absolute inset-0 flex items-center justify-center bg-[#050b0e]/80 text-[#08eaa0]">
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="min-w-0">
+                      <div className="truncate text-[9px] font-semibold text-white/90">
+                        {item.name}
+                      </div>
+                      <div className="text-[8px] text-white/45 tabular-nums">
+                        {item.isBundledOffline
+                          ? 'مدمج'
+                          : isCached
+                            ? 'محفوظ'
+                            : `${sizeMb} MB`}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+
+              {activeItems.length === 0 && (
+                <div className="col-span-2 sm:col-span-3 py-6 text-center text-[11px] text-white/50">
+                  لا توجد عناصر في هذا الفلتر.
                 </div>
               )}
             </div>
+          </div>
 
-            <div
-              className={`min-h-0 flex-1 flex-col gap-2.5 ${
-                mobilePanelOpen ? 'flex' : 'hidden lg:flex'
-              }`}
+          {/* Upload Custom VRM Footer (Exact CharacterStudio-main Upload button) */}
+          <div className="border-t border-[#1d2e35] p-2">
+            <button
+              type="button"
+              onClick={() => uploadInputRef.current?.click()}
+              className="flex w-full items-center justify-center gap-1.5 border border-[#3b4d55] bg-[#101c22] py-1.5 text-[11px] font-bold text-[#d1d7df] hover:border-[#08eaa0] hover:text-[#08eaa0]"
             >
-              {/* CLEAN SINGLE-SECTION PANEL: Only the active section renders; others vanish completely */}
-              <div
-                ref={inspectorScrollRef}
-                className="min-h-0 flex-1 overflow-y-auto rounded-2xl border border-[#6d5dfc]/35 bg-[#12102c]/95 p-3.5 shadow-[0_10px_30px_rgba(4,3,15,0.55)]"
-              >
-                {/* 1. CHARACTER, PRESETS, STUDIO ASSETS & REAL M3-ORG CHARACTERSTUDIO VRM */}
-                {activeSection === 'character' && (
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between border-b border-[#6d5dfc]/25 pb-2">
-                      <h3 className="text-sm font-extrabold text-[#fce38a]">
-                        {showAssetCatalog ? 'أصول الاستوديو القابلة للتنزيل' : 'الشخصية ونماذج VRM'}
-                      </h3>
-                      <button
-                        type="button"
-                        onClick={() => setShowAssetCatalog((s) => !s)}
-                        className={`rounded-lg px-2.5 py-1 text-[11px] font-bold ${
-                          showAssetCatalog
-                            ? 'bg-[#f5c542] text-[#090818]'
-                            : 'border border-[#6d5dfc]/45 bg-[#1a1640] text-[#fce38a]'
-                        }`}
-                      >
-                        {showAssetCatalog ? 'العودة للشخصية' : 'متجر الأصول'}
-                      </button>
-                    </div>
+              <Upload className="h-3.5 w-3.5" />
+              <span>رفع ملف VRM</span>
+            </button>
+          </div>
+          <CsEmeraldLine position="bottom" />
+        </section>
+      )}
 
-                    {showAssetCatalog ? (
-                      <div className="space-y-3">
-                        <div className="flex flex-wrap items-center justify-between gap-1.5">
-                          <div className="flex flex-wrap gap-1">
-                            {(
-                              [
-                                ['all', 'الكل'],
-                                ['character', 'شخصيات'],
-                                ['hair', 'تسريحات'],
-                                ['outfit', 'ملابس'],
-                                ['weapon', 'أسلحة'],
-                                ['accessory', 'إضافات'],
-                              ] as Array<[StudioAssetCategory | 'all', string]>
-                            ).map(([cat, label]) => (
-                              <button
-                                key={cat}
-                                type="button"
-                                onClick={() => setAssetFilter(cat)}
-                                className={`rounded-lg px-2 py-1 text-[11px] font-bold ${
-                                  assetFilter === cat
-                                    ? 'bg-[#f5c542] text-[#090818]'
-                                    : 'bg-[#171336] text-[#d5d0ff]'
-                                }`}
-                              >
-                                {label}
-                              </button>
-                            ))}
-                          </div>
-                          <button
-                            type="button"
-                            onClick={handleInstallAllAssets}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#f5c542]/50 bg-[#1a1640] px-2 py-1 text-[11px] font-bold text-[#fce38a]"
-                          >
-                            <PackagePlus className="h-3 w-3" aria-hidden="true" />
-                            <span>تثبيت الكل</span>
-                          </button>
-                        </div>
+      {/* LEFT FLOATING "Tools" RAIL (Exact CharacterStudio-main RightPanel) */}
+      {!hudHidden && (
+        <aside
+          className={`absolute top-14 left-2 z-20 flex flex-col gap-1 overflow-y-auto border border-[#1d2e35] bg-[#050b0e]/90 p-1 md:top-16 md:left-3 md:gap-1.5 md:p-1.5 ${
+            selectedTraitGroup || activeTool
+              ? 'max-h-[calc(100dvh-40vh-172px)] md:max-h-none'
+              : 'max-h-[calc(100dvh-168px)] md:max-h-none'
+          }`}
+        >
+          <CsPanelTitle
+            title="أدوات"
+            compact
+            className="-mx-1 -mt-1 mb-0.5 md:-mx-1.5 md:-mt-1.5 md:mb-1"
+          />
+          <CsTokenBox
+            active={activeTool === 'info'}
+            size="sm"
+            title="معلومات الشخصية"
+            onClick={() => handleSelectTool('info')}
+          >
+            <Info className="h-4 w-4 text-[#d1f5e6]" />
+          </CsTokenBox>
+          <CsTokenBox
+            active={activeTool === 'emotions'}
+            size="sm"
+            title="تعابير الوجه"
+            onClick={() => handleSelectTool('emotions')}
+          >
+            <Smile className="h-4 w-4 text-[#d1f5e6]" />
+          </CsTokenBox>
+          <CsTokenBox
+            active={activeTool === 'materials'}
+            size="sm"
+            title="ألوان الخامات"
+            onClick={() => handleSelectTool('materials')}
+          >
+            <Palette className="h-4 w-4 text-[#d1f5e6]" />
+          </CsTokenBox>
+          <CsTokenBox
+            active={activeTool === 'export'}
+            size="sm"
+            title="تصدير وحفظ"
+            onClick={() => handleSelectTool('export')}
+          >
+            <Download className="h-4 w-4 text-[#d1f5e6]" />
+          </CsTokenBox>
 
-                        <div className="space-y-2">
-                          {STUDIO_ASSET_CATALOG.filter(
-                            (item) => assetFilter === 'all' || item.category === assetFilter,
-                          ).map((item) => {
-                            const installed = installedIds.includes(item.id);
-                            return (
-                              <div
-                                key={item.id}
-                                className="flex items-center justify-between gap-2 rounded-xl border border-[#6d5dfc]/25 bg-[#171336] p-2.5"
-                              >
-                                <div className="min-w-0 flex-1">
-                                  <div className="flex items-center gap-1.5">
-                                    <span
-                                      className="h-2.5 w-2.5 shrink-0 rounded-full"
-                                      style={{ backgroundColor: item.badgeColor }}
-                                    />
-                                    <span className="truncate text-xs font-bold text-white">
-                                      {item.nameAr}
-                                    </span>
-                                  </div>
-                                  <p className="mt-0.5 line-clamp-1 text-[11px] text-[#c4bfff]/65">
-                                    {item.descriptionAr}
-                                  </p>
-                                </div>
-                                <div className="flex shrink-0 gap-1">
-                                  <button
-                                    type="button"
-                                    onClick={() => handleInstallAndApplyAsset(item)}
-                                    className={`rounded-lg px-2.5 py-1 text-[11px] font-bold ${
-                                      installed
-                                        ? 'border border-[#f5c542]/45 bg-[#241c50] text-[#fce38a]'
-                                        : 'bg-[#f5c542] text-[#090818]'
-                                    }`}
-                                  >
-                                    {installed ? 'تطبيق' : 'تنزيل'}
-                                  </button>
-                                  <button
-                                    type="button"
-                                    disabled={isExporting}
-                                    onClick={() => void handleDownloadAssetGlb(item)}
-                                    className="rounded-lg border border-[#6d5dfc]/35 px-2 py-1 text-[11px] font-bold text-[#d5d0ff] hover:border-[#f5c542]"
-                                  >
-                                    GLB
-                                  </button>
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    ) : (
-                      <>
-                        {/* Preset Character Roster lives ONLY inside the Character tab */}
-                        <div className="space-y-2">
-                          <span className="block text-xs font-bold text-[#d5d0ff]">
-                            الشخصيات الجاهزة
-                          </span>
-                          <div className="grid grid-cols-3 gap-2">
-                            {rosterCharacters.slice(0, 6).map((c) => {
-                              const isCurrent = draft.id === c.id && !draft.customModelId;
-                              return (
-                                <button
-                                  key={c.id}
-                                  type="button"
-                                  onClick={() => setDraft(resolveCharacterConfig(c))}
-                                  className={`group flex flex-col items-center gap-1 rounded-xl border p-1.5 transition-all ${
-                                    isCurrent
-                                      ? 'border-[#f5c542] bg-[#241c50] shadow-[0_0_16px_rgba(245,197,66,0.28)]'
-                                      : 'border-[#6d5dfc]/30 bg-[#171336] hover:border-[#8b5cf6]'
-                                  }`}
-                                >
-                                  <CharacterPortraitAvatar
-                                    character={c}
-                                    sizeClass="h-14 w-full rounded-lg"
-                                  />
-                                  <span
-                                    className={`w-full truncate text-center text-[11px] font-bold ${
-                                      isCurrent ? 'text-[#fce38a]' : 'text-[#d5d0ff]'
-                                    }`}
-                                  >
-                                    {c.nameAr}
-                                  </span>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
+          <div className="my-1 h-px bg-[#1d2e35]" />
 
-                        {/* Real M3-org/CharacterStudio (@pixiv/three-vrm) Integration Panel */}
-                        <div className="space-y-2.5 rounded-xl border border-[#8b5cf6]/40 bg-[#16113a] p-3">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-extrabold text-[#fce38a]">
-                              محرك VRM (M3-org/CharacterStudio)
-                            </span>
-                            {draft.customModelId && (
-                              <button
-                                type="button"
-                                onClick={handleClearCustomModel}
-                                className="rounded-md bg-[#2a1d4f] px-2 py-0.5 text-[10px] font-bold text-[#fca5a5] hover:bg-[#3a2568]"
-                              >
-                                إزالة النموذج
-                              </button>
-                            )}
-                          </div>
-                          <p className="text-[11px] leading-relaxed text-[#c4bfff]/80">
-                            النماذج الثلاثة الكاملة بالملابس مدمجة محلياً داخل التطبيق وتعمل بدون إنترنت، مع دعم التعبيرات والرمش وتلوين الخامات أو استيراد ملف .vrm/.glb خاص بك.
-                          </p>
-                          <div className="grid grid-cols-1 gap-1.5">
-                            {CHARACTER_STUDIO_PRESETS.map((preset) => (
-                              <button
-                                key={preset.id}
-                                type="button"
-                                disabled={isFetchingVrmSample !== null}
-                                onClick={() => void handleLoadCharacterStudioPreset(preset)}
-                                className="flex items-center justify-between rounded-lg border border-[#6d5dfc]/35 bg-[#1b1544] px-2.5 py-2 text-right transition-colors hover:border-[#f5c542]"
-                              >
-                                <div className="min-w-0">
-                                  <div className="text-xs font-bold text-white">{preset.nameAr}</div>
-                                  <div className="truncate text-[10px] text-[#b4aef0]">
-                                    {preset.nameEn} · VRM
-                                  </div>
-                                </div>
-                                <span className="shrink-0 rounded-md bg-[#f5c542] px-2 py-1 text-[10px] font-extrabold text-[#090818]">
-                                  {isFetchingVrmSample === preset.id ? 'جاري التحميل...' : 'تحميل'}
-                                </span>
-                              </button>
-                            ))}
-                          </div>
+          <CsTokenBox
+            size="sm"
+            title="تقريب"
+            onClick={() => handleZoom(-0.55)}
+          >
+            <ZoomIn className="h-4 w-4 text-white/80" />
+          </CsTokenBox>
+          <CsTokenBox
+            size="sm"
+            title="تبعيد"
+            onClick={() => handleZoom(0.55)}
+          >
+            <ZoomOut className="h-4 w-4 text-white/80" />
+          </CsTokenBox>
+          <CsEmeraldLine position="bottom" />
+        </aside>
+      )}
 
-                          {/* Active VRM Expression & Material Controls */}
-                          {activeVrmMeta && (
-                            <div className="space-y-2.5 border-t border-[#6d5dfc]/25 pt-2.5">
-                              <div className="text-[11px] font-bold text-[#6ee7b7]">
-                                النشط: {activeVrmMeta.name}
-                              </div>
-                              {activeVrmMeta.availableEmotions.length > 1 && (
-                                <div className="space-y-1">
-                                  <span className="block text-[11px] font-bold text-[#d5d0ff]">
-                                    تعبيرات الوجه (VRM Expressions)
-                                  </span>
-                                  <div className="flex flex-wrap gap-1">
-                                    {activeVrmMeta.availableEmotions.map((em) => (
-                                      <button
-                                        key={em}
-                                        type="button"
-                                        onClick={() => handleSetVrmEmotion(em)}
-                                        className={`rounded-lg px-2 py-1 text-[10px] font-bold ${
-                                          activeVrmMeta.activeEmotion === em
-                                            ? 'bg-[#f5c542] text-[#090818]'
-                                            : 'bg-[#221b52] text-[#e5e1ff]'
-                                        }`}
-                                      >
-                                        {em}
-                                      </button>
-                                    ))}
-                                  </div>
-                                </div>
-                              )}
-                              {activeVrmMeta.materials.length > 0 && (
-                                <div className="space-y-1">
-                                  <span className="block text-[11px] font-bold text-[#d5d0ff]">
-                                    خامات النموذج ({activeVrmMeta.materials.length})
-                                  </span>
-                                  <div className="max-h-28 space-y-1 overflow-y-auto pl-1">
-                                    {activeVrmMeta.materials.slice(0, 10).map((matInfo) => (
-                                      <label
-                                        key={matInfo.id}
-                                        className="flex items-center justify-between gap-2 rounded-lg bg-[#120e2e] px-2 py-1 text-[10px]"
-                                      >
-                                        <span className="truncate text-[#e5e1ff]">{matInfo.name}</span>
-                                        <input
-                                          type="color"
-                                          defaultValue={matInfo.color}
-                                          onChange={(ev) =>
-                                            applyVrmMaterialTint(matInfo.material, ev.target.value)
-                                          }
-                                          className="h-5 w-7 cursor-pointer rounded border border-white/20 bg-transparent"
-                                        />
-                                      </label>
-                                    ))}
-                                  </div>
-                                </div>
-                              )}
-                            </div>
-                          )}
-                        </div>
+      {/* TOOL DRAWER (Bottom sheet on mobile, side drawer on md+) */}
+      {!hudHidden && activeTool && (
+        <section className="absolute inset-x-2 bottom-[108px] z-30 flex max-h-[38vh] flex-col border border-[#1d2e35] bg-[#050b0e]/95 md:inset-x-auto md:top-16 md:left-[72px] md:bottom-auto md:z-20 md:max-h-[calc(100vh-190px)] md:w-64">
+          <div className="flex items-center justify-between border-b border-[#1d2e35] bg-[#050b0e] px-3 py-2">
+            <span className="text-xs font-bold text-[#08eaa0]">
+              {activeTool === 'info'
+                ? 'معلومات النموذج'
+                : activeTool === 'emotions'
+                  ? 'تعابير الوجه'
+                  : activeTool === 'materials'
+                    ? 'ألوان الخامات'
+                    : 'تصدير وحفظ'}
+            </span>
+            <button
+              type="button"
+              onClick={() => setActiveTool(null)}
+              aria-label="إغلاق الأداة"
+              className="text-white/60 hover:text-white"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
 
-                        {/* Name, Role, Saved Characters & VRM/GLB Import-Export */}
-                        <div className="grid grid-cols-2 gap-2 border-t border-[#6d5dfc]/20 pt-3">
-                          <label className="space-y-1 text-xs">
-                            <span className="block text-[#c4bfff]">الاسم</span>
-                            <input
-                              type="text"
-                              maxLength={24}
-                              value={draft.nameAr}
-                              onChange={(e) => updateField('nameAr', e.target.value)}
-                              className="w-full rounded-xl border border-[#6d5dfc]/35 bg-[#171336] px-2.5 py-1.5 text-xs text-white focus:border-[#f5c542] focus:outline-none"
-                            />
-                          </label>
-                          <label className="space-y-1 text-xs">
-                            <span className="block text-[#c4bfff]">الفئة / اللقب</span>
-                            <input
-                              type="text"
-                              maxLength={24}
-                              value={draft.roleAr}
-                              onChange={(e) => updateField('roleAr', e.target.value)}
-                              className="w-full rounded-xl border border-[#6d5dfc]/35 bg-[#171336] px-2.5 py-1.5 text-xs text-white focus:border-[#f5c542] focus:outline-none"
-                            />
-                          </label>
-                        </div>
-
-                        {rosterCharacters.length > 6 && (
-                          <div className="space-y-1.5">
-                            <span className="block text-xs text-[#c4bfff]">
-                              باقي الشخصيات المحفوظة
-                            </span>
-                            <div className="grid grid-cols-2 gap-1.5">
-                              {rosterCharacters.slice(6).map((c) => (
-                                <button
-                                  key={c.id}
-                                  type="button"
-                                  onClick={() => setDraft(resolveCharacterConfig(c))}
-                                  className={`flex items-center gap-2 rounded-xl border p-1.5 text-right ${
-                                    draft.id === c.id
-                                      ? 'border-[#f5c542] bg-[#241c50] text-[#fce38a]'
-                                      : 'border-[#6d5dfc]/25 bg-[#171336] text-[#d5d0ff]'
-                                  }`}
-                                >
-                                  <CharacterPortraitAvatar
-                                    character={c}
-                                    sizeClass="h-9 w-8 rounded-md shrink-0"
-                                  />
-                                  <span className="min-w-0 flex-1 truncate text-xs font-bold">
-                                    {c.nameAr}
-                                  </span>
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-
-                        <div className="space-y-2 border-t border-[#6d5dfc]/20 pt-3">
-                          <span className="block text-xs text-[#c4bfff]">
-                            استيراد وتصدير النماذج (VRM / GLB / JSON)
-                          </span>
-                          <input
-                            ref={fileInputRef}
-                            type="file"
-                            accept=".vrm,.glb,.gltf,.json"
-                            onChange={handleImportModelFile}
-                            className="hidden"
-                          />
-                          <div className="flex flex-wrap gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => fileInputRef.current?.click()}
-                              className="inline-flex items-center gap-1 rounded-xl border border-[#f5c542]/45 bg-[#171336] px-2.5 py-1.5 text-[11px] font-bold text-[#fce38a]"
-                            >
-                              <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span>استيراد ملف</span>
-                            </button>
-                            <button
-                              type="button"
-                              disabled={isExporting}
-                              onClick={() => void handleDownloadAssetGlb()}
-                              className="inline-flex items-center gap-1 rounded-xl border border-[#6d5dfc]/35 bg-[#171336] px-2.5 py-1.5 text-[11px] font-bold text-[#e5e1ff] hover:border-[#f5c542]"
-                            >
-                              <Download className="h-3.5 w-3.5 text-[#f5c542]" aria-hidden="true" />
-                              <span>تصدير GLB</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => exportCharacterAsJson(draft)}
-                              className="inline-flex items-center gap-1 rounded-xl border border-[#6d5dfc]/35 bg-[#171336] px-2.5 py-1.5 text-[11px] font-bold text-[#e5e1ff] hover:border-[#f5c542]"
-                            >
-                              <FileJson className="h-3.5 w-3.5 text-[#f5c542]" aria-hidden="true" />
-                              <span>JSON</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={handleSaveAsNew}
-                              className="inline-flex items-center gap-1 rounded-xl border border-[#6d5dfc]/35 bg-[#171336] px-2.5 py-1.5 text-[11px] font-bold text-[#e5e1ff] hover:border-[#f5c542]"
-                            >
-                              <Plus className="h-3.5 w-3.5 text-[#f5c542]" aria-hidden="true" />
-                              <span>نسخة جديدة</span>
-                            </button>
-                            {draft.customModelId && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setDraft((p) => ({
-                                    ...p,
-                                    customModelId: undefined,
-                                    customModelName: undefined,
-                                  }))
-                                }
-                                className="rounded-xl border border-red-400/40 px-2 py-1.5 text-[11px] text-red-300"
-                              >
-                                إزالة النموذج المرفق
-                              </button>
-                            )}
-                            {draft.isCustom && onDeleteCharacter && (
-                              <button
-                                type="button"
-                                onClick={() => onDeleteCharacter(draft.id)}
-                                className="inline-flex items-center gap-1 rounded-xl border border-red-400/40 px-2.5 py-1.5 text-[11px] font-bold text-red-300"
-                              >
-                                <Trash2 className="h-3 w-3" aria-hidden="true" />
-                                <span>حذف</span>
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                      </>
-                    )}
+          <div className="flex-1 overflow-y-auto p-3 text-xs space-y-3">
+            {activeTool === 'info' && (
+              <div className="space-y-2.5">
+                <div className="space-y-1 border-b border-[#1d2e35] pb-2 tabular-nums">
+                  <div className="flex justify-between">
+                    <span className="text-white/55">الاسم:</span>
+                    <span className="font-bold text-white">{vrmInfo.name}</span>
                   </div>
-                )}
-
-                {/* 2. CLOTHING SECTION (Layered Modular Garments + VRoid Garment Parameters) */}
-                {activeSection === 'clothing' && (
-                  <div className="space-y-3.5">
-                    <div className="flex items-center justify-between border-b border-[#6d5dfc]/25 pb-2">
-                      <h3 className="text-sm font-extrabold text-[#fce38a]">الملابس والفساتين</h3>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setAssetFilter('outfit');
-                          setShowAssetCatalog(true);
-                          setActiveSection('character');
-                        }}
-                        className="text-[11px] font-bold text-[#a78bfa] hover:text-[#fce38a]"
+                  <div className="flex justify-between">
+                    <span className="text-white/55">الإصدار:</span>
+                    <span className="text-[#08eaa0]">{vrmInfo.version}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-white/55">القطع المركّبة:</span>
+                    <span>{vrmInfo.loadedParts}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-white/55">المجسمات:</span>
+                    <span>{vrmInfo.meshCount}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-white/55">الخامات:</span>
+                    <span>{vrmMaterials.length}</span>
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  <div className="text-[11px] font-bold text-[#5eb086]">
+                    القطع المفعّلة حالياً
+                  </div>
+                  {CS_TRAIT_ORDER.map((trait) => {
+                    const key = currentEquipped[trait];
+                    const item = key
+                      ? CHARACTER_STUDIO_FULL_CATALOG.find(
+                          (it) => it.key === key,
+                        )
+                      : null;
+                    return (
+                      <div
+                        key={trait}
+                        className="flex justify-between gap-2 text-[11px]"
                       >
-                        + تنزيل أزياء
-                      </button>
-                    </div>
-
-                    <div className="flex flex-wrap gap-1 rounded-xl bg-[#171336] p-1">
-                      {(
-                        [
-                          ['sets', 'أطقم'],
-                          ['tops', 'قمصان'],
-                          ['bottoms', 'فساتين وتنانير'],
-                          ['outerwear', 'معاطف'],
-                          ['footwear', 'أحذية'],
-                        ] as Array<[ClothingSubTab, string]>
-                      ).map(([subKey, label]) => (
-                        <button
-                          key={subKey}
-                          type="button"
-                          onClick={() => setClothingSubTab(subKey)}
-                          className={`rounded-lg px-2 py-1 text-[11px] font-bold transition-colors ${
-                            clothingSubTab === subKey
-                              ? 'bg-[#f5c542] text-[#090818]'
-                              : 'text-[#d5d0ff]/80 hover:text-white'
-                          }`}
-                        >
-                          {label}
-                        </button>
-                      ))}
-                    </div>
-
-                    {clothingSubTab === 'sets' && (
-                      <div className="grid grid-cols-3 gap-2">
-                        {OUTFIT_OPTIONS.filter(([val]) =>
-                          isOutfitInstalled(val, installedIds),
-                        ).map(([val, label]) =>
-                          renderThumbCard(
-                            val,
-                            label,
-                            draft.outfitStyle === val,
-                            val === 'royal_gown'
-                              ? 'bottom_royal_dress'
-                              : `outer_${deriveClothingPartsFromOutfit(val).outerwearStyle}`,
-                            () => applyFullOutfitPreset(val),
-                          ),
-                        )}
+                        <span className="text-white/50">
+                          {CS_TRAIT_LABELS_AR[trait]}
+                        </span>
+                        <span className="truncate text-white/90">
+                          {item ? item.name : '—'}
+                        </span>
                       </div>
-                    )}
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
-                    {clothingSubTab === 'tops' && (
-                      <div className="grid grid-cols-3 gap-2">
-                        {TOP_OPTIONS.map(([val, label]) =>
-                          renderThumbCard(
-                            val,
-                            label,
-                            resolved.topStyle === val,
-                            `top_${val}`,
-                            () => updateField('topStyle', val),
-                          ),
-                        )}
-                      </div>
-                    )}
+            {activeTool === 'emotions' && (
+              <div className="space-y-3">
+                <label className="flex cursor-pointer items-center gap-2 text-[11px] text-white/85">
+                  <input
+                    type="checkbox"
+                    checked={constantEmotion}
+                    onChange={(e) => setConstantEmotion(e.target.checked)}
+                    className="accent-[#08eaa0]"
+                  />
+                  <span>تثبيت التعبير (Constant)</span>
+                </label>
 
-                    {clothingSubTab === 'bottoms' && (
-                      <div className="grid grid-cols-3 gap-2">
-                        {BOTTOM_OPTIONS.map(([val, label]) =>
-                          renderThumbCard(
-                            val,
-                            label,
-                            resolved.bottomStyle === val,
-                            `bottom_${val}`,
-                            () => updateField('bottomStyle', val),
-                          ),
-                        )}
-                      </div>
-                    )}
+                <label className="block space-y-1">
+                  <div className="flex justify-between text-[11px] tabular-nums">
+                    <span className="text-white/70">الشدة</span>
+                    <span className="text-[#08eaa0]">
+                      {emotionIntensity.toFixed(2)}
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.01}
+                    value={emotionIntensity}
+                    onChange={(e) =>
+                      setEmotionIntensity(Number(e.target.value))
+                    }
+                    className="h-1.5 w-full cursor-pointer accent-[#08eaa0]"
+                  />
+                </label>
 
-                    {clothingSubTab === 'outerwear' && (
-                      <div className="grid grid-cols-3 gap-2">
-                        {OUTERWEAR_OPTIONS.map(([val, label]) =>
-                          renderThumbCard(
-                            val,
-                            label,
-                            resolved.outerwearStyle === val,
-                            `outer_${val}`,
-                            () => updateField('outerwearStyle', val),
-                          ),
-                        )}
-                      </div>
-                    )}
+                <div className="grid grid-cols-2 gap-1.5">
+                  {availableEmotions.map((emotion) => (
+                    <button
+                      key={emotion}
+                      type="button"
+                      onClick={() => handleSetEmotion(emotion)}
+                      className={`border py-2 text-[11px] font-bold transition-colors ${
+                        activeEmotion === emotion
+                          ? 'border-[#08eaa0] bg-[#0a231c] text-[#08eaa0]'
+                          : 'border-[#2c3b42] bg-[#0b1418] text-white/80 hover:border-[#08eaa0]/70'
+                      }`}
+                    >
+                      {EMOTION_LABELS_AR[emotion]}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
-                    {clothingSubTab === 'footwear' && (
-                      <div className="grid grid-cols-2 gap-2">
-                        {FOOTWEAR_OPTIONS.map(([val, label]) =>
-                          renderThumbCard(
-                            val,
-                            label,
-                            resolved.footwearStyle === val,
-                            `shoe_${val}`,
-                            () => updateField('footwearStyle', val),
-                          ),
-                        )}
-                      </div>
-                    )}
-
-                    {/* VRoid-style Garment Parameters (Image 1 right-panel sliders!) */}
-                    <div className="space-y-2.5 border-t border-[#6d5dfc]/25 pt-3">
-                      <span className="block text-xs font-extrabold text-[#fce38a]">
-                        معايير الملابس الدقيقة (Parameters)
+            {activeTool === 'materials' && (
+              <div className="space-y-2">
+                {vrmMaterials.length === 0 ? (
+                  <p className="text-white/55">لا توجد خامات قابلة للتعديل.</p>
+                ) : (
+                  vrmMaterials.slice(0, 14).map((mat) => (
+                    <label
+                      key={mat.id}
+                      className="flex items-center justify-between gap-2 border-b border-[#1d2e35] pb-1.5"
+                    >
+                      <span className="truncate text-[11px] text-white/85">
+                        {mat.name}
                       </span>
-                      {renderParamSlider(
-                        'skirtFlare',
-                        'اتساع التنورة / الحاشية (Skirt Flare)',
-                        resolved.skirtFlare,
-                        0.72,
-                        1.45,
-                        0.01,
-                        resolved.skirtFlare.toFixed(2),
-                        (v) => updateField('skirtFlare', v),
-                      )}
-                      {renderParamSlider(
-                        'skirtLength',
-                        'طول التنورة / المعطف (Skirt Length)',
-                        resolved.skirtLength,
-                        0.75,
-                        1.35,
-                        0.01,
-                        resolved.skirtLength.toFixed(2),
-                        (v) => updateField('skirtLength', v),
-                      )}
-                      {renderParamSlider(
-                        'cuffTightness',
-                        'اتساع الأكمام (Cuff Tightness)',
-                        resolved.cuffTightness,
-                        0.8,
-                        1.25,
-                        0.01,
-                        resolved.cuffTightness.toFixed(2),
-                        (v) => updateField('cuffTightness', v),
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                {/* 3. HAIR SECTION */}
-                {activeSection === 'hair' && (
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between border-b border-[#6d5dfc]/25 pb-2">
-                      <h3 className="text-sm font-extrabold text-[#fce38a]">تسريحات الشعر والألوان</h3>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setAssetFilter('hair');
-                          setShowAssetCatalog(true);
-                          setActiveSection('character');
-                        }}
-                        className="text-[11px] font-bold text-[#a78bfa] hover:text-[#fce38a]"
-                      >
-                        + تنزيل تسريحات
-                      </button>
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-2">
-                      {HAIR_OPTIONS.filter(([style]) =>
-                        isHairInstalled(style, installedIds),
-                      ).map(([style, label]) =>
-                        renderThumbCard(
-                          style,
-                          label,
-                          draft.hairStyle === style,
-                          `hair_${style}`,
-                          () => updateField('hairStyle', style),
-                        ),
-                      )}
-                    </div>
-
-                    <div className="space-y-3 border-t border-[#6d5dfc]/25 pt-3">
-                      <div className="space-y-1.5">
-                        <span className="block text-xs font-bold text-[#d5d0ff]">لون الشعر</span>
-                        <div className="flex flex-wrap items-center gap-2">
-                          {HAIR_SWATCHES.map((hex) => (
-                            <button
-                              key={hex}
-                              type="button"
-                              aria-label={`لون شعر ${hex}`}
-                              onClick={() => updateField('hairColor', hex)}
-                              className={`h-7 w-7 rounded-lg border-2 ${
-                                draft.hairColor === hex
-                                  ? 'scale-110 border-[#f5c542]'
-                                  : 'border-white/25'
-                              }`}
-                              style={{ backgroundColor: hex }}
-                            />
-                          ))}
-                          <input
-                            type="color"
-                            value={draft.hairColor}
-                            onChange={(e) => updateField('hairColor', e.target.value)}
-                            className="h-7 w-8 cursor-pointer rounded border border-white/20 bg-transparent"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="space-y-1.5">
-                        <span className="block text-xs font-bold text-[#d5d0ff]">خصلات الإضاءة</span>
-                        <div className="flex flex-wrap items-center gap-2">
-                          {EYE_SWATCHES.map((hex) => (
-                            <button
-                              key={hex}
-                              type="button"
-                              aria-label={`لون خصلات ${hex}`}
-                              onClick={() => updateField('hairHighlightColor', hex)}
-                              className={`h-6 w-6 rounded-lg border-2 ${
-                                resolved.hairHighlightColor === hex
-                                  ? 'scale-110 border-[#f5c542]'
-                                  : 'border-white/25'
-                              }`}
-                              style={{ backgroundColor: hex }}
-                            />
-                          ))}
-                          <input
-                            type="color"
-                            value={resolved.hairHighlightColor}
-                            onChange={(e) => updateField('hairHighlightColor', e.target.value)}
-                            className="h-6 w-7 cursor-pointer rounded border border-white/20 bg-transparent"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* 4. FACE SECTION */}
-                {activeSection === 'face' && (
-                  <div className="space-y-4">
-                    <h3 className="border-b border-[#6d5dfc]/25 pb-2 text-sm font-extrabold text-[#fce38a]">
-                      ملامح الوجه الأنمي
-                    </h3>
-
-                    <div className="space-y-1.5">
-                      <span className="block text-xs font-bold text-[#d5d0ff]">شكل الوجه والفك</span>
-                      <div className="grid grid-cols-3 gap-2">
-                        {(
-                          [
-                            ['oval', 'بيضاوي'],
-                            ['soft', 'ناعم'],
-                            ['sharp', 'حاد'],
-                          ] as Array<[FaceShape, string]>
-                        ).map(([val, label]) =>
-                          renderThumbCard(
-                            val,
-                            label,
-                            resolved.faceShape === val,
-                            `face_${val}`,
-                            () => updateField('faceShape', val),
-                          ),
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <span className="block text-xs font-bold text-[#d5d0ff]">العينان</span>
-                      <div className="grid grid-cols-4 gap-1.5">
-                        {(
-                          [
-                            ['determined', 'حازمة'],
-                            ['gentle', 'ناعمة'],
-                            ['mystic', 'سحرية'],
-                            ['sharp', 'حادة'],
-                          ] as Array<[EyeStyle, string]>
-                        ).map(([val, label]) =>
-                          renderThumbCard(
-                            val,
-                            label,
-                            draft.eyeStyle === val,
-                            `eye_${val}`,
-                            () => updateField('eyeStyle', val),
-                          ),
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <span className="block text-xs font-bold text-[#d5d0ff]">الحواجب</span>
-                      <div className="grid grid-cols-4 gap-1.5">
-                        {(
-                          [
-                            ['arched', 'مقوّسة'],
-                            ['straight', 'مستقيمة'],
-                            ['bold', 'عريضة'],
-                            ['gentle', 'لطيفة'],
-                          ] as Array<[EyebrowStyle, string]>
-                        ).map(([val, label]) => (
-                          <button
-                            key={val}
-                            type="button"
-                            onClick={() => updateField('eyebrowStyle', val)}
-                            className={`rounded-xl border py-2 text-xs font-bold ${
-                              resolved.eyebrowStyle === val
-                                ? 'border-[#f5c542] bg-[#241c50] text-[#fce38a]'
-                                : 'border-[#6d5dfc]/25 bg-[#171336] text-[#d5d0ff]'
-                            }`}
-                          >
-                            {label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="space-y-1.5">
-                        <span className="block text-xs font-bold text-[#d5d0ff]">الأنف</span>
-                        <div className="grid grid-cols-3 gap-1">
-                          {(
-                            [
-                              ['delicate', 'رقيق'],
-                              ['defined', 'محدّد'],
-                              ['anime', 'بسيط'],
-                            ] as Array<[NoseStyle, string]>
-                          ).map(([val, label]) => (
-                            <button
-                              key={val}
-                              type="button"
-                              onClick={() => updateField('noseStyle', val)}
-                              className={`rounded-lg border py-1.5 text-[11px] font-bold ${
-                                resolved.noseStyle === val
-                                  ? 'border-[#f5c542] bg-[#241c50] text-[#fce38a]'
-                                  : 'border-[#6d5dfc]/25 bg-[#171336] text-[#d5d0ff]'
-                              }`}
-                            >
-                              {label}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="space-y-1.5">
-                        <span className="block text-xs font-bold text-[#d5d0ff]">الفم والتعبير</span>
-                        <div className="grid grid-cols-3 gap-1">
-                          {(
-                            [
-                              ['confident', 'واثق'],
-                              ['smile', 'مبتسم'],
-                              ['serious', 'جاد'],
-                              ['calm', 'هادئ'],
-                              ['smirk', 'ساخر'],
-                            ] as Array<[MouthStyle, string]>
-                          ).map(([val, label]) => (
-                            <button
-                              key={val}
-                              type="button"
-                              onClick={() =>
-                                setDraft((p) => ({
-                                  ...p,
-                                  mouthStyle: val,
-                                  expression:
-                                    val === 'smile'
-                                      ? 'smile'
-                                      : val === 'serious'
-                                        ? 'serious'
-                                        : 'confident',
-                                }))
-                              }
-                              className={`rounded-lg border py-1.5 text-[11px] font-bold ${
-                                resolved.mouthStyle === val
-                                  ? 'border-[#f5c542] bg-[#241c50] text-[#fce38a]'
-                                  : 'border-[#6d5dfc]/25 bg-[#171336] text-[#d5d0ff]'
-                              }`}
-                            >
-                              {label}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* 5. ACCESSORIES SECTION */}
-                {activeSection === 'accessories' && (
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between border-b border-[#6d5dfc]/25 pb-2">
-                      <h3 className="text-sm font-extrabold text-[#fce38a]">
-                        الإكسسوارات والأسلحة
-                      </h3>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setAssetFilter('accessory');
-                          setShowAssetCatalog(true);
-                          setActiveSection('character');
-                        }}
-                        className="text-[11px] font-bold text-[#a78bfa] hover:text-[#fce38a]"
-                      >
-                        + تنزيل إضافات
-                      </button>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <span className="block text-xs font-bold text-[#d5d0ff]">النظارات والأقنعة</span>
-                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                        {EYEWEAR_OPTIONS.map(([val, label]) =>
-                          renderThumbCard(
-                            val,
-                            label,
-                            resolved.eyewear === val,
-                            val === 'none' ? 'outer_none' : `eye_acc_${val}`,
-                            () => updateField('eyewear', val),
-                          ),
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <span className="block text-xs font-bold text-[#d5d0ff]">القبعات والتيجان والقرون</span>
-                      <div className="grid grid-cols-3 gap-2">
-                        {HEADWEAR_OPTIONS.map(([val, label]) =>
-                          renderThumbCard(
-                            val,
-                            label,
-                            resolved.headwear === val,
-                            val === 'none' ? 'outer_none' : `hat_${val}`,
-                            () => updateField('headwear', val),
-                          ),
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <span className="block text-xs font-bold text-[#d5d0ff]">الأحزمة والخصر</span>
-                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                        {WAIST_OPTIONS.map(([val, label]) =>
-                          renderThumbCard(
-                            val,
-                            label,
-                            resolved.waistAccessory === val,
-                            val === 'none' ? 'outer_none' : `waist_${val}`,
-                            () => updateField('waistAccessory', val),
-                          ),
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <span className="block text-xs font-bold text-[#d5d0ff]">إضافات الظهر والأكتاف</span>
-                      <div className="grid grid-cols-3 gap-2">
-                        {BACK_ACCESSORY_OPTIONS.filter(([val]) =>
-                          isAccessoryInstalled(val, installedIds),
-                        ).map(([val, label]) =>
-                          renderThumbCard(
-                            val,
-                            label,
-                            draft.accessory === val,
-                            val === 'none' ? 'outer_none' : 'default',
-                            () => updateField('accessory', val),
-                          ),
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <span className="block text-xs font-bold text-[#d5d0ff]">الأسلحة المحمولة</span>
-                      <div className="grid grid-cols-3 gap-2">
-                        {WEAPON_OPTIONS.filter(([val]) =>
-                          isWeaponInstalled(val, installedIds),
-                        ).map(([val, label]) =>
-                          renderThumbCard(
-                            val,
-                            label,
-                            draft.weaponStyle === val,
-                            val === 'none' ? 'outer_none' : 'default',
-                            () => updateField('weaponStyle', val),
-                          ),
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* 6. COLORS & MATERIALS SECTION */}
-                {activeSection === 'colors' && (
-                  <div className="space-y-4">
-                    <h3 className="border-b border-[#6d5dfc]/25 pb-2 text-sm font-extrabold text-[#fce38a]">
-                      الألوان والخامات والإضاءة
-                    </h3>
-
-                    <div className="space-y-1.5">
-                      <span className="block text-xs font-bold text-[#d5d0ff]">أسلوب التظليل والخامات</span>
-                      <div className="grid grid-cols-2 gap-2">
-                        {(
-                          [
-                            ['anime_pbr', 'أنمي PBR واقعي'],
-                            ['cel_toon', 'تظليل أنمي كرتوني'],
-                          ] as Array<[MaterialRenderMode, string]>
-                        ).map(([mode, label]) => (
-                          <button
-                            key={mode}
-                            type="button"
-                            onClick={() => updateField('materialMode', mode)}
-                            className={`rounded-xl border p-2.5 text-center text-xs font-bold transition-colors ${
-                              resolved.materialMode === mode
-                                ? 'border-[#f5c542] bg-[#241c50] text-[#fce38a]'
-                                : 'border-[#6d5dfc]/25 bg-[#171336] text-[#d5d0ff]'
-                            }`}
-                          >
-                            {label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {(
-                      [
-                        ['skinColor', 'لون البشرة', SKIN_SWATCHES, draft.skinColor],
-                        ['eyeColor', 'لون العيون والطاقة', EYE_SWATCHES, draft.eyeColor],
-                        ['outfitPrimaryColor', 'لون القميص / الزي الأساسي', OUTFIT_SWATCHES, draft.outfitPrimaryColor],
-                        ['outfitSecondaryColor', 'لون السروال / المعطف / الفستان', OUTFIT_SWATCHES, draft.outfitSecondaryColor],
-                        ['footwearColor', 'لون الأحذية', OUTFIT_SWATCHES, resolved.footwearColor],
-                        ['accentColor', 'لون الزخارف الذهبية والمعادن', ACCENT_SWATCHES, draft.accentColor],
-                      ] as const
-                    ).map(([fieldKey, label, swatches, currentVal]) => (
-                      <div key={fieldKey} className="space-y-1.5">
-                        <span className="block text-xs font-bold text-[#d5d0ff]">{label}</span>
-                        <div className="flex flex-wrap items-center gap-2">
-                          {swatches.map((hex) => (
-                            <button
-                              key={hex}
-                              type="button"
-                              aria-label={`${label} ${hex}`}
-                              onClick={() => updateField(fieldKey, hex)}
-                              className={`h-6 w-6 rounded-lg border-2 ${
-                                currentVal === hex
-                                  ? 'scale-110 border-[#f5c542]'
-                                  : 'border-white/25'
-                              }`}
-                              style={{ backgroundColor: hex }}
-                            />
-                          ))}
-                          <input
-                            type="color"
-                            value={currentVal}
-                            onChange={(e) => updateField(fieldKey, e.target.value)}
-                            className="h-6 w-7 cursor-pointer rounded border border-white/20 bg-transparent"
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {/* 7. BODY & PROPORTIONS SECTION */}
-                {activeSection === 'body' && (
-                  <div className="space-y-4">
-                    <h3 className="border-b border-[#6d5dfc]/25 pb-2 text-sm font-extrabold text-[#fce38a]">
-                      بنية الجسم والنسب
-                    </h3>
-
-                    <div className="grid grid-cols-3 gap-2">
-                      {(
-                        [
-                          ['agile', 'رشيق'],
-                          ['balanced', 'متوازن'],
-                          ['armored', 'عريض / قوي'],
-                        ] as Array<[BodyBuild, string]>
-                      ).map(([val, label]) =>
-                        renderThumbCard(val, label, draft.bodyBuild === val, 'anim_idle', () =>
-                          setDraft((prev) => ({
-                            ...prev,
-                            bodyBuild: val,
-                            shoulderWidth:
-                              val === 'armored' ? 1.12 : val === 'agile' ? 0.93 : 1.0,
-                            hipWidth:
-                              val === 'armored' ? 1.05 : val === 'agile' ? 0.97 : 1.0,
-                          })),
-                        ),
-                      )}
-                    </div>
-
-                    <div className="space-y-3 border-t border-[#6d5dfc]/25 pt-3">
-                      {renderParamSlider(
-                        'headScale',
-                        'حجم الرأس (Head Scale)',
-                        resolved.headScale,
-                        0.88,
-                        1.14,
-                        0.01,
-                        `${Math.round(resolved.headScale * 100)}%`,
-                        (v) => updateField('headScale', v),
-                      )}
-                      {renderParamSlider(
-                        'heightScale',
-                        'الطول العام (Height)',
-                        resolved.heightScale,
-                        0.88,
-                        1.14,
-                        0.01,
-                        `${Math.round(resolved.heightScale * 100)}%`,
-                        (v) => updateField('heightScale', v),
-                      )}
-                      {renderParamSlider(
-                        'shoulderWidth',
-                        'عرض الكتفين (Shoulder Width)',
-                        resolved.shoulderWidth,
-                        0.86,
-                        1.18,
-                        0.01,
-                        `${Math.round(resolved.shoulderWidth * 100)}%`,
-                        (v) => updateField('shoulderWidth', v),
-                      )}
-                      {renderParamSlider(
-                        'shoulderSlope',
-                        'ميل الأكتاف (Shoulder Slope)',
-                        resolved.shoulderSlope,
-                        -0.025,
-                        0.025,
-                        0.002,
-                        resolved.shoulderSlope.toFixed(3),
-                        (v) => updateField('shoulderSlope', v),
-                      )}
-                      {renderParamSlider(
-                        'waistWidth',
-                        'نحافة الخصر (Waist Width)',
-                        resolved.waistWidth,
-                        0.82,
-                        1.16,
-                        0.01,
-                        `${Math.round(resolved.waistWidth * 100)}%`,
-                        (v) => updateField('waistWidth', v),
-                      )}
-                      {renderParamSlider(
-                        'hipWidth',
-                        'عرض الحوض (Hip Width)',
-                        resolved.hipWidth,
-                        0.86,
-                        1.18,
-                        0.01,
-                        `${Math.round(resolved.hipWidth * 100)}%`,
-                        (v) => updateField('hipWidth', v),
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                {/* 8. ANIMATIONS SECTION */}
-                {activeSection === 'animations' && (
-                  <div className="space-y-3">
-                    <h3 className="border-b border-[#6d5dfc]/25 pb-2 text-sm font-extrabold text-[#fce38a]">
-                      معاينة الحركات واختبار الملابس
-                    </h3>
-                    <div className="grid grid-cols-1 gap-2">
-                      {ANIMATION_OPTIONS.map((anim) => {
-                        const active = previewAnim === anim.id;
-                        return (
-                          <button
-                            key={anim.id}
-                            type="button"
-                            onClick={() => setPreviewAnim(anim.id)}
-                            className={`flex items-center gap-3 rounded-xl border p-2.5 text-right transition-colors ${
-                              active
-                                ? 'border-[#f5c542] bg-[#241c50] text-[#fce38a]'
-                                : 'border-[#6d5dfc]/25 bg-[#171336] text-[#e5e1ff] hover:border-[#8b5cf6]'
-                            }`}
-                          >
-                            <StudioOptionThumbnail
-                              kind={`anim_${anim.id}`}
-                              accent={resolved.accentColor}
-                              secondary={resolved.eyeColor}
-                            />
-                            <div className="min-w-0 flex-1">
-                              <div className="text-xs font-bold">{anim.label}</div>
-                              <div className="text-[11px] text-[#c4bfff]/65">{anim.desc}</div>
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
+                      <input
+                        type="color"
+                        value={mat.color}
+                        onChange={(e) =>
+                          handleMaterialColorChange(mat.id, e.target.value)
+                        }
+                        className="h-6 w-9 shrink-0 cursor-pointer bg-transparent"
+                      />
+                    </label>
+                  ))
                 )}
               </div>
+            )}
 
-              {/* BOTTOM DUAL CTA BUTTONS (Exact Image 2 Purple "معاينة الحركة ▶" + Gold "حفظ التغييرات 💾") */}
-              <div className="grid shrink-0 grid-cols-2 gap-2.5">
+            {activeTool === 'export' && (
+              <div className="space-y-2">
                 <button
                   type="button"
-                  onClick={handleToggleMotionPreview}
-                  aria-pressed={motionBarOpen}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#a78bfa]/50 bg-gradient-to-b from-[#7c3aed] to-[#5b21b6] px-3 py-2.5 text-xs font-extrabold text-white shadow-[0_6px_20px_rgba(109,40,217,0.45)] hover:brightness-110"
+                  disabled={isExporting}
+                  onClick={() => void handleSaveAndActivate()}
+                  className="flex w-full items-center justify-center gap-2 bg-[#08eaa0] py-2 text-xs font-extrabold text-[#050b0e] hover:brightness-110"
                 >
-                  <Play className="h-4 w-4 fill-current" aria-hidden="true" />
-                  <span>معاينة الحركة</span>
+                  <Save className="h-4 w-4" />
+                  <span>حفظ وتفعيل الشخصية</span>
                 </button>
                 <button
                   type="button"
-                  onClick={handleSaveCurrent}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#fcd34d] to-[#d99b1e] px-3 py-2.5 text-xs font-extrabold text-[#090818] shadow-[0_6px_20px_rgba(245,197,66,0.35)] hover:brightness-105"
+                  disabled={isExporting}
+                  onClick={() => void handleExportGlb()}
+                  className="flex w-full items-center justify-center gap-2 border border-[#2c3b42] bg-[#0b1418] py-2 text-xs font-bold text-white hover:border-[#08eaa0] hover:text-[#08eaa0]"
                 >
-                  <Save className="h-4 w-4" aria-hidden="true" />
-                  <span>حفظ التغييرات</span>
+                  <Download className="h-4 w-4" />
+                  <span>تنزيل GLB</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleExportJson}
+                  className="flex w-full items-center justify-center gap-2 border border-[#2c3b42] bg-[#0b1418] py-2 text-xs font-bold text-white hover:border-[#08eaa0] hover:text-[#08eaa0]"
+                >
+                  <FileJson className="h-4 w-4" />
+                  <span>تصدير JSON</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleResetToStarter()}
+                  className="flex w-full items-center justify-center gap-2 border border-[#4a2b2b] bg-[#1a0d0d] py-2 text-xs font-bold text-[#fca5a5] hover:border-[#f87171]"
+                >
+                  <RotateCcw className="h-4 w-4" />
+                  <span>إعادة ضبط الطقم</span>
                 </button>
               </div>
+            )}
+          </div>
+          <CsEmeraldLine position="bottom" />
+        </section>
+      )}
+
+      {/* BOTTOM DISPLAY & ANIMATION DOCK (Exact CharacterStudio-main BottomDisplayMenu) */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-3 z-20 flex flex-col items-center gap-1.5 px-3">
+        {/* Collapse Toggle Handle */}
+        <button
+          type="button"
+          onClick={() => setHudHidden((h) => !h)}
+          aria-label={hudHidden ? 'إظهار شريط التحكم' : 'إخفاء شريط التحكم'}
+          className="pointer-events-auto inline-flex items-center gap-1 border border-[#1d2e35] bg-[#050b0e]/92 px-3 py-0.5 text-[10px] font-bold text-white/75 hover:border-[#08eaa0] hover:text-[#08eaa0]"
+        >
+          {hudHidden ? (
+            <>
+              <ChevronUp className="h-3 w-3" />
+              <span>إظهار الأدوات</span>
+            </>
+          ) : (
+            <>
+              <ChevronDown className="h-3 w-3" />
+              <span>إخفاء الأدوات</span>
+            </>
+          )}
+        </button>
+
+        {!hudHidden && (
+          <div className="pointer-events-auto relative flex w-full max-w-[330px] flex-col items-center border border-[#1d2e35] bg-[#050b0e]/92">
+            <CsEmeraldLine position="top" />
+
+            {/* Compact Transport + Animation Selector */}
+            <div className="flex w-full items-center justify-between gap-2 px-2.5 py-1.5">
+              <button
+                type="button"
+                aria-label="الحركة السابقة"
+                onClick={() =>
+                  setAnimIndex(
+                    (i) =>
+                      (i - 1 + STUDIO_ANIMATIONS.length) %
+                      STUDIO_ANIMATIONS.length,
+                  )
+                }
+                className="flex h-7 w-7 shrink-0 items-center justify-center border border-[#2c3b42] bg-[#0d1920] text-white/85 hover:border-[#08eaa0] hover:text-[#08eaa0]"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+
+              <div className="min-w-0 flex-1 text-center">
+                <div className="truncate text-xs font-bold text-white leading-tight">
+                  {currentAnim.labelAr}{' '}
+                  <span className="text-[10px] font-normal text-[#5eb086]">
+                    {currentAnim.labelEn}
+                  </span>
+                </div>
+                <div className="mt-0.5 flex items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    aria-label="تشغيل عكسي"
+                    onClick={() => {
+                      setIsPlaying(true);
+                      setAnimSpeed(-1);
+                    }}
+                    className={
+                      isPlaying && animSpeed < 0
+                        ? 'text-[#08eaa0]'
+                        : 'text-white/65 hover:text-white'
+                    }
+                  >
+                    <Rewind className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="إيقاف مؤقت"
+                    onClick={() => setIsPlaying(false)}
+                    className={
+                      !isPlaying
+                        ? 'text-[#08eaa0]'
+                        : 'text-white/65 hover:text-white'
+                    }
+                  >
+                    <Pause className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="تشغيل"
+                    onClick={() => {
+                      setIsPlaying(true);
+                      setAnimSpeed(1);
+                    }}
+                    className={
+                      isPlaying && animSpeed === 1
+                        ? 'text-[#08eaa0]'
+                        : 'text-white/65 hover:text-white'
+                    }
+                  >
+                    <Play className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="تسريع"
+                    onClick={() => {
+                      setIsPlaying(true);
+                      setAnimSpeed(2);
+                    }}
+                    className={
+                      isPlaying && animSpeed > 1
+                        ? 'text-[#08eaa0]'
+                        : 'text-white/65 hover:text-white'
+                    }
+                  >
+                    <FastForward className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                aria-label="الحركة التالية"
+                onClick={() =>
+                  setAnimIndex((i) => (i + 1) % STUDIO_ANIMATIONS.length)
+                }
+                className="flex h-7 w-7 shrink-0 items-center justify-center border border-[#2c3b42] bg-[#0d1920] text-white/85 hover:border-[#08eaa0] hover:text-[#08eaa0]"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
             </div>
-          </aside>
+
+            {/* Action Icon Row: Randomize / Mouse Look / Wireframe / Auto-Rotate / Reset Cam */}
+            <div className="flex w-full items-center justify-center gap-4 border-t border-[#1d2e35] py-1">
+              <button
+                type="button"
+                title="مظهر عشوائي"
+                aria-label="مظهر عشوائي"
+                disabled={busyKey !== null || isLoadingModel}
+                onClick={() => void handleRandomizeAvatar()}
+                className="text-white/75 hover:text-[#08eaa0] disabled:opacity-40"
+              >
+                <Shuffle className="h-3.5 w-3.5" />
+              </button>
+
+              <button
+                type="button"
+                title="تتبع النظر للمؤشر"
+                aria-label="تتبع النظر للمؤشر"
+                aria-pressed={mouseLookEnabled}
+                onClick={() => setMouseLookEnabled((v) => !v)}
+                className={
+                  mouseLookEnabled
+                    ? 'text-[#08eaa0]'
+                    : 'text-white/45 hover:text-white'
+                }
+              >
+                <Eye className="h-3.5 w-3.5" />
+              </button>
+
+              <button
+                type="button"
+                title="عرض شبكي (Wireframe)"
+                aria-label="عرض شبكي"
+                aria-pressed={wireframeMode}
+                onClick={() => setWireframeMode((w) => !w)}
+                className={
+                  wireframeMode
+                    ? 'text-[#08eaa0]'
+                    : 'text-white/45 hover:text-white'
+                }
+              >
+                <Grid2x2 className="h-3.5 w-3.5" />
+              </button>
+
+              <button
+                type="button"
+                title="تدوير تلقائي"
+                aria-label="تدوير تلقائي"
+                aria-pressed={autoRotate}
+                onClick={() => setAutoRotate((r) => !r)}
+                className={
+                  autoRotate
+                    ? 'text-[#08eaa0]'
+                    : 'text-white/45 hover:text-white'
+                }
+              >
+                <RotateCw className="h-3.5 w-3.5" />
+              </button>
+
+              <button
+                type="button"
+                title="إعادة ضبط الكاميرا"
+                aria-label="إعادة ضبط الكاميرا"
+                onClick={() => moveCameraTo(0.74, 3.95, 0)}
+                className="text-white/75 hover:text-[#08eaa0]"
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+              </button>
+
+              <button
+                type="button"
+                title="أدوات الاستوديو"
+                aria-label="أدوات الاستوديو"
+                onClick={() => handleSelectTool('info')}
+                className={
+                  activeTool === 'info'
+                    ? 'text-[#08eaa0]'
+                    : 'text-white/75 hover:text-white'
+                }
+              >
+                <Wrench className="h-3.5 w-3.5" />
+              </button>
+            </div>
+            <CsEmeraldLine position="bottom" />
+          </div>
         )}
       </div>
     </div>

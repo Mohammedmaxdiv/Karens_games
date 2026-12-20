@@ -12,6 +12,13 @@ import {
   VRMLoaderPlugin,
   VRMUtils,
 } from '@pixiv/three-vrm';
+import {
+  CHARACTER_STUDIO_FULL_CATALOG,
+  getDefaultEquippedKeys,
+  type CsCatalogItem,
+  type CsCollectionId,
+  type CsTraitCategory,
+} from '../data/characterStudioCatalog';
 
 export type VrmEmotionKey =
   | 'neutral'
@@ -95,6 +102,7 @@ export class VrmExpressionController {
   private readonly closeDuration = 0.09;
   private readonly openDuration = 0.13;
   private activeEmotion: VrmEmotionKey = 'neutral';
+  private intensity = 1;
   private emotionValues: Record<Exclude<VrmEmotionKey, 'neutral'>, number> = {
     happy: 0,
     angry: 0,
@@ -109,6 +117,10 @@ export class VrmExpressionController {
 
   public setEmotion(emotion: VrmEmotionKey): void {
     this.activeEmotion = emotion;
+  }
+
+  public setIntensity(value: number): void {
+    this.intensity = THREE.MathUtils.clamp(value, 0, 1);
   }
 
   public getEmotion(): VrmEmotionKey {
@@ -161,7 +173,7 @@ export class VrmExpressionController {
 
     // Smoothly blend active emotion (matches CharacterStudio EmotionManager)
     (Object.keys(EMOTION_MAP) as Array<Exclude<VrmEmotionKey, 'neutral'>>).forEach((key) => {
-      const target = this.activeEmotion === key ? 1 : 0;
+      const target = this.activeEmotion === key ? this.intensity : 0;
       this.emotionValues[key] = THREE.MathUtils.damp(this.emotionValues[key], target, 10, safeDt);
       const preset = EMOTION_MAP[key];
       if (em.getExpression(preset)) {
@@ -379,7 +391,8 @@ export async function fetchCharacterStudioSampleVrm(
     throw new Error(`تعذر الوصول إلى ملف manifest (${res.status})`);
   }
   const manifest = await res.json();
-  const baseLoc: string = manifest.assetsLocation || '/character-studio/loot-assets/';
+  const baseLoc: string =
+    manifest.localAssetsLocation || manifest.assetsLocation || '/character-studio/loot-assets/';
   const traitsDir: string = manifest.traitsDirectory || '';
   const traits: Array<{
     trait: string;
@@ -481,3 +494,162 @@ export function disposeVrmResources(vrm: VRM | undefined): void {
     // Best-effort cleanup
   }
 }
+
+// --- Hybrid Offline + Real Remote Trait Cache (IndexedDB) ---
+
+const TRAIT_IDB_NAME = 'karins_cs_traits_v1';
+const TRAIT_IDB_STORE = 'traits';
+
+function openTraitsDb(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    if (typeof indexedDB === 'undefined') {
+      reject(new Error('IndexedDB unavailable'));
+      return;
+    }
+    const req = indexedDB.open(TRAIT_IDB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(TRAIT_IDB_STORE)) {
+        db.createObjectStore(TRAIT_IDB_STORE);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error ?? new Error('IndexedDB open failed'));
+  });
+}
+
+export async function saveCachedTraitBinary(
+  key: string,
+  buffer: ArrayBuffer,
+): Promise<void> {
+  try {
+    const db = await openTraitsDb();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(TRAIT_IDB_STORE, 'readwrite');
+      tx.objectStore(TRAIT_IDB_STORE).put(buffer, key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+  } catch {
+    // Non-fatal
+  }
+}
+
+export async function loadCachedTraitBinary(
+  key: string,
+): Promise<ArrayBuffer | null> {
+  try {
+    const db = await openTraitsDb();
+    const out = await new Promise<ArrayBuffer | null>((resolve, reject) => {
+      const tx = db.transaction(TRAIT_IDB_STORE, 'readonly');
+      const req = tx.objectStore(TRAIT_IDB_STORE).get(key);
+      req.onsuccess = () =>
+        resolve(req.result instanceof ArrayBuffer ? req.result : null);
+      req.onerror = () => reject(req.error);
+    });
+    db.close();
+    return out;
+  } catch {
+    return null;
+  }
+}
+
+export async function listCachedTraitKeys(): Promise<string[]> {
+  try {
+    const db = await openTraitsDb();
+    const keys = await new Promise<string[]>((resolve, reject) => {
+      const tx = db.transaction(TRAIT_IDB_STORE, 'readonly');
+      const req = tx.objectStore(TRAIT_IDB_STORE).getAllKeys();
+      req.onsuccess = () =>
+        resolve((req.result as unknown[]).map((k) => String(k)));
+      req.onerror = () => reject(req.error);
+    });
+    db.close();
+    return keys;
+  } catch {
+    return [];
+  }
+}
+
+export async function resolveAndLoadTraitBinary(
+  item: CsCatalogItem,
+  onStatus?: (msg: string) => void,
+): Promise<{ buffer: ArrayBuffer; source: 'bundled' | 'cached' | 'downloaded' }> {
+  // 1. Offline bundled inside /public/character-studio/loot-assets/
+  if (item.isBundledOffline && item.localUrl) {
+    const localRes = await fetch(item.localUrl);
+    if (localRes.ok) {
+      return { buffer: await localRes.arrayBuffer(), source: 'bundled' };
+    }
+  }
+
+  // 2. Previously downloaded & cached in device IndexedDB
+  const cached = await loadCachedTraitBinary(item.key);
+  if (cached) {
+    return { buffer: cached, source: 'cached' };
+  }
+
+  // 3. Real download from m3-org.github.io/loot-assets/ -> cache permanently on device
+  onStatus?.(`جاري تنزيل "${item.name}" من الرابط الرسمي (${(item.sizeKB / 1024).toFixed(1)} MB)...`);
+  const remoteRes = await fetch(item.remoteUrl);
+  if (!remoteRes.ok) {
+    throw new Error(`تعذر تنزيل "${item.name}" (${remoteRes.status})`);
+  }
+  const buffer = await remoteRes.arrayBuffer();
+  await saveCachedTraitBinary(item.key, buffer);
+  return { buffer, source: 'downloaded' };
+}
+
+export async function buildEquippedVrmBundle(
+  collectionId: CsCollectionId,
+  equippedKeys: Partial<Record<CsTraitCategory, string>>,
+  onStatus?: (msg: string) => void,
+): Promise<{ buffer: ArrayBuffer; fileName: string; loadedCount: number }> {
+  const defaults = getDefaultEquippedKeys(collectionId);
+  const mergedKeys: Partial<Record<CsTraitCategory, string>> = {
+    ...defaults,
+    ...equippedKeys,
+  };
+
+  const order: CsTraitCategory[] = [
+    'Body',
+    'Chest',
+    'Waist',
+    'Hands',
+    'Shoes',
+    'Head',
+    'Neck',
+    'Weapon',
+  ];
+
+  const items: CsCatalogItem[] = [];
+  for (const cat of order) {
+    const key = mergedKeys[cat];
+    if (!key) continue;
+    const found = CHARACTER_STUDIO_FULL_CATALOG.find((it) => it.key === key);
+    if (found) items.push(found);
+  }
+
+  if (items.length === 0 || items[0].trait !== 'Body') {
+    throw new Error('يجب اختيار جسم أساسي (Body) صالح أولاً.');
+  }
+
+  const buffers: ArrayBuffer[] = [];
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i];
+    try {
+      const { buffer } = await resolveAndLoadTraitBinary(it, onStatus);
+      buffers.push(buffer);
+    } catch (err) {
+      if (i === 0) throw err;
+    }
+  }
+
+  return {
+    buffer: buffers.length > 1 ? packVrmBundle(buffers) : buffers[0],
+    fileName: `${collectionId}_custom.vrm`,
+    loadedCount: buffers.length,
+  };
+}
+
