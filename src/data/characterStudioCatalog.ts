@@ -1,8 +1,8 @@
 /**
- * Full Hybrid M3-org/CharacterStudio + loot-assets VRM Catalog
+ * Full Offline M3-org/CharacterStudio + loot-assets VRM Catalog
  * Auto-generated from official manifests (anata/female, anata/male, 0N1).
- * - Bundled offline items load directly from /character-studio/loot-assets/
- * - Remote items fetch real .vrm binaries from m3-org.github.io/loot-assets/ and cache in IndexedDB.
+ * ALL 295 .vrm binaries and 96 valid PNG thumbnails are bundled locally under
+ * /character-studio/loot-assets/ for 100% offline play with zero external fetches.
  */
 
 export type CsCollectionId = 'anata_female' | 'anata_male' | 'on1force';
@@ -49,7 +49,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/anata/female/Body/female.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Body/female.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Body/female.png"
+    "thumbnailUrl": null
   },
   {
     "key": "anata_female:Head:leather_cap",
@@ -62,7 +62,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/anata/female/Head/leather_cap.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Head/leather_cap.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/leather_cap.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/leather_cap.png"
   },
   {
     "key": "anata_female:Head:linen_hood",
@@ -75,7 +75,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/anata/female/Head/linen_hood.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Head/linen_hood.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/linen_hood.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/linen_hood.png"
   },
   {
     "key": "anata_female:Head:great_helm",
@@ -85,10 +85,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "great helm",
     "directory": "Head/great_helm.vrm",
     "sizeKB": 2445,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Head/great_helm.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Head/great_helm.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/great_helm.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/great_helm.png"
   },
   {
     "key": "anata_female:Head:cap",
@@ -101,7 +101,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/anata/female/Head/cap.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Head/cap.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/cap.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/cap.png"
   },
   {
     "key": "anata_female:Head:war_cap",
@@ -111,10 +111,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "war cap",
     "directory": "Head/war_cap.vrm",
     "sizeKB": 1736,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Head/war_cap.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Head/war_cap.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/war_cap.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/war_cap.png"
   },
   {
     "key": "anata_female:Head:full_helm",
@@ -124,10 +124,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "full helm",
     "directory": "Head/full_helm.vrm",
     "sizeKB": 2086,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Head/full_helm.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Head/full_helm.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/full_helm.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/full_helm.png"
   },
   {
     "key": "anata_female:Head:ornate_helm",
@@ -137,10 +137,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "ornate helm",
     "directory": "Head/ornate_helm.vrm",
     "sizeKB": 3742,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Head/ornate_helm.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Head/ornate_helm.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/ornate_helm.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/ornate_helm.png"
   },
   {
     "key": "anata_female:Head:ancient_helm",
@@ -150,10 +150,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "ancient helm",
     "directory": "Head/ancient_helm.vrm",
     "sizeKB": 1965,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Head/ancient_helm.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Head/ancient_helm.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/ancient_helm.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/ancient_helm.png"
   },
   {
     "key": "anata_female:Head:helm",
@@ -163,10 +163,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "helm",
     "directory": "Head/helm.vrm",
     "sizeKB": 1806,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Head/helm.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Head/helm.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/helm.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/helm.png"
   },
   {
     "key": "anata_female:Head:crown",
@@ -176,10 +176,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "crown",
     "directory": "Head/crown.vrm",
     "sizeKB": 2534,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Head/crown.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Head/crown.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/crown.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/crown.png"
   },
   {
     "key": "anata_female:Head:dragons_crown",
@@ -189,10 +189,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "dragons crown",
     "directory": "Head/dragons_crown.vrm",
     "sizeKB": 3262,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Head/dragons_crown.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Head/dragons_crown.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/dragons_crown.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/dragons_crown.png"
   },
   {
     "key": "anata_female:Head:divine_hood",
@@ -205,7 +205,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/anata/female/Head/divine_hood.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Head/divine_hood.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/divine_hood.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/divine_hood.png"
   },
   {
     "key": "anata_female:Head:silk_hood",
@@ -218,7 +218,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/anata/female/Head/silk_hood.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Head/silk_hood.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/silk_hood.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/silk_hood.png"
   },
   {
     "key": "anata_female:Head:demon_crown",
@@ -228,10 +228,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "demon crown",
     "directory": "Head/demon_crown.vrm",
     "sizeKB": 3244,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Head/demon_crown.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Head/demon_crown.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/demon_crown.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/demon_crown.png"
   },
   {
     "key": "anata_female:Head:hood",
@@ -241,10 +241,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "hood",
     "directory": "Head/hood.vrm",
     "sizeKB": 1341,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Head/hood.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Head/hood.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/hood.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/hood.png"
   },
   {
     "key": "anata_female:Hands:holy_gauntlets",
@@ -254,10 +254,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "holy gauntlets",
     "directory": "Hands/holy_gauntlets.vrm",
     "sizeKB": 3141,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Hands/holy_gauntlets.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Hands/holy_gauntlets.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/holy_gauntlets.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/holy_gauntlets.png"
   },
   {
     "key": "anata_female:Hands:ornate_gloves",
@@ -267,10 +267,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "ornate gloves",
     "directory": "Hands/ornate_gloves.vrm",
     "sizeKB": 3991,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Hands/ornate_gloves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Hands/ornate_gloves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/ornate_gloves.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/ornate_gloves.png"
   },
   {
     "key": "anata_female:Hands:heavy_gloves",
@@ -280,10 +280,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "heavy gloves",
     "directory": "Hands/heavy_gloves.vrm",
     "sizeKB": 2103,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Hands/heavy_gloves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Hands/heavy_gloves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/heavy_gloves.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/heavy_gloves.png"
   },
   {
     "key": "anata_female:Hands:gauntlets",
@@ -293,10 +293,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "gauntlets",
     "directory": "Hands/gauntlets.vrm",
     "sizeKB": 2770,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Hands/gauntlets.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Hands/gauntlets.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/gauntlets.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/gauntlets.png"
   },
   {
     "key": "anata_female:Hands:silk_gloves",
@@ -309,7 +309,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/anata/female/Hands/silk_gloves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Hands/silk_gloves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/silk_gloves.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/silk_gloves.png"
   },
   {
     "key": "anata_female:Hands:gloves",
@@ -319,10 +319,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "gloves",
     "directory": "Hands/gloves.vrm",
     "sizeKB": 1902,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Hands/gloves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Hands/gloves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/gloves.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/gloves.png"
   },
   {
     "key": "anata_female:Hands:demon_hands",
@@ -332,10 +332,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "demon hands",
     "directory": "Hands/demon_hands.vrm",
     "sizeKB": 3073,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Hands/demon_hands.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Hands/demon_hands.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/demon_hands.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/demon_hands.png"
   },
   {
     "key": "anata_female:Hands:leather_gloves",
@@ -345,10 +345,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "leather gloves",
     "directory": "Hands/leather_gloves.vrm",
     "sizeKB": 1799,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Hands/leather_gloves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Hands/leather_gloves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/leather_gloves.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/leather_gloves.png"
   },
   {
     "key": "anata_female:Hands:hard_leather_glove",
@@ -358,10 +358,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "hard leather glove",
     "directory": "Hands/hard_leather_glove.vrm",
     "sizeKB": 2667,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Hands/hard_leather_glove.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Hands/hard_leather_glove.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/hard_leather_glove.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/hard_leather_glove.png"
   },
   {
     "key": "anata_female:Hands:wool_gloves",
@@ -371,10 +371,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "wool gloves",
     "directory": "Hands/wool_gloves.vrm",
     "sizeKB": 2018,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Hands/wool_gloves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Hands/wool_gloves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/wool_gloves.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/wool_gloves.png"
   },
   {
     "key": "anata_female:Hands:chain_gloves",
@@ -384,10 +384,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "chain gloves",
     "directory": "Hands/chain_gloves.vrm",
     "sizeKB": 1912,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Hands/chain_gloves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Hands/chain_gloves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/chain_gloves.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/chain_gloves.png"
   },
   {
     "key": "anata_female:Hands:divine_gloves",
@@ -397,10 +397,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "divine gloves",
     "directory": "Hands/divine_gloves.vrm",
     "sizeKB": 1321,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Hands/divine_gloves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Hands/divine_gloves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/divine_gloves.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/divine_gloves.png"
   },
   {
     "key": "anata_female:Hands:dragonscale_gloves",
@@ -410,10 +410,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "dragonscale gloves",
     "directory": "Hands/dragonscale_gloves.vrm",
     "sizeKB": 1883,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Hands/dragonscale_gloves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Hands/dragonscale_gloves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/dragonscale_gloves.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/dragonscale_gloves.png"
   },
   {
     "key": "anata_female:Hands:linen_gloves",
@@ -423,10 +423,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "linen gloves",
     "directory": "Hands/linen_gloves.vrm",
     "sizeKB": 1847,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Hands/linen_gloves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Hands/linen_gloves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/linen_gloves.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/linen_gloves.png"
   },
   {
     "key": "anata_female:Hands:studded_leather_gloves",
@@ -436,10 +436,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "studded leather gloves",
     "directory": "Hands/studded_leather_gloves.vrm",
     "sizeKB": 2502,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Hands/studded_leather_gloves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Hands/studded_leather_gloves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/studded_leather_gloves.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/studded_leather_gloves.png"
   },
   {
     "key": "anata_female:Shoes:leather_boots",
@@ -452,7 +452,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/anata/female/Shoes/leather_boots.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Shoes/leather_boots.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/leather_boots.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/leather_boots.png"
   },
   {
     "key": "anata_female:Shoes:greaves",
@@ -462,10 +462,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "greaves",
     "directory": "Shoes/greaves.vrm",
     "sizeKB": 1363,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Shoes/greaves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Shoes/greaves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/greaves.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/greaves.png"
   },
   {
     "key": "anata_female:Shoes:chain_boots",
@@ -475,10 +475,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "chain boots",
     "directory": "Shoes/chain_boots.vrm",
     "sizeKB": 1640,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Shoes/chain_boots.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Shoes/chain_boots.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/chain_boots.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/chain_boots.png"
   },
   {
     "key": "anata_female:Shoes:ornate_greaves",
@@ -488,10 +488,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "ornate greaves",
     "directory": "Shoes/ornate_greaves.vrm",
     "sizeKB": 3306,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Shoes/ornate_greaves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Shoes/ornate_greaves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/ornate_greaves.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/ornate_greaves.png"
   },
   {
     "key": "anata_female:Shoes:heavy_boots",
@@ -501,10 +501,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "heavy boots",
     "directory": "Shoes/heavy_boots.vrm",
     "sizeKB": 1537,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Shoes/heavy_boots.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Shoes/heavy_boots.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/heavy_boots.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/heavy_boots.png"
   },
   {
     "key": "anata_female:Shoes:hard_leather_boots",
@@ -514,10 +514,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "hard leather boots",
     "directory": "Shoes/hard_leather_boots.vrm",
     "sizeKB": 1568,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Shoes/hard_leather_boots.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Shoes/hard_leather_boots.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/hard_leather_boots.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/hard_leather_boots.png"
   },
   {
     "key": "anata_female:Shoes:studded_leather_boots",
@@ -527,10 +527,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "studded leather boots",
     "directory": "Shoes/studded_leather_boots.vrm",
     "sizeKB": 3305,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Shoes/studded_leather_boots.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Shoes/studded_leather_boots.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/studded_leather_boots.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/studded_leather_boots.png"
   },
   {
     "key": "anata_female:Shoes:divine_slippers",
@@ -540,10 +540,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "divine slippers",
     "directory": "Shoes/divine_slippers.vrm",
     "sizeKB": 1166,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Shoes/divine_slippers.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Shoes/divine_slippers.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/divine_slippers.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/divine_slippers.png"
   },
   {
     "key": "anata_female:Shoes:dragonskin_boots",
@@ -553,10 +553,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "dragonskin boots",
     "directory": "Shoes/dragonskin_boots.vrm",
     "sizeKB": 1601,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Shoes/dragonskin_boots.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Shoes/dragonskin_boots.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/dragonskin_boots.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/dragonskin_boots.png"
   },
   {
     "key": "anata_female:Shoes:shoes",
@@ -566,10 +566,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "shoes",
     "directory": "Shoes/shoes.vrm",
     "sizeKB": 1509,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Shoes/shoes.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Shoes/shoes.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/shoes.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/shoes.png"
   },
   {
     "key": "anata_female:Shoes:wool_shoes",
@@ -579,10 +579,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "wool shoes",
     "directory": "Shoes/wool_shoes.vrm",
     "sizeKB": 1538,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Shoes/wool_shoes.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Shoes/wool_shoes.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/wool_shoes.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/wool_shoes.png"
   },
   {
     "key": "anata_female:Shoes:linen_shoes",
@@ -592,10 +592,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "linen shoes",
     "directory": "Shoes/linen_shoes.vrm",
     "sizeKB": 1745,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Shoes/linen_shoes.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Shoes/linen_shoes.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/linen_shoes.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/linen_shoes.png"
   },
   {
     "key": "anata_female:Shoes:silk_slippers",
@@ -605,10 +605,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "silk slippers",
     "directory": "Shoes/silk_slippers.vrm",
     "sizeKB": 1409,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Shoes/silk_slippers.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Shoes/silk_slippers.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/silk_slippers.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/silk_slippers.png"
   },
   {
     "key": "anata_female:Shoes:demonhide_boots",
@@ -618,10 +618,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "demonhide boots",
     "directory": "Shoes/demonhide_boots.vrm",
     "sizeKB": 2325,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Shoes/demonhide_boots.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Shoes/demonhide_boots.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/demonhide_boots.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/demonhide_boots.png"
   },
   {
     "key": "anata_female:Chest:plate_mail",
@@ -634,7 +634,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/anata/female/Chest/plate_mail.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Chest/plate_mail.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/plate_mail.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/plate_mail.png"
   },
   {
     "key": "anata_female:Chest:leather_armor",
@@ -644,10 +644,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "leather armor",
     "directory": "Chest/leather_armor.vrm",
     "sizeKB": 1802,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Chest/leather_armor.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Chest/leather_armor.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/leather_armor.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/leather_armor.png"
   },
   {
     "key": "anata_female:Chest:hard_leather_armor",
@@ -657,10 +657,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "hard leather armor",
     "directory": "Chest/hard_leather_armor.vrm",
     "sizeKB": 1797,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Chest/hard_leather_armor.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Chest/hard_leather_armor.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/hard_leather_armor.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/hard_leather_armor.png"
   },
   {
     "key": "anata_female:Chest:linen_robe",
@@ -673,7 +673,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/anata/female/Chest/linen_robe.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Chest/linen_robe.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/linen_robe.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/linen_robe.png"
   },
   {
     "key": "anata_female:Chest:studded_leather_armor",
@@ -683,10 +683,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "studded leather armor",
     "directory": "Chest/studded_leather_armor.vrm",
     "sizeKB": 5114,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Chest/studded_leather_armor.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Chest/studded_leather_armor.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/studded_leather_armor.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/studded_leather_armor.png"
   },
   {
     "key": "anata_female:Chest:divine_robe",
@@ -699,7 +699,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/anata/female/Chest/divine_robe.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Chest/divine_robe.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/divine_robe.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/divine_robe.png"
   },
   {
     "key": "anata_female:Chest:dragonskin_armor",
@@ -709,10 +709,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "dragonskin armor",
     "directory": "Chest/dragonskin_armor.vrm",
     "sizeKB": 1904,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Chest/dragonskin_armor.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Chest/dragonskin_armor.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/dragonskin_armor.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/dragonskin_armor.png"
   },
   {
     "key": "anata_female:Chest:robe",
@@ -722,10 +722,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "robe",
     "directory": "Chest/robe.vrm",
     "sizeKB": 2978,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Chest/robe.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Chest/robe.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/robe.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/robe.png"
   },
   {
     "key": "anata_female:Chest:holy_chestplate",
@@ -735,10 +735,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "holy chestplate",
     "directory": "Chest/holy_chestplate.vrm",
     "sizeKB": 3616,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Chest/holy_chestplate.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Chest/holy_chestplate.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/holy_chestplate.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/holy_chestplate.png"
   },
   {
     "key": "anata_female:Chest:demon_husk",
@@ -748,10 +748,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "demon husk",
     "directory": "Chest/demon_husk.vrm",
     "sizeKB": 2917,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Chest/demon_husk.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Chest/demon_husk.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/demon_husk.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/demon_husk.png"
   },
   {
     "key": "anata_female:Chest:silk_robe",
@@ -761,10 +761,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "silk robe",
     "directory": "Chest/silk_robe.vrm",
     "sizeKB": 2753,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Chest/silk_robe.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Chest/silk_robe.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/silk_robe.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/silk_robe.png"
   },
   {
     "key": "anata_female:Chest:ornate_chestplate",
@@ -774,10 +774,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "ornate chestplate",
     "directory": "Chest/ornate_chestplate.vrm",
     "sizeKB": 3382,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Chest/ornate_chestplate.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Chest/ornate_chestplate.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/ornate_chestplate.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/ornate_chestplate.png"
   },
   {
     "key": "anata_female:Chest:chain_mail",
@@ -787,10 +787,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "chain mail",
     "directory": "Chest/chain_mail.vrm",
     "sizeKB": 2631,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Chest/chain_mail.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Chest/chain_mail.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/chain_mail.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/chain_mail.png"
   },
   {
     "key": "anata_female:Chest:shirt",
@@ -800,10 +800,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "shirt",
     "directory": "Chest/shirt.vrm",
     "sizeKB": 2357,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Chest/shirt.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Chest/shirt.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/shirt.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/shirt.png"
   },
   {
     "key": "anata_female:Chest:ring_mail",
@@ -813,10 +813,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "ring mail",
     "directory": "Chest/ring_mail.vrm",
     "sizeKB": 2085,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Chest/ring_mail.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Chest/ring_mail.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/ring_mail.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/ring_mail.png"
   },
   {
     "key": "anata_female:Neck:amulet",
@@ -829,7 +829,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/anata/female/Neck/amulet.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Neck/amulet.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Neck/amulet.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Neck/amulet.png"
   },
   {
     "key": "anata_female:Neck:pendant",
@@ -839,10 +839,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "pendant",
     "directory": "Neck/pendant.vrm",
     "sizeKB": 2868,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Neck/pendant.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Neck/pendant.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Neck/pendant.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Neck/pendant.png"
   },
   {
     "key": "anata_female:Neck:necklace",
@@ -852,10 +852,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "necklace",
     "directory": "Neck/necklace.vrm",
     "sizeKB": 1549,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Neck/necklace.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Neck/necklace.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Neck/necklace.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Neck/necklace.png"
   },
   {
     "key": "anata_female:Weapon:mace",
@@ -865,10 +865,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "mace",
     "directory": "Weapon/mace.vrm",
     "sizeKB": 14942,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Weapon/mace.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Weapon/mace.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/mace.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/mace.png"
   },
   {
     "key": "anata_female:Weapon:warhammer",
@@ -878,10 +878,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "warhammer",
     "directory": "Weapon/warhammer.vrm",
     "sizeKB": 17838,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Weapon/warhammer.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Weapon/warhammer.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/warhammer.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/warhammer.png"
   },
   {
     "key": "anata_female:Weapon:chronicle",
@@ -891,10 +891,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "chronicle",
     "directory": "Weapon/chronicle.vrm",
     "sizeKB": 9427,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Weapon/chronicle.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Weapon/chronicle.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/chronicle.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/chronicle.png"
   },
   {
     "key": "anata_female:Weapon:grimoire",
@@ -904,10 +904,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "grimoire",
     "directory": "Weapon/grimoire.vrm",
     "sizeKB": 7599,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Weapon/grimoire.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Weapon/grimoire.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/grimoire.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/grimoire.png"
   },
   {
     "key": "anata_female:Weapon:bone_wand",
@@ -917,10 +917,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "bone wand",
     "directory": "Weapon/bone_wand.vrm",
     "sizeKB": 16459,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Weapon/bone_wand.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Weapon/bone_wand.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/bone_wand.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/bone_wand.png"
   },
   {
     "key": "anata_female:Weapon:club",
@@ -930,10 +930,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "club",
     "directory": "Weapon/club.vrm",
     "sizeKB": 10569,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Weapon/club.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Weapon/club.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/club.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/club.png"
   },
   {
     "key": "anata_female:Weapon:wand",
@@ -943,10 +943,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "wand",
     "directory": "Weapon/wand.vrm",
     "sizeKB": 10817,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Weapon/wand.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Weapon/wand.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/wand.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/wand.png"
   },
   {
     "key": "anata_female:Weapon:katana",
@@ -956,10 +956,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "katana",
     "directory": "Weapon/katana.vrm",
     "sizeKB": 3117,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Weapon/katana.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Weapon/katana.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/katana.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/katana.png"
   },
   {
     "key": "anata_female:Weapon:tome",
@@ -969,10 +969,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "tome",
     "directory": "Weapon/tome.vrm",
     "sizeKB": 14728,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Weapon/tome.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Weapon/tome.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/tome.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/tome.png"
   },
   {
     "key": "anata_female:Weapon:maul",
@@ -982,10 +982,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "maul",
     "directory": "Weapon/maul.vrm",
     "sizeKB": 9803,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Weapon/maul.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Weapon/maul.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/maul.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/maul.png"
   },
   {
     "key": "anata_female:Weapon:ghost_wand",
@@ -995,10 +995,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "ghost wand",
     "directory": "Weapon/ghost_wand.vrm",
     "sizeKB": 14042,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Weapon/ghost_wand.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Weapon/ghost_wand.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/ghost_wand.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/ghost_wand.png"
   },
   {
     "key": "anata_female:Weapon:book",
@@ -1008,10 +1008,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "book",
     "directory": "Weapon/book.vrm",
     "sizeKB": 13705,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Weapon/book.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Weapon/book.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/book.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/book.png"
   },
   {
     "key": "anata_female:Weapon:grave_wand",
@@ -1021,10 +1021,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "grave wand",
     "directory": "Weapon/grave_wand.vrm",
     "sizeKB": 13344,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Weapon/grave_wand.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Weapon/grave_wand.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/grave_wand.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/grave_wand.png"
   },
   {
     "key": "anata_female:Weapon:falchion",
@@ -1034,10 +1034,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "falchion",
     "directory": "Weapon/falchion.vrm",
     "sizeKB": 19464,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Weapon/falchion.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Weapon/falchion.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/falchion.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/falchion.png"
   },
   {
     "key": "anata_female:Weapon:scimitar",
@@ -1047,10 +1047,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "scimitar",
     "directory": "Weapon/scimitar.vrm",
     "sizeKB": 11521,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Weapon/scimitar.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Weapon/scimitar.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/scimitar.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/scimitar.png"
   },
   {
     "key": "anata_female:Weapon:short_sword",
@@ -1060,10 +1060,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "short sword",
     "directory": "Weapon/short_sword.vrm",
     "sizeKB": 11569,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Weapon/short_sword.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Weapon/short_sword.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/short_sword.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/short_sword.png"
   },
   {
     "key": "anata_female:Weapon:quarterstaff",
@@ -1073,10 +1073,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "quarterstaff",
     "directory": "Weapon/quarterstaff.vrm",
     "sizeKB": 11633,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Weapon/quarterstaff.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Weapon/quarterstaff.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/quarterstaff.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/quarterstaff.png"
   },
   {
     "key": "anata_female:Weapon:long_sword",
@@ -1086,10 +1086,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "long sword",
     "directory": "Weapon/long_sword.vrm",
     "sizeKB": 10738,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Weapon/long_sword.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Weapon/long_sword.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/long_sword.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/long_sword.png"
   },
   {
     "key": "anata_female:Waist:war_belt",
@@ -1099,10 +1099,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "war belt",
     "directory": "Waist/war_belt.vrm",
     "sizeKB": 6310,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Waist/war_belt.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Waist/war_belt.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/war_belt.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/war_belt.png"
   },
   {
     "key": "anata_female:Waist:heavy_belt",
@@ -1112,10 +1112,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "heavy belt",
     "directory": "Waist/heavy_belt.vrm",
     "sizeKB": 1714,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Waist/heavy_belt.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Waist/heavy_belt.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/heavy_belt.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/heavy_belt.png"
   },
   {
     "key": "anata_female:Waist:linen_sash",
@@ -1128,7 +1128,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/anata/female/Waist/linen_sash.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Waist/linen_sash.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/linen_sash.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/linen_sash.png"
   },
   {
     "key": "anata_female:Waist:studded_leather_belt",
@@ -1138,10 +1138,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "studded leather belt",
     "directory": "Waist/studded_leather_belt.vrm",
     "sizeKB": 5293,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Waist/studded_leather_belt.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Waist/studded_leather_belt.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/studded_leather_belt.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/studded_leather_belt.png"
   },
   {
     "key": "anata_female:Waist:leather_belt",
@@ -1151,10 +1151,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "leather belt",
     "directory": "Waist/leather_belt.vrm",
     "sizeKB": 2332,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Waist/leather_belt.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Waist/leather_belt.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/leather_belt.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/leather_belt.png"
   },
   {
     "key": "anata_female:Waist:hard_leather_belt",
@@ -1164,10 +1164,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "hard leather belt",
     "directory": "Waist/hard_leather_belt.vrm",
     "sizeKB": 2324,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Waist/hard_leather_belt.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Waist/hard_leather_belt.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/hard_leather_belt.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/hard_leather_belt.png"
   },
   {
     "key": "anata_female:Waist:brightsilk_sash",
@@ -1177,10 +1177,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "brightsilk sash",
     "directory": "Waist/brightsilk_sash.vrm",
     "sizeKB": 1558,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Waist/brightsilk_sash.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Waist/brightsilk_sash.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/brightsilk_sash.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/brightsilk_sash.png"
   },
   {
     "key": "anata_female:Waist:dragonskin_belt",
@@ -1190,10 +1190,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "dragonskin belt",
     "directory": "Waist/dragonskin_belt.vrm",
     "sizeKB": 2424,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Waist/dragonskin_belt.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Waist/dragonskin_belt.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/dragonskin_belt.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/dragonskin_belt.png"
   },
   {
     "key": "anata_female:Waist:sash",
@@ -1203,10 +1203,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "sash",
     "directory": "Waist/sash.vrm",
     "sizeKB": 1289,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Waist/sash.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Waist/sash.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/sash.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/sash.png"
   },
   {
     "key": "anata_female:Waist:wool_sash",
@@ -1216,10 +1216,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "wool sash",
     "directory": "Waist/wool_sash.vrm",
     "sizeKB": 1293,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Waist/wool_sash.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Waist/wool_sash.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/wool_sash.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/wool_sash.png"
   },
   {
     "key": "anata_female:Waist:demonhide_belt",
@@ -1229,10 +1229,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "demonhide belt",
     "directory": "Waist/demonhide_belt.vrm",
     "sizeKB": 10132,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Waist/demonhide_belt.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Waist/demonhide_belt.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/demonhide_belt.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/demonhide_belt.png"
   },
   {
     "key": "anata_female:Waist:plated_blet",
@@ -1242,10 +1242,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "plated blet",
     "directory": "Waist/plated_blet.vrm",
     "sizeKB": 4930,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Waist/plated_blet.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Waist/plated_blet.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/plated_blet.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/plated_blet.png"
   },
   {
     "key": "anata_female:Waist:ornate_belt",
@@ -1255,10 +1255,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "ornate belt",
     "directory": "Waist/ornate_belt.vrm",
     "sizeKB": 6321,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Waist/ornate_belt.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Waist/ornate_belt.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/ornate_belt.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/ornate_belt.png"
   },
   {
     "key": "anata_female:Waist:silk_sash",
@@ -1268,10 +1268,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "silk sash",
     "directory": "Waist/silk_sash.vrm",
     "sizeKB": 1714,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Waist/silk_sash.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Waist/silk_sash.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/silk_sash.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/silk_sash.png"
   },
   {
     "key": "anata_female:Waist:mesh_belt",
@@ -1281,10 +1281,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "mesh belt",
     "directory": "Waist/mesh_belt.vrm",
     "sizeKB": 2736,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/female/Waist/mesh_belt.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/female/Waist/mesh_belt.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/mesh_belt.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/mesh_belt.png"
   },
   {
     "key": "anata_male:Body:male",
@@ -1297,7 +1297,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/anata/male/Body/male.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Body/male.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Body/male.png"
+    "thumbnailUrl": null
   },
   {
     "key": "anata_male:Head:leather_cap",
@@ -1310,7 +1310,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/anata/male/Head/leather_cap.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Head/leather_cap.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/leather_cap.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/leather_cap.png"
   },
   {
     "key": "anata_male:Head:linen_hood",
@@ -1323,7 +1323,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/anata/male/Head/linen_hood.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Head/linen_hood.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/linen_hood.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/linen_hood.png"
   },
   {
     "key": "anata_male:Head:great_helm",
@@ -1333,10 +1333,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "great helm",
     "directory": "Head/great_helm.vrm",
     "sizeKB": 1722,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Head/great_helm.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Head/great_helm.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/great_helm.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/great_helm.png"
   },
   {
     "key": "anata_male:Head:cap",
@@ -1349,7 +1349,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/anata/male/Head/cap.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Head/cap.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/cap.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/cap.png"
   },
   {
     "key": "anata_male:Head:war_cap",
@@ -1359,10 +1359,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "war cap",
     "directory": "Head/war_cap.vrm",
     "sizeKB": 1275,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Head/war_cap.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Head/war_cap.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/war_cap.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/war_cap.png"
   },
   {
     "key": "anata_male:Head:full_helm",
@@ -1372,10 +1372,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "full helm",
     "directory": "Head/full_helm.vrm",
     "sizeKB": 1486,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Head/full_helm.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Head/full_helm.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/full_helm.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/full_helm.png"
   },
   {
     "key": "anata_male:Head:ornate_helm",
@@ -1385,10 +1385,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "ornate helm",
     "directory": "Head/ornate_helm.vrm",
     "sizeKB": 2463,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Head/ornate_helm.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Head/ornate_helm.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/ornate_helm.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/ornate_helm.png"
   },
   {
     "key": "anata_male:Head:wool_sash",
@@ -1398,10 +1398,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "wool sash",
     "directory": "Head/wool_sash.vrm",
     "sizeKB": 1433,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Head/wool_sash.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Head/wool_sash.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/wool_sash.png"
+    "thumbnailUrl": null
   },
   {
     "key": "anata_male:Head:ancient_helm",
@@ -1411,10 +1411,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "ancient helm",
     "directory": "Head/ancient_helm.vrm",
     "sizeKB": 1433,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Head/ancient_helm.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Head/ancient_helm.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/ancient_helm.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/ancient_helm.png"
   },
   {
     "key": "anata_male:Head:helm",
@@ -1424,10 +1424,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "helm",
     "directory": "Head/helm.vrm",
     "sizeKB": 1273,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Head/helm.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Head/helm.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/helm.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/helm.png"
   },
   {
     "key": "anata_male:Head:crown",
@@ -1437,10 +1437,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "crown",
     "directory": "Head/crown.vrm",
     "sizeKB": 2064,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Head/crown.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Head/crown.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/crown.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/crown.png"
   },
   {
     "key": "anata_male:Head:dragons_crown",
@@ -1450,10 +1450,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "dragons crown",
     "directory": "Head/dragons_crown.vrm",
     "sizeKB": 2152,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Head/dragons_crown.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Head/dragons_crown.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/dragons_crown.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/dragons_crown.png"
   },
   {
     "key": "anata_male:Head:divine_hood",
@@ -1466,7 +1466,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/anata/male/Head/divine_hood.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Head/divine_hood.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/divine_hood.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/divine_hood.png"
   },
   {
     "key": "anata_male:Head:silk_hood",
@@ -1479,7 +1479,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/anata/male/Head/silk_hood.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Head/silk_hood.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/silk_hood.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/silk_hood.png"
   },
   {
     "key": "anata_male:Head:demon_crown",
@@ -1489,10 +1489,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "demon crown",
     "directory": "Head/demon_crown.vrm",
     "sizeKB": 2058,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Head/demon_crown.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Head/demon_crown.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/demon_crown.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/demon_crown.png"
   },
   {
     "key": "anata_male:Head:hood",
@@ -1502,10 +1502,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "hood",
     "directory": "Head/hood.vrm",
     "sizeKB": 1154,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Head/hood.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Head/hood.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/hood.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/hood.png"
   },
   {
     "key": "anata_male:Hands:holy_gauntlets",
@@ -1515,10 +1515,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "holy gauntlets",
     "directory": "Hands/holy_gauntlets.vrm",
     "sizeKB": 2325,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Hands/holy_gauntlets.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Hands/holy_gauntlets.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/holy_gauntlets.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/holy_gauntlets.png"
   },
   {
     "key": "anata_male:Hands:ornate_gloves",
@@ -1528,10 +1528,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "ornate gloves",
     "directory": "Hands/ornate_gloves.vrm",
     "sizeKB": 2678,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Hands/ornate_gloves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Hands/ornate_gloves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/ornate_gloves.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/ornate_gloves.png"
   },
   {
     "key": "anata_male:Hands:heavy_gloves",
@@ -1541,10 +1541,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "heavy gloves",
     "directory": "Hands/heavy_gloves.vrm",
     "sizeKB": 1476,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Hands/heavy_gloves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Hands/heavy_gloves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/heavy_gloves.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/heavy_gloves.png"
   },
   {
     "key": "anata_male:Hands:gauntlets",
@@ -1557,7 +1557,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/anata/male/Hands/gauntlets.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Hands/gauntlets.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/gauntlets.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/gauntlets.png"
   },
   {
     "key": "anata_male:Hands:silk_gloves",
@@ -1567,10 +1567,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "silk gloves",
     "directory": "Hands/silk_gloves.vrm",
     "sizeKB": 1069,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Hands/silk_gloves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Hands/silk_gloves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/silk_gloves.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/silk_gloves.png"
   },
   {
     "key": "anata_male:Hands:gloves",
@@ -1580,10 +1580,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "gloves",
     "directory": "Hands/gloves.vrm",
     "sizeKB": 1355,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Hands/gloves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Hands/gloves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/gloves.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/gloves.png"
   },
   {
     "key": "anata_male:Hands:leather_gloves",
@@ -1593,10 +1593,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "leather gloves",
     "directory": "Hands/leather_gloves.vrm",
     "sizeKB": 1252,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Hands/leather_gloves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Hands/leather_gloves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/leather_gloves.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/leather_gloves.png"
   },
   {
     "key": "anata_male:Hands:wool_gloves",
@@ -1606,10 +1606,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "wool gloves",
     "directory": "Hands/wool_gloves.vrm",
     "sizeKB": 1471,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Hands/wool_gloves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Hands/wool_gloves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/wool_gloves.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/wool_gloves.png"
   },
   {
     "key": "anata_male:Hands:divine_gloves",
@@ -1622,7 +1622,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/anata/male/Hands/divine_gloves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Hands/divine_gloves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/divine_gloves.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/divine_gloves.png"
   },
   {
     "key": "anata_male:Hands:dragonscale_gloves",
@@ -1632,10 +1632,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "dragonscale gloves",
     "directory": "Hands/dragonscale_gloves.vrm",
     "sizeKB": 1336,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Hands/dragonscale_gloves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Hands/dragonscale_gloves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/dragonscale_gloves.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/dragonscale_gloves.png"
   },
   {
     "key": "anata_male:Hands:studded_leather_gloves",
@@ -1645,10 +1645,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "studded leather gloves",
     "directory": "Hands/studded_leather_gloves.vrm",
     "sizeKB": 1613,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Hands/studded_leather_gloves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Hands/studded_leather_gloves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/studded_leather_gloves.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/studded_leather_gloves.png"
   },
   {
     "key": "anata_male:Shoes:leather_boots",
@@ -1661,7 +1661,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/anata/male/Shoes/leather_boots.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Shoes/leather_boots.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/leather_boots.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/leather_boots.png"
   },
   {
     "key": "anata_male:Shoes:greaves",
@@ -1674,7 +1674,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/anata/male/Shoes/greaves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Shoes/greaves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/greaves.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/greaves.png"
   },
   {
     "key": "anata_male:Shoes:chain_boots",
@@ -1684,10 +1684,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "chain boots",
     "directory": "Shoes/chain_boots.vrm",
     "sizeKB": 1140,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Shoes/chain_boots.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Shoes/chain_boots.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/chain_boots.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/chain_boots.png"
   },
   {
     "key": "anata_male:Shoes:ornate_greaves",
@@ -1697,10 +1697,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "ornate greaves",
     "directory": "Shoes/ornate_greaves.vrm",
     "sizeKB": 2243,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Shoes/ornate_greaves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Shoes/ornate_greaves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/ornate_greaves.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/ornate_greaves.png"
   },
   {
     "key": "anata_male:Shoes:heavy_boots",
@@ -1713,7 +1713,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/anata/male/Shoes/heavy_boots.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Shoes/heavy_boots.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/heavy_boots.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/heavy_boots.png"
   },
   {
     "key": "anata_male:Shoes:hard_leather_boots",
@@ -1723,10 +1723,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "hard leather boots",
     "directory": "Shoes/hard_leather_boots.vrm",
     "sizeKB": 1067,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Shoes/hard_leather_boots.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Shoes/hard_leather_boots.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/hard_leather_boots.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/hard_leather_boots.png"
   },
   {
     "key": "anata_male:Shoes:studded_leather_boots",
@@ -1736,10 +1736,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "studded leather boots",
     "directory": "Shoes/studded_leather_boots.vrm",
     "sizeKB": 2160,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Shoes/studded_leather_boots.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Shoes/studded_leather_boots.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/studded_leather_boots.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/studded_leather_boots.png"
   },
   {
     "key": "anata_male:Shoes:holy_greaves",
@@ -1749,10 +1749,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "holy greaves",
     "directory": "Shoes/holy_greaves.vrm",
     "sizeKB": 1725,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Shoes/holy_greaves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Shoes/holy_greaves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/holy_greaves.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/holy_greaves.png"
   },
   {
     "key": "anata_male:Shoes:divine_slippers",
@@ -1765,7 +1765,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/anata/male/Shoes/divine_slippers.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Shoes/divine_slippers.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/divine_slippers.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/divine_slippers.png"
   },
   {
     "key": "anata_male:Shoes:dragonskin_boots",
@@ -1775,10 +1775,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "dragonskin boots",
     "directory": "Shoes/dragonskin_boots.vrm",
     "sizeKB": 1101,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Shoes/dragonskin_boots.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Shoes/dragonskin_boots.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/dragonskin_boots.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/dragonskin_boots.png"
   },
   {
     "key": "anata_male:Shoes:shoes",
@@ -1791,7 +1791,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/anata/male/Shoes/shoes.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Shoes/shoes.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/shoes.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/shoes.png"
   },
   {
     "key": "anata_male:Shoes:wool_shoes",
@@ -1804,7 +1804,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/anata/male/Shoes/wool_shoes.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Shoes/wool_shoes.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/wool_shoes.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/wool_shoes.png"
   },
   {
     "key": "anata_male:Shoes:linen_shoes",
@@ -1814,10 +1814,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "linen shoes",
     "directory": "Shoes/linen_shoes.vrm",
     "sizeKB": 1244,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Shoes/linen_shoes.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Shoes/linen_shoes.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/linen_shoes.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/linen_shoes.png"
   },
   {
     "key": "anata_male:Shoes:silk_slippers",
@@ -1830,7 +1830,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/anata/male/Shoes/silk_slippers.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Shoes/silk_slippers.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/silk_slippers.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/silk_slippers.png"
   },
   {
     "key": "anata_male:Shoes:demonhide_boots",
@@ -1840,10 +1840,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "demonhide boots",
     "directory": "Shoes/demonhide_boots.vrm",
     "sizeKB": 1602,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Shoes/demonhide_boots.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Shoes/demonhide_boots.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/demonhide_boots.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/demonhide_boots.png"
   },
   {
     "key": "anata_male:Chest:plate_mail",
@@ -1856,7 +1856,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/anata/male/Chest/plate_mail.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Chest/plate_mail.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/plate_mail.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/plate_mail.png"
   },
   {
     "key": "anata_male:Chest:hard_leather_armor",
@@ -1869,7 +1869,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/anata/male/Chest/hard_leather_armor.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Chest/hard_leather_armor.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/hard_leather_armor.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/hard_leather_armor.png"
   },
   {
     "key": "anata_male:Chest:linen_robe",
@@ -1879,10 +1879,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "linen robe",
     "directory": "Chest/linen_robe.vrm",
     "sizeKB": 1977,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Chest/linen_robe.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Chest/linen_robe.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/linen_robe.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/linen_robe.png"
   },
   {
     "key": "anata_male:Chest:studded_leather_armor",
@@ -1892,10 +1892,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "studded leather armor",
     "directory": "Chest/studded_leather_armor.vrm",
     "sizeKB": 3239,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Chest/studded_leather_armor.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Chest/studded_leather_armor.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/studded_leather_armor.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/studded_leather_armor.png"
   },
   {
     "key": "anata_male:Chest:divine_robe",
@@ -1905,10 +1905,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "divine robe",
     "directory": "Chest/divine_robe.vrm",
     "sizeKB": 1462,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Chest/divine_robe.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Chest/divine_robe.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/divine_robe.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/divine_robe.png"
   },
   {
     "key": "anata_male:Chest:dragonskin_armor",
@@ -1918,10 +1918,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "dragonskin armor",
     "directory": "Chest/dragonskin_armor.vrm",
     "sizeKB": 1425,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Chest/dragonskin_armor.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Chest/dragonskin_armor.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/dragonskin_armor.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/dragonskin_armor.png"
   },
   {
     "key": "anata_male:Chest:robe",
@@ -1931,10 +1931,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "robe",
     "directory": "Chest/robe.vrm",
     "sizeKB": 1916,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Chest/robe.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Chest/robe.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/robe.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/robe.png"
   },
   {
     "key": "anata_male:Chest:holy_chestplate",
@@ -1947,7 +1947,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/anata/male/Chest/holy_chestplate.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Chest/holy_chestplate.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/holy_chestplate.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/holy_chestplate.png"
   },
   {
     "key": "anata_male:Chest:demon_husk",
@@ -1957,10 +1957,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "demon husk",
     "directory": "Chest/demon_husk.vrm",
     "sizeKB": 1946,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Chest/demon_husk.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Chest/demon_husk.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/demon_husk.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/demon_husk.png"
   },
   {
     "key": "anata_male:Chest:silk_robe",
@@ -1970,10 +1970,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "silk robe",
     "directory": "Chest/silk_robe.vrm",
     "sizeKB": 1710,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Chest/silk_robe.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Chest/silk_robe.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/silk_robe.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/silk_robe.png"
   },
   {
     "key": "anata_male:Chest:ornate_chestplate",
@@ -1983,10 +1983,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "ornate chestplate",
     "directory": "Chest/ornate_chestplate.vrm",
     "sizeKB": 2270,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Chest/ornate_chestplate.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Chest/ornate_chestplate.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/ornate_chestplate.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/ornate_chestplate.png"
   },
   {
     "key": "anata_male:Chest:chain_mail",
@@ -1996,10 +1996,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "chain mail",
     "directory": "Chest/chain_mail.vrm",
     "sizeKB": 1800,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Chest/chain_mail.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Chest/chain_mail.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/chain_mail.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/chain_mail.png"
   },
   {
     "key": "anata_male:Chest:shirt",
@@ -2009,10 +2009,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "shirt",
     "directory": "Chest/shirt.vrm",
     "sizeKB": 1520,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Chest/shirt.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Chest/shirt.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/shirt.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/shirt.png"
   },
   {
     "key": "anata_male:Chest:ring_mail",
@@ -2022,10 +2022,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "ring mail",
     "directory": "Chest/ring_mail.vrm",
     "sizeKB": 1606,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Chest/ring_mail.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Chest/ring_mail.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/ring_mail.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/ring_mail.png"
   },
   {
     "key": "anata_male:Neck:amulet",
@@ -2038,7 +2038,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/anata/male/Neck/amulet.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Neck/amulet.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Neck/amulet.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Neck/amulet.png"
   },
   {
     "key": "anata_male:Neck:pendant",
@@ -2048,10 +2048,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "pendant",
     "directory": "Neck/pendant.vrm",
     "sizeKB": 1944,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Neck/pendant.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Neck/pendant.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Neck/pendant.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Neck/pendant.png"
   },
   {
     "key": "anata_male:Neck:necklace",
@@ -2064,7 +2064,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/anata/male/Neck/necklace.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Neck/necklace.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Neck/necklace.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Neck/necklace.png"
   },
   {
     "key": "anata_male:Weapon:mace",
@@ -2074,10 +2074,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "mace",
     "directory": "Weapon/mace.vrm",
     "sizeKB": 14883,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Weapon/mace.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Weapon/mace.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/mace.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/mace.png"
   },
   {
     "key": "anata_male:Weapon:warhammer",
@@ -2087,10 +2087,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "warhammer",
     "directory": "Weapon/warhammer.vrm",
     "sizeKB": 17756,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Weapon/warhammer.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Weapon/warhammer.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/warhammer.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/warhammer.png"
   },
   {
     "key": "anata_male:Weapon:chronicle",
@@ -2100,10 +2100,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "chronicle",
     "directory": "Weapon/chronicle.vrm",
     "sizeKB": 9266,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Weapon/chronicle.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Weapon/chronicle.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/chronicle.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/chronicle.png"
   },
   {
     "key": "anata_male:Weapon:grimoire",
@@ -2113,10 +2113,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "grimoire",
     "directory": "Weapon/grimoire.vrm",
     "sizeKB": 7447,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Weapon/grimoire.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Weapon/grimoire.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/grimoire.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/grimoire.png"
   },
   {
     "key": "anata_male:Weapon:bone_wand",
@@ -2126,10 +2126,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "bone wand",
     "directory": "Weapon/bone_wand.vrm",
     "sizeKB": 16429,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Weapon/bone_wand.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Weapon/bone_wand.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/bone_wand.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/bone_wand.png"
   },
   {
     "key": "anata_male:Weapon:club",
@@ -2139,10 +2139,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "club",
     "directory": "Weapon/club.vrm",
     "sizeKB": 10512,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Weapon/club.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Weapon/club.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/club.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/club.png"
   },
   {
     "key": "anata_male:Weapon:wand",
@@ -2152,10 +2152,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "wand",
     "directory": "Weapon/wand.vrm",
     "sizeKB": 10779,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Weapon/wand.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Weapon/wand.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/wand.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/wand.png"
   },
   {
     "key": "anata_male:Weapon:katana",
@@ -2168,7 +2168,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/anata/male/Weapon/katana.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Weapon/katana.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/katana.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/katana.png"
   },
   {
     "key": "anata_male:Weapon:tome",
@@ -2178,10 +2178,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "tome",
     "directory": "Weapon/tome.vrm",
     "sizeKB": 14597,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Weapon/tome.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Weapon/tome.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/tome.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/tome.png"
   },
   {
     "key": "anata_male:Weapon:maul",
@@ -2191,10 +2191,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "maul",
     "directory": "Weapon/maul.vrm",
     "sizeKB": 9731,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Weapon/maul.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Weapon/maul.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/maul.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/maul.png"
   },
   {
     "key": "anata_male:Weapon:ghost_wand",
@@ -2204,10 +2204,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "ghost wand",
     "directory": "Weapon/ghost_wand.vrm",
     "sizeKB": 14028,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Weapon/ghost_wand.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Weapon/ghost_wand.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/ghost_wand.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/ghost_wand.png"
   },
   {
     "key": "anata_male:Weapon:book",
@@ -2217,10 +2217,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "book",
     "directory": "Weapon/book.vrm",
     "sizeKB": 13620,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Weapon/book.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Weapon/book.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/book.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/book.png"
   },
   {
     "key": "anata_male:Weapon:grave_wand",
@@ -2230,10 +2230,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "grave wand",
     "directory": "Weapon/grave_wand.vrm",
     "sizeKB": 13229,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Weapon/grave_wand.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Weapon/grave_wand.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/grave_wand.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/grave_wand.png"
   },
   {
     "key": "anata_male:Weapon:falchion",
@@ -2243,10 +2243,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "falchion",
     "directory": "Weapon/falchion.vrm",
     "sizeKB": 19330,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Weapon/falchion.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Weapon/falchion.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/falchion.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/falchion.png"
   },
   {
     "key": "anata_male:Weapon:scimitar",
@@ -2256,10 +2256,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "scimitar",
     "directory": "Weapon/scimitar.vrm",
     "sizeKB": 11438,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Weapon/scimitar.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Weapon/scimitar.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/scimitar.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/scimitar.png"
   },
   {
     "key": "anata_male:Weapon:short_sword",
@@ -2269,10 +2269,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "short sword",
     "directory": "Weapon/short_sword.vrm",
     "sizeKB": 11521,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Weapon/short_sword.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Weapon/short_sword.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/short_sword.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/short_sword.png"
   },
   {
     "key": "anata_male:Weapon:quarterstaff",
@@ -2282,10 +2282,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "quarterstaff",
     "directory": "Weapon/quarterstaff.vrm",
     "sizeKB": 11585,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Weapon/quarterstaff.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Weapon/quarterstaff.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/quarterstaff.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/quarterstaff.png"
   },
   {
     "key": "anata_male:Weapon:long_sword",
@@ -2295,10 +2295,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "long sword",
     "directory": "Weapon/long_sword.vrm",
     "sizeKB": 10667,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Weapon/long_sword.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Weapon/long_sword.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/long_sword.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/long_sword.png"
   },
   {
     "key": "anata_male:Waist:war_belt",
@@ -2307,11 +2307,11 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "id": "war_belt",
     "name": "war belt",
     "directory": "Waist/war_belt.vrm",
-    "sizeKB": 3852,
+    "sizeKB": 3853,
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/anata/male/Waist/war_belt.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Waist/war_belt.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/war_belt.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/war_belt.png"
   },
   {
     "key": "anata_male:Waist:heavy_belt",
@@ -2321,10 +2321,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "heavy belt",
     "directory": "Waist/heavy_belt.vrm",
     "sizeKB": 1131,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Waist/heavy_belt.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Waist/heavy_belt.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/heavy_belt.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/heavy_belt.png"
   },
   {
     "key": "anata_male:Waist:linen_sash",
@@ -2334,10 +2334,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "linen sash",
     "directory": "Waist/linen_sash.vrm",
     "sizeKB": 1765,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Waist/linen_sash.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Waist/linen_sash.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/linen_sash.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/linen_sash.png"
   },
   {
     "key": "anata_male:Waist:studded_leather_belt",
@@ -2347,10 +2347,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "studded leather belt",
     "directory": "Waist/studded_leather_belt.vrm",
     "sizeKB": 3243,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Waist/studded_leather_belt.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Waist/studded_leather_belt.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/studded_leather_belt.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/studded_leather_belt.png"
   },
   {
     "key": "anata_male:Waist:leather_belt",
@@ -2360,10 +2360,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "leather belt",
     "directory": "Waist/leather_belt.vrm",
     "sizeKB": 1515,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Waist/leather_belt.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Waist/leather_belt.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/leather_belt.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/leather_belt.png"
   },
   {
     "key": "anata_male:Waist:hard_leather_belt",
@@ -2373,10 +2373,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "hard leather belt",
     "directory": "Waist/hard_leather_belt.vrm",
     "sizeKB": 1507,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Waist/hard_leather_belt.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Waist/hard_leather_belt.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/hard_leather_belt.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/hard_leather_belt.png"
   },
   {
     "key": "anata_male:Waist:dragonskin_belt",
@@ -2386,10 +2386,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "dragonskin belt",
     "directory": "Waist/dragonskin_belt.vrm",
     "sizeKB": 1607,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Waist/dragonskin_belt.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Waist/dragonskin_belt.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/dragonskin_belt.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/dragonskin_belt.png"
   },
   {
     "key": "anata_male:Waist:sash",
@@ -2402,7 +2402,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/anata/male/Waist/sash.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Waist/sash.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/sash.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/sash.png"
   },
   {
     "key": "anata_male:Waist:wool_sash",
@@ -2415,7 +2415,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/anata/male/Waist/wool_sash.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Waist/wool_sash.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/wool_sash.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/wool_sash.png"
   },
   {
     "key": "anata_male:Waist:demonhide_belt",
@@ -2425,10 +2425,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "demonhide belt",
     "directory": "Waist/demonhide_belt.vrm",
     "sizeKB": 6047,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Waist/demonhide_belt.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Waist/demonhide_belt.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/demonhide_belt.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/demonhide_belt.png"
   },
   {
     "key": "anata_male:Waist:wool_shoes",
@@ -2438,10 +2438,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "wool shoes",
     "directory": "Waist/wool_shoes.vrm",
     "sizeKB": 1152,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Waist/wool_shoes.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Waist/wool_shoes.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/wool_shoes.png"
+    "thumbnailUrl": null
   },
   {
     "key": "anata_male:Waist:plated_blet",
@@ -2451,10 +2451,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "plated blet",
     "directory": "Waist/plated_blet.vrm",
     "sizeKB": 2992,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Waist/plated_blet.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Waist/plated_blet.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/plated_blet.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/plated_blet.png"
   },
   {
     "key": "anata_male:Waist:ornate_belt",
@@ -2464,10 +2464,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "ornate belt",
     "directory": "Waist/ornate_belt.vrm",
     "sizeKB": 3886,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Waist/ornate_belt.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Waist/ornate_belt.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/ornate_belt.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/ornate_belt.png"
   },
   {
     "key": "anata_male:Waist:silk_sash",
@@ -2477,10 +2477,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "silk sash",
     "directory": "Waist/silk_sash.vrm",
     "sizeKB": 1307,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Waist/silk_sash.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Waist/silk_sash.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/silk_sash.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/silk_sash.png"
   },
   {
     "key": "anata_male:Waist:mesh_belt",
@@ -2490,10 +2490,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "mesh belt",
     "directory": "Waist/mesh_belt.vrm",
     "sizeKB": 1846,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/anata/male/Waist/mesh_belt.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/anata/male/Waist/mesh_belt.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/mesh_belt.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/mesh_belt.png"
   },
   {
     "key": "on1force:Body:ash",
@@ -2506,7 +2506,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/0N1/Body/ash.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Body/ash.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Body/ash.png"
+    "thumbnailUrl": null
   },
   {
     "key": "on1force:Body:azurite",
@@ -2516,10 +2516,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "azurite",
     "directory": "Body/azurite.vrm",
     "sizeKB": 17123,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Body/azurite.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Body/azurite.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Body/azurite.png"
+    "thumbnailUrl": null
   },
   {
     "key": "on1force:Body:water",
@@ -2529,10 +2529,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "water",
     "directory": "Body/water.vrm",
     "sizeKB": 17299,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Body/water.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Body/water.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Body/water.png"
+    "thumbnailUrl": null
   },
   {
     "key": "on1force:Body:citrine",
@@ -2542,10 +2542,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "citrine",
     "directory": "Body/citrine.vrm",
     "sizeKB": 17070,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Body/citrine.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Body/citrine.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Body/citrine.png"
+    "thumbnailUrl": null
   },
   {
     "key": "on1force:Body:body",
@@ -2555,10 +2555,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "body",
     "directory": "Body/body.vrm",
     "sizeKB": 16965,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Body/body.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Body/body.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Body/body.png"
+    "thumbnailUrl": null
   },
   {
     "key": "on1force:Body:obsidian",
@@ -2568,10 +2568,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "obsidian",
     "directory": "Body/obsidian.vrm",
     "sizeKB": 16921,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Body/obsidian.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Body/obsidian.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Body/obsidian.png"
+    "thumbnailUrl": null
   },
   {
     "key": "on1force:Body:type-01",
@@ -2581,10 +2581,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "type-01",
     "directory": "Body/type-01.vrm",
     "sizeKB": 17029,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Body/type-01.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Body/type-01.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Body/type-01.png"
+    "thumbnailUrl": null
   },
   {
     "key": "on1force:Body:kabuki",
@@ -2594,10 +2594,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "kabuki",
     "directory": "Body/kabuki.vrm",
     "sizeKB": 17036,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Body/kabuki.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Body/kabuki.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Body/kabuki.png"
+    "thumbnailUrl": null
   },
   {
     "key": "on1force:Body:pearlescent",
@@ -2607,10 +2607,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "pearlescent",
     "directory": "Body/pearlescent.vrm",
     "sizeKB": 17125,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Body/pearlescent.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Body/pearlescent.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Body/pearlescent.png"
+    "thumbnailUrl": null
   },
   {
     "key": "on1force:Body:tiger_skin",
@@ -2620,10 +2620,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "tiger skin",
     "directory": "Body/tiger_skin.vrm",
     "sizeKB": 17117,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Body/tiger_skin.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Body/tiger_skin.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Body/tiger_skin.png"
+    "thumbnailUrl": null
   },
   {
     "key": "on1force:Body:jasper",
@@ -2633,10 +2633,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "jasper",
     "directory": "Body/jasper.vrm",
     "sizeKB": 17063,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Body/jasper.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Body/jasper.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Body/jasper.png"
+    "thumbnailUrl": null
   },
   {
     "key": "on1force:Head:leather_cap",
@@ -2646,10 +2646,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "leather cap",
     "directory": "Head/leather_cap.vrm",
     "sizeKB": 1109,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Head/leather_cap.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Head/leather_cap.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/leather_cap.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/leather_cap.png"
   },
   {
     "key": "on1force:Head:linen_hood",
@@ -2659,10 +2659,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "linen hood",
     "directory": "Head/linen_hood.vrm",
     "sizeKB": 1256,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Head/linen_hood.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Head/linen_hood.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/linen_hood.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/linen_hood.png"
   },
   {
     "key": "on1force:Head:great_helm",
@@ -2672,10 +2672,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "great helm",
     "directory": "Head/great_helm.vrm",
     "sizeKB": 3098,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Head/great_helm.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Head/great_helm.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/great_helm.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/great_helm.png"
   },
   {
     "key": "on1force:Head:cap",
@@ -2688,7 +2688,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/0N1/Head/cap.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Head/cap.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/cap.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/cap.png"
   },
   {
     "key": "on1force:Head:war_cap",
@@ -2701,7 +2701,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/0N1/Head/war_cap.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Head/war_cap.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/war_cap.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/war_cap.png"
   },
   {
     "key": "on1force:Head:full_helm",
@@ -2711,10 +2711,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "full helm",
     "directory": "Head/full_helm.vrm",
     "sizeKB": 2628,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Head/full_helm.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Head/full_helm.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/full_helm.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/full_helm.png"
   },
   {
     "key": "on1force:Head:ornate_helm",
@@ -2724,10 +2724,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "ornate helm",
     "directory": "Head/ornate_helm.vrm",
     "sizeKB": 4900,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Head/ornate_helm.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Head/ornate_helm.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/ornate_helm.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/ornate_helm.png"
   },
   {
     "key": "on1force:Head:ancient_helm",
@@ -2737,10 +2737,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "ancient helm",
     "directory": "Head/ancient_helm.vrm",
     "sizeKB": 2442,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Head/ancient_helm.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Head/ancient_helm.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/ancient_helm.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/ancient_helm.png"
   },
   {
     "key": "on1force:Head:helm",
@@ -2750,10 +2750,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "helm",
     "directory": "Head/helm.vrm",
     "sizeKB": 2285,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Head/helm.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Head/helm.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/helm.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/helm.png"
   },
   {
     "key": "on1force:Head:crown",
@@ -2763,10 +2763,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "crown",
     "directory": "Head/crown.vrm",
     "sizeKB": 3363,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Head/crown.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Head/crown.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/crown.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/crown.png"
   },
   {
     "key": "on1force:Head:dragons_crown",
@@ -2776,10 +2776,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "dragons crown",
     "directory": "Head/dragons_crown.vrm",
     "sizeKB": 4265,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Head/dragons_crown.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Head/dragons_crown.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/dragons_crown.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/dragons_crown.png"
   },
   {
     "key": "on1force:Head:divine_hood",
@@ -2792,7 +2792,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/0N1/Head/divine_hood.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Head/divine_hood.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/divine_hood.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/divine_hood.png"
   },
   {
     "key": "on1force:Head:silk_hood",
@@ -2805,7 +2805,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/0N1/Head/silk_hood.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Head/silk_hood.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/silk_hood.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/silk_hood.png"
   },
   {
     "key": "on1force:Head:demon_crown",
@@ -2815,10 +2815,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "demon crown",
     "directory": "Head/demon_crown.vrm",
     "sizeKB": 4317,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Head/demon_crown.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Head/demon_crown.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/demon_crown.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/demon_crown.png"
   },
   {
     "key": "on1force:Head:hood",
@@ -2828,10 +2828,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "hood",
     "directory": "Head/hood.vrm",
     "sizeKB": 1508,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Head/hood.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Head/hood.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Head/hood.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Head/hood.png"
   },
   {
     "key": "on1force:Hands:holy_gauntlets",
@@ -2841,10 +2841,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "holy gauntlets",
     "directory": "Hands/holy_gauntlets.vrm",
     "sizeKB": 3874,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Hands/holy_gauntlets.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Hands/holy_gauntlets.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/holy_gauntlets.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/holy_gauntlets.png"
   },
   {
     "key": "on1force:Hands:ornate_gloves",
@@ -2854,10 +2854,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "ornate gloves",
     "directory": "Hands/ornate_gloves.vrm",
     "sizeKB": 5232,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Hands/ornate_gloves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Hands/ornate_gloves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/ornate_gloves.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/ornate_gloves.png"
   },
   {
     "key": "on1force:Hands:heavy_gloves",
@@ -2870,7 +2870,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/0N1/Hands/heavy_gloves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Hands/heavy_gloves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/heavy_gloves.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/heavy_gloves.png"
   },
   {
     "key": "on1force:Hands:gauntlets",
@@ -2880,10 +2880,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "gauntlets",
     "directory": "Hands/gauntlets.vrm",
     "sizeKB": 3503,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Hands/gauntlets.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Hands/gauntlets.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/gauntlets.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/gauntlets.png"
   },
   {
     "key": "on1force:Hands:silk_gloves",
@@ -2893,10 +2893,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "silk gloves",
     "directory": "Hands/silk_gloves.vrm",
     "sizeKB": 2121,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Hands/silk_gloves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Hands/silk_gloves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/silk_gloves.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/silk_gloves.png"
   },
   {
     "key": "on1force:Hands:gloves",
@@ -2906,10 +2906,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "gloves",
     "directory": "Hands/gloves.vrm",
     "sizeKB": 2407,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Hands/gloves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Hands/gloves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/gloves.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/gloves.png"
   },
   {
     "key": "on1force:Hands:demon_hands",
@@ -2919,10 +2919,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "demon hands",
     "directory": "Hands/demon_hands.vrm",
     "sizeKB": 3972,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Hands/demon_hands.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Hands/demon_hands.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/demon_hands.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/demon_hands.png"
   },
   {
     "key": "on1force:Hands:leather_gloves",
@@ -2932,10 +2932,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "leather gloves",
     "directory": "Hands/leather_gloves.vrm",
     "sizeKB": 2304,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Hands/leather_gloves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Hands/leather_gloves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/leather_gloves.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/leather_gloves.png"
   },
   {
     "key": "on1force:Hands:wool_gloves",
@@ -2945,10 +2945,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "wool gloves",
     "directory": "Hands/wool_gloves.vrm",
     "sizeKB": 2523,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Hands/wool_gloves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Hands/wool_gloves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/wool_gloves.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/wool_gloves.png"
   },
   {
     "key": "on1force:Hands:chain_gloves",
@@ -2958,10 +2958,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "chain gloves",
     "directory": "Hands/chain_gloves.vrm",
     "sizeKB": 2417,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Hands/chain_gloves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Hands/chain_gloves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/chain_gloves.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/chain_gloves.png"
   },
   {
     "key": "on1force:Hands:divine_gloves",
@@ -2970,11 +2970,11 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "id": "divine_gloves",
     "name": "divine gloves",
     "directory": "Hands/divine_gloves.vrm",
-    "sizeKB": 1826,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "sizeKB": 1827,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Hands/divine_gloves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Hands/divine_gloves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/divine_gloves.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/divine_gloves.png"
   },
   {
     "key": "on1force:Hands:dragonscale_gloves",
@@ -2984,10 +2984,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "dragonscale gloves",
     "directory": "Hands/dragonscale_gloves.vrm",
     "sizeKB": 2388,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Hands/dragonscale_gloves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Hands/dragonscale_gloves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/dragonscale_gloves.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/dragonscale_gloves.png"
   },
   {
     "key": "on1force:Hands:hard_leather_gloves",
@@ -2997,10 +2997,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "hard leather gloves",
     "directory": "Hands/hard_leather_gloves.vrm",
     "sizeKB": 3419,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Hands/hard_leather_gloves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Hands/hard_leather_gloves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/hard_leather_gloves.png"
+    "thumbnailUrl": null
   },
   {
     "key": "on1force:Hands:linen_gloves",
@@ -3010,10 +3010,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "linen gloves",
     "directory": "Hands/linen_gloves.vrm",
     "sizeKB": 2352,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Hands/linen_gloves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Hands/linen_gloves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/linen_gloves.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/linen_gloves.png"
   },
   {
     "key": "on1force:Hands:studded_leather_gloves",
@@ -3023,10 +3023,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "studded leather gloves",
     "directory": "Hands/studded_leather_gloves.vrm",
     "sizeKB": 3313,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Hands/studded_leather_gloves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Hands/studded_leather_gloves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Hands/studded_leather_gloves.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Hands/studded_leather_gloves.png"
   },
   {
     "key": "on1force:Shoes:leather_boots",
@@ -3036,10 +3036,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "leather boots",
     "directory": "Shoes/leather_boots.vrm",
     "sizeKB": 2014,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Shoes/leather_boots.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Shoes/leather_boots.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/leather_boots.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/leather_boots.png"
   },
   {
     "key": "on1force:Shoes:greaves",
@@ -3052,7 +3052,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/0N1/Shoes/greaves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Shoes/greaves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/greaves.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/greaves.png"
   },
   {
     "key": "on1force:Shoes:chain_boots",
@@ -3062,10 +3062,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "chain boots",
     "directory": "Shoes/chain_boots.vrm",
     "sizeKB": 2079,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Shoes/chain_boots.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Shoes/chain_boots.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/chain_boots.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/chain_boots.png"
   },
   {
     "key": "on1force:Shoes:heavy_boots",
@@ -3075,10 +3075,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "heavy boots",
     "directory": "Shoes/heavy_boots.vrm",
     "sizeKB": 1976,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Shoes/heavy_boots.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Shoes/heavy_boots.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/heavy_boots.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/heavy_boots.png"
   },
   {
     "key": "on1force:Shoes:hard_leather_boots",
@@ -3088,10 +3088,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "hard leather boots",
     "directory": "Shoes/hard_leather_boots.vrm",
     "sizeKB": 2008,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Shoes/hard_leather_boots.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Shoes/hard_leather_boots.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/hard_leather_boots.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/hard_leather_boots.png"
   },
   {
     "key": "on1force:Shoes:studded_leather_boots",
@@ -3101,10 +3101,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "studded leather boots",
     "directory": "Shoes/studded_leather_boots.vrm",
     "sizeKB": 4327,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Shoes/studded_leather_boots.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Shoes/studded_leather_boots.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/studded_leather_boots.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/studded_leather_boots.png"
   },
   {
     "key": "on1force:Shoes:holy_greaves",
@@ -3114,10 +3114,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "holy greaves",
     "directory": "Shoes/holy_greaves.vrm",
     "sizeKB": 2632,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Shoes/holy_greaves.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Shoes/holy_greaves.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/holy_greaves.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/holy_greaves.png"
   },
   {
     "key": "on1force:Shoes:divine_slippers",
@@ -3127,10 +3127,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "divine slippers",
     "directory": "Shoes/divine_slippers.vrm",
     "sizeKB": 1605,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Shoes/divine_slippers.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Shoes/divine_slippers.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/divine_slippers.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/divine_slippers.png"
   },
   {
     "key": "on1force:Shoes:dragonskin_boots",
@@ -3140,10 +3140,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "dragonskin boots",
     "directory": "Shoes/dragonskin_boots.vrm",
     "sizeKB": 2040,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Shoes/dragonskin_boots.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Shoes/dragonskin_boots.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/dragonskin_boots.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/dragonskin_boots.png"
   },
   {
     "key": "on1force:Shoes:shoes",
@@ -3153,10 +3153,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "shoes",
     "directory": "Shoes/shoes.vrm",
     "sizeKB": 1948,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Shoes/shoes.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Shoes/shoes.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/shoes.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/shoes.png"
   },
   {
     "key": "on1force:Shoes:wool_shoes",
@@ -3166,10 +3166,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "wool shoes",
     "directory": "Shoes/wool_shoes.vrm",
     "sizeKB": 1977,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Shoes/wool_shoes.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Shoes/wool_shoes.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/wool_shoes.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/wool_shoes.png"
   },
   {
     "key": "on1force:Shoes:linen_shoes",
@@ -3179,10 +3179,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "linen shoes",
     "directory": "Shoes/linen_shoes.vrm",
     "sizeKB": 2183,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Shoes/linen_shoes.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Shoes/linen_shoes.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/linen_shoes.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/linen_shoes.png"
   },
   {
     "key": "on1force:Shoes:silk_slippers",
@@ -3192,10 +3192,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "silk slippers",
     "directory": "Shoes/silk_slippers.vrm",
     "sizeKB": 1849,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Shoes/silk_slippers.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Shoes/silk_slippers.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/silk_slippers.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/silk_slippers.png"
   },
   {
     "key": "on1force:Shoes:demonhide_boots",
@@ -3205,10 +3205,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "demonhide boots",
     "directory": "Shoes/demonhide_boots.vrm",
     "sizeKB": 2966,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Shoes/demonhide_boots.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Shoes/demonhide_boots.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Shoes/demonhide_boots.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Shoes/demonhide_boots.png"
   },
   {
     "key": "on1force:Chest:plate_mail",
@@ -3221,7 +3221,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/0N1/Chest/plate_mail.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Chest/plate_mail.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/plate_mail.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/plate_mail.png"
   },
   {
     "key": "on1force:Chest:leather_armor",
@@ -3231,10 +3231,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "leather armor",
     "directory": "Chest/leather_armor.vrm",
     "sizeKB": 2231,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Chest/leather_armor.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Chest/leather_armor.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/leather_armor.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/leather_armor.png"
   },
   {
     "key": "on1force:Chest:hard_leather_armor",
@@ -3244,10 +3244,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "hard leather armor",
     "directory": "Chest/hard_leather_armor.vrm",
     "sizeKB": 2224,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Chest/hard_leather_armor.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Chest/hard_leather_armor.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/hard_leather_armor.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/hard_leather_armor.png"
   },
   {
     "key": "on1force:Chest:linen_robe",
@@ -3257,10 +3257,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "linen robe",
     "directory": "Chest/linen_robe.vrm",
     "sizeKB": 3995,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Chest/linen_robe.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Chest/linen_robe.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/linen_robe.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/linen_robe.png"
   },
   {
     "key": "on1force:Chest:studded_leather_armor",
@@ -3273,7 +3273,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/0N1/Chest/studded_leather_armor.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Chest/studded_leather_armor.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/studded_leather_armor.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/studded_leather_armor.png"
   },
   {
     "key": "on1force:Chest:divine_robe",
@@ -3283,10 +3283,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "divine robe",
     "directory": "Chest/divine_robe.vrm",
     "sizeKB": 3522,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Chest/divine_robe.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Chest/divine_robe.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/divine_robe.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/divine_robe.png"
   },
   {
     "key": "on1force:Chest:dragonskin_armor",
@@ -3296,10 +3296,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "dragonskin armor",
     "directory": "Chest/dragonskin_armor.vrm",
     "sizeKB": 2324,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Chest/dragonskin_armor.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Chest/dragonskin_armor.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/dragonskin_armor.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/dragonskin_armor.png"
   },
   {
     "key": "on1force:Chest:robe",
@@ -3309,10 +3309,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "robe",
     "directory": "Chest/robe.vrm",
     "sizeKB": 3934,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Chest/robe.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Chest/robe.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/robe.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/robe.png"
   },
   {
     "key": "on1force:Chest:holy_chestplate",
@@ -3322,10 +3322,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "holy chestplate",
     "directory": "Chest/holy_chestplate.vrm",
     "sizeKB": 4546,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Chest/holy_chestplate.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Chest/holy_chestplate.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/holy_chestplate.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/holy_chestplate.png"
   },
   {
     "key": "on1force:Chest:demon_husk",
@@ -3335,10 +3335,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "demon husk",
     "directory": "Chest/demon_husk.vrm",
     "sizeKB": 3795,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Chest/demon_husk.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Chest/demon_husk.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/demon_husk.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/demon_husk.png"
   },
   {
     "key": "on1force:Chest:silk_robe",
@@ -3348,10 +3348,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "silk robe",
     "directory": "Chest/silk_robe.vrm",
     "sizeKB": 3704,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Chest/silk_robe.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Chest/silk_robe.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/silk_robe.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/silk_robe.png"
   },
   {
     "key": "on1force:Chest:ornate_chestplate",
@@ -3361,10 +3361,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "ornate chestplate",
     "directory": "Chest/ornate_chestplate.vrm",
     "sizeKB": 4375,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Chest/ornate_chestplate.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Chest/ornate_chestplate.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/ornate_chestplate.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/ornate_chestplate.png"
   },
   {
     "key": "on1force:Chest:chain_mail",
@@ -3374,10 +3374,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "chain mail",
     "directory": "Chest/chain_mail.vrm",
     "sizeKB": 3244,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Chest/chain_mail.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Chest/chain_mail.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/chain_mail.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/chain_mail.png"
   },
   {
     "key": "on1force:Chest:shirt",
@@ -3387,10 +3387,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "shirt",
     "directory": "Chest/shirt.vrm",
     "sizeKB": 2964,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Chest/shirt.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Chest/shirt.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/shirt.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/shirt.png"
   },
   {
     "key": "on1force:Chest:ring_mail",
@@ -3400,10 +3400,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "ring mail",
     "directory": "Chest/ring_mail.vrm",
     "sizeKB": 28131,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Chest/ring_mail.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Chest/ring_mail.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Chest/ring_mail.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Chest/ring_mail.png"
   },
   {
     "key": "on1force:Neck:amulet",
@@ -3416,7 +3416,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/0N1/Neck/amulet.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Neck/amulet.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Neck/amulet.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Neck/amulet.png"
   },
   {
     "key": "on1force:Neck:pendant",
@@ -3426,10 +3426,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "pendant",
     "directory": "Neck/pendant.vrm",
     "sizeKB": 3705,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Neck/pendant.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Neck/pendant.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Neck/pendant.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Neck/pendant.png"
   },
   {
     "key": "on1force:Neck:necklace",
@@ -3439,10 +3439,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "necklace",
     "directory": "Neck/necklace.vrm",
     "sizeKB": 2035,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Neck/necklace.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Neck/necklace.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Neck/necklace.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Neck/necklace.png"
   },
   {
     "key": "on1force:Weapon:mace",
@@ -3452,10 +3452,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "mace",
     "directory": "Weapon/mace.vrm",
     "sizeKB": 14884,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Weapon/mace.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Weapon/mace.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/mace.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/mace.png"
   },
   {
     "key": "on1force:Weapon:warhammer",
@@ -3465,10 +3465,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "warhammer",
     "directory": "Weapon/warhammer.vrm",
     "sizeKB": 17757,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Weapon/warhammer.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Weapon/warhammer.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/warhammer.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/warhammer.png"
   },
   {
     "key": "on1force:Weapon:chronicle",
@@ -3478,10 +3478,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "chronicle",
     "directory": "Weapon/chronicle.vrm",
     "sizeKB": 9264,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Weapon/chronicle.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Weapon/chronicle.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/chronicle.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/chronicle.png"
   },
   {
     "key": "on1force:Weapon:bone_wand",
@@ -3491,10 +3491,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "bone wand",
     "directory": "Weapon/bone_wand.vrm",
     "sizeKB": 16430,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Weapon/bone_wand.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Weapon/bone_wand.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/bone_wand.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/bone_wand.png"
   },
   {
     "key": "on1force:Weapon:club",
@@ -3504,10 +3504,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "club",
     "directory": "Weapon/club.vrm",
     "sizeKB": 10513,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Weapon/club.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Weapon/club.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/club.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/club.png"
   },
   {
     "key": "on1force:Weapon:wand",
@@ -3517,10 +3517,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "wand",
     "directory": "Weapon/wand.vrm",
     "sizeKB": 10780,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Weapon/wand.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Weapon/wand.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/wand.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/wand.png"
   },
   {
     "key": "on1force:Weapon:katana",
@@ -3530,10 +3530,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "katana",
     "directory": "Weapon/katana.vrm",
     "sizeKB": 3095,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Weapon/katana.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Weapon/katana.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/katana.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/katana.png"
   },
   {
     "key": "on1force:Weapon:tome",
@@ -3543,10 +3543,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "tome",
     "directory": "Weapon/tome.vrm",
     "sizeKB": 14595,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Weapon/tome.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Weapon/tome.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/tome.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/tome.png"
   },
   {
     "key": "on1force:Weapon:maul",
@@ -3556,10 +3556,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "maul",
     "directory": "Weapon/maul.vrm",
     "sizeKB": 9732,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Weapon/maul.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Weapon/maul.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/maul.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/maul.png"
   },
   {
     "key": "on1force:Weapon:ghost_wand",
@@ -3569,10 +3569,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "ghost wand",
     "directory": "Weapon/ghost_wand.vrm",
     "sizeKB": 14029,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Weapon/ghost_wand.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Weapon/ghost_wand.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/ghost_wand.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/ghost_wand.png"
   },
   {
     "key": "on1force:Weapon:book",
@@ -3582,10 +3582,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "book",
     "directory": "Weapon/book.vrm",
     "sizeKB": 13616,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Weapon/book.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Weapon/book.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/book.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/book.png"
   },
   {
     "key": "on1force:Weapon:grimore",
@@ -3595,10 +3595,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "grimore",
     "directory": "Weapon/grimore.vrm",
     "sizeKB": 7448,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Weapon/grimore.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Weapon/grimore.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/grimore.png"
+    "thumbnailUrl": null
   },
   {
     "key": "on1force:Weapon:grave_wand",
@@ -3608,10 +3608,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "grave wand",
     "directory": "Weapon/grave_wand.vrm",
     "sizeKB": 13230,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Weapon/grave_wand.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Weapon/grave_wand.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/grave_wand.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/grave_wand.png"
   },
   {
     "key": "on1force:Weapon:falchion",
@@ -3621,10 +3621,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "falchion",
     "directory": "Weapon/falchion.vrm",
     "sizeKB": 19331,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Weapon/falchion.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Weapon/falchion.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/falchion.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/falchion.png"
   },
   {
     "key": "on1force:Weapon:scimitar",
@@ -3634,10 +3634,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "scimitar",
     "directory": "Weapon/scimitar.vrm",
     "sizeKB": 11439,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Weapon/scimitar.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Weapon/scimitar.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/scimitar.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/scimitar.png"
   },
   {
     "key": "on1force:Weapon:short_sword",
@@ -3647,10 +3647,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "short sword",
     "directory": "Weapon/short_sword.vrm",
     "sizeKB": 11521,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Weapon/short_sword.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Weapon/short_sword.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/short_sword.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/short_sword.png"
   },
   {
     "key": "on1force:Weapon:quarterstaff",
@@ -3660,10 +3660,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "quarterstaff",
     "directory": "Weapon/quarterstaff.vrm",
     "sizeKB": 11586,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Weapon/quarterstaff.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Weapon/quarterstaff.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/quarterstaff.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/quarterstaff.png"
   },
   {
     "key": "on1force:Weapon:long_sword",
@@ -3673,10 +3673,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "long sword",
     "directory": "Weapon/long_sword.vrm",
     "sizeKB": 10668,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Weapon/long_sword.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Weapon/long_sword.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Weapon/long_sword.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Weapon/long_sword.png"
   },
   {
     "key": "on1force:Waist:war_belt",
@@ -3686,10 +3686,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "war belt",
     "directory": "Waist/war_belt.vrm",
     "sizeKB": 8535,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Waist/war_belt.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Waist/war_belt.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/war_belt.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/war_belt.png"
   },
   {
     "key": "on1force:Waist:heavy_belt",
@@ -3702,7 +3702,7 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "isBundledOffline": true,
     "localUrl": "/character-studio/loot-assets/0N1/Waist/heavy_belt.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Waist/heavy_belt.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/heavy_belt.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/heavy_belt.png"
   },
   {
     "key": "on1force:Waist:linen_sash",
@@ -3712,10 +3712,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "linen sash",
     "directory": "Waist/linen_sash.vrm",
     "sizeKB": 2538,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Waist/linen_sash.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Waist/linen_sash.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/linen_sash.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/linen_sash.png"
   },
   {
     "key": "on1force:Waist:studded_leather_belt",
@@ -3725,10 +3725,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "studded leather belt",
     "directory": "Waist/studded_leather_belt.vrm",
     "sizeKB": 7148,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Waist/studded_leather_belt.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Waist/studded_leather_belt.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/studded_leather_belt.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/studded_leather_belt.png"
   },
   {
     "key": "on1force:Waist:leather_belt",
@@ -3738,10 +3738,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "leather belt",
     "directory": "Waist/leather_belt.vrm",
     "sizeKB": 3070,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Waist/leather_belt.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Waist/leather_belt.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/leather_belt.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/leather_belt.png"
   },
   {
     "key": "on1force:Waist:hard_leather_belt",
@@ -3751,10 +3751,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "hard leather belt",
     "directory": "Waist/hard_leather_belt.vrm",
     "sizeKB": 3061,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Waist/hard_leather_belt.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Waist/hard_leather_belt.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/hard_leather_belt.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/hard_leather_belt.png"
   },
   {
     "key": "on1force:Waist:brightsilk_sash",
@@ -3764,10 +3764,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "brightsilk sash",
     "directory": "Waist/brightsilk_sash.vrm",
     "sizeKB": 1926,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Waist/brightsilk_sash.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Waist/brightsilk_sash.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/brightsilk_sash.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/brightsilk_sash.png"
   },
   {
     "key": "on1force:Waist:dragonskin_belt",
@@ -3777,10 +3777,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "dragonskin belt",
     "directory": "Waist/dragonskin_belt.vrm",
     "sizeKB": 3161,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Waist/dragonskin_belt.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Waist/dragonskin_belt.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/dragonskin_belt.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/dragonskin_belt.png"
   },
   {
     "key": "on1force:Waist:sash",
@@ -3790,10 +3790,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "sash",
     "directory": "Waist/sash.vrm",
     "sizeKB": 1629,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Waist/sash.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Waist/sash.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/sash.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/sash.png"
   },
   {
     "key": "on1force:Waist:wool_sash",
@@ -3803,10 +3803,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "wool sash",
     "directory": "Waist/wool_sash.vrm",
     "sizeKB": 1633,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Waist/wool_sash.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Waist/wool_sash.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/wool_sash.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/wool_sash.png"
   },
   {
     "key": "on1force:Waist:plated_belt",
@@ -3816,10 +3816,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "plated belt",
     "directory": "Waist/plated_belt.vrm",
     "sizeKB": 6684,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Waist/plated_belt.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Waist/plated_belt.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/plated_belt.png"
+    "thumbnailUrl": null
   },
   {
     "key": "on1force:Waist:demonhide_belt",
@@ -3829,10 +3829,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "demonhide belt",
     "directory": "Waist/demonhide_belt.vrm",
     "sizeKB": 13835,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Waist/demonhide_belt.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Waist/demonhide_belt.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/demonhide_belt.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/demonhide_belt.png"
   },
   {
     "key": "on1force:Waist:ornate_belt",
@@ -3842,10 +3842,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "ornate belt",
     "directory": "Waist/ornate_belt.vrm",
     "sizeKB": 8527,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Waist/ornate_belt.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Waist/ornate_belt.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/ornate_belt.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/ornate_belt.png"
   },
   {
     "key": "on1force:Waist:silk_sash",
@@ -3855,10 +3855,10 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "silk sash",
     "directory": "Waist/silk_sash.vrm",
     "sizeKB": 2081,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Waist/silk_sash.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Waist/silk_sash.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/silk_sash.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/silk_sash.png"
   },
   {
     "key": "on1force:Waist:mesh_belt",
@@ -3868,17 +3868,17 @@ export const CHARACTER_STUDIO_FULL_CATALOG: CsCatalogItem[] = [
     "name": "mesh belt",
     "directory": "Waist/mesh_belt.vrm",
     "sizeKB": 3539,
-    "isBundledOffline": false,
-    "localUrl": null,
+    "isBundledOffline": true,
+    "localUrl": "/character-studio/loot-assets/0N1/Waist/mesh_belt.vrm",
     "remoteUrl": "https://m3-org.github.io/loot-assets/0N1/Waist/mesh_belt.vrm",
-    "thumbnailUrl": "https://m3-org.github.io/loot-assets/loot/thumbnails/Waist/mesh_belt.png"
+    "thumbnailUrl": "/character-studio/loot-assets/loot/thumbnails/Waist/mesh_belt.png"
   }
 ];
 
 export const CS_CATALOG_STATS = {
   total: 295,
-  bundledOffline: 48,
-  remoteDownloadable: 247,
+  bundledOffline: 295,
+  remoteDownloadable: 0,
 };
 
 export function getCatalogItemsFor(collectionId: CsCollectionId, trait?: CsTraitCategory): CsCatalogItem[] {

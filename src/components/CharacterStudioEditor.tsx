@@ -1288,13 +1288,21 @@ export function CharacterStudioEditor({
 
         {/* Zone 2: Quiet Unboxed Catalog Metadata */}
         <div className="hidden items-center gap-2 text-xs text-white/70 tabular-nums lg:flex">
-          <span className="text-[#08eaa0] font-bold">
-            {CS_CATALOG_STATS.bundledOffline} مدمج
-          </span>
-          <span aria-hidden="true">·</span>
-          <span className="text-[#7dd3fc]">{cachedCount} محفوظ</span>
-          <span aria-hidden="true">·</span>
-          <span className="text-[#ffb65d]">{remoteRemaining} للتحميل</span>
+          {remoteRemaining === 0 ? (
+            <span className="text-[#08eaa0] font-bold">
+              {CS_CATALOG_STATS.bundledOffline} أصل مدمج محلياً
+            </span>
+          ) : (
+            <>
+              <span className="text-[#08eaa0] font-bold">
+                {CS_CATALOG_STATS.bundledOffline} مدمج
+              </span>
+              <span aria-hidden="true">·</span>
+              <span className="text-[#7dd3fc]">{cachedCount} محفوظ</span>
+              <span aria-hidden="true">·</span>
+              <span className="text-[#ffb65d]">{remoteRemaining} للتحميل</span>
+            </>
+          )}
         </div>
 
         {/* Zone 3: Primary Actions */}
@@ -1516,31 +1524,38 @@ export function CharacterStudioEditor({
             </div>
           )}
 
-          {/* Source Filter Bar */}
+          {/* Source Filter Bar (or clean offline count when all items are local) */}
           <div className="flex items-center justify-between gap-1 border-b border-[#1d2e35] px-2 py-1.5">
-            <div className="flex flex-wrap gap-1">
-              {(
-                [
-                  ['all', 'الكل'],
-                  ['bundled', 'مدمج'],
-                  ['cached', 'محفوظ'],
-                  ['remote', 'تحميل'],
-                ] as Array<[SourceFilter, string]>
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setSourceFilter(id)}
-                  className={`px-1.5 py-0.5 text-[10px] font-bold transition-colors ${
-                    sourceFilter === id
-                      ? 'bg-[#08eaa0] text-[#050b0e]'
-                      : 'text-white/65 hover:text-white'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
+            {CS_CATALOG_STATS.remoteDownloadable === 0 ? (
+              <span className="flex items-center gap-1.5 text-[10px] font-bold text-[#08eaa0] tabular-nums">
+                <PackageCheck className="h-3 w-3" />
+                <span>{activeItems.length} قطعة مدمجة بالكامل</span>
+              </span>
+            ) : (
+              <div className="flex flex-wrap gap-1">
+                {(
+                  [
+                    ['all', 'الكل'],
+                    ['bundled', 'مدمج'],
+                    ['cached', 'محفوظ'],
+                    ['remote', 'تحميل'],
+                  ] as Array<[SourceFilter, string]>
+                ).map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setSourceFilter(id)}
+                    className={`px-1.5 py-0.5 text-[10px] font-bold transition-colors ${
+                      sourceFilter === id
+                        ? 'bg-[#08eaa0] text-[#050b0e]'
+                        : 'text-white/65 hover:text-white'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* TokenBox Grid: Randomize + None + All Real Items */}
