@@ -157,10 +157,20 @@ export function CharacterStudioEditor({
   const [activeCategory, setActiveCategory] = useState<WardrobeCategory>(() =>
     mapInitialTabToCategory(initialTab),
   );
-  const [activeTool, setActiveTool] = useState<ToolId>(() =>
-    initialTab === 'identity' ? 'info' : initialTab === 'body' || initialTab === 'face' ? 'body' : null,
+  const [wardrobePopupOpen, setWardrobePopupOpen] = useState<boolean>(
+    () =>
+      initialTab === 'hair' ||
+      initialTab === 'clothing' ||
+      initialTab === 'accessories' ||
+      initialTab === 'gear',
   );
-  const [mobileSheet, setMobileSheet] = useState<'none' | 'wardrobe' | 'tools'>('none');
+  const [activeTool, setActiveTool] = useState<ToolId>(() =>
+    initialTab === 'identity'
+      ? 'info'
+      : initialTab === 'body' || initialTab === 'face'
+        ? 'body'
+        : null,
+  );
   const [searchQuery, setSearchQuery] = useState('');
   const [focusedAccId, setFocusedAccId] = useState<string>('multi_joint_scarf');
 
@@ -195,6 +205,18 @@ export function CharacterStudioEditor({
     window.setTimeout(() => {
       setStatusNote((cur) => (cur === msg ? null : cur));
     }, 2400);
+  }, []);
+
+  // Close active floating popup on Escape key
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setWardrobePopupOpen(false);
+        setActiveTool(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
   const updateWardrobe = useCallback(
@@ -604,7 +626,11 @@ export function CharacterStudioEditor({
   };
 
   const renderWardrobeContent = () => (
-    <div className="flex h-full flex-col gap-2.5 overflow-hidden p-2.5">
+    <div
+      className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-hidden p-2.5"
+      onWheel={(e) => e.stopPropagation()}
+      onPointerDown={(e) => e.stopPropagation()}
+    >
       {/* Search input */}
       <div className="relative shrink-0">
         <Search className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/40" />
@@ -676,63 +702,74 @@ export function CharacterStudioEditor({
         </button>
       )}
 
-      {/* Items grid */}
-      <div className="grid flex-1 grid-cols-2 gap-1.5 overflow-y-auto pl-0.5 pr-0.5 pb-4 content-start">
-        {activeCategoryItems.map((item) => {
-          const equipped = isItemEquipped(item);
-          const colInfo = equipped
-            ? resolveWardrobeColor(
-                item,
-                activeCategory === 'tops'
-                  ? wardrobe.topColorId
-                  : activeCategory === 'bottoms'
-                    ? wardrobe.bottomColorId
-                    : activeCategory === 'shoes'
-                      ? wardrobe.shoeColorId
-                      : activeCategory === 'hairstyles'
-                        ? wardrobe.hairColorId
-                        : activeCategory === 'hats'
-                          ? wardrobe.hatColorId
-                          : wardrobe.accessories.find((a) => a.itemId === item.id)?.colorId,
-              )
-            : item.colors[0];
+      {/* Dedicated scroll container wrapping grid (fixes flex+grid scroll lock on mobile & desktop) */}
+      <div
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y pl-1 pr-0.5 [scrollbar-color:#08eaa0_#081519] [scrollbar-width:thin]"
+        style={{ WebkitOverflowScrolling: 'touch' }}
+        onWheel={(e) => e.stopPropagation()}
+      >
+        <div className="grid grid-cols-2 gap-1.5 pb-6 content-start">
+          {activeCategoryItems.map((item) => {
+            const equipped = isItemEquipped(item);
+            const colInfo = equipped
+              ? resolveWardrobeColor(
+                  item,
+                  activeCategory === 'tops'
+                    ? wardrobe.topColorId
+                    : activeCategory === 'bottoms'
+                      ? wardrobe.bottomColorId
+                      : activeCategory === 'shoes'
+                        ? wardrobe.shoeColorId
+                        : activeCategory === 'hairstyles'
+                          ? wardrobe.hairColorId
+                          : activeCategory === 'hats'
+                            ? wardrobe.hatColorId
+                            : wardrobe.accessories.find((a) => a.itemId === item.id)?.colorId,
+                )
+              : item.colors[0];
 
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => handleEquipItem(item)}
-              className={`group flex flex-col justify-between gap-1 rounded-[4px] border p-2 text-right transition-all ${
-                equipped
-                  ? 'border-[#08eaa0] bg-[#0a231c] shadow-[0_0_10px_rgba(8,234,160,0.22)]'
-                  : 'border-[#25363d] bg-[#091216] hover:border-[#08eaa0]/65'
-              }`}
-            >
-              <div className="flex w-full items-center justify-between gap-1">
-                <span
-                  className="h-3.5 w-3.5 shrink-0 rounded-full border border-white/35"
-                  style={{ backgroundColor: colInfo?.primary ?? '#ffffff' }}
-                />
-                <div className="flex items-center gap-1">
-                  {item.hasCloth && (
-                    <span className="rounded bg-[#08eaa0]/15 px-1 text-[9px] font-bold text-[#08eaa0]">
-                      قماش
-                    </span>
-                  )}
-                  {equipped && (
-                    <Check className="h-3.5 w-3.5 text-[#08eaa0]" aria-hidden="true" />
-                  )}
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleEquipItem(item)}
+                className={`group flex flex-col justify-between gap-1 rounded-[4px] border p-2 text-right transition-all ${
+                  equipped
+                    ? 'border-[#08eaa0] bg-[#0a231c] shadow-[0_0_10px_rgba(8,234,160,0.22)]'
+                    : 'border-[#25363d] bg-[#091216] hover:border-[#08eaa0]/65'
+                }`}
+              >
+                <div className="flex w-full items-center justify-between gap-1">
+                  <span
+                    className="h-3.5 w-3.5 shrink-0 rounded-full border border-white/35"
+                    style={{ backgroundColor: colInfo?.primary ?? '#ffffff' }}
+                  />
+                  <div className="flex items-center gap-1">
+                    {item.hasCloth && (
+                      <span className="rounded bg-[#08eaa0]/15 px-1 text-[9px] font-bold text-[#08eaa0]">
+                        قماش
+                      </span>
+                    )}
+                    {equipped && (
+                      <Check className="h-3.5 w-3.5 text-[#08eaa0]" aria-hidden="true" />
+                    )}
+                  </div>
                 </div>
-              </div>
-              <span className="line-clamp-2 text-[11px] font-bold leading-snug text-white group-hover:text-[#08eaa0]">
-                {item.nameAr}
-              </span>
-              <span className="text-[9px] text-white/45">
-                {item.colors.length} ألوان
-              </span>
-            </button>
-          );
-        })}
+                <span className="line-clamp-2 text-[11px] font-bold leading-snug text-white group-hover:text-[#08eaa0]">
+                  {item.nameAr}
+                </span>
+                <span className="text-[9px] text-white/45">
+                  {item.colors.length} ألوان
+                </span>
+              </button>
+            );
+          })}
+          {activeCategoryItems.length === 0 && (
+            <p className="col-span-2 py-8 text-center text-xs text-white/50">
+              لا توجد عناصر مطابقة للبحث
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -974,7 +1011,7 @@ export function CharacterStudioEditor({
       </header>
 
       {/* Main Studio Body */}
-      <div className="relative flex flex-1 overflow-hidden">
+      <div className="relative flex min-h-0 flex-1 overflow-hidden">
         {/* Live 3D Studio Canvas */}
         <div
           ref={viewportRef}
@@ -985,14 +1022,18 @@ export function CharacterStudioEditor({
           }}
         />
 
-        {/* DESKTOP RIGHT RAIL: Wardrobe Categories + Drawer */}
-        <aside className="relative z-10 hidden h-full md:flex">
-          <div className="flex w-[74px] flex-col border-l border-[#08eaa0]/20 bg-[#050b0e]/95">
+        {/* DESKTOP RIGHT RAIL: Wardrobe Category Icons */}
+        <aside className="relative z-20 hidden h-full shrink-0 md:flex">
+          <div className="flex h-full min-h-0 w-[76px] flex-col border-l border-[#08eaa0]/25 bg-[#050b0e]">
             <CsPanelTitle title="الأقسام" compact />
-            <div className="flex flex-1 flex-col items-center gap-2 overflow-y-auto py-2">
+            <div
+              className="flex min-h-0 flex-1 flex-col items-center gap-2 overflow-y-auto overscroll-contain touch-pan-y py-2 [scrollbar-color:#08eaa0_#081519] [scrollbar-width:thin]"
+              style={{ WebkitOverflowScrolling: 'touch' }}
+              onWheel={(e) => e.stopPropagation()}
+            >
               {WARDROBE_CATEGORY_META.map((cat) => {
                 const Icon = CATEGORY_ICONS[cat.id];
-                const active = activeCategory === cat.id;
+                const active = wardrobePopupOpen && activeCategory === cat.id;
                 return (
                   <CsTokenBox
                     key={cat.id}
@@ -1001,8 +1042,15 @@ export function CharacterStudioEditor({
                     size="md"
                     title={cat.labelAr}
                     onClick={() => {
-                      setActiveCategory(cat.id);
-                      focusCameraForCategory(cat.id);
+                      if (wardrobePopupOpen && activeCategory === cat.id) {
+                        setWardrobePopupOpen(false);
+                      } else {
+                        setActiveCategory(cat.id);
+                        setSearchQuery('');
+                        setWardrobePopupOpen(true);
+                        setActiveTool(null);
+                        focusCameraForCategory(cat.id);
+                      }
                     }}
                   >
                     <div className="flex flex-col items-center justify-center gap-0.5 text-center">
@@ -1021,50 +1069,114 @@ export function CharacterStudioEditor({
               })}
             </div>
           </div>
+        </aside>
 
-          <div className="flex w-[264px] flex-col border-l border-[#08eaa0]/20 bg-[#050b0e]/92">
-            <CsPanelTitle
-              title={`${WARDROBE_CATEGORY_META.find((m) => m.id === activeCategory)?.labelAr ?? ''} (${WARDROBE_COUNTS[activeCategory]})`}
-            />
+        {/* FLOATING WARDROBE POPUP WINDOW (Desktop & Mobile — opaque emerald framed, smooth scroll) */}
+        {wardrobePopupOpen && (
+          <div
+            role="dialog"
+            aria-label={WARDROBE_CATEGORY_META.find((m) => m.id === activeCategory)?.labelAr ?? 'خزانة كارين'}
+            onWheel={(e) => e.stopPropagation()}
+            onPointerDown={(e) => e.stopPropagation()}
+            className="absolute inset-x-2.5 bottom-3 z-30 flex h-[min(420px,58vh)] max-h-[calc(100%-20px)] min-h-0 flex-col overflow-hidden rounded-[6px] border border-[#08eaa0]/55 bg-[#050b0e] shadow-[0_20px_54px_rgba(0,0,0,0.82)] md:inset-x-auto md:top-3.5 md:right-[88px] md:bottom-auto md:h-[min(600px,calc(100%-28px))] md:w-[300px]"
+          >
+            <div className="relative flex shrink-0 items-center justify-between bg-[#081317] px-3 py-2 text-xs font-bold text-[#08eaa0]">
+              <CsEmeraldLine position="top" />
+              <span className="truncate">
+                {WARDROBE_CATEGORY_META.find((m) => m.id === activeCategory)?.labelAr ?? ''} ({WARDROBE_COUNTS[activeCategory]})
+              </span>
+              <button
+                type="button"
+                onClick={() => setWardrobePopupOpen(false)}
+                className="rounded-[4px] border border-[#08eaa0]/35 p-1 text-white/75 hover:border-[#08eaa0] hover:text-white"
+                aria-label="إغلاق النافذة"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+              <CsEmeraldLine position="bottom" />
+            </div>
             {renderWardrobeContent()}
           </div>
-        </aside>
+        )}
+
+        {/* FLOATING TOOL POPUP WINDOW (Desktop & Mobile — mutually exclusive with wardrobe popup) */}
+        {activeTool && (
+          <div
+            role="dialog"
+            aria-label="أدوات الاستوديو"
+            onWheel={(e) => e.stopPropagation()}
+            onPointerDown={(e) => e.stopPropagation()}
+            className="absolute inset-x-2.5 bottom-3 z-30 flex max-h-[min(440px,calc(100%-20px))] min-h-0 flex-col overflow-hidden rounded-[6px] border border-[#08eaa0]/55 bg-[#050b0e] shadow-[0_20px_54px_rgba(0,0,0,0.82)] md:inset-x-auto md:top-3.5 md:left-[76px] md:bottom-auto md:w-[272px] md:max-h-[calc(100%-28px)]"
+          >
+            <div className="relative flex shrink-0 items-center justify-between bg-[#081317] px-3 py-2 text-xs font-bold text-[#5eb086]">
+              <CsEmeraldLine position="top" />
+              <span>
+                {activeTool === 'info'
+                  ? 'بيانات الشخصية'
+                  : activeTool === 'body'
+                    ? 'نسب الجسم والألوان'
+                    : activeTool === 'wind'
+                      ? 'الرياح والقماش'
+                      : 'الحفظ والتصدير'}
+              </span>
+              <button
+                type="button"
+                onClick={() => setActiveTool(null)}
+                className="rounded-[4px] border border-[#08eaa0]/35 p-1 text-white/75 hover:border-[#08eaa0] hover:text-white"
+                aria-label="إغلاق النافذة"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+              <CsEmeraldLine position="bottom" />
+            </div>
+
+            {/* Mobile tool switcher tabs inside popup */}
+            <div className="flex shrink-0 gap-1 border-b border-white/10 p-2 md:hidden">
+              {(
+                [
+                  ['info', 'بيانات'],
+                  ['body', 'الجسم'],
+                  ['wind', 'الرياح'],
+                  ['export', 'تصدير'],
+                ] as const
+              ).map(([tid, lbl]) => (
+                <button
+                  key={tid}
+                  type="button"
+                  onClick={() => setActiveTool(tid)}
+                  className={`flex-1 rounded-[4px] border py-1 text-[11px] font-bold ${
+                    activeTool === tid
+                      ? 'border-[#08eaa0] bg-[#0a231c] text-[#08eaa0]'
+                      : 'border-white/15 bg-[#091216] text-white/70'
+                  }`}
+                >
+                  {lbl}
+                </button>
+              ))}
+            </div>
+
+            <div
+              className="min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y pb-2 [scrollbar-color:#08eaa0_#081519] [scrollbar-width:thin]"
+              style={{ WebkitOverflowScrolling: 'touch' }}
+              onWheel={(e) => e.stopPropagation()}
+            >
+              {renderToolContent()}
+            </div>
+          </div>
+        )}
 
         {/* Spacer over center canvas */}
         <div className="pointer-events-none flex-1" />
 
-        {/* DESKTOP LEFT RAIL: Studio Tools */}
-        <aside className="relative z-10 hidden h-full md:flex">
-          {activeTool && (
-            <div className="flex w-[240px] flex-col border-r border-[#08eaa0]/20 bg-[#050b0e]/92">
-              <div className="relative flex items-center justify-between bg-[#050b0e]/95 px-3 py-2 text-[11px] font-bold text-[#5eb086]">
-                <CsEmeraldLine position="top" />
-                <span>
-                  {activeTool === 'info'
-                    ? 'بيانات الشخصية'
-                    : activeTool === 'body'
-                      ? 'نسب الجسم والألوان'
-                      : activeTool === 'wind'
-                        ? 'الرياح والقماش'
-                        : 'الحفظ والتصدير'}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setActiveTool(null)}
-                  className="text-white/50 hover:text-white"
-                  aria-label="إغلاق"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-                <CsEmeraldLine position="bottom" />
-              </div>
-              <div className="flex-1 overflow-y-auto">{renderToolContent()}</div>
-            </div>
-          )}
-
-          <div className="flex w-[64px] flex-col border-r border-[#08eaa0]/20 bg-[#050b0e]/95">
+        {/* DESKTOP LEFT RAIL: Studio Tool Icons */}
+        <aside className="relative z-20 hidden h-full shrink-0 md:flex">
+          <div className="flex h-full min-h-0 w-[64px] flex-col border-r border-[#08eaa0]/25 bg-[#050b0e]">
             <CsPanelTitle title="أدوات" compact />
-            <div className="flex flex-1 flex-col items-center gap-2 py-2">
+            <div
+              className="flex min-h-0 flex-1 flex-col items-center gap-2 overflow-y-auto overscroll-contain touch-pan-y py-2 [scrollbar-color:#08eaa0_#081519] [scrollbar-width:thin]"
+              style={{ WebkitOverflowScrolling: 'touch' }}
+              onWheel={(e) => e.stopPropagation()}
+            >
               {(
                 [
                   { id: 'info', label: 'بيانات', Icon: Info },
@@ -1078,7 +1190,10 @@ export function CharacterStudioEditor({
                   active={activeTool === id}
                   size="sm"
                   title={label}
-                  onClick={() => setActiveTool((cur) => (cur === id ? null : id))}
+                  onClick={() => {
+                    setActiveTool((cur) => (cur === id ? null : id));
+                    setWardrobePopupOpen(false);
+                  }}
                 >
                   <div className="flex flex-col items-center gap-0.5">
                     <Icon
@@ -1091,81 +1206,28 @@ export function CharacterStudioEditor({
             </div>
           </div>
         </aside>
-
-        {/* MOBILE MUTUALLY EXCLUSIVE BOTTOM SHEET (opens only 1 section cleanly!) */}
-        {mobileSheet !== 'none' && (
-          <div className="absolute inset-x-0 bottom-14 z-30 flex max-h-[54%] flex-col border-t border-[#08eaa0]/45 bg-[#050b0e]/96 md:hidden">
-            <div className="flex items-center justify-between border-b border-[#08eaa0]/20 px-3 py-2">
-              <span className="text-xs font-bold text-[#08eaa0]">
-                {mobileSheet === 'wardrobe'
-                  ? `${WARDROBE_CATEGORY_META.find((m) => m.id === activeCategory)?.labelAr} (${WARDROBE_COUNTS[activeCategory]})`
-                  : 'أدوات الاستوديو'}
-              </span>
-              <button
-                type="button"
-                onClick={() => setMobileSheet('none')}
-                className="rounded border border-white/20 p-1 text-white/75"
-                aria-label="إغلاق اللوحة"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            </div>
-            {mobileSheet === 'wardrobe' ? (
-              <div className="flex-1 overflow-hidden">{renderWardrobeContent()}</div>
-            ) : (
-              <div className="flex-1 overflow-y-auto">
-                <div className="flex gap-1 border-b border-white/10 p-2">
-                  {(
-                    [
-                      ['info', 'بيانات'],
-                      ['body', 'الجسم'],
-                      ['wind', 'الرياح'],
-                      ['export', 'تصدير'],
-                    ] as const
-                  ).map(([tid, lbl]) => (
-                    <button
-                      key={tid}
-                      type="button"
-                      onClick={() => setActiveTool(tid)}
-                      className={`flex-1 rounded-[4px] border py-1 text-[11px] font-bold ${
-                        (activeTool ?? 'body') === tid
-                          ? 'border-[#08eaa0] bg-[#0a231c] text-[#08eaa0]'
-                          : 'border-white/15 bg-[#091216] text-white/70'
-                      }`}
-                    >
-                      {lbl}
-                    </button>
-                  ))}
-                </div>
-                {renderToolContent() ?? (
-                  <p className="p-3 text-center text-xs text-white/60">
-                    اختر أداة من الأعلى للتعديل
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
-        )}
       </div>
 
       {/* Bottom Transport / Category Dock */}
-      <footer className="relative z-20 flex shrink-0 flex-col border-t border-[#08eaa0]/25 bg-[#050b0e]/95">
+      <footer className="relative z-20 flex shrink-0 flex-col border-t border-[#08eaa0]/25 bg-[#050b0e]">
         <CsEmeraldLine position="top" />
 
         {/* Mobile Category Quick Tabs */}
         <div className="flex items-center gap-1 overflow-x-auto border-b border-white/10 px-2 py-1.5 md:hidden">
           {WARDROBE_CATEGORY_META.map((cat) => {
-            const active = mobileSheet === 'wardrobe' && activeCategory === cat.id;
+            const active = wardrobePopupOpen && activeCategory === cat.id;
             return (
               <button
                 key={cat.id}
                 type="button"
                 onClick={() => {
                   if (active) {
-                    setMobileSheet('none');
+                    setWardrobePopupOpen(false);
                   } else {
                     setActiveCategory(cat.id);
-                    setMobileSheet('wardrobe');
+                    setSearchQuery('');
+                    setWardrobePopupOpen(true);
+                    setActiveTool(null);
                     focusCameraForCategory(cat.id);
                   }
                 }}
@@ -1182,15 +1244,15 @@ export function CharacterStudioEditor({
           <button
             type="button"
             onClick={() => {
-              if (mobileSheet === 'tools') {
-                setMobileSheet('none');
+              if (activeTool) {
+                setActiveTool(null);
               } else {
-                setActiveTool((cur) => cur ?? 'body');
-                setMobileSheet('tools');
+                setActiveTool('body');
+                setWardrobePopupOpen(false);
               }
             }}
             className={`shrink-0 rounded-[4px] border px-2.5 py-1 text-[11px] font-bold ${
-              mobileSheet === 'tools'
+              activeTool
                 ? 'border-[#08eaa0] bg-[#0a231c] text-[#08eaa0]'
                 : 'border-[#25363d] bg-[#091216] text-white/80'
             }`}

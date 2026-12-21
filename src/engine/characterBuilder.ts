@@ -115,51 +115,133 @@ function mapHumanoidRigFromSkeleton(
 
 function buildBodyColliders(skRig: HumanoidSkeletonRig): ClothBodyCollider[] {
   return [
-    // Torso cylinder (2cm+ clearance)
+    // Torso core capsule (follows spine/chest tilt seamlessly)
     {
-      type: 'cylinder',
+      type: 'capsule',
       anchor: skRig.chest,
-      localOffset: new THREE.Vector3(0, -0.04, 0),
-      radius: 0.145,
-      halfHeight: 0.24,
+      localOffset: new THREE.Vector3(0, -0.18, 0),
+      endOffset: new THREE.Vector3(0, 0.12, 0),
+      radius: 0.158,
+    },
+    // Front & back chest pads keep scarves and loose layers clear of garments
+    {
+      type: 'sphere',
+      anchor: skRig.chest,
+      localOffset: new THREE.Vector3(0, 0.03, 0.048),
+      radius: 0.132,
+    },
+    {
+      type: 'sphere',
+      anchor: skRig.chest,
+      localOffset: new THREE.Vector3(0, 0.03, -0.045),
+      radius: 0.128,
+    },
+    // Neck & head clearance
+    {
+      type: 'sphere',
+      anchor: skRig.neck,
+      localOffset: new THREE.Vector3(0, 0.025, 0),
+      radius: 0.072,
+    },
+    {
+      type: 'sphere',
+      anchor: skRig.head,
+      localOffset: new THREE.Vector3(0, 0.085, 0.008),
+      radius: 0.12,
     },
     // Hips / pelvis collider
     {
-      type: 'cylinder',
+      type: 'capsule',
       anchor: skRig.hips,
-      localOffset: new THREE.Vector3(0, 0.02, 0),
-      radius: 0.148,
-      halfHeight: 0.14,
+      localOffset: new THREE.Vector3(0, -0.06, 0),
+      endOffset: new THREE.Vector3(0, 0.11, 0),
+      radius: 0.156,
     },
-    // Upper thighs
+    // Shoulders
     {
-      type: 'cylinder',
+      type: 'sphere',
+      anchor: skRig.leftUpperArm,
+      localOffset: new THREE.Vector3(0, 0, 0),
+      radius: 0.078,
+    },
+    {
+      type: 'sphere',
+      anchor: skRig.rightUpperArm,
+      localOffset: new THREE.Vector3(0, 0, 0),
+      radius: 0.078,
+    },
+    // Upper arms (3D capsule follows arm swing at any angle)
+    {
+      type: 'capsule',
+      anchor: skRig.leftUpperArm,
+      localOffset: new THREE.Vector3(0, 0, 0),
+      endOffset: new THREE.Vector3(0, -0.24, 0),
+      radius: 0.072,
+    },
+    {
+      type: 'capsule',
+      anchor: skRig.rightUpperArm,
+      localOffset: new THREE.Vector3(0, 0, 0),
+      endOffset: new THREE.Vector3(0, -0.24, 0),
+      radius: 0.072,
+    },
+    // Forearms (3D capsule follows elbow bend)
+    {
+      type: 'capsule',
+      anchor: skRig.leftLowerArm,
+      localOffset: new THREE.Vector3(0, 0, 0),
+      endOffset: new THREE.Vector3(0, -0.23, 0),
+      radius: 0.064,
+    },
+    {
+      type: 'capsule',
+      anchor: skRig.rightLowerArm,
+      localOffset: new THREE.Vector3(0, 0, 0),
+      endOffset: new THREE.Vector3(0, -0.23, 0),
+      radius: 0.064,
+    },
+    // Hands
+    {
+      type: 'sphere',
+      anchor: skRig.leftHand,
+      localOffset: new THREE.Vector3(0, -0.045, 0),
+      radius: 0.06,
+    },
+    {
+      type: 'sphere',
+      anchor: skRig.rightHand,
+      localOffset: new THREE.Vector3(0, -0.045, 0),
+      radius: 0.06,
+    },
+    // Upper thighs (3D capsule works even when sitting/running/jumping)
+    {
+      type: 'capsule',
       anchor: skRig.leftUpperLeg,
-      localOffset: new THREE.Vector3(0, -0.22, 0),
-      radius: 0.088,
-      halfHeight: 0.24,
+      localOffset: new THREE.Vector3(0, -0.02, 0),
+      endOffset: new THREE.Vector3(0, -0.43, 0),
+      radius: 0.09,
     },
     {
-      type: 'cylinder',
+      type: 'capsule',
       anchor: skRig.rightUpperLeg,
-      localOffset: new THREE.Vector3(0, -0.22, 0),
-      radius: 0.088,
-      halfHeight: 0.24,
+      localOffset: new THREE.Vector3(0, -0.02, 0),
+      endOffset: new THREE.Vector3(0, -0.43, 0),
+      radius: 0.09,
     },
     // Lower calves
     {
-      type: 'cylinder',
+      type: 'capsule',
       anchor: skRig.leftLowerLeg,
-      localOffset: new THREE.Vector3(0, -0.2, 0),
-      radius: 0.072,
-      halfHeight: 0.22,
+      localOffset: new THREE.Vector3(0, -0.02, 0),
+      endOffset: new THREE.Vector3(0, -0.4, 0),
+      radius: 0.074,
     },
     {
-      type: 'cylinder',
+      type: 'capsule',
       anchor: skRig.rightLowerLeg,
-      localOffset: new THREE.Vector3(0, -0.2, 0),
-      radius: 0.072,
-      halfHeight: 0.22,
+      localOffset: new THREE.Vector3(0, -0.02, 0),
+      endOffset: new THREE.Vector3(0, -0.4, 0),
+      radius: 0.074,
     },
   ];
 }

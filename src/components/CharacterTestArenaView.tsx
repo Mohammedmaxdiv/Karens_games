@@ -238,12 +238,11 @@ export function CharacterTestArenaView({
 
       const isSprinting =
         sprintToggleRef.current ||
-        Boolean(keys['ShiftLeft'] || keys['ShiftRight']) ||
-        inputLen > 0.92;
+        Boolean(keys['ShiftLeft'] || keys['ShiftRight']);
 
-      const maxMoveSpeed = isSprinting ? 7.6 : 4.2;
+      const maxMoveSpeed = isSprinting ? 10.8 : 3.9;
       const targetSpeed = inputLen > 0.08 ? maxMoveSpeed * Math.min(inputLen, 1) : 0;
-      currentSpeed = THREE.MathUtils.damp(currentSpeed, targetSpeed, 12, dt);
+      currentSpeed = THREE.MathUtils.damp(currentSpeed, targetSpeed, 14, dt);
 
       // 2. Camera-relative horizontal movement
       const camYaw = camYawRef.current;
@@ -317,7 +316,7 @@ export function CharacterTestArenaView({
         if (!isGrounded) {
           animator.setState('jump');
         } else if (animator.getState() !== 'land') {
-          if (currentSpeed > 4.9) {
+          if (isSprinting && currentSpeed > 4.2) {
             animator.setState('run');
           } else if (currentSpeed > 0.35) {
             animator.setState('walk');
@@ -592,14 +591,17 @@ export function CharacterTestArenaView({
             type="button"
             onClick={() => setSprintToggle((s) => !s)}
             aria-pressed={sprintToggle}
-            className={`flex h-14 w-14 flex-col items-center justify-center rounded-full border-2 text-xs font-bold transition-transform active:scale-95 ${
+            aria-label={sprintToggle ? 'إيقاف الجري والعودة للمشي' : 'تفعيل الجري'}
+            className={`flex h-16 w-16 flex-col items-center justify-center rounded-full border-2 text-xs font-bold transition-transform active:scale-95 ${
               sprintToggle
-                ? 'border-[#f5d77f] bg-[#d4af37] text-[#05070d]'
+                ? 'border-[#f5d77f] bg-[#d4af37] text-[#05070d] shadow-[0_0_18px_rgba(212,175,55,0.45)]'
                 : 'border-[#d4af37]/55 bg-[#070b15]/85 text-white'
             }`}
           >
             <Footprints className="h-4 w-4" aria-hidden="true" />
-            <span className="mt-0.5 text-[10px]">جري</span>
+            <span className="mt-0.5 text-[10px]">
+              {sprintToggle ? 'جري' : 'مشي'}
+            </span>
           </button>
 
           <button

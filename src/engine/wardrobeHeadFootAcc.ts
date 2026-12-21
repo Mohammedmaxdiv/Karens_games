@@ -461,32 +461,39 @@ export function buildKarinAccessories(
         break;
       }
       case 'multi_joint_scarf': {
-        // Cozy wrapped wool neck ring resting cleanly below chin + Verlet scarf tails
-        const wrap1 = new THREE.TorusGeometry(0.088, 0.026, 12, 24);
-        addGarmentMesh(rig.chest, wrap1, mat, [0, 0.152, -0.004], [Math.PI / 2 + 0.08, 0, 0]);
-        const wrap2 = new THREE.TorusGeometry(0.094, 0.022, 10, 24);
-        addGarmentMesh(rig.chest, wrap2, mat, [0, 0.174, -0.006], [Math.PI / 2 - 0.08, 0, 0]);
+        // Cozy wrapped wool neck ring resting cleanly below chin and above thick hoodie collars
+        const wrap1 = new THREE.TorusGeometry(0.106, 0.028, 12, 24);
+        addGarmentMesh(rig.chest, wrap1, mat, [0, 0.162, -0.002], [Math.PI / 2 + 0.06, 0, 0]);
+        const wrap2 = new THREE.TorusGeometry(0.112, 0.024, 10, 24);
+        addGarmentMesh(rig.chest, wrap2, mat, [0, 0.184, -0.004], [Math.PI / 2 - 0.06, 0, 0]);
         const scarfTailFront = new VerletClothMesh(rig.chest, mat, {
-          cols: 8,
+          cols: 7,
           rows: 12,
-          width: 0.084,
-          height: 0.36,
+          width: 0.078,
+          height: 0.34,
           pleatAmp: 0.005,
           wrinkleAmp: 0.003,
-          windFactor: 0.78,
+          windFactor: 0.6,
+          damping: 0.935,
+          iterations: 6,
+          collisionMargin: 0.026,
           selfCollision: false,
-          anchorLocalOffset: new THREE.Vector3(0.042, 0.15, 0.168),
+          anchorLocalOffset: new THREE.Vector3(0.044, 0.158, 0.184),
           colliders,
         });
         const scarfTailBack = new VerletClothMesh(rig.chest, mat, {
-          cols: 8,
-          rows: 14,
-          width: 0.096,
-          height: 0.48,
-          pleatAmp: 0.008,
-          wrinkleAmp: 0.005,
-          windFactor: 1.25,
-          anchorLocalOffset: new THREE.Vector3(-0.042, 0.152, -0.118),
+          cols: 7,
+          rows: 12,
+          width: 0.088,
+          height: 0.4,
+          pleatAmp: 0.006,
+          wrinkleAmp: 0.004,
+          windFactor: 0.9,
+          damping: 0.94,
+          iterations: 6,
+          collisionMargin: 0.026,
+          selfCollision: false,
+          anchorLocalOffset: new THREE.Vector3(-0.044, 0.158, -0.182),
           colliders,
         });
         clothManager.add(scarfTailFront);

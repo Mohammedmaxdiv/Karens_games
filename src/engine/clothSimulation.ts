@@ -1,9 +1,11 @@
 import * as THREE from 'three';
 
 export interface ClothBodyCollider {
-  type: 'sphere' | 'cylinder';
+  type: 'sphere' | 'cylinder' | 'capsule';
   anchor?: THREE.Object3D;
   localOffset: THREE.Vector3;
+  /** End point in anchor local space for capsule colliders */
+  endOffset?: THREE.Vector3;
   radius: number;
   halfHeight?: number;
 }
@@ -45,6 +47,8 @@ export interface VerletClothOptions {
   floorY?: number;
   /** Optional local Y offset relative to anchor */
   anchorLocalOffset?: THREE.Vector3;
+  /** Extra margin added to every collider radius for thick garments/scarves */
+  collisionMargin?: number;
   /** Colliders in world space updated each tick */
   colliders?: ClothBodyCollider[];
 }
@@ -61,7 +65,20 @@ const _tmpV2 = new THREE.Vector3();
 const _tmpMat = new THREE.Matrix4();
 const _tmpInvMat = new THREE.Matrix4();
 const _worldPos = new THREE.Vector3();
+const _worldEnd = new THREE.Vector3();
 const _prevAnchorWorld = new THREE.Vector3();
+
+interface CachedWorldCollider {
+  type: 'sphere' | 'cylinder' | 'capsule';
+  ax: number;
+  ay: number;
+  az: number;
+  bx: number;
+  by: number;
+  bz: number;
+  radius: number;
+  halfHeight: number;
+}
 
 export class VerletClothMesh {
   public readonly mesh: THREE.Mesh;
@@ -84,7 +101,9 @@ export class VerletClothMesh {
   private readonly selfCollisionRadius: number;
   private readonly floorY: number;
   private readonly anchorLocalOffset: THREE.Vector3;
+  private readonly collisionMargin: number;
   private readonly colliders: ClothBodyCollider[];
+  private readonly worldColliders: CachedWorldCollider[];
   private readonly wrapAround: boolean;
 
   private initialized = false;
@@ -108,7 +127,19 @@ export class VerletClothMesh {
     this.selfCollisionRadius = options.selfCollisionRadius ?? 0.032;
     this.floorY = options.floorY ?? 0.018;
     this.anchorLocalOffset = options.anchorLocalOffset?.clone() ?? new THREE.Vector3();
+    this.collisionMargin = options.collisionMargin ?? 0;
     this.colliders = options.colliders ?? [];
+    this.worldColliders = this.colliders.map((c) => ({
+      type: c.type,
+      ax: 0,
+      ay: 0,
+      az: 0,
+      bx: 0,
+      by: 0,
+      bz: 0,
+      radius: c.radius + this.collisionMargin,
+      halfHeight: c.halfHeight ?? 0.22,
+    }));
 
     const vertsPerRow = this.wrapAround ? this.cols + 1 : this.cols;
     this.count = vertsPerRow * this.rows;
@@ -278,9 +309,118 @@ export class VerletClothMesh {
       this.prevPositions[i * 3 + 2] = _tmpV1.z;
     }
     this.anchor.getWorldPosition(this.lastAnchorWorld);
+    this.refreshWorldColliders();
+    this.resolveCollisions();
     this.initialized = true;
     this.geometry.attributes.position.needsUpdate = true;
     this.geometry.computeVertexNormals();
+  }
+
+  private refreshWorldColliders(): void {
+    for (let ci = 0; ci < this.colliders.length; ci++) {
+      const col = this.colliders[ci];
+      const wc = this.worldColliders[ci];
+      if (col.anchor) {
+        col.anchor.updateWorldMatrix(true, false);
+      }
+      _worldPos.copy(col.localOffset);
+      if (col.anchor) {
+        col.anchor.localToWorld(_worldPos);
+      }
+      wc.ax = _worldPos.x;
+      wc.ay = _worldPos.y;
+      wc.az = _worldPos.z;
+      wc.radius = col.radius + this.collisionMargin;
+      if (col.type === 'capsule' && col.endOffset) {
+        _worldEnd.copy(col.endOffset);
+        if (col.anchor) {
+          col.anchor.localToWorld(_worldEnd);
+        }
+        wc.bx = _worldEnd.x;
+        wc.by = _worldEnd.y;
+        wc.bz = _worldEnd.z;
+      } else {
+        wc.bx = wc.ax;
+        wc.by = wc.ay;
+        wc.bz = wc.az;
+      }
+    }
+  }
+
+  private resolveCollisions(): void {
+    const colCount = this.worldColliders.length;
+    for (let i = 0; i < this.count; i++) {
+      if (this.pinned[i]) continue;
+      const i3 = i * 3;
+      let px = this.positions[i3];
+      let py = this.positions[i3 + 1];
+      let pz = this.positions[i3 + 2];
+
+      if (py < this.floorY) {
+        py = this.floorY;
+      }
+
+      for (let ci = 0; ci < colCount; ci++) {
+        const wc = this.worldColliders[ci];
+        if (wc.type === 'sphere') {
+          const dx = px - wc.ax;
+          const dy = py - wc.ay;
+          const dz = pz - wc.az;
+          const dSq = dx * dx + dy * dy + dz * dz;
+          const r = wc.radius;
+          if (dSq < r * r && dSq > 0.0000001) {
+            const push = r / Math.sqrt(dSq);
+            px = wc.ax + dx * push;
+            py = wc.ay + dy * push;
+            pz = wc.az + dz * push;
+          }
+        } else if (wc.type === 'capsule') {
+          const abx = wc.bx - wc.ax;
+          const aby = wc.by - wc.ay;
+          const abz = wc.bz - wc.az;
+          const abLenSq = abx * abx + aby * aby + abz * abz;
+          let t = 0;
+          if (abLenSq > 0.000001) {
+            t =
+              ((px - wc.ax) * abx + (py - wc.ay) * aby + (pz - wc.az) * abz) /
+              abLenSq;
+            if (t < 0) t = 0;
+            else if (t > 1) t = 1;
+          }
+          const cx = wc.ax + abx * t;
+          const cy = wc.ay + aby * t;
+          const cz = wc.az + abz * t;
+          const dx = px - cx;
+          const dy = py - cy;
+          const dz = pz - cz;
+          const dSq = dx * dx + dy * dy + dz * dz;
+          const r = wc.radius;
+          if (dSq < r * r && dSq > 0.0000001) {
+            const push = r / Math.sqrt(dSq);
+            px = cx + dx * push;
+            py = cy + dy * push;
+            pz = cz + dz * push;
+          }
+        } else {
+          const dx = px - wc.ax;
+          const dy = py - wc.ay;
+          const dz = pz - wc.az;
+          if (Math.abs(dy) <= wc.halfHeight) {
+            const dSq = dx * dx + dz * dz;
+            const r = wc.radius;
+            if (dSq < r * r && dSq > 0.0000001) {
+              const push = r / Math.sqrt(dSq);
+              px = wc.ax + dx * push;
+              pz = wc.az + dz * push;
+            }
+          }
+        }
+      }
+
+      this.positions[i3] = px;
+      this.positions[i3 + 1] = py;
+      this.positions[i3 + 2] = pz;
+    }
   }
 
   public update(
@@ -301,13 +441,30 @@ export class VerletClothMesh {
       return;
     }
 
-    // Track anchor movement for inertial sway
+    // Track anchor movement for inertial sway & locomotion frame compensation
     _prevAnchorWorld.copy(this.lastAnchorWorld);
     this.anchor.getWorldPosition(this.lastAnchorWorld);
+    const adx = this.lastAnchorWorld.x - _prevAnchorWorld.x;
+    const ady = this.lastAnchorWorld.y - _prevAnchorWorld.y;
+    const adz = this.lastAnchorWorld.z - _prevAnchorWorld.z;
+    const anchorDist = Math.hypot(adx, ady, adz);
+
+    // If character teleports (e.g., reset player), snap cloth immediately
+    if (anchorDist > 0.85) {
+      this.snapToAnchor();
+      return;
+    }
+
+    // Carry unpinned cloth along with world locomotion (keeps 12% natural inertial trail)
+    const follow = anchorDist > 0.002 ? 0.88 : 0;
+    const fdx = adx * follow;
+    const fdy = ady * follow;
+    const fdz = adz * follow;
+
     this.anchorVelocity
       .subVectors(this.lastAnchorWorld, _prevAnchorWorld)
       .divideScalar(safeDt)
-      .clampLength(0, 6.0);
+      .clampLength(0, 12.0);
 
     // Transform parent world matrix inverse so vertex buffer stays aligned if root moves/scales
     this.mesh.parent.updateWorldMatrix(true, false);
@@ -335,13 +492,16 @@ export class VerletClothMesh {
         continue;
       }
 
-      const px = this.positions[i3];
-      const py = this.positions[i3 + 1];
-      const pz = this.positions[i3 + 2];
+      const px = this.positions[i3] + fdx;
+      const py = this.positions[i3 + 1] + fdy;
+      const pz = this.positions[i3 + 2] + fdz;
+      const ppx = this.prevPositions[i3] + fdx;
+      const ppy = this.prevPositions[i3 + 1] + fdy;
+      const ppz = this.prevPositions[i3 + 2] + fdz;
 
-      const vx = (px - this.prevPositions[i3]) * this.damping;
-      const vy = (py - this.prevPositions[i3 + 1]) * this.damping;
-      const vz = (pz - this.prevPositions[i3 + 2]) * this.damping;
+      const vx = (px - ppx) * this.damping;
+      const vy = (py - ppy) * this.damping;
+      const vz = (pz - ppz) * this.damping;
 
       this.prevPositions[i3] = px;
       this.prevPositions[i3 + 1] = py;
@@ -358,16 +518,36 @@ export class VerletClothMesh {
       // Gentle rest-shape spring keeps flared silhouette full even in calm air
       _tmpV2.set(this.restLocal[i3], this.restLocal[i3 + 1], this.restLocal[i3 + 2]);
       _tmpV2.applyMatrix4(_tmpMat);
-      const shapePull = 2.6;
+      const shapePull = 2.8;
 
       const ax = wx + turbX + extX + (_tmpV2.x - px) * shapePull;
       const ay = this.gravity + wy + (_tmpV2.y - py) * (shapePull * 0.65);
       const az = wz + turbZ + extZ + (_tmpV2.z - pz) * shapePull;
 
-      this.positions[i3] = px + vx + ax * dtSq;
-      this.positions[i3 + 1] = py + vy + ay * dtSq;
-      this.positions[i3 + 2] = pz + vz + az * dtSq;
+      let nx = px + vx + ax * dtSq;
+      let ny = py + vy + ay * dtSq;
+      let nz = pz + vz + az * dtSq;
+
+      // Clamp local per-frame displacement (after locomotion follow) to prevent tunneling
+      const stepX = nx - px;
+      const stepY = ny - py;
+      const stepZ = nz - pz;
+      const maxStep = 0.068;
+      const stepSq = stepX * stepX + stepY * stepY + stepZ * stepZ;
+      if (stepSq > maxStep * maxStep) {
+        const s = maxStep / Math.sqrt(stepSq);
+        nx = px + stepX * s;
+        ny = py + stepY * s;
+        nz = pz + stepZ * s;
+      }
+
+      this.positions[i3] = nx;
+      this.positions[i3 + 1] = ny;
+      this.positions[i3 + 2] = nz;
     }
+
+    // Refresh world-space collider segments once per tick
+    this.refreshWorldColliders();
 
     // 2. Constraint relaxation + collisions
     for (let iter = 0; iter < this.iterations; iter++) {
@@ -403,52 +583,8 @@ export class VerletClothMesh {
         }
       }
 
-      // Floor + Body Collider clearance (2 cm margin)
-      for (let i = 0; i < this.count; i++) {
-        if (this.pinned[i]) continue;
-        const i3 = i * 3;
-        let px = this.positions[i3];
-        let py = this.positions[i3 + 1];
-        let pz = this.positions[i3 + 2];
-
-        if (py < this.floorY) {
-          py = this.floorY;
-        }
-
-        for (let ci = 0; ci < this.colliders.length; ci++) {
-          const col = this.colliders[ci];
-          _worldPos.copy(col.localOffset);
-          if (col.anchor) {
-            col.anchor.localToWorld(_worldPos);
-          }
-          const dx = px - _worldPos.x;
-          const dy = py - _worldPos.y;
-          const dz = pz - _worldPos.z;
-          if (col.type === 'sphere') {
-            const d = Math.hypot(dx, dy, dz);
-            if (d < col.radius && d > 0.0001) {
-              const push = col.radius / d;
-              px = _worldPos.x + dx * push;
-              py = _worldPos.y + dy * push;
-              pz = _worldPos.z + dz * push;
-            }
-          } else {
-            const hh = col.halfHeight ?? 0.22;
-            if (Math.abs(dy) <= hh) {
-              const d = Math.hypot(dx, dz);
-              if (d < col.radius && d > 0.0001) {
-                const push = col.radius / d;
-                px = _worldPos.x + dx * push;
-                pz = _worldPos.z + dz * push;
-              }
-            }
-          }
-        }
-
-        this.positions[i3] = px;
-        this.positions[i3 + 1] = py;
-        this.positions[i3 + 2] = pz;
-      }
+      // Floor + 3D Body/Arm/Hand Collider clearance
+      this.resolveCollisions();
 
       // Optional soft self-collision on every other iteration (keeps long wrinkled shirts/dresses crisp)
       if (this.selfCollision && iter === 0) {
@@ -479,6 +615,9 @@ export class VerletClothMesh {
         }
       }
     }
+
+    // Final collision projection guarantees no vertex ends inside body/arms/hands
+    this.resolveCollisions();
 
     // 3. Copy world positions into geometry attribute (mesh itself lives in scene/world space)
     const posAttr = this.geometry.attributes.position as THREE.BufferAttribute;

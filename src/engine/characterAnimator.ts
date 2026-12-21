@@ -192,9 +192,9 @@ export class CharacterAnimator {
     const { rig, hipRestY, isExternalModel, hasWeapon } = this.asset;
     const speedFactor =
       this.state === 'run'
-        ? 11.2
+        ? 15.8
         : this.state === 'walk'
-          ? 7.0
+          ? 7.2
           : this.state === 'crouch'
             ? 2.2
             : 2.0;
@@ -259,23 +259,40 @@ export class CharacterAnimator {
       tgtCapeX = 0.26 + Math.sin(this.phase * 2) * 0.05;
       tgtFingerCurl = hasWeapon ? 0.8 : 0.36;
     } else if (this.state === 'run') {
-      const stride = 0.88;
-      tgtSpineX = 0.12;
-      tgtTorsoX = 0.15;
-      tgtTorsoY = -s * 0.14;
-      tgtHeadX = -0.18;
-      tgtLeftLegX = s * stride;
-      tgtRightLegX = -s * stride;
-      tgtLeftShinX = Math.max(0.1, -c * 0.92);
-      tgtRightShinX = Math.max(0.1, c * 0.92);
-      tgtLeftArmX = -s * 0.82;
-      tgtRightArmX = s * 0.82;
-      tgtLeftForeX = -0.88;
-      tgtRightForeX = -0.88;
-      tgtLeftArmZ = 0.17;
-      tgtRightArmZ = -0.17;
-      tgtCapeX = 0.58 + Math.sin(this.phase * 2) * 0.1;
-      tgtFingerCurl = hasWeapon ? 0.86 : 0.68;
+      // Athletic sprint cycle: high knee drive, brisk heel kick, flight bounce & fast arm pump
+      const sL = s;
+      const cL = c;
+      const sR = -s;
+      const cR = -c;
+
+      const stride = 1.04;
+      tgtSpineX = 0.16;
+      tgtTorsoX = 0.19;
+      tgtTorsoY = -s * 0.22;
+      tgtHeadX = -0.22;
+      tgtHeadY = s * 0.1;
+
+      // Thighs drive forward strongly (-X) and push far back (+X)
+      tgtLeftLegX = -0.06 + sL * stride;
+      tgtRightLegX = -0.06 + sR * stride;
+
+      // Asymmetric knee flexion: deep heel-kick tuck on forward swing (-c), firm extension at strike
+      const leftSwing = Math.max(0, -cL);
+      const leftPush = Math.max(0, sL);
+      const rightSwing = Math.max(0, -cR);
+      const rightPush = Math.max(0, sR);
+      tgtLeftShinX = Math.min(1.48, 0.12 + Math.pow(leftSwing, 0.85) * 1.28 + leftPush * 0.26);
+      tgtRightShinX = Math.min(1.48, 0.12 + Math.pow(rightSwing, 0.85) * 1.28 + rightPush * 0.26);
+
+      // Faster, higher-amplitude opposite arm pump with dynamic ~90° elbow curl
+      tgtLeftArmX = -0.08 - s * 1.18;
+      tgtRightArmX = -0.08 + s * 1.18;
+      tgtLeftForeX = -1.32 - Math.max(0, s) * 0.42 + Math.max(0, -s) * 0.2;
+      tgtRightForeX = -1.32 - Math.max(0, -s) * 0.42 + Math.max(0, s) * 0.2;
+      tgtLeftArmZ = 0.22;
+      tgtRightArmZ = -0.22;
+      tgtCapeX = 0.72 + Math.sin(this.phase * 2) * 0.14;
+      tgtFingerCurl = hasWeapon ? 0.88 : 0.78;
     } else if (this.state === 'jump') {
       const rising = verticalVelocity >= 0;
       overrideHipY = hipRestY + 0.05;
@@ -379,17 +396,25 @@ export class CharacterAnimator {
         lowerLen * Math.cos(tgtRightLegX + tgtRightShinX) +
         footHeight;
       tgtHipY = Math.max(0.45, Math.max(leftDrop, rightDrop));
+      if (this.state === 'run') {
+        // Subtle airborne flight bounce at mid-stride peaks
+        tgtHipY += Math.pow(Math.abs(s), 1.35) * 0.058;
+      }
     }
 
-    // Ankle rotation compensation keeps shoe soles flat on floor when grounded
+    // Ankle rotation compensation keeps shoe soles flat when grounded & adds toe-off/strike on run
     const tgtLeftFootX =
       this.state === 'jump'
         ? 0.28
-        : THREE.MathUtils.clamp(-(tgtLeftLegX + tgtLeftShinX), -0.65, 0.55);
+        : this.state === 'run'
+          ? THREE.MathUtils.clamp(-(tgtLeftLegX + tgtLeftShinX) + s * 0.28, -0.7, 0.72)
+          : THREE.MathUtils.clamp(-(tgtLeftLegX + tgtLeftShinX), -0.65, 0.55);
     const tgtRightFootX =
       this.state === 'jump'
         ? 0.22
-        : THREE.MathUtils.clamp(-(tgtRightLegX + tgtRightShinX), -0.65, 0.55);
+        : this.state === 'run'
+          ? THREE.MathUtils.clamp(-(tgtRightLegX + tgtRightShinX) - s * 0.28, -0.7, 0.72)
+          : THREE.MathUtils.clamp(-(tgtRightLegX + tgtRightShinX), -0.65, 0.55);
 
     // Cloth/Skirt anti-clipping solver: legs swinging forward push SkirtFront (-X),
     // swinging backward push SkirtBack (+X), and crouch/sit flares sides outward.
@@ -402,7 +427,7 @@ export class CharacterAnimator {
         ? 0.24
         : 0.04 + maxForwardLeg * 0.14;
 
-    const dampRate = this.state === 'land' ? 24 : 14;
+    const dampRate = this.state === 'land' ? 24 : this.state === 'run' ? 20 : 14;
     this.curHipY = THREE.MathUtils.damp(this.curHipY, tgtHipY, dampRate, safeDt);
     this.curSpineX = THREE.MathUtils.damp(this.curSpineX, tgtSpineX, dampRate, safeDt);
     this.curTorsoX = THREE.MathUtils.damp(this.curTorsoX, tgtTorsoX, dampRate, safeDt);
