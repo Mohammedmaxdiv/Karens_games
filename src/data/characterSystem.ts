@@ -17,12 +17,14 @@ export type HairStyle =
   | 'wolf_cut'
   | 'royal_braid';
 
-export type EyeStyle = 'determined' | 'gentle' | 'mystic' | 'sharp';
+export type EyeStyle = 'determined' | 'gentle' | 'mystic' | 'sharp' | 'sharp_male';
 export type ExpressionStyle = 'confident' | 'smile' | 'serious';
-export type FaceShape = 'oval' | 'soft' | 'sharp';
+export type FaceShape = 'oval' | 'soft' | 'sharp' | 'square';
 export type EyebrowStyle = 'arched' | 'straight' | 'bold' | 'gentle';
-export type NoseStyle = 'delicate' | 'defined' | 'anime';
+export type NoseStyle = 'delicate' | 'defined' | 'anime' | 'prominent';
 export type MouthStyle = 'confident' | 'smile' | 'serious' | 'calm' | 'smirk';
+export type GenderFaceStyle = 'feminine' | 'neutral' | 'masculine';
+export type FacialHairStyle = 'none' | 'stubble' | 'mustache' | 'short_beard' | 'full_beard';
 
 export type OutfitStyle =
   | 'shadow_hunter'
@@ -129,6 +131,8 @@ export interface KarinCharacterConfig {
   eyebrowStyle?: EyebrowStyle;
   noseStyle?: NoseStyle;
   mouthStyle?: MouthStyle;
+  genderStyle?: GenderFaceStyle;
+  facialHair?: FacialHairStyle;
   outfitStyle: OutfitStyle;
   topStyle?: TopStyle;
   bottomStyle?: BottomStyle;
@@ -254,6 +258,8 @@ export interface ResolvedCharacterConfig extends KarinCharacterConfig {
   eyebrowStyle: EyebrowStyle;
   noseStyle: NoseStyle;
   mouthStyle: MouthStyle;
+  genderStyle: GenderFaceStyle;
+  facialHair: FacialHairStyle;
   topStyle: TopStyle;
   bottomStyle: BottomStyle;
   outerwearStyle: OuterwearStyle;
@@ -302,6 +308,8 @@ export function resolveCharacterConfig(
           : 'arched'),
     noseStyle: config.noseStyle ?? 'delicate',
     mouthStyle: config.mouthStyle ?? config.expression,
+    genderStyle: config.genderStyle ?? 'neutral',
+    facialHair: config.facialHair ?? 'none',
     topStyle: config.topStyle ?? derivedParts.topStyle,
     bottomStyle: config.bottomStyle ?? derivedParts.bottomStyle,
     outerwearStyle: config.outerwearStyle ?? derivedParts.outerwearStyle,
@@ -340,10 +348,12 @@ export const PRESET_CHARACTER_CONFIGS: KarinCharacterConfig[] = [
     eyeStyle: 'determined',
     eyeColor: '#08eaa0',
     expression: 'smile',
-    faceShape: 'soft',
-    eyebrowStyle: 'arched',
-    noseStyle: 'delicate',
+    faceShape: 'oval',
+    eyebrowStyle: 'straight',
+    noseStyle: 'defined',
     mouthStyle: 'smile',
+    genderStyle: 'neutral',
+    facialHair: 'none',
     outfitStyle: 'shadow_hunter',
     topStyle: 'tunic',
     bottomStyle: 'trousers',
@@ -465,14 +475,14 @@ export function sanitizeCharacterConfig(raw: unknown): KarinCharacterConfig | nu
     ),
     eyeStyle: pickEnum<EyeStyle>(
       r.eyeStyle,
-      ['determined', 'gentle', 'mystic', 'sharp'],
+      ['determined', 'gentle', 'mystic', 'sharp', 'sharp_male'],
       base.eyeStyle,
     ),
     eyeColor: isValidHexColor(r.eyeColor, base.eyeColor),
     expression,
     faceShape: pickEnum<FaceShape>(
       r.faceShape,
-      ['oval', 'soft', 'sharp'],
+      ['oval', 'soft', 'sharp', 'square'],
       base.faceShape ?? 'oval',
     ),
     eyebrowStyle: pickEnum<EyebrowStyle>(
@@ -482,13 +492,23 @@ export function sanitizeCharacterConfig(raw: unknown): KarinCharacterConfig | nu
     ),
     noseStyle: pickEnum<NoseStyle>(
       r.noseStyle,
-      ['delicate', 'defined', 'anime'],
+      ['delicate', 'defined', 'anime', 'prominent'],
       base.noseStyle ?? 'delicate',
     ),
     mouthStyle: pickEnum<MouthStyle>(
       r.mouthStyle,
       ['confident', 'smile', 'serious', 'calm', 'smirk'],
       base.mouthStyle ?? expression,
+    ),
+    genderStyle: pickEnum<GenderFaceStyle>(
+      r.genderStyle,
+      ['feminine', 'neutral', 'masculine'],
+      base.genderStyle ?? 'neutral',
+    ),
+    facialHair: pickEnum<FacialHairStyle>(
+      r.facialHair,
+      ['none', 'stubble', 'mustache', 'short_beard', 'full_beard'],
+      base.facialHair ?? 'none',
     ),
     outfitStyle,
     topStyle: pickEnum<TopStyle>(

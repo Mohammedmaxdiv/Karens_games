@@ -469,39 +469,62 @@ function wrX(x: number): number {
 
 const HEAD_CENTER_Y = 0.112;
 
+export interface SculptedAnimeHeadResult {
+  headHolder: THREE.Group;
+  leftEyelid: THREE.Group;
+  rightEyelid: THREE.Group;
+}
+
 /**
- * Sculpts an anime/stylized head with refined cheekbones, contoured nose & chin,
- * inner-concha ears, and planar-UV mapped front face patch so eyes never warp.
+ * Sculpts an anime/stylized head with gender-aware jaw/chin contour,
+ * cheekbones, contoured nose, ears, planar-UV front face patch, and
+ * curved blinking eyelid pivots matched directly to the face surface.
  */
 export function buildSculptedAnimeHead(
   rig: HumanoidSkeletonRig,
   config: ResolvedCharacterConfig,
   materials: CharacterMaterialSet,
-): THREE.Group {
+): SculptedAnimeHeadResult {
   const headHolder = new THREE.Group();
   headHolder.name = 'SculptedHeadGroup';
   headHolder.scale.setScalar(config.headScale);
   rig.head.add(headHolder);
 
+  const isMale = config.genderStyle === 'masculine';
   const jawTaper =
-    config.faceShape === 'sharp' ? 0.70 : config.faceShape === 'soft' ? 0.84 : 0.78;
-  const cheekFullness = config.faceShape === 'soft' ? 1.0 : 0.96;
+    config.faceShape === 'square'
+      ? 0.92
+      : config.faceShape === 'sharp'
+        ? isMale ? 0.78 : 0.7
+        : config.faceShape === 'soft'
+          ? 0.86
+          : isMale ? 0.85 : 0.78;
+  const cheekFullness =
+    config.faceShape === 'square' ? 1.04 : config.faceShape === 'soft' ? 1.0 : isMale ? 1.0 : 0.96;
+  const chinPointiness =
+    config.faceShape === 'square' ? 0.15 : isMale ? 0.42 : 1.0;
 
   const deformHeadVertex = (x: number, y: number, z: number, outBoost = 0) => {
-    // Sleek anime V-chin cranium (~0.236m tall) with smooth continuous jaw contour
-    let nx = x * 0.92;
+    // Stylized cranium (~0.236m tall) supporting both sleek V-chin & firmer square masculine jaw
+    let nx = x * (isMale || config.faceShape === 'square' ? 0.96 : 0.92);
     let ny = y * 1.02;
     let nz = z * 0.97;
 
     if (ny < 0.018) {
       const t = THREE.MathUtils.clamp((0.018 - ny) / 0.14, 0, 1);
       const tSmooth = t * t * (3 - 2 * t);
-      nx *= THREE.MathUtils.lerp(cheekFullness, jawTaper * 0.9, tSmooth);
+      nx *= THREE.MathUtils.lerp(cheekFullness, jawTaper * (isMale ? 0.96 : 0.9), tSmooth);
       if (nz > 0) {
-        nz *= THREE.MathUtils.lerp(1.0, 0.85, tSmooth);
-        const chinCenter = Math.max(0, 1 - Math.abs(nx) / 0.052);
-        ny -= 0.008 * tSmooth * chinCenter;
-        nz += 0.006 * tSmooth * chinCenter;
+        nz *= THREE.MathUtils.lerp(1.0, config.faceShape === 'square' ? 0.92 : 0.85, tSmooth);
+        const chinSpan = config.faceShape === 'square' ? 0.068 : 0.052;
+        const chinCenter = Math.max(0, 1 - Math.abs(nx) / chinSpan);
+        ny -= 0.008 * tSmooth * chinCenter * chinPointiness;
+        nz += (config.faceShape === 'square' ? 0.01 : 0.006) * tSmooth * chinCenter;
+        // Subtle jawline angularity on masculine/square shapes
+        if (config.faceShape === 'square' || isMale) {
+          const jawAngle = Math.exp(-Math.pow((ny + 0.048) / 0.028, 2));
+          nx *= 1 + jawAngle * 0.045;
+        }
       } else {
         nz *= THREE.MathUtils.lerp(1.0, 0.72, tSmooth);
       }
@@ -509,11 +532,11 @@ export function buildSculptedAnimeHead(
       nx *= cheekFullness;
     }
 
-    // Subtle contoured nose ridge + tip
-    if (nz > 0.078 && ny < 0.008 && ny > -0.036 && Math.abs(nx) < 0.015) {
-      const ridgeX = 1 - Math.abs(nx) / 0.015;
-      const ridgeY = 1 - Math.abs(ny + 0.014) / 0.022;
-      nz += Math.max(0, ridgeX * ridgeY) * 0.013;
+    // Subtle contoured nose ridge + tip (slightly firmer on masculine faces)
+    if (nz > 0.078 && ny < 0.01 && ny > -0.036 && Math.abs(nx) < 0.016) {
+      const ridgeX = 1 - Math.abs(nx) / 0.016;
+      const ridgeY = 1 - Math.abs(ny + 0.013) / 0.024;
+      nz += Math.max(0, ridgeX * ridgeY) * (isMale || config.noseStyle === 'prominent' ? 0.017 : 0.013);
     }
 
     if (outBoost !== 0) {
@@ -539,7 +562,7 @@ export function buildSculptedAnimeHead(
   skullMesh.receiveShadow = true;
   headHolder.add(skullMesh);
 
-  // Planar-UV Front Face Patch aligned with centered larger anime eyes
+  // Planar-UV Front Face Patch aligned with centered anime eyes
   const faceGeo = new THREE.SphereGeometry(
     0.118,
     28,
@@ -566,17 +589,120 @@ export function buildSculptedAnimeHead(
   facePatch.receiveShadow = true;
   headHolder.add(facePatch);
 
+  // Curved skin-toned blinking eyelids mapped tightly to the eye coordinates on the planar face UV
+  const lashMat = new THREE.MeshStandardMaterial({
+    color: '#18141c',
+    roughness: 0.75,
+    metalness: 0.0,
+    side: THREE.DoubleSide,
+  });
+  const createBlinkingEyelid = (side: -1 | 1): THREE.Group => {
+    const eyeCanvasX = side === -1 ? 312 : 712;
+    const eyeCanvasY = isMale ? 496 : 504;
+    const eyeHpx =
+      config.eyeStyle === 'sharp_male'
+        ? 64
+        : config.eyeStyle === 'sharp'
+          ? isMale ? 68 : 80
+          : config.eyeStyle === 'gentle'
+            ? isMale ? 78 : 102
+            : config.eyeStyle === 'mystic'
+              ? isMale ? 76 : 98
+              : isMale ? 74 : 92;
+    const eyeWpx =
+      config.eyeStyle === 'sharp_male' || isMale ? 128 : 122;
+
+    const uCenter = eyeCanvasX / 1024;
+    const uHalf = (eyeWpx * 1.12) / 1024;
+    const vTop = 1 - (eyeCanvasY - eyeHpx * 1.24) / 1024;
+    const vBot = 1 - (eyeCanvasY + eyeHpx * 1.06) / 1024;
+
+    const xCenter = (uCenter - 0.5) * 0.195;
+    const yTop = (vTop - 0.52) * 0.215;
+    const yBot = (vBot - 0.52) * 0.215;
+    const halfW = uHalf * 0.195;
+    const lidH = Math.max(0.02, yTop - yBot);
+
+    const pivot = new THREE.Group();
+    pivot.name = side === -1 ? 'RightEyelid' : 'LeftEyelid';
+    pivot.position.set(0, HEAD_CENTER_Y + yTop, 0);
+    pivot.scale.y = 0.001;
+    pivot.visible = false;
+
+    // Build curved patch matching deformed skull contour at +0.0028 outBoost
+    const segU = 10;
+    const segV = 4;
+    const positions: number[] = [];
+    const indices: number[] = [];
+    const projectToFace = (tx: number, ty: number, boost: number) => {
+      const rx = tx / (isMale || config.faceShape === 'square' ? 0.96 : 0.92);
+      const ry = ty / 1.02;
+      const rSq = Math.max(0.0001, 0.118 * 0.118 - rx * rx - ry * ry);
+      const rz = Math.sqrt(rSq);
+      return deformHeadVertex(rx, ry, rz, boost);
+    };
+    for (let iv = 0; iv <= segV; iv++) {
+      const fv = iv / segV;
+      for (let iu = 0; iu <= segU; iu++) {
+        const fu = iu / segU;
+        const angle = (fu - 0.5) * 2;
+        const archDrop = Math.pow(angle, 2) * lidH * 0.18;
+        const tx = xCenter + angle * halfW;
+        const ty = yTop - fv * (lidH - archDrop);
+        const [dx, dy, dz] = projectToFace(tx, ty, 0.003);
+        positions.push(dx, dy - yTop, dz);
+      }
+    }
+    const stride = segU + 1;
+    for (let iv = 0; iv < segV; iv++) {
+      for (let iu = 0; iu < segU; iu++) {
+        const a = iv * stride + iu;
+        const b = a + 1;
+        const c = a + stride;
+        const d = c + 1;
+        indices.push(a, c, b, b, c, d);
+      }
+    }
+    const lidGeo = new THREE.BufferGeometry();
+    lidGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    lidGeo.setIndex(indices);
+    lidGeo.computeVertexNormals();
+    const lidMesh = new THREE.Mesh(lidGeo, materials.skin);
+    pivot.add(lidMesh);
+
+    // Subtle curved dark lash crease along bottom edge of lid
+    const lashPts: THREE.Vector3[] = [];
+    for (let iu = 0; iu <= segU; iu++) {
+      const fu = iu / segU;
+      const angle = (fu - 0.5) * 2;
+      const archDrop = Math.pow(angle, 2) * lidH * 0.18;
+      const tx = xCenter + angle * halfW * 0.94;
+      const ty = yTop - (lidH - archDrop) * 0.94;
+      const [dx, dy, dz] = projectToFace(tx, ty, 0.004);
+      lashPts.push(new THREE.Vector3(dx, dy - yTop, dz));
+    }
+    const lashCurve = new THREE.CatmullRomCurve3(lashPts);
+    const lashGeo = new THREE.TubeGeometry(lashCurve, 10, isMale ? 0.0014 : 0.0018, 5, false);
+    pivot.add(new THREE.Mesh(lashGeo, lashMat));
+
+    headHolder.add(pivot);
+    return pivot;
+  };
+
+  const rightEyelid = createBlinkingEyelid(-1);
+  const leftEyelid = createBlinkingEyelid(1);
+
   // Sculpted ears tucked cleanly behind jaw contour
   [-1, 1].forEach((side) => {
     const ear = new THREE.Mesh(new THREE.SphereGeometry(0.018, 12, 10), materials.skin);
     ear.scale.set(0.36, 1.22, 0.7);
-    ear.position.set(side * 0.106, HEAD_CENTER_Y - 0.01, -0.006);
+    ear.position.set(side * (isMale || config.faceShape === 'square' ? 0.11 : 0.106), HEAD_CENTER_Y - 0.01, -0.006);
     ear.rotation.z = side * -0.14;
     ear.rotation.y = side * 0.28;
     headHolder.add(ear);
   });
 
-  return headHolder;
+  return { headHolder, leftEyelid, rightEyelid };
 }
 
 /**

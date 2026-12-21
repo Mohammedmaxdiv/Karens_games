@@ -53,7 +53,10 @@ export class CharacterAnimator {
   private curRightShinX = 0;
   private curRightFootX = 0;
   private curCapeX = 0.1;
-  private curFingerCurl = 0.24;
+  private curLeftFingerCurl = 0.22;
+  private curRightFingerCurl = 0.28;
+  private blinkWait = 2.8;
+  private blinkProgress = -1;
 
   // Anti-clipping cloth flare angles
   private curSkirtFrontX = -0.04;
@@ -216,7 +219,8 @@ export class CharacterAnimator {
     let tgtRightLegX = 0;
     let tgtRightShinX = 0;
     let tgtCapeX = 0.1;
-    let tgtFingerCurl = hasWeapon ? 0.72 : 0.25;
+    let tgtLeftFingerCurl = hasWeapon ? 0.72 : 0.22;
+    let tgtRightFingerCurl = hasWeapon ? 0.72 : 0.25;
     let overrideHipY: number | null = null;
 
     const s = Math.sin(this.phase);
@@ -225,21 +229,26 @@ export class CharacterAnimator {
     if (this.state === 'idle') {
       const breath = Math.sin(this.phase * 0.85);
       tgtSpineX = 0.015;
-      tgtTorsoX = 0.015 + breath * 0.015;
+      tgtTorsoX = 0.015 + breath * 0.014;
+      tgtTorsoY = 0.05 + breath * 0.015;
       tgtHeadX = -0.02 - breath * 0.01;
-      tgtHeadY = Math.sin(this.phase * 0.42) * 0.06;
-      tgtLeftArmX = 0.03 + breath * 0.025;
-      tgtRightArmX = 0.03 - breath * 0.025;
-      tgtLeftArmZ = 0.12 + breath * 0.018;
-      tgtRightArmZ = -0.12 - breath * 0.018;
-      tgtLeftForeX = -0.2;
-      tgtRightForeX = -0.2;
-      tgtLeftLegX = -0.02;
-      tgtLeftShinX = 0.04;
-      tgtRightLegX = 0.02;
-      tgtRightShinX = 0.03;
-      tgtCapeX = 0.09 + breath * 0.03;
-      tgtFingerCurl = hasWeapon ? 0.76 : 0.22;
+      tgtHeadY = -0.04 + Math.sin(this.phase * 0.42) * 0.075;
+      // Right arm slightly away from body with bent elbow & relaxed fingers
+      tgtRightArmZ = -0.32 - breath * 0.014;
+      tgtRightArmX = -0.1 + breath * 0.016;
+      tgtRightForeX = -0.62 + breath * 0.03;
+      tgtRightFingerCurl = hasWeapon ? 0.76 : 0.28;
+      // Left arm very slightly away from body with LESS bent elbow & relaxed fingers
+      tgtLeftArmZ = 0.16 + breath * 0.012;
+      tgtLeftArmX = 0.02 - breath * 0.014;
+      tgtLeftForeX = -0.2 + breath * 0.02;
+      tgtLeftFingerCurl = hasWeapon ? 0.76 : 0.22;
+      // Left leg slightly forward, right leg relaxed behind
+      tgtLeftLegX = -0.19;
+      tgtLeftShinX = 0.21;
+      tgtRightLegX = 0.08;
+      tgtRightShinX = 0.04;
+      tgtCapeX = 0.085 + breath * 0.035;
     } else if (this.state === 'walk') {
       const stride = 0.54;
       tgtSpineX = 0.04;
@@ -257,7 +266,8 @@ export class CharacterAnimator {
       tgtLeftArmZ = 0.13;
       tgtRightArmZ = -0.13;
       tgtCapeX = 0.26 + Math.sin(this.phase * 2) * 0.05;
-      tgtFingerCurl = hasWeapon ? 0.8 : 0.36;
+      tgtLeftFingerCurl = hasWeapon ? 0.8 : 0.36;
+      tgtRightFingerCurl = hasWeapon ? 0.8 : 0.36;
     } else if (this.state === 'run') {
       // Athletic sprint cycle: high knee drive, brisk heel kick, flight bounce & fast arm pump
       const sL = s;
@@ -292,7 +302,8 @@ export class CharacterAnimator {
       tgtLeftArmZ = 0.22;
       tgtRightArmZ = -0.22;
       tgtCapeX = 0.72 + Math.sin(this.phase * 2) * 0.14;
-      tgtFingerCurl = hasWeapon ? 0.88 : 0.78;
+      tgtLeftFingerCurl = hasWeapon ? 0.88 : 0.78;
+      tgtRightFingerCurl = hasWeapon ? 0.88 : 0.78;
     } else if (this.state === 'jump') {
       const rising = verticalVelocity >= 0;
       overrideHipY = hipRestY + 0.05;
@@ -310,7 +321,8 @@ export class CharacterAnimator {
       tgtLeftForeX = -0.35;
       tgtRightForeX = -0.35;
       tgtCapeX = rising ? 0.18 : 0.72;
-      tgtFingerCurl = hasWeapon ? 0.75 : 0.12;
+      tgtLeftFingerCurl = hasWeapon ? 0.75 : 0.12;
+      tgtRightFingerCurl = hasWeapon ? 0.75 : 0.12;
     } else if (this.state === 'land') {
       tgtSpineX = 0.14;
       tgtTorsoX = 0.16;
@@ -326,7 +338,8 @@ export class CharacterAnimator {
       tgtLeftForeX = -0.48;
       tgtRightForeX = -0.48;
       tgtCapeX = 0.36;
-      tgtFingerCurl = hasWeapon ? 0.82 : 0.42;
+      tgtLeftFingerCurl = hasWeapon ? 0.82 : 0.42;
+      tgtRightFingerCurl = hasWeapon ? 0.82 : 0.42;
     } else if (this.state === 'crouch') {
       const breath = Math.sin(this.phase * 0.9);
       tgtSpineX = 0.14;
@@ -343,7 +356,8 @@ export class CharacterAnimator {
       tgtLeftForeX = -0.62;
       tgtRightForeX = -0.62;
       tgtCapeX = 0.28 + breath * 0.04;
-      tgtFingerCurl = hasWeapon ? 0.8 : 0.4;
+      tgtLeftFingerCurl = hasWeapon ? 0.8 : 0.4;
+      tgtRightFingerCurl = hasWeapon ? 0.8 : 0.4;
     } else if (this.state === 'sit') {
       const breath = Math.sin(this.phase * 0.8);
       overrideHipY = 0.48;
@@ -362,7 +376,8 @@ export class CharacterAnimator {
       tgtLeftForeX = -0.45;
       tgtRightForeX = -0.45;
       tgtCapeX = 0.25;
-      tgtFingerCurl = hasWeapon ? 0.72 : 0.3;
+      tgtLeftFingerCurl = hasWeapon ? 0.72 : 0.3;
+      tgtRightFingerCurl = hasWeapon ? 0.72 : 0.3;
     } else if (this.state === 'wave') {
       const waveSwing = Math.sin(this.phase * 2.2);
       tgtSpineX = 0.01;
@@ -376,7 +391,8 @@ export class CharacterAnimator {
       tgtLeftArmX = 0.06;
       tgtLeftArmZ = 0.16;
       tgtLeftForeX = -0.22;
-      tgtFingerCurl = 0.08;
+      tgtLeftFingerCurl = 0.22;
+      tgtRightFingerCurl = 0.08;
     }
 
     // Analytical foot grounding so planted feet always touch y = 0 smoothly without sinking
@@ -447,7 +463,8 @@ export class CharacterAnimator {
     this.curRightShinX = THREE.MathUtils.damp(this.curRightShinX, tgtRightShinX, dampRate, safeDt);
     this.curRightFootX = THREE.MathUtils.damp(this.curRightFootX, tgtRightFootX, dampRate, safeDt);
     this.curCapeX = THREE.MathUtils.damp(this.curCapeX, tgtCapeX, dampRate, safeDt);
-    this.curFingerCurl = THREE.MathUtils.damp(this.curFingerCurl, tgtFingerCurl, dampRate, safeDt);
+    this.curLeftFingerCurl = THREE.MathUtils.damp(this.curLeftFingerCurl, tgtLeftFingerCurl, dampRate, safeDt);
+    this.curRightFingerCurl = THREE.MathUtils.damp(this.curRightFingerCurl, tgtRightFingerCurl, dampRate, safeDt);
     this.curSkirtFrontX = THREE.MathUtils.damp(this.curSkirtFrontX, tgtSkirtFrontX, dampRate + 4, safeDt);
     this.curSkirtBackX = THREE.MathUtils.damp(this.curSkirtBackX, tgtSkirtBackX, dampRate + 4, safeDt);
     this.curSkirtSideZ = THREE.MathUtils.damp(this.curSkirtSideZ, tgtSkirtSideZ, dampRate + 4, safeDt);
@@ -506,8 +523,44 @@ export class CharacterAnimator {
       rig.capeOrScarf.rotation.x = this.curCapeX;
     }
     if (rig.hairBack) {
-      rig.hairBack.rotation.x = Math.max(0.02, this.curCapeX * 0.45);
+      if (this.state === 'idle') {
+        rig.hairBack.rotation.x = 0.038 + Math.sin(this.phase * 1.15) * 0.022;
+        rig.hairBack.rotation.z = Math.sin(this.phase * 0.72) * 0.02;
+      } else {
+        rig.hairBack.rotation.x = Math.max(0.02, this.curCapeX * 0.45);
+        rig.hairBack.rotation.z = THREE.MathUtils.damp(rig.hairBack.rotation.z, 0, 8, safeDt);
+      }
     }
+
+    // Natural periodic eyelid blinking (~every 3.0–5.0s, crisp 0.15s close/open curve)
+    if (this.blinkProgress >= 0) {
+      this.blinkProgress += safeDt / 0.15;
+      if (this.blinkProgress >= 1) {
+        this.blinkProgress = -1;
+        this.blinkWait = 3.0 + Math.random() * 2.0;
+      }
+    } else {
+      this.blinkWait -= safeDt;
+      if (this.blinkWait <= 0) {
+        this.blinkProgress = 0;
+      }
+    }
+    const blinkAmt =
+      this.blinkProgress >= 0
+        ? Math.sin(Math.min(1, this.blinkProgress) * Math.PI)
+        : 0;
+    const applyEyelid = (lid: THREE.Object3D | undefined) => {
+      if (!lid) return;
+      if (blinkAmt > 0.03) {
+        lid.visible = true;
+        lid.scale.y = Math.min(1.0, Math.pow(blinkAmt, 0.75) * 1.05);
+      } else {
+        lid.visible = false;
+        lid.scale.y = 0.001;
+      }
+    };
+    applyEyelid(rig.leftEyelid);
+    applyEyelid(rig.rightEyelid);
 
     // Apply anti-clipping directional flare on skirt & coat hems
     if (rig.skirtFront) rig.skirtFront.rotation.x = this.curSkirtFrontX;
@@ -515,26 +568,28 @@ export class CharacterAnimator {
     if (rig.skirtLeft) rig.skirtLeft.rotation.z = this.curSkirtSideZ;
     if (rig.skirtRight) rig.skirtRight.rotation.z = -this.curSkirtSideZ;
 
-    // Apply natural articulated finger curl across all 10 fingers
-    const applyHandFingers = (fingers: THREE.Object3D[][] | undefined, side: 1 | -1) => {
+    // Apply natural articulated finger curl across all 10 fingers (independent left & right curl)
+    const applyHandFingers = (
+      fingers: THREE.Object3D[][] | undefined,
+      side: 1 | -1,
+      curl: number,
+    ) => {
       if (!fingers) return;
       fingers.forEach((chain, fIdx) => {
         const [b1, b2] = chain;
         if (!b1 || !b2) return;
         const spreadBias = 1 + fIdx * 0.12;
         if (fIdx === 0) {
-          // Thumb curls inward toward palm
-          b1.rotation.z = side * (this.curFingerCurl * 0.48);
-          b2.rotation.z = side * (this.curFingerCurl * 0.42);
+          b1.rotation.z = side * (curl * 0.48);
+          b2.rotation.z = side * (curl * 0.42);
         } else {
-          // Fingers curl inward (+Z palm side is -Z/inward, rotating around Z toward center)
-          b1.rotation.z = side * -(this.curFingerCurl * 0.72 * spreadBias);
-          b2.rotation.z = side * -(this.curFingerCurl * 0.88 * spreadBias);
+          b1.rotation.z = side * -(curl * 0.72 * spreadBias);
+          b2.rotation.z = side * -(curl * 0.88 * spreadBias);
         }
       });
     };
-    applyHandFingers(rig.leftFingers, 1);
-    applyHandFingers(rig.rightFingers, -1);
+    applyHandFingers(rig.leftFingers, 1, this.curLeftFingerCurl);
+    applyHandFingers(rig.rightFingers, -1, this.curRightFingerCurl);
 
     if (this.asset.clothSim) {
       this.asset.root.updateMatrixWorld(true);

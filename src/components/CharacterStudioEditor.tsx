@@ -39,7 +39,14 @@ import {
 } from 'lucide-react';
 import {
   saveCharacterConfig,
+  type EyebrowStyle,
+  type EyeStyle,
+  type FaceShape,
+  type FacialHairStyle,
+  type GenderFaceStyle,
   type KarinCharacterConfig,
+  type MouthStyle,
+  type NoseStyle,
 } from '../data/characterSystem';
 import {
   ALL_WARDROBE_ITEMS,
@@ -104,6 +111,51 @@ interface CharacterStudioEditorProps {
 
 const SKIN_SWATCHES = ['#f6dccb', '#ecc3a8', '#d9a480', '#b9825c', '#8c5b3e', '#5e3c28'];
 const EYE_SWATCHES = ['#08eaa0', '#38bdf8', '#a855f7', '#f59e0b', '#ec4899', '#ef4444', '#1f2937'];
+
+const GENDER_FACE_OPTIONS: Array<{ id: GenderFaceStyle; label: string }> = [
+  { id: 'feminine', label: 'أنثوي' },
+  { id: 'neutral', label: 'محايد' },
+  { id: 'masculine', label: 'ذكوري' },
+];
+const FACE_SHAPE_OPTIONS: Array<{ id: FaceShape; label: string }> = [
+  { id: 'oval', label: 'بيضاوي' },
+  { id: 'soft', label: 'ناعم' },
+  { id: 'sharp', label: 'حاد' },
+  { id: 'square', label: 'مربع' },
+];
+const EYE_STYLE_OPTIONS: Array<{ id: EyeStyle; label: string }> = [
+  { id: 'determined', label: 'حازمة' },
+  { id: 'gentle', label: 'لطيفة' },
+  { id: 'mystic', label: 'غامضة' },
+  { id: 'sharp', label: 'حادة' },
+  { id: 'sharp_male', label: 'رجالية' },
+];
+const EYEBROW_OPTIONS: Array<{ id: EyebrowStyle; label: string }> = [
+  { id: 'arched', label: 'مقوّسة' },
+  { id: 'straight', label: 'مستقيمة' },
+  { id: 'bold', label: 'كثيفة' },
+  { id: 'gentle', label: 'لطيفة' },
+];
+const NOSE_OPTIONS: Array<{ id: NoseStyle; label: string }> = [
+  { id: 'delicate', label: 'ناعم' },
+  { id: 'defined', label: 'محدد' },
+  { id: 'anime', label: 'أنمي' },
+  { id: 'prominent', label: 'بارز' },
+];
+const MOUTH_OPTIONS: Array<{ id: MouthStyle; label: string }> = [
+  { id: 'smile', label: 'ابتسامة' },
+  { id: 'confident', label: 'واثق' },
+  { id: 'calm', label: 'هادئ' },
+  { id: 'serious', label: 'جاد' },
+  { id: 'smirk', label: 'جانبية' },
+];
+const FACIAL_HAIR_OPTIONS: Array<{ id: FacialHairStyle; label: string }> = [
+  { id: 'none', label: 'بدون' },
+  { id: 'stubble', label: 'خفيفة' },
+  { id: 'mustache', label: 'شارب' },
+  { id: 'short_beard', label: 'قصيرة' },
+  { id: 'full_beard', label: 'كاملة' },
+];
 
 const ANIM_OPTIONS: Array<{ id: CharacterAnimState; label: string }> = [
   { id: 'idle', label: 'وقوف' },
@@ -810,8 +862,124 @@ export function CharacterStudioEditor({
     }
 
     if (activeTool === 'body') {
+      const activeGender = character.genderStyle ?? 'neutral';
+      const activeShape = character.faceShape ?? 'oval';
+      const activeEye = character.eyeStyle ?? 'determined';
+      const activeBrow = character.eyebrowStyle ?? 'straight';
+      const activeNose = character.noseStyle ?? 'defined';
+      const activeMouth = character.mouthStyle ?? 'confident';
+      const activeBeard = character.facialHair ?? 'none';
+
+      const handleSelectGender = (style: GenderFaceStyle) => {
+        if (style === 'masculine') {
+          setCharacter((prev) => ({
+            ...prev,
+            genderStyle: 'masculine',
+            faceShape: 'square',
+            eyeStyle: 'sharp_male',
+            eyebrowStyle: 'bold',
+            noseStyle: 'prominent',
+            mouthStyle: prev.mouthStyle === 'smile' ? 'confident' : (prev.mouthStyle ?? 'confident'),
+            facialHair: prev.facialHair && prev.facialHair !== 'none' ? prev.facialHair : 'stubble',
+          }));
+        } else if (style === 'feminine') {
+          setCharacter((prev) => ({
+            ...prev,
+            genderStyle: 'feminine',
+            faceShape: 'oval',
+            eyeStyle: 'determined',
+            eyebrowStyle: 'arched',
+            noseStyle: 'delicate',
+            facialHair: 'none',
+          }));
+        } else {
+          setCharacter((prev) => ({
+            ...prev,
+            genderStyle: 'neutral',
+            faceShape: 'oval',
+            eyeStyle: 'determined',
+            eyebrowStyle: 'straight',
+            noseStyle: 'defined',
+            facialHair: 'none',
+          }));
+        }
+      };
+
+      const focusFaceCamera = () => {
+        const cam = cameraRef.current;
+        const ctrl = controlsRef.current;
+        if (!cam || !ctrl) return;
+        ctrl.target.set(0, 1.54, 0);
+        cam.position.set(0, 1.56, 1.05);
+        ctrl.update();
+      };
+
+      const renderChipGroup = <T extends string>(
+        title: string,
+        options: Array<{ id: T; label: string }>,
+        selected: T,
+        onSelect: (id: T) => void,
+      ) => (
+        <div>
+          <p className="mb-1 text-[11px] font-bold text-[#5eb086]">{title}</p>
+          <div className="flex flex-wrap gap-1">
+            {options.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => onSelect(opt.id)}
+                className={`rounded-[4px] border px-2 py-0.5 text-[10px] font-bold transition-colors ${
+                  selected === opt.id
+                    ? 'border-[#08eaa0] bg-[#0a231c] text-[#08eaa0]'
+                    : 'border-[#25363d] bg-[#091216] text-white/75 hover:border-[#08eaa0]/60'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      );
+
       return (
         <div className="space-y-3 p-3 text-xs">
+          <div className="flex gap-1.5">
+            <button
+              type="button"
+              onClick={focusFaceCamera}
+              className="flex-1 rounded-[4px] border border-[#08eaa0]/45 bg-[#081b18] py-1 text-[10px] font-bold text-[#08eaa0] hover:bg-[#0f3429]"
+            >
+              تقريب الوجه
+            </button>
+            <button
+              type="button"
+              onClick={handleResetCamera}
+              className="flex-1 rounded-[4px] border border-[#2c3b42] bg-[#091318] py-1 text-[10px] font-bold text-white/80 hover:border-[#08eaa0]"
+            >
+              عرض كامل
+            </button>
+          </div>
+
+          {renderChipGroup('نوع الملامح', GENDER_FACE_OPTIONS, activeGender, handleSelectGender)}
+          {renderChipGroup('شكل الوجه', FACE_SHAPE_OPTIONS, activeShape, (faceShape) =>
+            setCharacter((prev) => ({ ...prev, faceShape })),
+          )}
+          {renderChipGroup('شكل العيون', EYE_STYLE_OPTIONS, activeEye, (eyeStyle) =>
+            setCharacter((prev) => ({ ...prev, eyeStyle })),
+          )}
+          {renderChipGroup('الحواجب', EYEBROW_OPTIONS, activeBrow, (eyebrowStyle) =>
+            setCharacter((prev) => ({ ...prev, eyebrowStyle })),
+          )}
+          {renderChipGroup('الأنف', NOSE_OPTIONS, activeNose, (noseStyle) =>
+            setCharacter((prev) => ({ ...prev, noseStyle })),
+          )}
+          {renderChipGroup('الفم والتعبير', MOUTH_OPTIONS, activeMouth, (mouthStyle) =>
+            setCharacter((prev) => ({ ...prev, mouthStyle })),
+          )}
+          {renderChipGroup('الذقن / اللحية', FACIAL_HAIR_OPTIONS, activeBeard, (facialHair) =>
+            setCharacter((prev) => ({ ...prev, facialHair })),
+          )}
+
           <div>
             <p className="mb-1.5 text-[11px] font-bold text-[#5eb086]">لون البشرة</p>
             <div className="flex flex-wrap gap-1.5">
@@ -840,35 +1008,38 @@ export function CharacterStudioEditor({
               ))}
             </div>
           </div>
-          {(
-            [
-              ['heightScale', 'الطول', 0.88, 1.12, 1.0],
-              ['headScale', 'حجم الرأس', 0.9, 1.1, 1.0],
-              ['shoulderWidth', 'عرض الأكتاف', 0.88, 1.16, 1.0],
-              ['waistWidth', 'عرض الخصر', 0.84, 1.12, 0.96],
-              ['hipWidth', 'عرض الورك', 0.88, 1.14, 1.0],
-            ] as const
-          ).map(([key, label, min, max, fallback]) => (
-            <div key={key} className="space-y-1">
-              <div className="flex justify-between text-[11px] text-white/80">
-                <span>{label}</span>
-                <span className="text-[#08eaa0]">
-                  {Math.round(((character[key] as number | undefined) ?? fallback) * 100)}%
-                </span>
+
+          <div className="border-t border-white/10 pt-2 space-y-2.5">
+            {(
+              [
+                ['heightScale', 'الطول', 0.88, 1.12, 1.0],
+                ['headScale', 'حجم الرأس', 0.9, 1.1, 1.0],
+                ['shoulderWidth', 'عرض الأكتاف', 0.88, 1.16, 1.0],
+                ['waistWidth', 'عرض الخصر', 0.84, 1.12, 0.96],
+                ['hipWidth', 'عرض الورك', 0.88, 1.14, 1.0],
+              ] as const
+            ).map(([key, label, min, max, fallback]) => (
+              <div key={key} className="space-y-1">
+                <div className="flex justify-between text-[11px] text-white/80">
+                  <span>{label}</span>
+                  <span className="text-[#08eaa0]">
+                    {Math.round(((character[key] as number | undefined) ?? fallback) * 100)}%
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={min}
+                  max={max}
+                  step={0.01}
+                  value={(character[key] as number | undefined) ?? fallback}
+                  onChange={(e) =>
+                    setCharacter((prev) => ({ ...prev, [key]: Number(e.target.value) }))
+                  }
+                  className="w-full accent-[#08eaa0]"
+                />
               </div>
-              <input
-                type="range"
-                min={min}
-                max={max}
-                step={0.01}
-                value={(character[key] as number | undefined) ?? fallback}
-                onChange={(e) =>
-                  setCharacter((prev) => ({ ...prev, [key]: Number(e.target.value) }))
-                }
-                className="w-full accent-[#08eaa0]"
-              />
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       );
     }
@@ -1114,7 +1285,7 @@ export function CharacterStudioEditor({
                 {activeTool === 'info'
                   ? 'بيانات الشخصية'
                   : activeTool === 'body'
-                    ? 'نسب الجسم والألوان'
+                    ? 'الوجه والجسم'
                     : activeTool === 'wind'
                       ? 'الرياح والقماش'
                       : 'الحفظ والتصدير'}
@@ -1135,7 +1306,7 @@ export function CharacterStudioEditor({
               {(
                 [
                   ['info', 'بيانات'],
-                  ['body', 'الجسم'],
+                  ['body', 'الوجه'],
                   ['wind', 'الرياح'],
                   ['export', 'تصدير'],
                 ] as const
@@ -1180,7 +1351,7 @@ export function CharacterStudioEditor({
               {(
                 [
                   { id: 'info', label: 'بيانات', Icon: Info },
-                  { id: 'body', label: 'الجسم', Icon: User },
+                  { id: 'body', label: 'الوجه', Icon: User },
                   { id: 'wind', label: 'الرياح', Icon: Wind },
                   { id: 'export', label: 'تصدير', Icon: Download },
                 ] as const

@@ -63,6 +63,8 @@ export interface CharacterJointRig {
   skirtBack?: THREE.Object3D;
   skirtLeft?: THREE.Object3D;
   skirtRight?: THREE.Object3D;
+  leftEyelid?: THREE.Object3D;
+  rightEyelid?: THREE.Object3D;
   skeleton?: THREE.Skeleton;
 }
 
@@ -261,7 +263,11 @@ export function buildStylizedAnimeCharacter(
   const skRig = createHumanoidSkeleton(root, config);
 
   buildSculptedAnimeBody(root, skRig, config, materials);
-  const headHolder = buildSculptedAnimeHead(skRig, config, materials);
+  const { headHolder, leftEyelid, rightEyelid } = buildSculptedAnimeHead(
+    skRig,
+    config,
+    materials,
+  );
 
   const clothSim = new ClothSimulationManager();
   const colliders = buildBodyColliders(skRig);
@@ -281,6 +287,8 @@ export function buildStylizedAnimeCharacter(
   clothSim.attachAll(clothWorldGroup);
 
   const jointRig = mapHumanoidRigFromSkeleton(skRig);
+  jointRig.leftEyelid = leftEyelid;
+  jointRig.rightEyelid = rightEyelid;
 
   return {
     root,
