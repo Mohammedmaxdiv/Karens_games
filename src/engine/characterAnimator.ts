@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { LoadedCharacterAsset } from './characterBuilder';
+import { syncKarinVrmPose } from './vrmBaseAvatar';
 
 export type CharacterAnimState =
   | 'idle'
@@ -234,10 +235,10 @@ export class CharacterAnimator {
       tgtHeadX = -0.02 - breath * 0.01;
       tgtHeadY = -0.04 + Math.sin(this.phase * 0.42) * 0.075;
       // Right arm slightly away from body with bent elbow & relaxed fingers
-      tgtRightArmZ = -0.32 - breath * 0.014;
+      tgtRightArmZ = (rig.heldHandbag ? -0.34 : -0.32) - breath * 0.014;
       tgtRightArmX = -0.1 + breath * 0.016;
-      tgtRightForeX = -0.62 + breath * 0.03;
-      tgtRightFingerCurl = hasWeapon ? 0.76 : 0.28;
+      tgtRightForeX = (rig.heldHandbag ? -0.46 : -0.62) + breath * 0.03;
+      tgtRightFingerCurl = hasWeapon || rig.heldHandbag ? 0.78 : 0.28;
       // Left arm very slightly away from body with LESS bent elbow & relaxed fingers
       tgtLeftArmZ = 0.16 + breath * 0.012;
       tgtLeftArmX = 0.02 - breath * 0.014;
@@ -590,6 +591,53 @@ export class CharacterAnimator {
     };
     applyHandFingers(rig.leftFingers, 1, this.curLeftFingerCurl);
     applyHandFingers(rig.rightFingers, -1, this.curRightFingerCurl);
+
+    // Keep held handbag hanging vertically under gravity with subtle natural pendulum sway
+    if (rig.heldHandbag) {
+      const sway =
+        this.state === 'run'
+          ? Math.sin(this.phase - 0.5) * 0.22
+          : this.state === 'walk'
+            ? Math.sin(this.phase - 0.4) * 0.1
+            : Math.sin(this.phase * 0.9) * 0.03;
+      rig.heldHandbag.rotation.set(
+        -(this.curSpineX + this.curTorsoX + this.curRightArmX + this.curRightForeX) + sway,
+        0,
+        -this.curRightArmZ,
+      );
+    }
+
+    if (this.asset.vrmAvatar) {
+      syncKarinVrmPose(
+        this.asset.vrmAvatar,
+        {
+          hipY: this.curHipY,
+          hipRestY,
+          spineX: this.curSpineX,
+          torsoX: this.curTorsoX,
+          torsoY: this.curTorsoY,
+          headX: this.curHeadX,
+          headY: this.curHeadY,
+          leftArmX: this.curLeftArmX,
+          leftArmZ: this.curLeftArmZ,
+          leftForeX: this.curLeftForeX,
+          rightArmX: this.curRightArmX,
+          rightArmZ: this.curRightArmZ,
+          rightForeX: this.curRightForeX,
+          leftLegX: this.curLeftLegX,
+          leftShinX: this.curLeftShinX,
+          leftFootX: this.curLeftFootX,
+          rightLegX: this.curRightLegX,
+          rightShinX: this.curRightShinX,
+          rightFootX: this.curRightFootX,
+          leftFingerCurl: this.curLeftFingerCurl,
+          rightFingerCurl: this.curRightFingerCurl,
+          blinkAmt,
+          mouthStyle: this.asset.mouthStyle,
+        },
+        safeDt,
+      );
+    }
 
     if (this.asset.clothSim) {
       this.asset.root.updateMatrixWorld(true);

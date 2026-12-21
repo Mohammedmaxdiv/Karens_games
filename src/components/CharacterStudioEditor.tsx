@@ -65,7 +65,8 @@ import {
   type CharacterAnimState,
 } from '../engine/characterAnimator';
 import {
-  buildStylizedAnimeCharacter,
+  buildStylizedAnimeCharacterWithVrm,
+  preloadKarinVrmAvatars,
   type LoadedCharacterAsset,
 } from '../engine/characterBuilder';
 import {
@@ -327,22 +328,24 @@ export function CharacterStudioEditor({
     controls.update();
     controlsRef.current = controls;
 
-    // Authentic 3-point CharacterStudio lighting with emerald rim
-    scene.add(new THREE.HemisphereLight('#c4f5e4', '#081216', 0.78));
+    preloadKarinVrmAvatars();
 
-    const key = new THREE.DirectionalLight('#fff8ed', 1.55);
+    // Authentic 3-point CharacterStudio lighting with warm neutral fill + subtle back emerald rim
+    scene.add(new THREE.HemisphereLight('#faf6f0', '#181412', 0.88));
+
+    const key = new THREE.DirectionalLight('#fff8ee', 1.5);
     key.position.set(2.5, 4.0, 3.2);
     key.castShadow = !isSoftwareGl;
     key.shadow.mapSize.set(1024, 1024);
     key.shadow.bias = -0.0005;
     scene.add(key);
 
-    const rim = new THREE.DirectionalLight('#08eaa0', 0.95);
-    rim.position.set(-2.6, 2.2, -2.8);
+    const rim = new THREE.DirectionalLight('#08eaa0', 0.56);
+    rim.position.set(-2.4, 2.5, -3.8);
     scene.add(rim);
 
-    const fill = new THREE.DirectionalLight('#a6c8ff', 0.48);
-    fill.position.set(-2.4, 1.4, 2.2);
+    const fill = new THREE.DirectionalLight('#ffede2', 0.54);
+    fill.position.set(-2.4, 1.4, 2.4);
     scene.add(fill);
 
     // Authentic Studio Pedestal + glowing emerald rings
@@ -458,57 +461,74 @@ export function CharacterStudioEditor({
     const stage = stageGroupRef.current;
     if (!stage) return;
 
-    if (assetRef.current) {
-      assetRef.current.clothSim?.dispose();
-      if (assetRef.current.clothWorldGroup) {
-        sceneRef.current?.remove(assetRef.current.clothWorldGroup);
+    let cancelled = false;
+
+    const clearCurrentAsset = () => {
+      if (assetRef.current) {
+        assetRef.current.clothSim?.dispose();
+        if (assetRef.current.clothWorldGroup) {
+          sceneRef.current?.remove(assetRef.current.clothWorldGroup);
+        }
+        disposeObject3D(stage);
+        assetRef.current = null;
+        animatorRef.current = null;
       }
-      disposeObject3D(stage);
-      assetRef.current = null;
-      animatorRef.current = null;
-    }
+    };
 
-    const asset = buildStylizedAnimeCharacter(character, wardrobe);
-    if (wireframeRef.current) {
-      asset.root.traverse((obj) => {
-        if (obj instanceof THREE.Mesh) {
-          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-          mats.forEach((m) => {
-            if ('wireframe' in m) {
-              (m as THREE.MeshStandardMaterial).wireframe = true;
-            }
-          });
-        }
-      });
-      asset.clothWorldGroup?.traverse((obj) => {
-        if (obj instanceof THREE.Mesh) {
-          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-          mats.forEach((m) => {
-            if ('wireframe' in m) {
-              (m as THREE.MeshStandardMaterial).wireframe = true;
-            }
-          });
-        }
-      });
-    }
+    void buildStylizedAnimeCharacterWithVrm(character, wardrobe).then((asset) => {
+      if (cancelled) {
+        asset.clothSim?.dispose();
+        disposeObject3D(asset.root);
+        return;
+      }
 
-    stage.add(asset.root);
-    if (asset.clothWorldGroup) {
-      sceneRef.current?.add(asset.clothWorldGroup);
-    }
-    if (asset.clothSim) {
-      asset.clothSim.windStrength = windRef.current;
-    }
+      clearCurrentAsset();
 
-    const animator = new CharacterAnimator(asset);
-    animator.setState(animStateRef.current);
-    // Warm up cloth drape gently
-    for (let i = 0; i < 6; i++) {
-      animator.update(0.016);
-    }
+      if (wireframeRef.current) {
+        asset.root.traverse((obj) => {
+          if (obj instanceof THREE.Mesh) {
+            const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+            mats.forEach((m) => {
+              if ('wireframe' in m) {
+                (m as THREE.MeshStandardMaterial).wireframe = true;
+              }
+            });
+          }
+        });
+        asset.clothWorldGroup?.traverse((obj) => {
+          if (obj instanceof THREE.Mesh) {
+            const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+            mats.forEach((m) => {
+              if ('wireframe' in m) {
+                (m as THREE.MeshStandardMaterial).wireframe = true;
+              }
+            });
+          }
+        });
+      }
 
-    assetRef.current = asset;
-    animatorRef.current = animator;
+      stage.add(asset.root);
+      if (asset.clothWorldGroup) {
+        sceneRef.current?.add(asset.clothWorldGroup);
+      }
+      if (asset.clothSim) {
+        asset.clothSim.windStrength = windRef.current;
+      }
+
+      const animator = new CharacterAnimator(asset);
+      animator.setState(animStateRef.current);
+      // Warm up cloth drape gently
+      for (let i = 0; i < 6; i++) {
+        animator.update(0.016);
+      }
+
+      assetRef.current = asset;
+      animatorRef.current = animator;
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, [character, wardrobe]);
 
   // Live toggle wireframe without full rebuild
@@ -875,27 +895,46 @@ export function CharacterStudioEditor({
           setCharacter((prev) => ({
             ...prev,
             genderStyle: 'masculine',
+            bodyBuild: 'balanced',
+            heightScale: 1.04,
+            shoulderWidth: 1.12,
+            waistWidth: 1.02,
+            hipWidth: 0.92,
+            shoulderSlope: 0.012,
             faceShape: 'square',
             eyeStyle: 'sharp_male',
             eyebrowStyle: 'bold',
             noseStyle: 'prominent',
             mouthStyle: prev.mouthStyle === 'smile' ? 'confident' : (prev.mouthStyle ?? 'confident'),
-            facialHair: prev.facialHair && prev.facialHair !== 'none' ? prev.facialHair : 'stubble',
+            facialHair: 'none',
           }));
         } else if (style === 'feminine') {
           setCharacter((prev) => ({
             ...prev,
             genderStyle: 'feminine',
+            bodyBuild: 'agile',
+            heightScale: 0.96,
+            shoulderWidth: 0.9,
+            waistWidth: 0.84,
+            hipWidth: 1.08,
+            shoulderSlope: -0.024,
             faceShape: 'oval',
             eyeStyle: 'determined',
             eyebrowStyle: 'arched',
             noseStyle: 'delicate',
+            mouthStyle: prev.mouthStyle ?? 'smile',
             facialHair: 'none',
           }));
         } else {
           setCharacter((prev) => ({
             ...prev,
             genderStyle: 'neutral',
+            bodyBuild: 'balanced',
+            heightScale: 1.0,
+            shoulderWidth: 1.0,
+            waistWidth: 0.96,
+            hipWidth: 1.0,
+            shoulderSlope: -0.008,
             faceShape: 'oval',
             eyeStyle: 'determined',
             eyebrowStyle: 'straight',

@@ -10,19 +10,139 @@ import {
   type ClothBodyCollider,
   type ClothSimulationManager,
 } from './clothSimulation';
-import type { HumanoidSkeletonRig } from './skeletonBuilder';
+import {
+  createLoftedSkinnedGeometry,
+  type GarmentCoverage,
+  type LoftRing,
+} from './animeMeshSculptor';
+import {
+  bindMeshToSkeleton,
+  SKELETON_ANCHORS,
+  type HumanoidSkeletonRig,
+} from './skeletonBuilder';
 import {
   addGarmentMesh,
   applyFoldDisplacement,
   createWardrobeFabricMaterial,
 } from './wardrobeTextures';
 
+const CHEST_WORLD_Y =
+  SKELETON_ANCHORS.hipRestY +
+  SKELETON_ANCHORS.spineOffsetY +
+  SKELETON_ANCHORS.chestOffsetY; // 1.26
+
 /**
- * Shared loose torso loft helper anchored in `rig.chest` local space.
- * `y=0` is chest center (world y=1.26), `y=+0.19` is base of neck, `y=-0.32` is hips.
+ * Computes which interior body-skin regions are fully covered by opaque garments
+ * so hidden skin can never clip through clothing during walk, run, sit, or wave.
+ */
+export function computeGarmentCoverage(
+  wardrobe: KarinWardrobeSelection,
+): GarmentCoverage {
+  const top = findWardrobeItem('tops', wardrobe.topId);
+  const bottom = findWardrobeItem('bottoms', wardrobe.bottomId);
+  const topId = top?.id ?? '';
+  const botId = bottom?.id ?? '';
+
+  const isCrop = topId === 'wide_crop_top';
+  const isSleeveless = topId === 'sleeveless_jacket';
+  const isShortOrElbowSleeve =
+    topId === 'oversized_tshirt' ||
+    topId === 'short_sleeve_wide_tee' ||
+    topId === 'wide_crop_top' ||
+    topId === 'short_puffy_dress' ||
+    topId === 'long_flowing_dress' ||
+    topId === 'short_pleated_skirt' ||
+    topId === 'long_wide_skirt' ||
+    topId === 'wide_denim_overalls' ||
+    topId === 'short_wide_overalls';
+  const isLongSleeve = !isSleeveless && !isShortOrElbowSleeve;
+
+  const isDressOrSkirt =
+    topId === 'short_puffy_dress' ||
+    topId === 'long_flowing_dress' ||
+    topId === 'short_pleated_skirt' ||
+    topId === 'long_wide_skirt';
+
+  const isFullPants =
+    topId === 'wide_denim_overalls' ||
+    (!isDressOrSkirt &&
+      (botId === 'balloon_cuff_pants' ||
+        botId === 'classic_wide_pants' ||
+        botId === 'luxury_black_jeans' ||
+        botId === 'cargo_wide_pants' ||
+        botId === 'super_wide_leg_pants' ||
+        botId === 'striped_track_pants' ||
+        botId === 'wide_long_jeans' ||
+        botId === 'ripped_knee_wide_jeans' ||
+        botId === 'light_fabric_wide_pants' ||
+        botId === 'loose_leggings' ||
+        botId === 'high_waist_wide_pants'));
+
+  const isCroppedPants = !isDressOrSkirt && botId === 'cropped_wide_jeans';
+  const isBelowKneePants =
+    !isDressOrSkirt &&
+    (botId === 'below_knee_relaxed' || botId === 'wide_below_knee_pants');
+  const isKneeShorts =
+    topId === 'short_wide_overalls' ||
+    (!isDressOrSkirt &&
+      (botId === 'wide_knee_shorts' ||
+        botId === 'cargo_short_pants' ||
+        botId === 'track_short_pants' ||
+        botId === 'wide_denim_shorts'));
+
+  return {
+    hideUpperTorso: !!top,
+    hideLowerTorso: !!top && !isCrop,
+    hideUpperArms: isLongSleeve,
+    hideLowerArms: isLongSleeve,
+    hidePelvis: isDressOrSkirt || !!bottom || topId === 'wide_denim_overalls' || topId === 'short_wide_overalls',
+    hideThighs: isFullPants || isCroppedPants || isBelowKneePants || isKneeShorts,
+    hideCalves: isFullPants,
+    hideFeet: !!wardrobe.shoeId && wardrobe.shoeId !== 'wide_strap_sandals',
+  };
+}
+
+function getSkeletonRoot(rig: HumanoidSkeletonRig): THREE.Object3D {
+  return rig.hips.parent ?? rig.hips;
+}
+
+function getTorsoWeightsForWorldY(
+  bIdx: Record<string, number>,
+  worldY: number,
+): [number, number][] {
+  if (worldY <= 0.99) {
+    return [[bIdx.Hips, 1]];
+  }
+  if (worldY <= 1.075) {
+    const t = (worldY - 0.99) / 0.085;
+    return [
+      [bIdx.Hips, 1 - t * 0.72],
+      [bIdx.Spine, t * 0.72],
+    ];
+  }
+  if (worldY <= 1.2) {
+    const t = (worldY - 1.075) / 0.125;
+    return [
+      [bIdx.Spine, 1 - t * 0.65],
+      [bIdx.Chest, t * 0.65],
+    ];
+  }
+  if (worldY <= 1.405) {
+    return [[bIdx.Chest, 1]];
+  }
+  const t = Math.min(1, (worldY - 1.405) / 0.075);
+  return [
+    [bIdx.Chest, 1 - t * 0.45],
+    [bIdx.Neck, t * 0.45],
+  ];
+}
+
+/**
+ * Shared loose torso loft helper built as a smooth SkinnedMesh bound to Hips/Spine/Chest/Neck
+ * so shirts, hoodies, and jackets bend seamlessly with the body (never slicing waistbands!).
  */
 function buildLooseTorsoShell(
-  parent: THREE.Object3D,
+  rig: HumanoidSkeletonRig,
   mat: THREE.Material,
   opts: {
     topY: number;
@@ -40,19 +160,18 @@ function buildLooseTorsoShell(
     radialSegs?: number;
     heightSegs?: number;
   },
-): THREE.Mesh {
+): THREE.SkinnedMesh {
   const segsR = opts.radialSegs ?? 28;
-  const segsH = opts.heightSegs ?? 16;
+  const segsH = opts.heightSegs ?? 14;
   const height = opts.topY - opts.botY;
   const gap = opts.openFrontAngle ?? 0;
-  const positions: number[] = [];
-  const uvs: number[] = [];
-  const indices: number[] = [];
+  const bIdx = rig.boneIndex;
+  const rings: LoftRing[] = [];
 
   for (let iy = 0; iy <= segsH; iy++) {
     const v = iy / segsH; // 0 bottom -> 1 top
-    const y = opts.botY + v * height;
-    // Smooth organic drape curve + natural rounded shoulder slope toward collar
+    const localY = opts.botY + v * height;
+    const worldY = CHEST_WORLD_Y + localY;
     const baseRx =
       v < 0.5
         ? THREE.MathUtils.lerp(opts.botRx, opts.midRx, v * 2)
@@ -61,56 +180,65 @@ function buildLooseTorsoShell(
       v < 0.5
         ? THREE.MathUtils.lerp(opts.botRz, opts.midRz, v * 2)
         : THREE.MathUtils.lerp(opts.midRz, opts.topRz, (v - 0.5) * 2);
-    const shoulderT = v > 0.84 ? (v - 0.84) / 0.16 : 0;
-    const rx = baseRx * (1 - shoulderT * shoulderT * 0.28);
-    const rz = baseRz * (1 - shoulderT * shoulderT * 0.24);
+    // Natural softly tapered shoulder slope toward wide open collar neckline
+    const shoulderT = v > 0.8 ? (v - 0.8) / 0.2 : 0;
+    const shoulderEase = shoulderT * shoulderT;
+    const rx = baseRx * (1 - shoulderEase * 0.36);
+    const rz = baseRz * (1 - shoulderEase * 0.3);
+    const frontBulge = v > 0.38 && v < 0.9 ? Math.sin(((v - 0.38) / 0.52) * Math.PI) * 0.015 : 0;
+    const pleatAmp =
+      (opts.sineAmp ?? 0.008) * (1 - v * 0.55) +
+      (opts.flareBottom ? Math.pow(1 - v, 2) * opts.flareBottom * 0.45 : 0);
 
-    for (let ir = 0; ir <= segsR; ir++) {
-      const u = ir / segsR;
-      const theta =
-        gap > 0.01 ? gap + u * (Math.PI * 2 - gap * 2) : u * Math.PI * 2;
-      const sinT = Math.sin(theta);
-      const cosT = Math.cos(theta);
-      const chestBulge = cosT > 0 && v > 0.4 && v < 0.9 ? Math.pow(cosT, 1.8) * 0.016 : 0;
-      const x = sinT * rx;
-      const z = cosT * rz + chestBulge;
-      positions.push(x, y, z);
-      uvs.push(u, v);
-    }
+    rings.push({
+      x: 0,
+      y: worldY,
+      z: 0,
+      rx,
+      rz,
+      frontBulge,
+      pleatAmp,
+      pleatCount: 7,
+      frontGapHalfAngle: gap,
+      weights: getTorsoWeightsForWorldY(bIdx, worldY),
+    });
   }
 
-  for (let iy = 0; iy < segsH; iy++) {
-    for (let ir = 0; ir < segsR; ir++) {
-      const a = iy * (segsR + 1) + ir;
-      const b = a + (segsR + 1);
-      const c = b + 1;
-      const d = a + 1;
-      indices.push(a, d, b);
-      indices.push(b, d, c);
-    }
-  }
-
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-  geo.setIndex(indices);
-
-  applyFoldDisplacement(geo, {
-    sineAmp: opts.sineAmp ?? 0.009,
-    sineFreqX: 7,
-    sineFreqY: 16,
-    noiseAmp: opts.noiseAmp ?? 0.006,
-    noiseFreq: 20,
-    pinTopY: 0.9,
-    flareBottom: opts.flareBottom ?? 0.012,
+  const geo = createLoftedSkinnedGeometry(rings, {
+    radialSegments: segsR,
+    hemThickness: gap > 0.01 ? 0 : 0.01,
+    hemDepth: 0.014,
   });
 
-  return addGarmentMesh(parent, geo, mat);
+  // Subtle organic cloth wrinkle noise while keeping skin weights intact
+  const pos = geo.attributes.position;
+  const nAmp = opts.noiseAmp ?? 0.005;
+  if (nAmp > 0) {
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const y = pos.getY(i);
+      const z = pos.getZ(i);
+      const r = Math.hypot(x, z);
+      if (r < 0.02) continue;
+      const topPin = THREE.MathUtils.clamp((CHEST_WORLD_Y + opts.topY - y) / Math.max(0.05, height), 0, 1);
+      const wave =
+        Math.sin(y * 20 + Math.atan2(x, z) * 5) * nAmp * 0.55 +
+        Math.cos(y * 31 - x * 24 + z * 19) * nAmp * 0.45;
+      const factor = 1 + (wave * topPin) / r;
+      pos.setXYZ(i, x * factor, y, z * factor);
+    }
+    pos.needsUpdate = true;
+    geo.computeVertexNormals();
+  }
+
+  const mesh = bindMeshToSkeleton(geo, mat, rig, true);
+  getSkeletonRoot(rig).add(mesh);
+  return mesh;
 }
 
 /**
- * Adds loose tubular folded sleeve onto upperArm (and optionally lowerArm)
- * with realistic 2cm+ arm clearance & shoulder cap sphere so arms never clip!
+ * Adds smooth continuous multi-bone SkinnedMesh sleeves spanning Chest/Shoulder -> UpperArm -> LowerArm -> Hand
+ * with rounded fabric shoulder drapes and closed cuff lips (zero hollow floating rings or elbow breaks!).
  */
 function buildLooseSleeve(
   rig: HumanoidSkeletonRig,
@@ -121,71 +249,81 @@ function buildLooseSleeve(
   cuffMat?: THREE.Material,
 ): void {
   if (lengthKind === 'none') return;
+  const bIdx = rig.boneIndex;
+  const root = getSkeletonRoot(rig);
 
   ([1, -1] as const).forEach((side) => {
-    const upper = side === 1 ? rig.leftUpperArm : rig.rightUpperArm;
-    const lower = side === 1 ? rig.leftLowerArm : rig.rightLowerArm;
+    const pfx = side === 1 ? 'Left' : 'Right';
+    const shX = side * rig.shoulderX;
+    const armX = side * (rig.shoulderX + rig.upperArmX);
+    const armTopY = CHEST_WORLD_Y + SKELETON_ANCHORS.shoulderOffsetY;
+    const uaY = armTopY + SKELETON_ANCHORS.upperArmDropY;
+    const elY = uaY + SKELETON_ANCHORS.upperArmLenY;
+    const wrY = elY + SKELETON_ANCHORS.lowerArmLenY;
 
-    // Rounded oversized shoulder puff connecting torso seamlessly
-    const capGeo = new THREE.SphereGeometry(0.056 * oversize, 16, 12);
-    capGeo.scale(1.04, 1.0, 1.08);
-    applyFoldDisplacement(capGeo, { sineAmp: foldAmp * 0.6, noiseAmp: foldAmp * 0.4, pinTopY: 1.0 });
-    addGarmentMesh(upper, capGeo, mat, [-side * 0.01, -0.008, 0]);
+    const bSh = bIdx[`${pfx}Shoulder`];
+    const bUa = bIdx[`${pfx}UpperArm`];
+    const bLa = bIdx[`${pfx}LowerArm`];
+    const bHa = bIdx[`${pfx}Hand`];
 
-    const uLen =
+    const rTop = 0.056 * oversize;
+    const isShort = lengthKind === 'cap' || lengthKind === 'short' || lengthKind === 'elbow';
+    const endY =
       lengthKind === 'cap'
-        ? 0.08
+        ? uaY - 0.065
         : lengthKind === 'short'
-          ? 0.145
+          ? uaY - 0.145
           : lengthKind === 'elbow'
-            ? 0.225
-            : 0.245;
+            ? elY + 0.015
+            : lengthKind === 'extra_long'
+              ? wrY - 0.028
+              : wrY + 0.008;
 
-    const rTop = 0.055 * oversize;
-    const rBot =
-      lengthKind === 'short' || lengthKind === 'elbow'
-        ? 0.058 * oversize
-        : 0.049 * oversize;
+    const rings: LoftRing[] = [
+      // Soft shoulder anchor tucked cleanly into torso shoulder seam
+      { x: THREE.MathUtils.lerp(shX, armX, 0.35), y: armTopY - 0.01, z: 0, rx: rTop * 0.88, rz: rTop * 0.94, weights: [[bIdx.Chest, 0.72], [bSh, 0.28]] },
+      { x: THREE.MathUtils.lerp(shX, armX, 0.76), y: uaY + 0.026, z: 0, rx: rTop * 1.04, rz: rTop * 1.08, weights: [[bIdx.Chest, 0.25], [bSh, 0.45], [bUa, 0.3]] },
+      { x: armX, y: uaY - 0.008, z: 0, rx: rTop * 1.06, rz: rTop * 1.08, pleatAmp: foldAmp * 0.35, pleatCount: 6, weights: [[bSh, 0.25], [bUa, 0.75]] },
+    ];
 
-    const uGeo = new THREE.CylinderGeometry(rTop, rBot, uLen, 20, 10, true);
-    applyFoldDisplacement(uGeo, {
-      sineAmp: foldAmp,
-      sineFreqX: 5,
-      sineFreqY: 20,
-      noiseAmp: foldAmp * 0.65,
-      pinTopY: 0.88,
-      flareBottom: lengthKind === 'short' || lengthKind === 'elbow' ? 0.008 : 0.004,
-    });
-    addGarmentMesh(upper, uGeo, mat, [0, -uLen * 0.5 + 0.01, 0]);
-
-    if (lengthKind === 'short' || lengthKind === 'elbow') {
-      // Thickened cuff ring for oversized tee/short sleeve look
-      const cuff = new THREE.TorusGeometry(rBot + 0.002, 0.006, 8, 20);
-      addGarmentMesh(upper, cuff, cuffMat ?? mat, [0, -uLen + 0.012, 0], [Math.PI / 2, 0, 0]);
+    if (isShort) {
+      const rBot = 0.058 * oversize;
+      const midY = (uaY + endY) * 0.5;
+      rings.push(
+        { x: armX, y: midY, z: 0, rx: rTop * 1.02, rz: rTop * 1.04, pleatAmp: foldAmp * 0.55, pleatCount: 7, weights: [[bUa, 1]] },
+        { x: armX, y: endY, z: 0, rx: rBot, rz: rBot, pleatAmp: foldAmp * 0.6, pleatCount: 7, weights: [[bUa, 1]] },
+      );
+    } else {
+      const rElbow = 0.052 * oversize;
+      const rWrist = lengthKind === 'extra_long' ? 0.052 * oversize : 0.042 * oversize;
+      rings.push(
+        { x: armX, y: (uaY + elY) * 0.5, z: 0, rx: rTop * 0.98, rz: rTop * 1.0, pleatAmp: foldAmp * 0.55, pleatCount: 6, weights: [[bUa, 1]] },
+        { x: armX, y: elY + 0.028, z: 0, rx: rElbow * 1.04, rz: rElbow * 1.06, pleatAmp: foldAmp * 0.75, pleatCount: 7, weights: [[bUa, 0.62], [bLa, 0.38]] },
+        { x: armX, y: elY - 0.024, z: 0, rx: rElbow * 1.02, rz: rElbow * 1.04, pleatAmp: foldAmp * 0.75, pleatCount: 7, weights: [[bUa, 0.35], [bLa, 0.65]] },
+        { x: armX, y: (elY + wrY) * 0.5, z: 0, rx: THREE.MathUtils.lerp(rElbow, rWrist, 0.5), rz: THREE.MathUtils.lerp(rElbow, rWrist, 0.5), pleatAmp: foldAmp * 0.65, pleatCount: 7, weights: [[bLa, 1]] },
+        { x: armX, y: endY + 0.014, z: 0, rx: rWrist * 1.04, rz: rWrist * 1.04, pleatAmp: foldAmp * 0.45, pleatCount: 8, weights: [[bLa, 0.85], [bHa, 0.15]] },
+        { x: armX, y: endY, z: 0, rx: rWrist * (cuffMat ? 0.92 : 0.98), rz: rWrist * (cuffMat ? 0.92 : 0.98), weights: [[bLa, 0.72], [bHa, 0.28]] },
+      );
     }
 
-    if (lengthKind === 'long' || lengthKind === 'extra_long') {
-      const lLen = lengthKind === 'extra_long' ? 0.265 : 0.215;
-      const lrTop = 0.051 * oversize;
-      const lrBot = lengthKind === 'extra_long' ? 0.056 * oversize : 0.041 * oversize;
+    const sleeveGeo = createLoftedSkinnedGeometry(rings, {
+      radialSegments: 18,
+      hemThickness: 0.01,
+      hemDepth: 0.012,
+    });
+    root.add(bindMeshToSkeleton(sleeveGeo, mat, rig, true));
 
-      // Elbow joint rounded drape so bent arms stay sealed cleanly
-      const elbowGeo = new THREE.SphereGeometry(lrTop * 0.98, 14, 10);
-      addGarmentMesh(lower, elbowGeo, mat, [0, 0, 0]);
-
-      const lGeo = new THREE.CylinderGeometry(lrTop, lrBot, lLen, 20, 10, true);
-      applyFoldDisplacement(lGeo, {
-        sineAmp: foldAmp * 1.15,
-        sineFreqX: 6,
-        sineFreqY: 24,
-        noiseAmp: foldAmp * 0.7,
-        pinTopY: 0.9,
-      });
-      addGarmentMesh(lower, lGeo, mat, [0, -lLen * 0.5, 0]);
-
-      // Wrist cuff
-      const cuff = new THREE.TorusGeometry(lrBot + 0.002, 0.008, 8, 20);
-      addGarmentMesh(lower, cuff, cuffMat ?? mat, [0, -lLen + 0.006, 0], [Math.PI / 2, 0, 0]);
+    // Snug fitted cuff band around wrist for cuffed shirts/hoodies (never detached/floating!)
+    if (!isShort && cuffMat) {
+      const rCuff = lengthKind === 'extra_long' ? 0.044 * oversize : 0.036 * oversize;
+      const cuffGeo = createLoftedSkinnedGeometry(
+        [
+          { x: armX, y: endY + 0.022, z: 0, rx: rCuff * 1.06, rz: rCuff * 1.06, weights: [[bLa, 0.8], [bHa, 0.2]] },
+          { x: armX, y: endY - 0.002, z: 0, rx: rCuff * 0.98, rz: rCuff * 0.98, weights: [[bLa, 0.65], [bHa, 0.35]] },
+        ],
+        { radialSegments: 16, hemThickness: 0.008, hemDepth: 0.008 },
+      );
+      root.add(bindMeshToSkeleton(cuffGeo, cuffMat, rig, true));
     }
   });
 }
@@ -216,9 +354,9 @@ function addHood(
   mat: THREE.Material,
   size: 'normal' | 'large',
 ): void {
-  const s = size === 'large' ? 1.18 : 1.0;
+  const s = size === 'large' ? 1.14 : 1.0;
   // Back resting hood dome behind neck with generous clearance above hair
-  const hoodGeo = new THREE.SphereGeometry(0.132 * s, 20, 14, Math.PI * 0.15, Math.PI * 1.7, 0.25, Math.PI * 0.72);
+  const hoodGeo = new THREE.SphereGeometry(0.13 * s, 20, 14, Math.PI * 0.15, Math.PI * 1.7, 0.25, Math.PI * 0.72);
   applyFoldDisplacement(hoodGeo, {
     sineAmp: 0.01,
     sineFreqX: 6,
@@ -226,17 +364,17 @@ function addHood(
     noiseAmp: 0.007,
     pinTopY: 0.95,
   });
-  addGarmentMesh(parent, hoodGeo, mat, [0, 0.195, -0.095 * s], [0.55, Math.PI, 0]);
+  addGarmentMesh(parent, hoodGeo, mat, [0, 0.19, -0.095 * s], [0.55, Math.PI, 0]);
 
-  // Collar hood fold ring hugging neck with wide gap
-  const collar = new THREE.TorusGeometry(0.092 * s, 0.024 * s, 10, 22);
-  addGarmentMesh(parent, collar, mat, [0, 0.168, -0.012], [Math.PI / 2 + 0.18, 0, 0]);
+  // Collar hood fold ring hugging neck cleanly (zero pale triangle peeking through front!)
+  const collar = new THREE.TorusGeometry(0.082 * s, 0.026 * s, 10, 22);
+  addGarmentMesh(parent, collar, mat, [0, 0.156, -0.006], [Math.PI / 2 + 0.12, 0, 0]);
 
   // Front drawstrings
   [-0.032, 0.032].forEach((dx) => {
     const cord = new THREE.CylinderGeometry(0.0038, 0.0038, 0.145, 6);
     const cordMat = new THREE.MeshStandardMaterial({ color: '#f1f5f9', roughness: 0.85 });
-    addGarmentMesh(parent, cord, cordMat, [dx, 0.095, 0.118 * s], [0.06, 0, dx * 0.4]);
+    addGarmentMesh(parent, cord, cordMat, [dx, 0.088, 0.122 * s], [0.06, 0, dx * 0.4]);
   });
 }
 
@@ -245,21 +383,30 @@ function addOpenCollar(
   mat: THREE.Material,
   wide = false,
 ): void {
-  const radius = wide ? 0.095 : 0.082;
-  const collarGeo = new THREE.CylinderGeometry(radius, radius * 1.08, 0.044, 18, 2, true, 0.35, Math.PI * 2 - 0.7);
-  addGarmentMesh(parent, collarGeo, mat, [0, 0.178, -0.004], [0.1, Math.PI, 0]);
+  const radius = wide ? 0.098 : 0.082;
+  const collarGeo = new THREE.CylinderGeometry(
+    radius * 1.04,
+    radius * 1.18,
+    0.036,
+    22,
+    2,
+    true,
+    0.58,
+    Math.PI * 2 - 1.16,
+  );
+  addGarmentMesh(parent, collarGeo, mat, [0, 0.142, -0.012], [0.18, Math.PI, 0]);
 
-  // Folded lapel flaps on front chest
-  const flapW = wide ? 0.055 : 0.038;
-  const flapH = wide ? 0.16 : 0.065;
+  // Folded lapel flaps opening cleanly around collarbone & sculpted neck
+  const flapW = wide ? 0.056 : 0.044;
+  const flapH = wide ? 0.165 : 0.072;
   [-1, 1].forEach((side) => {
     const flapGeo = new THREE.BoxGeometry(flapW, flapH, 0.012);
     addGarmentMesh(
       parent,
       flapGeo,
       mat,
-      [side * (wide ? 0.058 : 0.044), wide ? 0.09 : 0.15, wide ? 0.118 : 0.086],
-      [-0.22, side * 0.32, side * (wide ? -0.18 : -0.35)],
+      [side * (wide ? 0.062 : 0.05), wide ? 0.078 : 0.122, wide ? 0.124 : 0.096],
+      [-0.24, side * 0.36, side * (wide ? -0.2 : -0.34)],
     );
   });
 }
@@ -272,20 +419,23 @@ function addFrontButtons(
   botY: number,
   zOff: number,
 ): void {
-  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.25 });
-  const placketGeo = new THREE.BoxGeometry(0.022, topY - botY + 0.03, 0.008);
+  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.32, metalness: 0.22 });
+  const midZ = zOff + 0.012;
+  const placketGeo = new THREE.BoxGeometry(0.026, topY - botY + 0.045, 0.012);
   const placketMat = new THREE.MeshStandardMaterial({
-    color: '#ffffff',
+    color: '#94a3b8',
     transparent: true,
-    opacity: 0.12,
+    opacity: 0.22,
+    roughness: 0.85,
   });
-  addGarmentMesh(parent, placketGeo, placketMat, [0, (topY + botY) * 0.5, zOff - 0.002]);
+  addGarmentMesh(parent, placketGeo, placketMat, [0, (topY + botY) * 0.5, midZ - 0.002]);
 
   for (let i = 0; i < count; i++) {
     const t = i / Math.max(1, count - 1);
     const y = THREE.MathUtils.lerp(topY, botY, t);
-    const btnGeo = new THREE.CylinderGeometry(0.0075, 0.0075, 0.006, 10);
-    addGarmentMesh(parent, btnGeo, mat, [0, y, zOff], [Math.PI / 2, 0, 0]);
+    const bulgeZ = Math.sin(t * Math.PI) * 0.01;
+    const btnGeo = new THREE.CylinderGeometry(0.0085, 0.0085, 0.008, 12);
+    addGarmentMesh(parent, btnGeo, mat, [0, y, midZ + bulgeZ + 0.003], [Math.PI / 2, 0, 0]);
   }
 }
 
@@ -316,26 +466,26 @@ export function buildKarinTop(
 
   switch (id) {
     case 'white_button_shirt': {
-      buildLooseTorsoShell(rig.chest, mat, {
-        topY: baseTopY,
-        botY: -0.34,
-        topRx: chestRx * 1.05,
-        topRz: chestRz * 1.05,
-        midRx: chestRx * 1.06,
-        midRz: chestRz * 1.08,
-        botRx: hipRx * 1.18,
-        botRz: hipRz * 1.18,
-        sineAmp: 0.011,
-        noiseAmp: 0.006,
-        flareBottom: 0.016,
+      buildLooseTorsoShell(rig, mat, {
+        topY: baseTopY - 0.026,
+        botY: -0.345,
+        topRx: chestRx * 1.07,
+        topRz: chestRz * 1.06,
+        midRx: chestRx * 1.09,
+        midRz: chestRz * 1.1,
+        botRx: hipRx * 1.29,
+        botRz: hipRz * 1.28,
+        sineAmp: 0.006,
+        noiseAmp: 0.003,
+        flareBottom: 0.02,
       });
       buildLooseSleeve(rig, mat, 'long', 1.16, 0.009, secMat);
       addOpenCollar(rig.chest, mat, false);
-      addFrontButtons(rig.chest, colOpt.primary === '#1a1d24' ? '#e5e7eb' : '#cbd5e1', 5, 0.11, -0.26, chestRz * 1.08);
+      addFrontButtons(rig.chest, colOpt.primary === '#1a1d24' ? '#e5e7eb' : '#64748b', 5, 0.085, -0.27, chestRz * 1.13);
       break;
     }
     case 'winter_hood_sweater': {
-      buildLooseTorsoShell(rig.chest, mat, {
+      buildLooseTorsoShell(rig, mat, {
         topY: baseTopY + 0.01,
         botY: -0.33,
         topRx: chestRx * 1.15,
@@ -357,7 +507,7 @@ export function buildKarinTop(
         { id: 'inner', labelAr: '', primary: '#f1f5f9' },
         'cotton',
       );
-      buildLooseTorsoShell(rig.chest, innerMat, {
+      buildLooseTorsoShell(rig, innerMat, {
         topY: baseTopY - 0.01,
         botY: -0.29,
         topRx: chestRx * 0.94,
@@ -369,7 +519,7 @@ export function buildKarinTop(
         sineAmp: 0.005,
       });
       // Outer open sleeveless vest body
-      buildLooseTorsoShell(rig.chest, mat, {
+      buildLooseTorsoShell(rig, mat, {
         topY: baseTopY,
         botY: -0.24,
         topRx: chestRx * 1.12,
@@ -405,7 +555,7 @@ export function buildKarinTop(
       break;
     }
     case 'winter_pocket_sweater': {
-      buildLooseTorsoShell(rig.chest, mat, {
+      buildLooseTorsoShell(rig, mat, {
         topY: baseTopY,
         botY: -0.34,
         topRx: chestRx * 1.16,
@@ -433,7 +583,7 @@ export function buildKarinTop(
       break;
     }
     case 'long_wrinkled_shirt': {
-      buildLooseTorsoShell(rig.chest, mat, {
+      buildLooseTorsoShell(rig, mat, {
         topY: baseTopY,
         botY: -0.15,
         topRx: chestRx * 1.14,
@@ -471,7 +621,7 @@ export function buildKarinTop(
       break;
     }
     case 'oversized_tshirt': {
-      buildLooseTorsoShell(rig.chest, mat, {
+      buildLooseTorsoShell(rig, mat, {
         topY: baseTopY - 0.005,
         botY: -0.26,
         topRx: chestRx * 1.2,
@@ -505,7 +655,7 @@ export function buildKarinTop(
       break;
     }
     case 'short_sleeve_wide_tee': {
-      buildLooseTorsoShell(rig.chest, mat, {
+      buildLooseTorsoShell(rig, mat, {
         topY: baseTopY - 0.008,
         botY: -0.29,
         topRx: chestRx * 1.12,
@@ -521,7 +671,7 @@ export function buildKarinTop(
       break;
     }
     case 'long_sleeve_wide_tee': {
-      buildLooseTorsoShell(rig.chest, mat, {
+      buildLooseTorsoShell(rig, mat, {
         topY: baseTopY - 0.006,
         botY: -0.32,
         topRx: chestRx * 1.12,
@@ -537,7 +687,7 @@ export function buildKarinTop(
       break;
     }
     case 'oversized_hoodie': {
-      buildLooseTorsoShell(rig.chest, mat, {
+      buildLooseTorsoShell(rig, mat, {
         topY: baseTopY + 0.012,
         botY: -0.28,
         topRx: chestRx * 1.22,
@@ -585,7 +735,7 @@ export function buildKarinTop(
       break;
     }
     case 'cropped_wide_hoodie': {
-      buildLooseTorsoShell(rig.chest, mat, {
+      buildLooseTorsoShell(rig, mat, {
         topY: baseTopY + 0.008,
         botY: -0.145,
         topRx: chestRx * 1.18,
@@ -605,7 +755,7 @@ export function buildKarinTop(
     case 'wide_denim_jacket': {
       // Clean white inner tee visible inside open denim jacket
       const teeMat = createWardrobeFabricMaterial({ id: 't', labelAr: '', primary: '#f4f6fa' }, 'cotton');
-      buildLooseTorsoShell(rig.chest, teeMat, {
+      buildLooseTorsoShell(rig, teeMat, {
         topY: baseTopY - 0.01,
         botY: -0.3,
         topRx: chestRx * 0.94,
@@ -616,7 +766,7 @@ export function buildKarinTop(
         botRz: hipRz * 0.96,
         sineAmp: 0.005,
       });
-      buildLooseTorsoShell(rig.chest, mat, {
+      buildLooseTorsoShell(rig, mat, {
         topY: baseTopY + 0.004,
         botY: -0.29,
         topRx: chestRx * 1.16,
@@ -640,7 +790,7 @@ export function buildKarinTop(
     }
     case 'cropped_leather_jacket': {
       const teeMat = createWardrobeFabricMaterial({ id: 't', labelAr: '', primary: '#f1f5f9' }, 'cotton');
-      buildLooseTorsoShell(rig.chest, teeMat, {
+      buildLooseTorsoShell(rig, teeMat, {
         topY: baseTopY - 0.015,
         botY: -0.24,
         topRx: chestRx * 0.94,
@@ -650,7 +800,7 @@ export function buildKarinTop(
         botRx: hipRx * 0.95,
         botRz: hipRz * 0.95,
       });
-      buildLooseTorsoShell(rig.chest, mat, {
+      buildLooseTorsoShell(rig, mat, {
         topY: baseTopY + 0.002,
         botY: -0.17,
         topRx: chestRx * 1.15,
@@ -675,7 +825,7 @@ export function buildKarinTop(
     }
     case 'puffer_jacket': {
       // Solid inner quilted lining shell so zero bare skin shows between down baffles
-      buildLooseTorsoShell(rig.chest, mat, {
+      buildLooseTorsoShell(rig, mat, {
         topY: baseTopY + 0.008,
         botY: -0.275,
         topRx: chestRx * 1.12,
@@ -709,7 +859,7 @@ export function buildKarinTop(
     }
     case 'oversized_long_blazer': {
       const innerMat = createWardrobeFabricMaterial({ id: 't', labelAr: '', primary: '#f4f6fa' }, 'cotton');
-      buildLooseTorsoShell(rig.chest, innerMat, {
+      buildLooseTorsoShell(rig, innerMat, {
         topY: baseTopY - 0.015,
         botY: -0.28,
         topRx: chestRx * 0.94,
@@ -719,7 +869,7 @@ export function buildKarinTop(
         botRx: hipRx * 0.94,
         botRz: hipRz * 0.94,
       });
-      buildLooseTorsoShell(rig.chest, mat, {
+      buildLooseTorsoShell(rig, mat, {
         topY: baseTopY + 0.008,
         botY: -0.46,
         topRx: chestRx * 1.18,
@@ -739,7 +889,7 @@ export function buildKarinTop(
     }
     case 'striped_wide_shirt':
     case 'plaid_wide_shirt': {
-      buildLooseTorsoShell(rig.chest, mat, {
+      buildLooseTorsoShell(rig, mat, {
         topY: baseTopY,
         botY: -0.34,
         topRx: chestRx * 1.1,
@@ -757,7 +907,7 @@ export function buildKarinTop(
       break;
     }
     case 'wide_crop_top': {
-      buildLooseTorsoShell(rig.chest, mat, {
+      buildLooseTorsoShell(rig, mat, {
         topY: baseTopY - 0.01,
         botY: -0.095,
         topRx: chestRx * 1.08,
@@ -779,7 +929,7 @@ export function buildKarinTop(
         { id: 'w', labelAr: '', primary: colOpt.secondary ?? '#f4f6fa' },
         'cotton',
       );
-      buildLooseTorsoShell(rig.chest, whiteShirtMat, {
+      buildLooseTorsoShell(rig, whiteShirtMat, {
         topY: baseTopY - 0.005,
         botY: -0.31,
         topRx: chestRx * 1.0,
@@ -792,7 +942,7 @@ export function buildKarinTop(
       });
       buildLooseSleeve(rig, whiteShirtMat, 'long', 1.12, 0.007);
       // Outer loose camisole strap top hovering clearly above shirt
-      buildLooseTorsoShell(rig.chest, mat, {
+      buildLooseTorsoShell(rig, mat, {
         topY: 0.075,
         botY: -0.18,
         topRx: chestRx * 1.12,
@@ -811,7 +961,7 @@ export function buildKarinTop(
       break;
     }
     case 'short_puffy_dress': {
-      buildLooseTorsoShell(rig.chest, mat, {
+      buildLooseTorsoShell(rig, mat, {
         topY: baseTopY - 0.015,
         botY: -0.22,
         topRx: chestRx * 1.04,
@@ -844,7 +994,7 @@ export function buildKarinTop(
       break;
     }
     case 'long_flowing_dress': {
-      buildLooseTorsoShell(rig.chest, mat, {
+      buildLooseTorsoShell(rig, mat, {
         topY: baseTopY - 0.015,
         botY: -0.22,
         topRx: chestRx * 1.02,
@@ -880,7 +1030,7 @@ export function buildKarinTop(
     }
     case 'short_pleated_skirt': {
       // Paired simple fitted top in secondary contrast color
-      buildLooseTorsoShell(rig.chest, secMat, {
+      buildLooseTorsoShell(rig, secMat, {
         topY: baseTopY - 0.015,
         botY: -0.22,
         topRx: chestRx * 1.04,
@@ -911,7 +1061,7 @@ export function buildKarinTop(
       break;
     }
     case 'long_wide_skirt': {
-      buildLooseTorsoShell(rig.chest, secMat, {
+      buildLooseTorsoShell(rig, secMat, {
         topY: baseTopY - 0.015,
         botY: -0.22,
         topRx: chestRx * 1.04,
@@ -947,7 +1097,7 @@ export function buildKarinTop(
     case 'wide_denim_overalls':
     case 'short_wide_overalls': {
       // Base white tee underneath
-      buildLooseTorsoShell(rig.chest, secMat, {
+      buildLooseTorsoShell(rig, secMat, {
         topY: baseTopY - 0.01,
         botY: -0.28,
         topRx: chestRx * 1.02,
@@ -989,7 +1139,7 @@ export function buildKarinTop(
       break;
     }
     default: {
-      buildLooseTorsoShell(rig.chest, mat, {
+      buildLooseTorsoShell(rig, mat, {
         topY: baseTopY,
         botY: -0.32,
         topRx: chestRx * 1.15,
@@ -1024,134 +1174,150 @@ function buildPantsBase(
     cuffColor?: string;
   },
 ): void {
-  // Pelvis / Waistband enclosure
-  const waistTopY = opts?.highWaist ? 0.195 : 0.135;
-  const waistGeo = new THREE.CylinderGeometry(
-    0.134 * hw * Math.min(thighOversize, 1.28) * 0.88,
-    0.148 * hw * Math.min(thighOversize, 1.32) * 0.9,
-    waistTopY + 0.06,
-    24,
-    6,
-    false,
-  );
-  waistGeo.scale(1.0, 1.0, 0.78);
-  applyFoldDisplacement(waistGeo, {
-    sineAmp: foldAmp * 0.7,
-    noiseAmp: foldAmp * 0.5,
-    pinTopY: 0.9,
+  const bIdx = rig.boneIndex;
+  const root = getSkeletonRoot(rig);
+  const hipWorldY = SKELETON_ANCHORS.hipRestY; // 0.94
+  const hipJointWorldY = hipWorldY + SKELETON_ANCHORS.hipJointDropY; // 0.895
+  const kneeWorldY = hipJointWorldY + SKELETON_ANCHORS.upperLegLenY; // 0.46
+  const ankleWorldY = kneeWorldY + SKELETON_ANCHORS.lowerLegLenY; // 0.05
+
+  // 1. Continuous SkinnedMesh pelvis / waistband tucked slightly trimmer beneath untucked shirts
+  const waistTopWorldY = hipWorldY + (opts?.highWaist ? 0.18 : 0.105);
+  const wRx = 0.128 * hw * Math.min(thighOversize, 1.24) * 0.88;
+  const wRz = 0.1 * Math.min(thighOversize, 1.22) * 0.88;
+  const pelvisRings: LoftRing[] = [
+    { x: 0, y: hipJointWorldY - 0.065, z: 0, rx: wRx * 0.92, rz: wRz * 0.94, weights: [[bIdx.Hips, 1]] },
+    { x: 0, y: hipWorldY - 0.015, z: 0, rx: wRx * 1.05, rz: wRz * 1.06, pleatAmp: foldAmp * 0.35, pleatCount: 6, weights: [[bIdx.Hips, 1]] },
+    { x: 0, y: hipWorldY + 0.05, z: 0, rx: wRx * 1.02, rz: wRz * 1.03, pleatAmp: foldAmp * 0.3, pleatCount: 6, weights: [[bIdx.Hips, 0.88], [bIdx.Spine, 0.12]] },
+    { x: 0, y: waistTopWorldY, z: 0, rx: wRx * 0.96, rz: wRz * 0.96, weights: [[bIdx.Hips, 0.65], [bIdx.Spine, 0.35]] },
+  ];
+  const waistGeo = createLoftedSkinnedGeometry(pelvisRings, {
+    radialSegments: 24,
+    capBottom: true,
+    hemThickness: 0.008,
+    hemDepth: 0.01,
   });
-  addGarmentMesh(rig.hips, waistGeo, mat, [0, (waistTopY - 0.06) * 0.5, 0]);
+  root.add(bindMeshToSkeleton(waistGeo, mat, rig, true));
 
   if (opts?.highWaist) {
-    const band = new THREE.TorusGeometry(0.125 * hw, 0.018, 8, 22);
-    band.scale(1.0, 0.78, 1.0);
-    addGarmentMesh(rig.hips, band, mat, [0, waistTopY - 0.015, 0], [Math.PI / 2, 0, 0]);
+    const band = new THREE.TorusGeometry(wRx * 0.98, 0.015, 8, 22);
+    band.scale(1.0, wRz / wRx, 1.0);
+    addGarmentMesh(rig.hips, band, mat, [0, waistTopWorldY - hipWorldY - 0.01, 0], [Math.PI / 2, 0, 0]);
   }
 
   const rThighTop = 0.072 * thighOversize * hw;
   const rThighBot = 0.068 * thighOversize * hw;
 
+  // 2. Continuous multi-bone SkinnedMesh trouser legs (Hips -> UpperLeg -> LowerLeg -> Foot)
+  // Eliminates disjointed cylinder knee steps & prevents bare skin from EVER poking through when sitting or running!
   ([1, -1] as const).forEach((side) => {
+    const pfx = side === 1 ? 'Left' : 'Right';
+    const lx = side * rig.hipJointX;
     const uLeg = side === 1 ? rig.leftUpperLeg : rig.rightUpperLeg;
     const lLeg = side === 1 ? rig.leftLowerLeg : rig.rightLowerLeg;
+    const bUl = bIdx[`${pfx}UpperLeg`];
+    const bLl = bIdx[`${pfx}LowerLeg`];
+    const bFt = bIdx[`${pfx}Foot`];
 
-    const uLen = lengthKind === 'short' ? 0.28 : 0.435;
-    const uGeo = new THREE.CylinderGeometry(rThighTop, rThighBot, uLen, 20, 10, true);
-    applyFoldDisplacement(uGeo, {
-      sineAmp: foldAmp,
-      sineFreqX: 6,
-      sineFreqY: 18,
-      noiseAmp: foldAmp * 0.6,
-      pinTopY: 0.92,
-      flareBottom: lengthKind === 'short' || lengthKind === 'knee' ? 0.012 : 0.005,
+    const legRings: LoftRing[] = [
+      // Deep pelvis overlap anchor so hip/groin crease stays 100% sealed during sit/run/jump
+      { x: lx * 0.84, y: hipWorldY + 0.03, z: 0, rx: rThighTop * 0.94, rz: rThighTop * 0.96, weights: [[bIdx.Hips, 0.85], [bUl, 0.15]] },
+      { x: lx, y: hipJointWorldY + 0.005, z: 0, rx: rThighTop * 1.04, rz: rThighTop * 1.06, pleatAmp: foldAmp * 0.35, pleatCount: 6, weights: [[bIdx.Hips, 0.42], [bUl, 0.58]] },
+      { x: lx, y: hipJointWorldY - 0.12, z: 0, rx: rThighTop * 1.0, rz: rThighTop * 1.02, pleatAmp: foldAmp * 0.6, pleatCount: 7, weights: [[bIdx.Hips, 0.08], [bUl, 0.92]] },
+    ];
+
+    if (lengthKind === 'short') {
+      const shortEndY = hipJointWorldY - 0.275;
+      legRings.push(
+        { x: lx, y: shortEndY, z: 0, rx: rThighBot * 1.06, rz: rThighBot * 1.06, pleatAmp: foldAmp * 0.75, pleatCount: 7, weights: [[bUl, 1]] },
+      );
+    } else if (lengthKind === 'knee') {
+      legRings.push(
+        { x: lx, y: kneeWorldY + 0.035, z: 0, rx: rThighBot * 1.05, rz: rThighBot * 1.05, pleatAmp: foldAmp * 0.75, pleatCount: 7, weights: [[bUl, 0.88], [bLl, 0.12]] },
+      );
+    } else {
+      const lowerEndY =
+        lengthKind === 'below_knee'
+          ? kneeWorldY - 0.165
+          : lengthKind === 'cropped'
+            ? ankleWorldY + 0.095
+            : ankleWorldY + 0.015;
+      const rBot = opts?.balloonCuff ? rThighBot * 0.56 : 0.056 * calfOversize;
+      const rMid = opts?.balloonCuff ? 0.088 * calfOversize : Math.max(rThighBot * 0.96, rBot * 0.96);
+
+      legRings.push(
+        { x: lx, y: (hipJointWorldY + kneeWorldY) * 0.5, z: 0, rx: rThighBot * 1.0, rz: rThighBot * 1.02, pleatAmp: foldAmp * 0.65, pleatCount: 7, weights: [[bUl, 1]] },
+        { x: lx, y: kneeWorldY + 0.038, z: 0, rx: rThighBot * 1.01, rz: rThighBot * 1.04, pleatAmp: foldAmp * 0.75, pleatCount: 7, weights: [[bUl, 0.66], [bLl, 0.34]] },
+        { x: lx, y: kneeWorldY - 0.025, z: 0, rx: rThighBot * 1.0, rz: rThighBot * 1.04, pleatAmp: foldAmp * 0.75, pleatCount: 7, weights: [[bUl, 0.34], [bLl, 0.66]] },
+      );
+
+      if (opts?.balloonCuff) {
+        legRings.push(
+          { x: lx, y: THREE.MathUtils.lerp(kneeWorldY, lowerEndY, 0.42), z: 0, rx: rMid * 1.04, rz: rMid * 1.04, pleatAmp: foldAmp * 0.95, pleatCount: 8, weights: [[bLl, 1]] },
+          { x: lx, y: THREE.MathUtils.lerp(kneeWorldY, lowerEndY, 0.78), z: 0, rx: rMid * 0.94, rz: rMid * 0.94, pleatAmp: foldAmp * 0.85, pleatCount: 9, weights: [[bLl, 1]] },
+          { x: lx, y: lowerEndY, z: 0, rx: rBot, rz: rBot, weights: [[bLl, 0.82], [bFt, 0.18]] },
+        );
+      } else {
+        const midY = (kneeWorldY + lowerEndY) * 0.5;
+        const flare = calfOversize > 1.3 ? 1.08 : 1.02;
+        legRings.push(
+          { x: lx, y: midY, z: 0, rx: rMid, rz: rMid * 1.02, pleatAmp: foldAmp * 0.75, pleatCount: 8, weights: [[bLl, 1]] },
+          { x: lx, y: lowerEndY, z: 0, rx: rBot * flare, rz: rBot * flare, pleatAmp: foldAmp * 0.85, pleatCount: 8, weights: [[bLl, lengthKind === 'full' ? 0.88 : 1], [bFt, lengthKind === 'full' ? 0.12 : 0]] },
+        );
+      }
+    }
+
+    const legGeo = createLoftedSkinnedGeometry(legRings, {
+      radialSegments: 20,
+      hemThickness: 0.01,
+      hemDepth: 0.014,
     });
-    addGarmentMesh(uLeg, uGeo, mat, [0, -uLen * 0.5 + 0.02, 0]);
+    root.add(bindMeshToSkeleton(legGeo, mat, rig, true));
 
     // Optional athletic white side stripe
     if (opts?.sideStripeColor) {
       const sMat = new THREE.MeshStandardMaterial({ color: opts.sideStripeColor, roughness: 0.7 });
-      const sGeo = new THREE.BoxGeometry(0.012, uLen, 0.022);
-      addGarmentMesh(uLeg, sGeo, sMat, [side * (rThighTop * 0.98), -uLen * 0.5 + 0.02, 0]);
+      const uLen = lengthKind === 'short' ? 0.27 : 0.42;
+      const sGeo = new THREE.BoxGeometry(0.012, uLen, 0.02);
+      addGarmentMesh(uLeg, sGeo, sMat, [side * (rThighTop * 0.99), -uLen * 0.5 + 0.01, 0]);
+      if (lengthKind === 'below_knee' || lengthKind === 'cropped' || lengthKind === 'full') {
+        const lLen = lengthKind === 'below_knee' ? 0.15 : lengthKind === 'cropped' ? 0.31 : 0.38;
+        const slGeo = new THREE.BoxGeometry(0.012, lLen, 0.02);
+        addGarmentMesh(lLeg, slGeo, sMat, [side * (rThighBot * 0.97), -lLen * 0.5, 0]);
+      }
     }
 
     // Cargo pockets
     if (opts?.cargoPockets && opts.cargoPockets >= 2) {
-      const p1 = new THREE.BoxGeometry(0.036, 0.11, 0.082);
+      const p1 = new THREE.BoxGeometry(0.032, 0.11, 0.082);
       applyFoldDisplacement(p1, { noiseAmp: 0.003 });
-      addGarmentMesh(uLeg, p1, mat, [side * (rThighTop + 0.004), -0.22, 0]);
+      addGarmentMesh(uLeg, p1, mat, [side * (rThighTop + 0.002), -0.22, 0]);
       if (opts.cargoPockets === 4) {
-        const p2 = new THREE.BoxGeometry(0.034, 0.095, 0.074);
+        const p2 = new THREE.BoxGeometry(0.03, 0.095, 0.074);
         applyFoldDisplacement(p2, { noiseAmp: 0.003 });
-        addGarmentMesh(uLeg, p2, mat, [side * (rThighTop + 0.002), -0.35, 0.012]);
+        addGarmentMesh(lLeg, p2, mat, [side * (rThighBot + 0.002), -0.1, 0.01]);
       }
     }
 
-    // Lower leg (knee -> calf -> ankle)
-    if (lengthKind === 'below_knee' || lengthKind === 'cropped' || lengthKind === 'full') {
-      const lLen =
-        lengthKind === 'below_knee' ? 0.16 : lengthKind === 'cropped' ? 0.34 : 0.40;
-      const rBot = opts?.balloonCuff ? rThighBot * 0.58 : 0.056 * calfOversize;
-      const rMid = opts?.balloonCuff ? 0.088 * calfOversize : rThighBot * 0.96;
-
-      // Knee sphere seals bent joint cleanly
-      const kneeGeo = new THREE.SphereGeometry(rThighBot * 0.95, 14, 10);
-      addGarmentMesh(lLeg, kneeGeo, mat, [0, 0, 0]);
-
-      if (opts?.balloonCuff) {
-        const lathed: THREE.Vector2[] = [];
-        for (let i = 0; i <= 10; i++) {
-          const t = i / 10;
-          const y = -t * lLen;
-          const rad =
-            t < 0.72
-              ? THREE.MathUtils.lerp(rThighBot, rMid, Math.sin((t / 0.72) * Math.PI * 0.65))
-              : THREE.MathUtils.lerp(rMid, rBot, (t - 0.72) / 0.28);
-          lathed.push(new THREE.Vector2(rad, y));
-        }
-        const bGeo = new THREE.LatheGeometry(lathed, 20);
-        applyFoldDisplacement(bGeo, { sineAmp: foldAmp * 1.3, noiseAmp: foldAmp * 0.75 });
-        addGarmentMesh(lLeg, bGeo, mat, [0, 0.01, 0]);
-        // Gathered ankle elastic cuff
-        const elastic = new THREE.TorusGeometry(rBot, 0.011, 8, 18);
-        addGarmentMesh(lLeg, elastic, mat, [0, -lLen + 0.01, 0], [Math.PI / 2, 0, 0]);
-      } else {
-        const lGeo = new THREE.CylinderGeometry(rThighBot * 0.96, rBot, lLen, 20, 10, true);
-        applyFoldDisplacement(lGeo, {
-          sineAmp: foldAmp * 1.05,
-          sineFreqX: 6,
-          sineFreqY: 20,
-          noiseAmp: foldAmp * 0.65,
-          pinTopY: 0.92,
-          flareBottom: calfOversize > 1.3 ? 0.02 : 0.008,
-        });
-        addGarmentMesh(lLeg, lGeo, mat, [0, -lLen * 0.5 + 0.01, 0]);
+    if (opts?.rippedKnee && (lengthKind === 'below_knee' || lengthKind === 'cropped' || lengthKind === 'full')) {
+      const skinHint = new THREE.MeshStandardMaterial({ color: '#e8bea2', roughness: 0.85 });
+      const ripGeo = new THREE.BoxGeometry(0.068, 0.036, 0.012);
+      addGarmentMesh(lLeg, ripGeo, skinHint, [0, -0.02, rThighBot * 0.98]);
+      const threadMat = new THREE.MeshStandardMaterial({ color: '#f4f6fa', roughness: 0.9 });
+      for (let t = -1; t <= 1; t++) {
+        const thr = new THREE.BoxGeometry(0.07, 0.0035, 0.014);
+        addGarmentMesh(lLeg, thr, threadMat, [0, -0.02 + t * 0.01, rThighBot * 0.99]);
       }
+    }
 
-      if (opts?.sideStripeColor) {
-        const sMat = new THREE.MeshStandardMaterial({ color: opts.sideStripeColor, roughness: 0.7 });
-        const sGeo = new THREE.BoxGeometry(0.012, lLen, 0.022);
-        addGarmentMesh(lLeg, sGeo, sMat, [side * (rMid * 0.96), -lLen * 0.5 + 0.01, 0]);
-      }
-
-      if (opts?.rippedKnee) {
-        // Crisp visible ripped denim cutout patch + white frayed threads across knee
-        const skinHint = new THREE.MeshStandardMaterial({ color: '#e8bea2', roughness: 0.85 });
-        const ripGeo = new THREE.BoxGeometry(0.072, 0.036, 0.014);
-        addGarmentMesh(lLeg, ripGeo, skinHint, [0, -0.02, rThighBot * 0.92]);
-        const threadMat = new THREE.MeshStandardMaterial({ color: '#f4f6fa', roughness: 0.9 });
-        for (let t = -1; t <= 1; t++) {
-          const thr = new THREE.BoxGeometry(0.074, 0.0035, 0.016);
-          addGarmentMesh(lLeg, thr, threadMat, [0, -0.02 + t * 0.01, rThighBot * 0.93]);
-        }
-      }
-
-      if (opts?.rolledCuff) {
-        const cuffMat = opts.cuffColor
-          ? new THREE.MeshStandardMaterial({ color: opts.cuffColor, roughness: 0.85 })
-          : mat;
-        const cuff = new THREE.TorusGeometry(rBot + 0.006, 0.013, 10, 20);
-        addGarmentMesh(lLeg, cuff, cuffMat, [0, -lLen + 0.012, 0], [Math.PI / 2, 0, 0]);
-      }
+    if (opts?.rolledCuff && (lengthKind === 'below_knee' || lengthKind === 'cropped' || lengthKind === 'full')) {
+      const lLen = lengthKind === 'below_knee' ? 0.165 : lengthKind === 'cropped' ? 0.315 : 0.395;
+      const rBot = opts?.balloonCuff ? rThighBot * 0.56 : 0.056 * calfOversize;
+      const cuffMat = opts.cuffColor
+        ? new THREE.MeshStandardMaterial({ color: opts.cuffColor, roughness: 0.85 })
+        : mat;
+      const cuff = new THREE.TorusGeometry(rBot + 0.006, 0.012, 10, 20);
+      addGarmentMesh(lLeg, cuff, cuffMat, [0, -lLen + 0.008, 0], [Math.PI / 2, 0, 0]);
     }
   });
 }

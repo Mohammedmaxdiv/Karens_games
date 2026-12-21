@@ -206,43 +206,59 @@ export function createAnimeFaceTexture(
     ctx.fillRect(0, 0, 1024, 480);
 
     // Warm subtle under-chin & temple shading for sculpted anime depth
-    const baseShade = ctx.createRadialGradient(512, 510, 180, 512, 530, 500);
-    baseShade.addColorStop(0, 'rgba(255,255,255,0.03)');
-    baseShade.addColorStop(0.66, 'rgba(255,255,255,0)');
-    baseShade.addColorStop(1, 'rgba(130, 68, 56, 0.2)');
+    const baseShade = ctx.createRadialGradient(512, 485, 190, 512, 520, 495);
+    baseShade.addColorStop(0, 'rgba(255,255,255,0.04)');
+    baseShade.addColorStop(0.62, 'rgba(255,255,255,0)');
+    baseShade.addColorStop(1, 'rgba(122, 62, 52, 0.28)');
     ctx.fillStyle = baseShade;
     ctx.fillRect(0, 0, 1024, 1024);
+
+    // Subtle under-chin contact occlusion right along the jaw base (avoid curving up onto cheeks)
+    const chinOcc = ctx.createLinearGradient(0, 912, 0, 1024);
+    chinOcc.addColorStop(0, 'rgba(102, 54, 46, 0)');
+    chinOcc.addColorStop(0.55, 'rgba(102, 54, 46, 0.1)');
+    chinOcc.addColorStop(1, 'rgba(84, 42, 36, 0.24)');
+    ctx.fillStyle = chinOcc;
+    ctx.fillRect(0, 912, 1024, 112);
 
     const isMale = config.genderStyle === 'masculine';
     const isNeutral = config.genderStyle === 'neutral';
 
     // Delicate anime cheek blush only on feminine (and very subtle on neutral)
     if (!isMale) {
-      const blushAlpha = isNeutral ? 0.1 : 0.26;
+      const blushAlpha = isNeutral ? 0.12 : 0.26;
       const drawBlush = (cx: number, cy: number) => {
-        const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, 86);
+        const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, 84);
         grad.addColorStop(0, `rgba(232, 108, 118, ${blushAlpha})`);
         grad.addColorStop(1, 'rgba(232, 108, 118, 0)');
         ctx.fillStyle = grad;
         ctx.beginPath();
-        ctx.ellipse(cx, cy, 84, 40, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx, cy, 82, 38, 0, 0, Math.PI * 2);
         ctx.fill();
       };
-      drawBlush(282, 622);
-      drawBlush(742, 622);
+      drawBlush(282, 616);
+      drawBlush(742, 616);
     } else {
-      // Subtle cheekbone shadow contour for masculine sculpted depth
+      // Clean-shaven subtle cheekbone hollow shading for masculine depth (no beard, no heavy jaw ring)
       const drawContour = (cx: number, cy: number) => {
-        const grad = ctx.createRadialGradient(cx, cy, 14, cx, cy, 130);
-        grad.addColorStop(0, 'rgba(92, 54, 46, 0.18)');
+        const grad = ctx.createRadialGradient(cx, cy, 18, cx, cy, 150);
+        grad.addColorStop(0, 'rgba(92, 54, 46, 0.13)');
         grad.addColorStop(1, 'rgba(92, 54, 46, 0)');
         ctx.fillStyle = grad;
         ctx.beginPath();
-        ctx.ellipse(cx, cy, 90, 128, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx, cy, 88, 128, 0, 0, Math.PI * 2);
         ctx.fill();
       };
-      drawContour(245, 650);
-      drawContour(779, 650);
+      drawContour(216, 650);
+      drawContour(808, 650);
+      // Soft faint jaw edge shading only at outer jaw angles
+      ctx.strokeStyle = 'rgba(84, 48, 40, 0.08)';
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.moveTo(208, 742);
+      ctx.quadraticCurveTo(300, 928, 512, 986);
+      ctx.quadraticCurveTo(724, 928, 816, 742);
+      ctx.stroke();
     }
 
     // Crisp Expressive Anime/Stylized Eyes (wider balanced spacing, distinct male vs female lash & height)

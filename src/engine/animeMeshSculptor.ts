@@ -345,39 +345,98 @@ export function mergeSkinnedBufferGeometries(
   return merged;
 }
 
+export interface GarmentCoverage {
+  hideLowerTorso?: boolean;
+  hideUpperTorso?: boolean;
+  hideUpperArms?: boolean;
+  hideLowerArms?: boolean;
+  hidePelvis?: boolean;
+  hideThighs?: boolean;
+  hideCalves?: boolean;
+  hideFeet?: boolean;
+}
+
 export function buildSculptedAnimeBody(
   root: THREE.Group,
   rig: HumanoidSkeletonRig,
   config: ResolvedCharacterConfig,
   materials: CharacterMaterialSet,
+  coverage: GarmentCoverage = {},
 ): void {
   const bIdx = rig.boneIndex;
-  const sw = config.shoulderWidth;
-  const ww = config.waistWidth;
-  const hw = config.hipWidth;
-  const slope = config.shoulderSlope;
-  const limbScale =
-    config.bodyBuild === 'armored' ? 1.06 : config.bodyBuild === 'agile' ? 0.92 : 0.98;
+  const isMale = config.genderStyle === 'masculine';
+  const isFem = config.genderStyle === 'feminine';
 
-  // 1. Sleek 7.4-Head Heroic Torso + Clavicles + Neck Loft (trim pelvis so trousers/skirts enclose cleanly!)
-  const torsoGeo = createLoftedSkinnedGeometry(
-    [
-      { x: 0, y: 0.855, z: 0, rx: 0.04 * hw, rz: 0.04, weights: [[bIdx.Hips, 1]] },
+  // Full-body masculine / feminine / neutral anatomical proportions
+  const sw = config.shoulderWidth * (isMale ? 1.06 : isFem ? 0.96 : 1.0);
+  const ww = config.waistWidth * (isMale ? 1.04 : isFem ? 0.92 : 1.0);
+  const hw = config.hipWidth * (isMale ? 0.94 : isFem ? 1.06 : 1.0);
+  const slope = config.shoulderSlope;
+  const neckScale = isMale ? 1.18 : isFem ? 0.9 : 1.02;
+  const bustBulge = isFem ? 0.032 : isMale ? 0.018 : 0.022;
+  const chestFirm = isMale ? 0.028 : isFem ? 0.024 : 0.022;
+  const limbScale =
+    (config.bodyBuild === 'armored' ? 1.06 : config.bodyBuild === 'agile' ? 0.92 : 0.98) *
+    (isMale ? 1.06 : isFem ? 0.93 : 1.0);
+
+  // 1. Seamless 7.4-Head Human/Anime Torso + Trapezius + Clavicles + Neck Loft
+  // Even when a shirt hides the torso, we ALWAYS keep the upper chest/clavicle/trapezius/neck
+  // so open collars and hoodies reveal a continuous anatomical neck (zero floating peg!).
+  const torsoRings: LoftRing[] = [];
+  if (!coverage.hidePelvis && !coverage.hideLowerTorso) {
+    torsoRings.push(
+      { x: 0, y: 0.855, z: 0, rx: 0.045 * hw, rz: 0.044, weights: [[bIdx.Hips, 1]] },
       { x: 0, y: 0.915, z: 0, rx: 0.106 * hw, rz: 0.068, frontBulge: 0.005, weights: [[bIdx.Hips, 1]] },
       { x: 0, y: 0.985, z: 0, rx: 0.114 * hw, rz: 0.074, frontBulge: 0.004, weights: [[bIdx.Hips, 0.72], [bIdx.Spine, 0.28]] },
-      { x: 0, y: 1.08, z: 0, rx: 0.102 * ww, rz: 0.074, weights: [[bIdx.Hips, 0.22], [bIdx.Spine, 0.78]] },
-      { x: 0, y: 1.19, z: 0, rx: 0.122 * sw, rz: 0.084, frontBulge: 0.014, weights: [[bIdx.Spine, 0.4], [bIdx.Chest, 0.6]] },
-      { x: 0, y: 1.32, z: 0, rx: 0.138 * sw, rz: 0.09, frontBulge: 0.02, weights: [[bIdx.Chest, 1]] },
-      { x: 0, y: 1.385 + slope * 0.7, z: 0, rx: 0.126 * sw, rz: 0.078, frontBulge: 0.012, weights: [[bIdx.Chest, 0.88], [bIdx.Neck, 0.12]] },
-      { x: 0, y: 1.435 + slope * 0.3, z: 0, rx: 0.068, rz: 0.056, weights: [[bIdx.Chest, 0.42], [bIdx.Neck, 0.58]] },
-      { x: 0, y: 1.485, z: 0, rx: 0.036, rz: 0.038, weights: [[bIdx.Neck, 0.7], [bIdx.Head, 0.3]] },
-      { x: 0, y: 1.545, z: 0, rx: 0.035, rz: 0.037, weights: [[bIdx.Head, 1]] },
-    ],
-    { radialSegments: 24, capBottom: true, capTop: true },
+    );
+  }
+  if (!coverage.hideLowerTorso) {
+    if (torsoRings.length === 0) {
+      torsoRings.push(
+        { x: 0, y: 1.005, z: 0, rx: 0.106 * hw, rz: 0.072, weights: [[bIdx.Hips, 0.6], [bIdx.Spine, 0.4]] },
+      );
+    }
+    torsoRings.push(
+      { x: 0, y: 1.08, z: 0, rx: 0.1 * ww, rz: 0.072, weights: [[bIdx.Hips, 0.22], [bIdx.Spine, 0.78]] },
+      { x: 0, y: 1.19, z: 0, rx: 0.122 * sw, rz: 0.084, frontBulge: bustBulge, weights: [[bIdx.Spine, 0.4], [bIdx.Chest, 0.6]] },
+    );
+  }
+  if (!coverage.hideUpperTorso) {
+    if (torsoRings.length === 0) {
+      // Exposed neckline anchor tucked comfortably inside opaque shirts/hoodies
+      torsoRings.push(
+        { x: 0, y: 1.32, z: 0, rx: 0.118 * sw, rz: 0.076, frontBulge: chestFirm * 0.65, weights: [[bIdx.Chest, 1]] },
+      );
+    } else {
+      torsoRings.push(
+        { x: 0, y: 1.32, z: 0, rx: 0.138 * sw, rz: 0.09, frontBulge: chestFirm, weights: [[bIdx.Chest, 1]] },
+      );
+    }
+  } else {
+    // Minimal deep clavicle base right under the collar opening
+    torsoRings.push(
+      { x: 0, y: 1.365 + slope * 0.4, z: 0, rx: 0.102 * sw, rz: 0.068, frontBulge: 0.008, weights: [[bIdx.Chest, 1]] },
+    );
+  }
+
+  // Continuous Anatomical Clavicle -> Trapezius -> Sternocleidomastoid Neck -> Skull Base
+  torsoRings.push(
+    { x: 0, y: 1.39 + slope * 0.45, z: -0.002, rx: 0.128 * sw, rz: 0.078, frontBulge: 0.01, weights: [[bIdx.Chest, 0.86], [bIdx.Neck, 0.14]] },
+    { x: 0, y: 1.425 + slope * 0.22, z: -0.003, rx: 0.086 * (isMale ? 1.1 : isFem ? 0.94 : 1.0), rz: 0.064 * neckScale, frontBulge: 0.004, weights: [[bIdx.Chest, 0.56], [bIdx.Neck, 0.44]] },
+    { x: 0, y: 1.454, z: -0.002, rx: 0.056 * neckScale, rz: 0.051 * neckScale, frontBulge: 0.002, weights: [[bIdx.Chest, 0.18], [bIdx.Neck, 0.68], [bIdx.Head, 0.14]] },
+    { x: 0, y: 1.488, z: 0.001, rx: 0.045 * neckScale, rz: 0.046 * neckScale, weights: [[bIdx.Neck, 0.62], [bIdx.Head, 0.38]] },
+    { x: 0, y: 1.535, z: 0.002, rx: 0.048 * neckScale, rz: 0.05 * neckScale, weights: [[bIdx.Neck, 0.24], [bIdx.Head, 0.76]] },
+    { x: 0, y: 1.592, z: -0.002, rx: 0.052 * neckScale, rz: 0.052 * neckScale, weights: [[bIdx.Head, 1]] },
   );
+
+  const torsoGeo = createLoftedSkinnedGeometry(torsoRings, {
+    radialSegments: 26,
+    capBottom: true,
+    capTop: true,
+  });
   root.add(bindMeshToSkeleton(torsoGeo, materials.skin, rig));
 
-  // 2. Seamless Rounded-Deltoid Arms (deep ribcage anchor -> spherical deltoid cap -> bicep -> forearm -> wrist)
+  // 2. Seamless Rounded-Deltoid Arms (skip fully covered upper/lower arm segments to eliminate sleeve clipping!)
   ([1, -1] as const).forEach((side) => {
     const pfx = side === 1 ? 'Left' : 'Right';
     const shX = side * rig.shoulderX;
@@ -397,45 +456,65 @@ export function buildSculptedAnimeBody(
     const bLa = bIdx[`${pfx}LowerArm`];
     const bHa = bIdx[`${pfx}Hand`];
 
-    const armGeo = createLoftedSkinnedGeometry(
-      [
+    if (!coverage.hideUpperArms || !coverage.hideLowerArms) {
+      const armRings: LoftRing[] = [
         { x: wrX(armX), y: wrY, z: 0, rx: 0.02 * limbScale, rz: 0.023 * limbScale, weights: [[bLa, 0.35], [bHa, 0.65]] },
         { x: armX, y: wrY + 0.1, z: 0, rx: 0.026 * limbScale, rz: 0.028 * limbScale, weights: [[bLa, 1]] },
         { x: armX, y: elY + 0.015, z: 0, rx: 0.03 * limbScale, rz: 0.031 * limbScale, weights: [[bUa, 0.48], [bLa, 0.52]] },
-        { x: armX, y: (uaY + elY) * 0.5, z: 0, rx: 0.035 * limbScale, rz: 0.036 * limbScale, weights: [[bUa, 1]] },
-        { x: armX, y: uaY - 0.032, z: 0, rx: 0.038 * limbScale, rz: 0.04 * limbScale, weights: [[bSh, 0.22], [bUa, 0.78]] },
-        { x: THREE.MathUtils.lerp(shX, armX, 0.96), y: uaY - 0.002, z: 0, rx: 0.041 * limbScale, rz: 0.043 * limbScale, weights: [[bIdx.Chest, 0.12], [bSh, 0.44], [bUa, 0.44]] },
-        { x: THREE.MathUtils.lerp(shX, armX, 0.78), y: uaY + 0.022, z: 0, rx: 0.04 * limbScale, rz: 0.044 * limbScale, weights: [[bIdx.Chest, 0.35], [bSh, 0.42], [bUa, 0.23]] },
-        { x: THREE.MathUtils.lerp(shX, armX, 0.48), y: armTopY - 0.01, z: 0, rx: 0.037 * limbScale, rz: 0.042 * limbScale, weights: [[bIdx.Chest, 0.72], [bSh, 0.28]] },
-        { x: shX * 0.52, y: armTopY - 0.008, z: 0, rx: 0.028, rz: 0.036, weights: [[bIdx.Chest, 1]] },
-      ],
-      { radialSegments: 20, capBottom: true, capTop: true },
-    );
-    root.add(bindMeshToSkeleton(armGeo, materials.skin, rig));
-
-    // Tucked inner deltoid joint plug (prevents gap during extreme arm swings without bulging outward)
-    const deltoidGeo = new THREE.SphereGeometry(0.035 * limbScale, 14, 10);
-    deltoidGeo.translate(armX - side * 0.022, uaY - 0.008, 0);
-    const dCount = deltoidGeo.attributes.position.count;
-    const dIdx = new Uint16Array(dCount * 4);
-    const dWt = new Float32Array(dCount * 4);
-    for (let i = 0; i < dCount; i++) {
-      dIdx[i * 4] = bIdx.Chest;
-      dIdx[i * 4 + 1] = bSh;
-      dIdx[i * 4 + 2] = bUa;
-      dWt[i * 4] = 0.25;
-      dWt[i * 4 + 1] = 0.4;
-      dWt[i * 4 + 2] = 0.35;
+      ];
+      if (!coverage.hideUpperArms) {
+        armRings.push(
+          { x: armX, y: (uaY + elY) * 0.5, z: 0, rx: 0.035 * limbScale, rz: 0.036 * limbScale, weights: [[bUa, 1]] },
+          { x: armX, y: uaY - 0.032, z: 0, rx: 0.038 * limbScale, rz: 0.04 * limbScale, weights: [[bSh, 0.22], [bUa, 0.78]] },
+          { x: THREE.MathUtils.lerp(shX, armX, 0.96), y: uaY - 0.002, z: 0, rx: 0.041 * limbScale, rz: 0.043 * limbScale, weights: [[bIdx.Chest, 0.12], [bSh, 0.44], [bUa, 0.44]] },
+          { x: THREE.MathUtils.lerp(shX, armX, 0.78), y: uaY + 0.022, z: 0, rx: 0.04 * limbScale, rz: 0.044 * limbScale, weights: [[bIdx.Chest, 0.35], [bSh, 0.42], [bUa, 0.23]] },
+          { x: THREE.MathUtils.lerp(shX, armX, 0.48), y: armTopY - 0.01, z: 0, rx: 0.037 * limbScale, rz: 0.042 * limbScale, weights: [[bIdx.Chest, 0.72], [bSh, 0.28]] },
+          { x: shX * 0.52, y: armTopY - 0.008, z: 0, rx: 0.028, rz: 0.036, weights: [[bIdx.Chest, 1]] },
+        );
+      }
+      const armGeo = createLoftedSkinnedGeometry(armRings, {
+        radialSegments: 20,
+        capBottom: true,
+        capTop: true,
+      });
+      root.add(bindMeshToSkeleton(armGeo, materials.skin, rig));
+    } else {
+      // Wrist stub inside long sleeve cuffs so wrist never looks disconnected
+      const wristStub = createLoftedSkinnedGeometry(
+        [
+          { x: armX, y: wrY - 0.004, z: 0, rx: 0.02 * limbScale, rz: 0.023 * limbScale, weights: [[bLa, 0.3], [bHa, 0.7]] },
+          { x: armX, y: wrY + 0.055, z: 0, rx: 0.022 * limbScale, rz: 0.024 * limbScale, weights: [[bLa, 1]] },
+        ],
+        { radialSegments: 14, capBottom: true, capTop: true },
+      );
+      root.add(bindMeshToSkeleton(wristStub, materials.skin, rig));
     }
-    deltoidGeo.setAttribute('skinIndex', new THREE.BufferAttribute(dIdx, 4));
-    deltoidGeo.setAttribute('skinWeight', new THREE.BufferAttribute(dWt, 4));
-    root.add(bindMeshToSkeleton(deltoidGeo, materials.skin, rig));
+
+    if (!coverage.hideUpperArms) {
+      // Tucked inner deltoid joint plug (prevents gap during extreme arm swings when bare-armed)
+      const deltoidGeo = new THREE.SphereGeometry(0.035 * limbScale, 14, 10);
+      deltoidGeo.translate(armX - side * 0.022, uaY - 0.008, 0);
+      const dCount = deltoidGeo.attributes.position.count;
+      const dIdx = new Uint16Array(dCount * 4);
+      const dWt = new Float32Array(dCount * 4);
+      for (let i = 0; i < dCount; i++) {
+        dIdx[i * 4] = bIdx.Chest;
+        dIdx[i * 4 + 1] = bSh;
+        dIdx[i * 4 + 2] = bUa;
+        dWt[i * 4] = 0.25;
+        dWt[i * 4 + 1] = 0.4;
+        dWt[i * 4 + 2] = 0.35;
+      }
+      deltoidGeo.setAttribute('skinIndex', new THREE.BufferAttribute(dIdx, 4));
+      deltoidGeo.setAttribute('skinWeight', new THREE.BufferAttribute(dWt, 4));
+      root.add(bindMeshToSkeleton(deltoidGeo, materials.skin, rig));
+    }
 
     const handGeo = buildArticulatedHandGeometry(side, rig);
     root.add(bindMeshToSkeleton(handGeo, materials.skin, rig));
   });
 
-  // 3. Long Sleek Legs (Hip -> Thigh -> Knee -> Calf -> Ankle)
+  // 3. Long Sleek Legs (skip skin sections completely enclosed inside opaque trousers/overalls!)
   ([1, -1] as const).forEach((side) => {
     const pfx = side === 1 ? 'Left' : 'Right';
     const lx = side * rig.hipJointX;
@@ -447,18 +526,46 @@ export function buildSculptedAnimeBody(
     const bLl = bIdx[`${pfx}LowerLeg`];
     const bFt = bIdx[`${pfx}Foot`];
 
-    const legGeo = createLoftedSkinnedGeometry(
-      [
+    const legRings: LoftRing[] = [];
+    if (!coverage.hideCalves) {
+      legRings.push(
         { x: lx, y: ankleY - 0.014, z: 0, rx: 0.03 * limbScale, rz: 0.033 * limbScale, weights: [[bLl, 0.4], [bFt, 0.6]] },
         { x: lx, y: ankleY + 0.09, z: 0, rx: 0.033 * limbScale, rz: 0.036 * limbScale, weights: [[bLl, 1]] },
         { x: lx, y: kneeY - 0.15, z: -0.005, rx: 0.048 * limbScale, rz: 0.051 * limbScale, weights: [[bLl, 1]] },
+      );
+    } else {
+      // Exposed ankle stub connecting cleanly inside shoes
+      legRings.push(
+        { x: lx, y: ankleY - 0.014, z: 0, rx: 0.028 * limbScale, rz: 0.031 * limbScale, weights: [[bLl, 0.4], [bFt, 0.6]] },
+        { x: lx, y: ankleY + 0.075, z: 0, rx: 0.03 * limbScale, rz: 0.033 * limbScale, weights: [[bLl, 1]] },
+      );
+      const ankleGeo = createLoftedSkinnedGeometry(legRings, {
+        radialSegments: 14,
+        capBottom: true,
+        capTop: true,
+      });
+      root.add(bindMeshToSkeleton(ankleGeo, materials.skin, rig));
+      return;
+    }
+
+    if (!coverage.hideThighs) {
+      legRings.push(
         { x: lx, y: kneeY, z: 0.004, rx: 0.045 * limbScale, rz: 0.047 * limbScale, weights: [[bUl, 0.48], [bLl, 0.52]] },
         { x: lx, y: (hipY + kneeY) * 0.5, z: 0.004, rx: 0.06 * limbScale, rz: 0.063 * limbScale, weights: [[bUl, 1]] },
         { x: lx, y: hipY - 0.04, z: 0, rx: 0.068 * hw, rz: 0.07, weights: [[bUl, 0.8], [bIdx.Hips, 0.2]] },
         { x: lx * 0.82, y: hipY + 0.045, z: 0, rx: 0.058 * hw, rz: 0.064, weights: [[bIdx.Hips, 1]] },
-      ],
-      { radialSegments: 16, capBottom: true, capTop: true },
-    );
+      );
+    } else {
+      legRings.push(
+        { x: lx, y: kneeY + 0.025, z: 0.004, rx: 0.042 * limbScale, rz: 0.044 * limbScale, weights: [[bUl, 0.5], [bLl, 0.5]] },
+      );
+    }
+
+    const legGeo = createLoftedSkinnedGeometry(legRings, {
+      radialSegments: 16,
+      capBottom: true,
+      capTop: true,
+    });
     root.add(bindMeshToSkeleton(legGeo, materials.skin, rig));
   });
 }

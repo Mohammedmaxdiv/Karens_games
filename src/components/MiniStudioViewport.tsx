@@ -9,7 +9,8 @@ import * as THREE from 'three';
 import type { KarinCharacterConfig } from '../data/characterSystem';
 import { CharacterAnimator } from '../engine/characterAnimator';
 import {
-  buildStylizedAnimeCharacter,
+  buildStylizedAnimeCharacterWithVrm,
+  preloadKarinVrmAvatars,
   type LoadedCharacterAsset,
 } from '../engine/characterBuilder';
 import {
@@ -40,6 +41,8 @@ export function MiniStudioViewport({
     const container = mountRef.current;
     if (!container) return;
 
+    preloadKarinVrmAvatars();
+
     let disposed = false;
     let rafId = 0;
     let timerId = 0;
@@ -58,22 +61,22 @@ export function MiniStudioViewport({
     const { renderer, isSoftwareGl } = studio;
     renderer.toneMappingExposure = 0.96;
 
-    // Cloned CharacterStudio 3-point lighting
-    scene.add(new THREE.HemisphereLight('#c4f5e4', '#0d1b22', 0.78));
+    // Cloned CharacterStudio 3-point lighting (warm neutral fill keeps anime skin clear)
+    scene.add(new THREE.HemisphereLight('#faf6f0', '#181412', 0.88));
 
-    const key = new THREE.DirectionalLight('#fff8ed', 1.55);
+    const key = new THREE.DirectionalLight('#fff8ee', 1.5);
     key.position.set(2.2, 3.6, 2.8);
     key.castShadow = !isSoftwareGl;
     key.shadow.mapSize.set(512, 512);
     key.shadow.bias = -0.0005;
     scene.add(key);
 
-    const rim = new THREE.DirectionalLight('#08eaa0', 0.88);
-    rim.position.set(-2.4, 2.0, -2.6);
+    const rim = new THREE.DirectionalLight('#08eaa0', 0.54);
+    rim.position.set(-2.2, 2.2, -3.6);
     scene.add(rim);
 
-    const fill = new THREE.DirectionalLight('#9ec5fe', 0.45);
-    fill.position.set(-2.0, 1.2, 2.0);
+    const fill = new THREE.DirectionalLight('#ffede2', 0.52);
+    fill.position.set(-2.0, 1.2, 2.2);
     scene.add(fill);
 
     // Cloned Studio Pedestal + glowing emerald rings
@@ -116,22 +119,31 @@ export function MiniStudioViewport({
     const stageGroup = new THREE.Group();
     scene.add(stageGroup);
 
-    const asset: LoadedCharacterAsset = buildStylizedAnimeCharacter(character);
-    stageGroup.add(asset.root);
-    if (asset.clothWorldGroup) {
-      scene.add(asset.clothWorldGroup);
-    }
-    if (asset.clothSim) {
-      asset.clothSim.windStrength = 0.35;
-    }
+    let asset: LoadedCharacterAsset | null = null;
+    let animator: CharacterAnimator | null = null;
 
-    const animator = new CharacterAnimator(asset);
-    animator.setState('idle');
+    void buildStylizedAnimeCharacterWithVrm(character).then((built) => {
+      if (disposed) {
+        built.clothSim?.dispose();
+        disposeObject3D(built.root);
+        return;
+      }
+      asset = built;
+      stageGroup.add(built.root);
+      if (built.clothWorldGroup) {
+        scene.add(built.clothWorldGroup);
+      }
+      if (built.clothSim) {
+        built.clothSim.windStrength = 0.35;
+      }
 
-    // Warm-up cloth frames cleanly so garments drape immediately on first paint
-    for (let i = 0; i < 6; i++) {
-      animator.update(0.016);
-    }
+      const anim = new CharacterAnimator(built);
+      anim.setState('idle');
+      for (let i = 0; i < 6; i++) {
+        anim.update(0.016);
+      }
+      animator = anim;
+    });
 
     const resizeObserver = new ResizeObserver(() => {
       if (disposed || !container) return;
@@ -156,7 +168,7 @@ export function MiniStudioViewport({
       }
       stageGroup.rotation.y = manualYawRef.current;
 
-      animator.update(dt);
+      animator?.update(dt);
       renderer.render(scene, camera);
 
       if (isSoftwareGl) {
@@ -175,8 +187,8 @@ export function MiniStudioViewport({
       cancelAnimationFrame(rafId);
       window.clearTimeout(timerId);
       resizeObserver.disconnect();
-      asset.clothSim?.dispose();
-      if (asset.clothWorldGroup) {
+      asset?.clothSim?.dispose();
+      if (asset?.clothWorldGroup) {
         scene.remove(asset.clothWorldGroup);
       }
       disposeObject3D(stageGroup);

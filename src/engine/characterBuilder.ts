@@ -31,7 +31,15 @@ import {
 import {
   buildKarinBottom,
   buildKarinTop,
+  computeGarmentCoverage,
 } from './wardrobeTopsBottoms';
+import {
+  buildVrmBaseAvatar,
+  preloadKarinVrmAvatars,
+  type LoadedKarinVrmAvatar,
+} from './vrmBaseAvatar';
+
+export { preloadKarinVrmAvatars };
 
 export interface CharacterJointRig {
   hips: THREE.Object3D;
@@ -65,6 +73,7 @@ export interface CharacterJointRig {
   skirtRight?: THREE.Object3D;
   leftEyelid?: THREE.Object3D;
   rightEyelid?: THREE.Object3D;
+  heldHandbag?: THREE.Object3D;
   skeleton?: THREE.Skeleton;
 }
 
@@ -78,6 +87,8 @@ export interface LoadedCharacterAsset {
   hasWeapon: boolean;
   clothSim?: ClothSimulationManager;
   clothWorldGroup?: THREE.Group;
+  vrmAvatar?: LoadedKarinVrmAvatar;
+  mouthStyle?: string;
 }
 
 function mapHumanoidRigFromSkeleton(
@@ -262,7 +273,8 @@ export function buildStylizedAnimeCharacter(
   const materials = createCharacterMaterialSet(config);
   const skRig = createHumanoidSkeleton(root, config);
 
-  buildSculptedAnimeBody(root, skRig, config, materials);
+  const coverage = computeGarmentCoverage(wardrobe);
+  buildSculptedAnimeBody(root, skRig, config, materials, coverage);
   const { headHolder, leftEyelid, rightEyelid } = buildSculptedAnimeHead(
     skRig,
     config,
@@ -289,6 +301,7 @@ export function buildStylizedAnimeCharacter(
   const jointRig = mapHumanoidRigFromSkeleton(skRig);
   jointRig.leftEyelid = leftEyelid;
   jointRig.rightEyelid = rightEyelid;
+  jointRig.heldHandbag = skRig.rightHand.getObjectByName('HeldHandbagPivot') ?? undefined;
 
   return {
     root,
@@ -300,6 +313,79 @@ export function buildStylizedAnimeCharacter(
     hasWeapon: false,
     clothSim,
     clothWorldGroup,
+    mouthStyle: config.mouthStyle,
+  };
+}
+
+export async function buildStylizedAnimeCharacterWithVrm(
+  rawConfig: KarinCharacterConfig,
+  wardrobeOverride?: KarinWardrobeSelection,
+): Promise<LoadedCharacterAsset> {
+  const config = resolveCharacterConfig(rawConfig);
+  const wardrobe: KarinWardrobeSelection =
+    wardrobeOverride ?? config.wardrobe ?? DEFAULT_KARIN_WARDROBE;
+
+  const root = new THREE.Group();
+  root.name = `karin_char_${config.id}`;
+
+  const skRig = createHumanoidSkeleton(root, config);
+  const coverage = computeGarmentCoverage(wardrobe);
+
+  const vrmAvatar = await buildVrmBaseAvatar(config, coverage, root);
+
+  let headHolder: THREE.Group;
+  let leftEyelid: THREE.Object3D | undefined;
+  let rightEyelid: THREE.Object3D | undefined;
+
+  if (vrmAvatar) {
+    headHolder = new THREE.Group();
+    headHolder.name = 'KarinVrmHeadHolder';
+    headHolder.position.set(0, -0.014, 0.004);
+    headHolder.scale.setScalar(config.headScale * 1.06);
+    skRig.head.add(headHolder);
+  } else {
+    const materials = createCharacterMaterialSet(config);
+    buildSculptedAnimeBody(root, skRig, config, materials, coverage);
+    const sculptedHead = buildSculptedAnimeHead(skRig, config, materials);
+    headHolder = sculptedHead.headHolder;
+    leftEyelid = sculptedHead.leftEyelid;
+    rightEyelid = sculptedHead.rightEyelid;
+  }
+
+  const clothSim = new ClothSimulationManager();
+  const colliders = buildBodyColliders(skRig);
+
+  buildKarinHair(headHolder, skRig, wardrobe, clothSim, colliders);
+  buildKarinHat(headHolder, wardrobe, clothSim);
+  buildKarinTop(skRig, config, wardrobe, clothSim, colliders);
+  buildKarinBottom(skRig, config, wardrobe, clothSim, colliders);
+  buildKarinShoes(skRig, wardrobe);
+  buildKarinAccessories(skRig, headHolder, config, wardrobe, clothSim, colliders);
+
+  root.scale.setScalar(config.heightScale);
+  root.updateMatrixWorld(true);
+
+  const clothWorldGroup = new THREE.Group();
+  clothWorldGroup.name = `karin_cloth_${config.id}`;
+  clothSim.attachAll(clothWorldGroup);
+
+  const jointRig = mapHumanoidRigFromSkeleton(skRig);
+  jointRig.leftEyelid = leftEyelid;
+  jointRig.rightEyelid = rightEyelid;
+  jointRig.heldHandbag = skRig.rightHand.getObjectByName('HeldHandbagPivot') ?? undefined;
+
+  return {
+    root,
+    rig: jointRig,
+    clips: [],
+    isExternalModel: false,
+    baseHeight: 1.72 * config.heightScale,
+    hipRestY: skRig.hipRestY,
+    hasWeapon: false,
+    clothSim,
+    clothWorldGroup,
+    vrmAvatar: vrmAvatar ?? undefined,
+    mouthStyle: config.mouthStyle,
   };
 }
 
@@ -393,5 +479,5 @@ export async function loadCharacterModel(
     }
   }
 
-  return buildStylizedAnimeCharacter(config);
+  return buildStylizedAnimeCharacterWithVrm(config);
 }

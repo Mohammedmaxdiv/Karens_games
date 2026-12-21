@@ -84,9 +84,9 @@ export function createHumanoidSkeleton(
   const hips = makeBone('Hips', root, 0, hipRestY, 0);
   const spine = makeBone('Spine', hips, 0, SKELETON_ANCHORS.spineOffsetY, 0);
   const chest = makeBone('Chest', spine, 0, SKELETON_ANCHORS.chestOffsetY, 0);
-  const neck = makeBone('Neck', chest, 0, 0.192, 0);
-  const head = makeBone('Head', neck, 0, 0.056, 0);
-  const hairBackRoot = makeBone('HairBackRoot', head, 0, 0.095, -0.055);
+  const neck = makeBone('Neck', chest, 0, 0.184, 0);
+  const head = makeBone('Head', neck, 0, 0.044, 0);
+  const hairBackRoot = makeBone('HairBackRoot', head, 0, 0.09, -0.048);
 
   // Arms (+X is character's left, -X is character's right facing +Z)
   // Positioned closer inside torso deltoid socket so arms rotate seamlessly with zero gap

@@ -298,28 +298,28 @@ export function buildKarinHat(
     { meshBack: item.id === 'mesh_trucker_cap' },
   );
 
-  const yTop = HEAD_CENTER_Y + 0.068;
+  const yTop = HEAD_CENTER_Y + 0.048;
 
   const addBaseballCap = (yawRad: number, meshBack = false) => {
     const g = new THREE.Group();
-    g.position.set(0, yTop + 0.009, -0.006);
+    g.position.set(0, yTop + 0.002, -0.004);
     g.rotation.y = yawRad;
-    const domeGeo = new THREE.SphereGeometry(0.148, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.58);
-    domeGeo.scale(1.04, 0.95, 1.14);
+    const domeGeo = new THREE.SphereGeometry(0.134, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.56);
+    domeGeo.scale(1.03, 0.95, 1.16);
     addGarmentMesh(g, domeGeo, mat);
 
     if (meshBack) {
-      const backMesh = new THREE.SphereGeometry(0.15, 18, 12, Math.PI * 0.65, Math.PI * 0.7, 0.05, Math.PI * 0.52);
-      backMesh.scale(1.04, 0.95, 1.14);
+      const backMesh = new THREE.SphereGeometry(0.136, 18, 12, Math.PI * 0.65, Math.PI * 0.7, 0.05, Math.PI * 0.5);
+      backMesh.scale(1.03, 0.95, 1.16);
       addGarmentMesh(g, backMesh, secMat);
     }
 
     // Slightly curved modern visor brim clearing tucked bangs cleanly
-    const brimGeo = new THREE.CylinderGeometry(0.14, 0.154, 0.013, 22, 1, false, -0.78, 1.56);
-    brimGeo.scale(1.04, 1.0, 1.54);
-    addGarmentMesh(g, brimGeo, mat, [0, 0.004, 0.072], [0.16, 0, 0]);
-    const btn = new THREE.SphereGeometry(0.012, 10, 8);
-    addGarmentMesh(g, btn, secMat, [0, 0.14, 0]);
+    const brimGeo = new THREE.CylinderGeometry(0.128, 0.144, 0.013, 22, 1, false, -0.78, 1.56);
+    brimGeo.scale(1.03, 1.0, 1.54);
+    addGarmentMesh(g, brimGeo, mat, [0, -0.004, 0.072], [0.15, 0, 0]);
+    const btn = new THREE.SphereGeometry(0.011, 10, 8);
+    addGarmentMesh(g, btn, secMat, [0, 0.124, 0]);
     headHolder.add(g);
   };
 
@@ -718,10 +718,50 @@ export function buildKarinAccessories(
         break;
       }
       case 'large_handbag': {
-        const tote = new THREE.BoxGeometry(0.18, 0.155, 0.088);
-        addGarmentMesh(rig.rightHand, tote, mat, [-0.02, -0.12, 0], [0, Math.PI / 2, 0]);
-        const handle = new THREE.TorusGeometry(0.055, 0.0085, 8, 18, Math.PI);
-        addGarmentMesh(rig.rightHand, handle, mat, [-0.02, -0.03, 0], [0, Math.PI / 2, 0]);
+        const pivot = new THREE.Group();
+        pivot.name = 'HeldHandbagPivot';
+        pivot.position.set(-0.028, -0.048, 0.008);
+        rig.rightHand.add(pivot);
+
+        // Rounded beveled leather tote body (composite multi-part craft)
+        const bagShape = new THREE.Shape();
+        bagShape.moveTo(-0.088, 0);
+        bagShape.lineTo(0.088, 0);
+        bagShape.lineTo(0.102, -0.145);
+        bagShape.quadraticCurveTo(0.1, -0.168, 0.078, -0.168);
+        bagShape.lineTo(-0.078, -0.168);
+        bagShape.quadraticCurveTo(-0.1, -0.168, -0.102, -0.145);
+        bagShape.closePath();
+
+        const toteGeo = new THREE.ExtrudeGeometry(bagShape, {
+          depth: 0.068,
+          bevelEnabled: true,
+          bevelThickness: 0.014,
+          bevelSize: 0.01,
+          bevelSegments: 3,
+        });
+        toteGeo.translate(0, 0, -0.034);
+        toteGeo.rotateY(Math.PI / 2);
+        addGarmentMesh(pivot, toteGeo, mat, [0, -0.062, 0]);
+
+        // Contrast top rim band & gold magnetic clasp
+        const trimGeo = new THREE.BoxGeometry(0.094, 0.02, 0.194);
+        addGarmentMesh(pivot, trimGeo, secMat, [0, -0.064, 0]);
+        const claspMat = new THREE.MeshStandardMaterial({
+          color: '#d9b562',
+          metalness: 0.88,
+          roughness: 0.24,
+        });
+        const claspGeo = new THREE.BoxGeometry(0.012, 0.022, 0.034);
+        addGarmentMesh(pivot, claspGeo, claspMat, [-0.05, -0.095, 0]);
+
+        // Twin curved leather handles seated squarely inside the palm grip
+        [-0.024, 0.024].forEach((ox) => {
+          const handleGeo = new THREE.TorusGeometry(0.056, 0.0068, 8, 22, Math.PI);
+          handleGeo.rotateY(Math.PI / 2);
+          handleGeo.scale(1.0, 1.15, 0.92);
+          addGarmentMesh(pivot, handleGeo, mat, [ox, -0.056, 0]);
+        });
         break;
       }
       case 'short_wide_gloves': {
@@ -981,10 +1021,21 @@ export function buildKarinHair(
   backGroup.name = 'KarinHairBack';
   rig.hairBackRoot.add(backGroup);
 
-  // 1. Snug base hair cap shell (slightly slimmed under covering hats so zero scalp hair bleeds through)
-  const cap = new THREE.SphereGeometry(0.118, 26, 18, 0, Math.PI * 2, 0, Math.PI * 0.56);
+  // 1. Snug base hair cap shell with raised front hairline so bangs sit cleanly on the forehead
+  const cap = new THREE.SphereGeometry(0.118, 26, 18, 0, Math.PI * 2, 0, Math.PI * 0.54);
   cap.scale(hasCoveringHat ? 0.92 : 0.97, hasCoveringHat ? 0.95 : 1.03, hasCoveringHat ? 0.95 : 1.02);
-  addGarmentMesh(headHolder, cap, hairMat, [0, HEAD_CENTER_Y + (hasCoveringHat ? 0.008 : 0.014), -0.016], [-0.26, 0, 0]);
+  cap.rotateX(-0.14);
+  const capPos = cap.attributes.position;
+  for (let i = 0; i < capPos.count; i++) {
+    const cz = capPos.getZ(i);
+    if (cz > 0.01) {
+      const frontT = Math.min(1, (cz - 0.01) / 0.11);
+      capPos.setY(i, Math.max(capPos.getY(i), frontT * 0.048));
+      capPos.setZ(i, cz * (1 - frontT * 0.08));
+    }
+  }
+  cap.computeVertexNormals();
+  addGarmentMesh(headHolder, cap, hairMat, [0, HEAD_CENTER_Y + (hasCoveringHat ? 0.008 : 0.016), -0.016]);
 
   // 2. Signature Afro option replaces standard locks completely (flattens under covering hats)
   if (id === 'curly_afro_fluffy') {
@@ -1031,9 +1082,9 @@ export function buildKarinHair(
   const isStreaks = id === 'colored_front_streaks';
   const centerPart = id === 'long_center_part' || id === 'long_wavy_shoulders' || isShortNeck;
 
-  const bangRootY = HEAD_CENTER_Y + (hasCoveringHat ? 0.064 : 0.104);
-  const bangMidZ = hasCoveringHat ? 0.104 : 0.102;
-  const bangRootZ = hasCoveringHat ? 0.086 : 0.036;
+  const bangRootY = HEAD_CENTER_Y + (hasCoveringHat ? 0.054 : 0.104);
+  const bangMidZ = hasCoveringHat ? 0.088 : 0.102;
+  const bangRootZ = hasCoveringHat ? 0.072 : 0.036;
 
   if (isUpdo && id !== 'half_bun_down') {
     // Clean swept-back hairline with only delicate soft temple wisps (NO heavy frozen curtain bangs!)
@@ -1077,16 +1128,16 @@ export function buildKarinHair(
       const partOff = centerPart ? Math.sign(f || 1) * 0.008 : 0;
       const xBase = f * 0.078 + partOff;
       const xTip = xBase + (centerPart ? Math.sign(f || 1) * 0.016 : 0.01 * (i % 2 === 0 ? 1 : -1));
-      const tipY = HEAD_CENTER_Y + (isVeryShort ? 0.056 : 0.044) - (hasCoveringHat ? 0.01 : 0);
+      const tipY = HEAD_CENTER_Y + (isVeryShort ? 0.056 : 0.044) - (hasCoveringHat ? 0.014 : 0);
       headHolder.add(
         createHairLock(
           [
             new THREE.Vector3(f * 0.046, bangRootY, bangRootZ),
-            new THREE.Vector3(xBase * 0.88, HEAD_CENTER_Y + (hasCoveringHat ? 0.06 : 0.082), bangMidZ),
-            new THREE.Vector3(xTip, tipY, hasCoveringHat ? 0.108 : 0.112),
+            new THREE.Vector3(xBase * 0.86, HEAD_CENTER_Y + (hasCoveringHat ? 0.05 : 0.082), bangMidZ),
+            new THREE.Vector3(xTip, tipY, hasCoveringHat ? 0.104 : 0.112),
           ],
-          0.026,
-          0.024,
+          hasCoveringHat ? 0.018 : 0.026,
+          hasCoveringHat ? 0.016 : 0.024,
           0.005,
           isStreaks && (i === 0 || i === count - 1) ? accentMat : hairMat,
           isWavy ? 0.003 : 0,
@@ -1110,16 +1161,16 @@ export function buildKarinHair(
         HEAD_CENTER_Y +
         (shortBangs ? 0.058 : longBangs ? 0.024 : isBob ? 0.036 : 0.04) +
         archCurve -
-        (hasCoveringHat ? 0.012 : 0);
+        (hasCoveringHat ? 0.016 : 0);
       const lock = createHairLock(
         [
           new THREE.Vector3(f * 0.042, bangRootY, bangRootZ),
-          new THREE.Vector3(xBase * 0.84, HEAD_CENTER_Y + (hasCoveringHat ? 0.06 : 0.084), bangMidZ),
-          new THREE.Vector3(xBase * 0.96, HEAD_CENTER_Y + (hasCoveringHat ? 0.046 : 0.062), hasCoveringHat ? 0.109 : 0.112),
-          new THREE.Vector3(xTip, tipY, hasCoveringHat ? 0.108 : 0.11),
+          new THREE.Vector3(xBase * 0.82, HEAD_CENTER_Y + (hasCoveringHat ? 0.05 : 0.084), bangMidZ),
+          new THREE.Vector3(xBase * 0.94, HEAD_CENTER_Y + (hasCoveringHat ? 0.04 : 0.062), hasCoveringHat ? 0.104 : 0.112),
+          new THREE.Vector3(xTip, tipY, hasCoveringHat ? 0.104 : 0.11),
         ],
-        0.028,
-        0.03,
+        hasCoveringHat ? 0.018 : 0.028,
+        hasCoveringHat ? 0.02 : 0.03,
         0.005,
         isStreaks && (i === 0 || i === bangCount - 1) ? accentMat : hairMat,
         isWavy ? 0.003 : 0,
@@ -1318,38 +1369,56 @@ export function buildKarinHair(
     const bun = new THREE.SphereGeometry(0.058, 16, 14);
     addGarmentMesh(backGroup, bun, hairMat, [0, -0.022, -0.108]);
   } else {
-    // Full flowing long back hair sheet pushed clear of hoodies, collars & scarves
+    // Dense curved nape locks hugging occiput seamlessly from crown cap down to back hair
+    [-0.086, -0.044, 0, 0.044, 0.086].forEach((cx) => {
+      backGroup.add(
+        createHairLock(
+          [
+            new THREE.Vector3(cx * 0.84, hasCoveringHat ? 0.042 : 0.088, -0.018),
+            new THREE.Vector3(cx * 1.04, -0.018, -0.096),
+            new THREE.Vector3(cx * 0.98, -0.125, -0.092),
+          ],
+          0.044,
+          0.042,
+          0.014,
+          hairMat,
+          isWavy ? 0.006 : 0,
+        ),
+      );
+    });
+
+    // Full flowing long back hair sheet anchored snugly at occiput (zero floating side-profile gap!)
     const longHair = new VerletClothMesh(backGroup, hairMat, {
       cols: 14,
       rows: 14,
-      width: 0.27,
-      height: id === 'under_cap_hair' ? 0.34 : 0.54,
+      width: 0.25,
+      height: id === 'under_cap_hair' ? 0.34 : 0.52,
       pleatCount: isWavy ? 5 : 3,
-      pleatAmp: isWavy ? 0.016 : 0.01,
-      wrinkleAmp: isWavy ? 0.009 : 0.005,
-      windFactor: 1.2,
-      damping: 0.94,
+      pleatAmp: isWavy ? 0.014 : 0.009,
+      wrinkleAmp: isWavy ? 0.008 : 0.005,
+      windFactor: 0.52,
+      damping: 0.955,
       iterations: 6,
-      collisionMargin: 0.034,
-      anchorLocalOffset: new THREE.Vector3(0, hasCoveringHat ? 0.035 : 0.058, -0.122),
+      collisionMargin: 0.028,
+      anchorLocalOffset: new THREE.Vector3(0, hasCoveringHat ? 0.024 : 0.042, -0.092),
       colliders,
     });
     clothManager.add(longHair);
 
-    // Extra side layered back volume strands kept clear of shoulders/hoodies
-    [-0.106, 0.106].forEach((cx) => {
+    // Extra side layered back volume strands bridging cap to shoulders cleanly
+    [-0.102, 0.102].forEach((cx) => {
       backGroup.add(
         createHairLock(
           [
-            new THREE.Vector3(cx * 0.85, hasCoveringHat ? 0.038 : 0.075, -0.032),
-            new THREE.Vector3(cx * 1.12, -0.08, -0.098),
-            new THREE.Vector3(cx * 1.08, -0.25, -0.108),
+            new THREE.Vector3(cx * 0.86, hasCoveringHat ? 0.036 : 0.072, -0.022),
+            new THREE.Vector3(cx * 1.1, -0.082, -0.086),
+            new THREE.Vector3(cx * 1.06, -0.24, -0.098),
           ],
-          0.034,
+          0.036,
           0.036,
           0.008,
           hairMat,
-          isWavy ? 0.01 : 0,
+          isWavy ? 0.009 : 0,
         ),
       );
     });
