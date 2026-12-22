@@ -607,6 +607,26 @@ export class CharacterAnimator {
       );
     }
 
+    // Keep articulated necklace pendants hanging vertically with natural inertia sway
+    if (rig.necklacePendants && rig.necklacePendants.length > 0) {
+      const pitchSway =
+        this.state === 'run'
+          ? 0.18 + Math.sin(this.phase * 2 - 0.6) * 0.18
+          : this.state === 'walk'
+            ? 0.08 + Math.sin(this.phase * 2 - 0.4) * 0.08
+            : Math.sin(this.phase * 1.1) * 0.025;
+      const rollSway =
+        this.state === 'run'
+          ? Math.sin(this.phase - 0.3) * 0.16
+          : this.state === 'walk'
+            ? Math.sin(this.phase - 0.2) * 0.07
+            : Math.sin(this.phase * 0.8) * 0.02;
+      const counterX = -(this.curSpineX + this.curTorsoX);
+      for (const p of rig.necklacePendants) {
+        p.rotation.set(counterX + pitchSway, 0, rollSway);
+      }
+    }
+
     if (this.asset.vrmAvatar) {
       syncKarinVrmPose(
         this.asset.vrmAvatar,

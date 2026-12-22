@@ -186,7 +186,11 @@ function hideCoveredVrmBodyTriangles(vrm: VRM, coverage: GarmentCoverage): void 
     const hiddenBoneIndices = new Set<number>();
     const keptBoneIndices = new Set<number>();
     obj.skeleton.bones.forEach((b, idx) => {
-      if (hiddenNodes.has(b)) {
+      const bName = b.name.toLowerCase();
+      if (
+        hiddenNodes.has(b) ||
+        (coverage.hideUpperTorso && bName.includes('bust'))
+      ) {
         hiddenBoneIndices.add(idx);
       } else {
         keptBoneIndices.add(idx);

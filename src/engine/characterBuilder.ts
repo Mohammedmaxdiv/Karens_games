@@ -74,6 +74,7 @@ export interface CharacterJointRig {
   leftEyelid?: THREE.Object3D;
   rightEyelid?: THREE.Object3D;
   heldHandbag?: THREE.Object3D;
+  necklacePendants?: THREE.Object3D[];
   skeleton?: THREE.Skeleton;
 }
 
@@ -302,6 +303,14 @@ export function buildStylizedAnimeCharacter(
   jointRig.leftEyelid = leftEyelid;
   jointRig.rightEyelid = rightEyelid;
   jointRig.heldHandbag = skRig.rightHand.getObjectByName('HeldHandbagPivot') ?? undefined;
+  const pendantsA: THREE.Object3D[] = [];
+  skRig.chest.traverse((o) => {
+    if (o.name === 'NecklacePendantPivot') pendantsA.push(o);
+  });
+  skRig.neck.traverse((o) => {
+    if (o.name === 'NecklacePendantPivot') pendantsA.push(o);
+  });
+  jointRig.necklacePendants = pendantsA;
 
   return {
     root,
@@ -373,6 +382,14 @@ export async function buildStylizedAnimeCharacterWithVrm(
   jointRig.leftEyelid = leftEyelid;
   jointRig.rightEyelid = rightEyelid;
   jointRig.heldHandbag = skRig.rightHand.getObjectByName('HeldHandbagPivot') ?? undefined;
+  const pendantsB: THREE.Object3D[] = [];
+  skRig.chest.traverse((o) => {
+    if (o.name === 'NecklacePendantPivot') pendantsB.push(o);
+  });
+  skRig.neck.traverse((o) => {
+    if (o.name === 'NecklacePendantPivot') pendantsB.push(o);
+  });
+  jointRig.necklacePendants = pendantsB;
 
   return {
     root,

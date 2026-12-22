@@ -42,6 +42,29 @@ export interface EquippedAccessoryEntry {
   colorId: string;
 }
 
+export type WardrobeFitKey = 'tops' | 'bottoms' | 'hats' | 'shoes' | 'scarf';
+
+export const FIT_SCALE_LIMITS: Record<
+  WardrobeFitKey,
+  { min: number; max: number; default: number; labelAr: string }
+> = {
+  tops: { min: 0.92, max: 1.18, default: 1.0, labelAr: 'اتساع القميص' },
+  bottoms: { min: 0.92, max: 1.22, default: 1.0, labelAr: 'اتساع البنطال' },
+  hats: { min: 0.94, max: 1.12, default: 1.0, labelAr: 'اتساع القبعة' },
+  shoes: { min: 0.96, max: 1.14, default: 1.0, labelAr: 'اتساع الحذاء' },
+  scarf: { min: 0.92, max: 1.16, default: 1.0, labelAr: 'اتساع الوشاح' },
+};
+
+export function getWardrobeFitScale(
+  wardrobe: KarinWardrobeSelection,
+  key: WardrobeFitKey,
+): number {
+  const lim = FIT_SCALE_LIMITS[key];
+  const raw = wardrobe.fitScales?.[key];
+  if (typeof raw !== 'number' || Number.isNaN(raw)) return lim.default;
+  return Math.min(lim.max, Math.max(lim.min, raw));
+}
+
 export interface KarinWardrobeSelection {
   topId: string;
   topColorId: string;
@@ -54,6 +77,7 @@ export interface KarinWardrobeSelection {
   hairId: string;
   hairColorId: string;
   accessories: EquippedAccessoryEntry[];
+  fitScales?: Partial<Record<WardrobeFitKey, number>>;
 }
 
 export const WARDROBE_CATEGORY_META: Array<{

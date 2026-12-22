@@ -52,12 +52,15 @@ import {
   ALL_WARDROBE_ITEMS,
   DEFAULT_KARIN_WARDROBE,
   findWardrobeItem,
+  FIT_SCALE_LIMITS,
+  getWardrobeFitScale,
   resolveWardrobeColor,
   saveWardrobe,
   WARDROBE_CATEGORY_META,
   WARDROBE_COUNTS,
   type KarinWardrobeSelection,
   type WardrobeCategory,
+  type WardrobeFitKey,
   type WardrobeItemSpec,
 } from '../data/karinWardrobeCatalog';
 import {
@@ -666,7 +669,7 @@ export function CharacterStudioEditor({
             { itemId: acc2.id, colorId: pick(acc2.colors).id },
           ];
 
-    updateWardrobe(() => ({
+    updateWardrobe((prev) => ({
       topId: top.id,
       topColorId: pick(top.colors).id,
       bottomId: bot.id,
@@ -678,8 +681,87 @@ export function CharacterStudioEditor({
       hairId: hair.id,
       hairColorId: pick(hair.colors).id,
       accessories: accs,
+      fitScales: prev.fitScales,
     }));
     showToast('تم تنسيق إطلالة عشوائية جديدة!');
+  };
+
+  const handleSelectGender = (style: GenderFaceStyle) => {
+    if (style === 'masculine') {
+      setCharacter((prev) => ({
+        ...prev,
+        genderStyle: 'masculine',
+        bodyBuild: 'balanced',
+        heightScale: 1.04,
+        shoulderWidth: 1.12,
+        waistWidth: 1.02,
+        hipWidth: 0.92,
+        shoulderSlope: 0.012,
+        faceShape: 'square',
+        eyeStyle: 'sharp_male',
+        eyebrowStyle: 'bold',
+        noseStyle: 'prominent',
+        mouthStyle: prev.mouthStyle === 'smile' ? 'confident' : (prev.mouthStyle ?? 'confident'),
+        facialHair: 'none',
+      }));
+    } else if (style === 'feminine') {
+      setCharacter((prev) => ({
+        ...prev,
+        genderStyle: 'feminine',
+        bodyBuild: 'agile',
+        heightScale: 0.96,
+        shoulderWidth: 0.9,
+        waistWidth: 0.84,
+        hipWidth: 1.08,
+        shoulderSlope: -0.024,
+        faceShape: 'oval',
+        eyeStyle: 'determined',
+        eyebrowStyle: 'arched',
+        noseStyle: 'delicate',
+        mouthStyle: prev.mouthStyle ?? 'smile',
+        facialHair: 'none',
+      }));
+    } else {
+      setCharacter((prev) => ({
+        ...prev,
+        genderStyle: 'neutral',
+        bodyBuild: 'balanced',
+        heightScale: 1.0,
+        shoulderWidth: 1.0,
+        waistWidth: 0.96,
+        hipWidth: 1.0,
+        shoulderSlope: -0.008,
+        faceShape: 'oval',
+        eyeStyle: 'determined',
+        eyebrowStyle: 'straight',
+        noseStyle: 'defined',
+        facialHair: 'none',
+      }));
+    }
+  };
+
+  const activeFitKey: WardrobeFitKey | null = useMemo(() => {
+    if (activeCategory === 'tops') return 'tops';
+    if (activeCategory === 'bottoms') return 'bottoms';
+    if (activeCategory === 'hats') return wardrobe.hatId ? 'hats' : null;
+    if (activeCategory === 'shoes') return 'shoes';
+    if (
+      activeCategory === 'accessories' &&
+      (focusedAccId === 'multi_joint_scarf' ||
+        wardrobe.accessories.some((a) => a.itemId === 'multi_joint_scarf'))
+    ) {
+      return 'scarf';
+    }
+    return null;
+  }, [activeCategory, focusedAccId, wardrobe.accessories, wardrobe.hatId]);
+
+  const handleChangeFit = (key: WardrobeFitKey, value: number) => {
+    const lim = FIT_SCALE_LIMITS[key];
+    const clamped = Math.min(lim.max, Math.max(lim.min, Math.round(value * 100) / 100));
+    updateWardrobe((w) => ({
+      ...w,
+      fitScales: { ...(w.fitScales ?? {}), [key]: clamped },
+    }));
   };
 
   const handleSave = () => {
@@ -753,6 +835,46 @@ export function CharacterStudioEditor({
           </div>
         </div>
       )}
+
+      {/* Safe-bounded Fit / Looseness ("الاتساع") slider for current category or scarf */}
+      {activeFitKey && (() => {
+        const lim = FIT_SCALE_LIMITS[activeFitKey];
+        const val = getWardrobeFitScale(wardrobe, activeFitKey);
+        return (
+          <div className="shrink-0 rounded-[4px] border border-[#08eaa0]/30 bg-[#081519] px-2.5 py-2">
+            <div className="mb-1 flex items-center justify-between gap-2 text-[11px]">
+              <span className="font-bold text-white/90">{lim.labelAr}</span>
+              <div className="flex items-center gap-1.5">
+                <span className="font-bold text-[#08eaa0]">{Math.round(val * 100)}%</span>
+                {Math.abs(val - lim.default) > 0.005 && (
+                  <button
+                    type="button"
+                    onClick={() => handleChangeFit(activeFitKey, lim.default)}
+                    className="rounded-[3px] border border-[#08eaa0]/35 px-1.5 py-0.5 text-[9px] font-bold text-white/75 hover:border-[#08eaa0] hover:text-[#08eaa0]"
+                  >
+                    إعادة
+                  </button>
+                )}
+              </div>
+            </div>
+            <input
+              type="range"
+              aria-label={lim.labelAr}
+              min={lim.min}
+              max={lim.max}
+              step={0.01}
+              value={val}
+              onChange={(e) => handleChangeFit(activeFitKey, Number(e.target.value))}
+              className="h-1.5 w-full cursor-pointer accent-[#08eaa0]"
+            />
+            <div className="mt-0.5 flex justify-between text-[9px] text-white/40">
+              <span>ضيق</span>
+              <span>عادي</span>
+              <span>واسع</span>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Clear buttons for Hat / Accessories */}
       {activeCategory === 'hats' && wardrobe.hatId && (
@@ -889,60 +1011,6 @@ export function CharacterStudioEditor({
       const activeNose = character.noseStyle ?? 'defined';
       const activeMouth = character.mouthStyle ?? 'confident';
       const activeBeard = character.facialHair ?? 'none';
-
-      const handleSelectGender = (style: GenderFaceStyle) => {
-        if (style === 'masculine') {
-          setCharacter((prev) => ({
-            ...prev,
-            genderStyle: 'masculine',
-            bodyBuild: 'balanced',
-            heightScale: 1.04,
-            shoulderWidth: 1.12,
-            waistWidth: 1.02,
-            hipWidth: 0.92,
-            shoulderSlope: 0.012,
-            faceShape: 'square',
-            eyeStyle: 'sharp_male',
-            eyebrowStyle: 'bold',
-            noseStyle: 'prominent',
-            mouthStyle: prev.mouthStyle === 'smile' ? 'confident' : (prev.mouthStyle ?? 'confident'),
-            facialHair: 'none',
-          }));
-        } else if (style === 'feminine') {
-          setCharacter((prev) => ({
-            ...prev,
-            genderStyle: 'feminine',
-            bodyBuild: 'agile',
-            heightScale: 0.96,
-            shoulderWidth: 0.9,
-            waistWidth: 0.84,
-            hipWidth: 1.08,
-            shoulderSlope: -0.024,
-            faceShape: 'oval',
-            eyeStyle: 'determined',
-            eyebrowStyle: 'arched',
-            noseStyle: 'delicate',
-            mouthStyle: prev.mouthStyle ?? 'smile',
-            facialHair: 'none',
-          }));
-        } else {
-          setCharacter((prev) => ({
-            ...prev,
-            genderStyle: 'neutral',
-            bodyBuild: 'balanced',
-            heightScale: 1.0,
-            shoulderWidth: 1.0,
-            waistWidth: 0.96,
-            hipWidth: 1.0,
-            shoulderSlope: -0.008,
-            faceShape: 'oval',
-            eyeStyle: 'determined',
-            eyebrowStyle: 'straight',
-            noseStyle: 'defined',
-            facialHair: 'none',
-          }));
-        }
-      };
 
       const focusFaceCamera = () => {
         const cam = cameraRef.current;
@@ -1184,6 +1252,34 @@ export function CharacterStudioEditor({
           <span className="hidden text-[11px] text-white/50 md:inline">
             · {WARDROBE_COUNTS.total} قطعة ملابس وتسريحات وإكسسوارات
           </span>
+        </div>
+
+        <div className="flex items-center gap-1 rounded-[4px] border border-[#2c3b42] bg-[#081317] p-0.5 shrink-0" role="group" aria-label="اختيار الجنس">
+          {(
+            [
+              { id: 'feminine', label: 'أنثوي' },
+              { id: 'masculine', label: 'ذكوري' },
+            ] as const
+          ).map((g) => {
+            const isSelected =
+              g.id === 'masculine'
+                ? character.genderStyle === 'masculine'
+                : character.genderStyle !== 'masculine';
+            return (
+              <button
+                key={g.id}
+                type="button"
+                onClick={() => handleSelectGender(g.id)}
+                className={`rounded-[3px] px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                  isSelected
+                    ? 'bg-[#08eaa0] text-[#04100d]'
+                    : 'text-white/75 hover:bg-[#0f2429] hover:text-white'
+                }`}
+              >
+                {g.label}
+              </button>
+            );
+          })}
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
