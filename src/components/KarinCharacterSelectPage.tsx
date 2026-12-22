@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   ArrowRight,
   Check,
+  Loader2,
   Play,
   Plus,
   Sparkles,
@@ -14,14 +15,22 @@ import {
   deleteCustomCharacter,
   getActiveKarinCharacter,
   loadAllKarinCharacters,
+  saveCharacterConfig,
   type KarinCharacterConfig,
 } from '../data/characterSystem';
 import {
   findWardrobeItem,
   WARDROBE_COUNTS,
 } from '../data/karinWardrobeCatalog';
-import { CharacterStudioEditor, type EditorTab } from './CharacterStudioEditor';
+import type { EditorTab } from './CharacterStudioEditor';
 import { MiniStudioViewport } from './MiniStudioViewport';
+import { StudioErrorBoundary } from './StudioErrorBoundary';
+
+const CharacterStudioEditor = lazy(() =>
+  import('./CharacterStudioEditor').then((m) => ({
+    default: m.CharacterStudioEditor,
+  })),
+);
 
 interface KarinCharacterSelectPageProps {
   currentCharacterName?: string;
@@ -114,18 +123,43 @@ export function KarinCharacterSelectPage({
 
   if (editorTarget) {
     return (
-      <CharacterStudioEditor
-        initialCharacter={editorTarget}
-        initialTab={editorInitialTab}
-        onSaveAndActivate={handleSaveFromEditor}
-        onEnterWorldWithCharacter={handleEnterWorldFromEditor}
-        onAssetPackInstalled={() => setCharacters(loadAllKarinCharacters())}
-        onDeleteCharacter={handleDeleteFromEditor}
+      <StudioErrorBoundary
+        fallbackTitle="تعذّر تحميل استوديو كارين"
         onBack={() => {
           setCharacters(loadAllKarinCharacters());
           setEditorTarget(null);
         }}
-      />
+      >
+        <Suspense
+          fallback={
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#050b0e] text-xs font-bold text-[#08eaa0]">
+              <Loader2 className="ml-2 h-4 w-4 animate-spin" aria-hidden="true" />
+              <span>جارٍ فتح الاستوديو...</span>
+            </div>
+          }
+        >
+          <CharacterStudioEditor
+            initialCharacter={editorTarget}
+            initialTab={editorInitialTab}
+            onSaveAndActivate={handleSaveFromEditor}
+            onEnterWorldWithCharacter={handleEnterWorldFromEditor}
+            onAssetPackInstalled={() => setCharacters(loadAllKarinCharacters())}
+            onDeleteCharacter={handleDeleteFromEditor}
+            onBack={() => {
+              const all = loadAllKarinCharacters();
+              setCharacters(all);
+              const nextActive = getActiveKarinCharacter();
+              setActiveCharacter(nextActive);
+              const updatedSelected =
+                all.find((c) => c.id === editorTarget.id) ??
+                all.find((c) => c.id === nextActive.id) ??
+                all[0];
+              if (updatedSelected) setSelectedCharacter(updatedSelected);
+              setEditorTarget(null);
+            }}
+          />
+        </Suspense>
+      </StudioErrorBoundary>
     );
   }
 
@@ -155,8 +189,14 @@ export function KarinCharacterSelectPage({
           <button
             type="button"
             onClick={() => {
+              // Ensure the currently existing starter/selected character is persisted before creating a new one
+              saveCharacterConfig(selectedCharacter);
+              const newTemplate = createNewCustomCharacterTemplate(selectedCharacter);
+              const all = saveCharacterConfig(newTemplate);
+              setCharacters(all);
+              setSelectedCharacter(newTemplate);
               setEditorInitialTab('character');
-              setEditorTarget(createNewCustomCharacterTemplate(selectedCharacter));
+              setEditorTarget(newTemplate);
             }}
             className="inline-flex items-center gap-1.5 rounded-lg border border-[#08eaa0]/55 bg-[#071a15] px-3.5 py-2 text-xs font-bold text-[#08eaa0] transition-colors hover:border-[#08eaa0] hover:bg-[#0d2a22] sm:text-sm"
           >

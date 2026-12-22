@@ -181,11 +181,12 @@ function buildLooseTorsoShell(
       v < 0.5
         ? THREE.MathUtils.lerp(opts.botRz, opts.midRz, v * 2)
         : THREE.MathUtils.lerp(opts.midRz, opts.topRz, (v - 0.5) * 2);
-    // Natural softly tapered shoulder slope toward wide open collar neckline
-    const shoulderT = v > 0.8 ? (v - 0.8) / 0.2 : 0;
-    const shoulderEase = shoulderT * shoulderT;
-    const rx = baseRx * (1 - shoulderEase * 0.36);
-    const rz = baseRz * (1 - shoulderEase * 0.3);
+    // Natural softly rounded shoulder slope toward open collar neckline
+    const shoulderT = v > 0.72 ? (v - 0.72) / 0.28 : 0;
+    const shoulderEase = Math.pow(shoulderT, 1.8);
+    const collarRoll = v > 0.92 ? ((v - 0.92) / 0.08) * 0.08 : 0;
+    const rx = baseRx * (1 - shoulderEase * 0.42 - collarRoll);
+    const rz = baseRz * (1 - shoulderEase * 0.34 - collarRoll * 0.8);
     const frontBulge = v > 0.38 && v < 0.9 ? Math.sin(((v - 0.38) / 0.52) * Math.PI) * 0.015 : 0;
     const pleatAmp =
       (opts.sineAmp ?? 0.008) * (1 - v * 0.55) +
@@ -354,8 +355,10 @@ function addHood(
   parent: THREE.Object3D,
   mat: THREE.Material,
   size: 'normal' | 'large',
+  chestFrontZ?: number,
 ): void {
   const s = size === 'large' ? 1.14 : 1.0;
+  const frontZ = chestFrontZ ?? 0.125 * s;
   // Back resting hood dome behind neck with generous clearance above hair
   const hoodGeo = new THREE.SphereGeometry(0.13 * s, 20, 14, Math.PI * 0.15, Math.PI * 1.7, 0.25, Math.PI * 0.72);
   applyFoldDisplacement(hoodGeo, {
@@ -371,11 +374,25 @@ function addHood(
   const collar = new THREE.TorusGeometry(0.082 * s, 0.026 * s, 10, 22);
   addGarmentMesh(parent, collar, mat, [0, 0.156, -0.006], [Math.PI / 2 + 0.12, 0, 0]);
 
-  // Front drawstrings
-  [-0.032, 0.032].forEach((dx) => {
-    const cord = new THREE.CylinderGeometry(0.0038, 0.0038, 0.145, 6);
-    const cordMat = new THREE.MeshStandardMaterial({ color: '#f1f5f9', roughness: 0.85 });
-    addGarmentMesh(parent, cord, cordMat, [dx, 0.088, 0.122 * s], [0.06, 0, dx * 0.4]);
+  // Soft curved drawstrings draped cleanly OUTSIDE collar & chest shell
+  const hoodBaseColor =
+    mat instanceof THREE.MeshStandardMaterial || mat instanceof THREE.MeshPhysicalMaterial
+      ? mat.color.clone()
+      : new THREE.Color('#64748b');
+  const cordTint = hoodBaseColor.clone().lerp(new THREE.Color('#e2e8f0'), 0.48);
+  const cordMat = new THREE.MeshStandardMaterial({ color: cordTint, roughness: 0.92, metalness: 0.02 });
+  [-1, 1].forEach((side) => {
+    const dx = side * 0.032;
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(dx * 0.88, 0.152, frontZ * 0.82),
+      new THREE.Vector3(dx * 1.05, 0.118, frontZ + 0.008),
+      new THREE.Vector3(dx * 1.12, 0.068, frontZ + 0.014),
+      new THREE.Vector3(dx * 1.08 + side * 0.005, 0.028, frontZ + 0.01),
+    ]);
+    const cordGeo = new THREE.TubeGeometry(curve, 12, 0.0033, 6, false);
+    addGarmentMesh(parent, cordGeo, cordMat, [0, 0, 0]);
+    const agletGeo = new THREE.CylinderGeometry(0.0036, 0.0031, 0.012, 6);
+    addGarmentMesh(parent, agletGeo, cordMat, [dx * 1.08 + side * 0.005, 0.023, frontZ + 0.01], [0.12, 0, -side * 0.08]);
   });
 }
 
@@ -702,35 +719,45 @@ export function buildKarinTop(
         noiseAmp: 0.009,
       });
       buildLooseSleeve(rig, mat, 'long', 1.28 * topFit, 0.012, secMat);
-      addHood(rig.chest, mat, 'large');
-      // Soft curved kangaroo pouch pocket blended cleanly with hoodie tone
-      const pouch = new THREE.BoxGeometry(0.175, 0.095, 0.022);
+      addHood(rig.chest, mat, 'large', chestRz * 1.24);
+      // Soft contoured kangaroo pouch sharing exact hoodie fabric texture so seams blend smoothly
+      const pouch = new THREE.BoxGeometry(0.168, 0.088, 0.028, 8, 4, 2);
       const pPos = pouch.attributes.position as THREE.BufferAttribute;
       for (let i = 0; i < pPos.count; i++) {
-        if (pPos.getY(i) > 0) pPos.setX(i, pPos.getX(i) * 0.78);
+        const px = pPos.getX(i);
+        const py = pPos.getY(i);
+        const pz = pPos.getZ(i);
+        const xNorm = Math.abs(px) / 0.084;
+        const yNorm = py / 0.044;
+        const topTaper = yNorm > 0 ? THREE.MathUtils.lerp(1.0, 0.82, yNorm) : 1.0;
+        const nextX = px * topTaper;
+        const wrapBack = xNorm * xNorm * 0.018;
+        const frontPillow = pz > 0 ? (1 - xNorm * xNorm * 0.65) * (1 - yNorm * yNorm * 0.35) * 0.008 : 0;
+        const nextZ = pz - wrapBack + frontPillow;
+        pPos.setXYZ(i, nextX, py, nextZ);
       }
       pouch.computeVertexNormals();
-      applyFoldDisplacement(pouch, { noiseAmp: 0.003, sineAmp: 0.002 });
-      const pouchMat = new THREE.MeshPhysicalMaterial({
-        color: new THREE.Color(colOpt.primary).multiplyScalar(0.84),
-        roughness: 0.9,
-        sheen: 0.2,
-      });
-      addGarmentMesh(rig.chest, pouch, pouchMat, [0, -0.195, chestRz * 1.21], [-0.05, 0, 0]);
-      // Soft Verlet bottom rib band
+      applyFoldDisplacement(pouch, { noiseAmp: 0.0022, sineAmp: 0.0014 });
+      const pouchMat = mat.clone();
+      if (pouchMat instanceof THREE.MeshStandardMaterial || pouchMat instanceof THREE.MeshPhysicalMaterial) {
+        pouchMat.color = pouchMat.color.clone().multiplyScalar(0.95);
+        pouchMat.roughness = 0.92;
+      }
+      addGarmentMesh(rig.chest, pouch, pouchMat, [0, -0.194, chestRz * 1.21], [-0.04, 0, 0]);
+      // Soft snug sweatshirt bottom rib band (gentle taper so no stiff boxy skirt curtain)
       const rib = new VerletClothMesh(rig.chest, mat, {
         cols: 20,
-        rows: 5,
-        height: 0.12,
+        rows: 4,
+        height: 0.085,
         wrapAround: true,
-        topRadiusX: hipRx * 1.22,
-        topRadiusZ: hipRz * 1.22,
-        bottomRadiusX: hipRx * 1.28,
-        bottomRadiusZ: hipRz * 1.26,
-        pleatCount: 7,
-        pleatAmp: 0.008,
-        windFactor: 0.85,
-        anchorLocalOffset: new THREE.Vector3(0, -0.26, 0),
+        topRadiusX: hipRx * 1.2,
+        topRadiusZ: hipRz * 1.2,
+        bottomRadiusX: hipRx * 1.15,
+        bottomRadiusZ: hipRz * 1.15,
+        pleatCount: 6,
+        pleatAmp: 0.004,
+        windFactor: 0.65,
+        anchorLocalOffset: new THREE.Vector3(0, -0.258, 0),
         colliders,
       });
       clothManager.add(rib);
@@ -1191,14 +1218,16 @@ function buildPantsBase(
   const wRx = 0.132 * hw * Math.min(thighOversize, 1.24) * 0.96 * bFit;
   const wRz = 0.104 * Math.min(thighOversize, 1.22) * 0.96 * bFit;
   const pelvisRings: LoftRing[] = [
-    { x: 0, y: hipJointWorldY - 0.065, z: 0, rx: wRx * 0.95, rz: wRz * 0.97, weights: [[bIdx.Hips, 1]] },
-    { x: 0, y: hipWorldY - 0.015, z: 0, rx: wRx * 1.04, rz: wRz * 1.07, pleatAmp: foldAmp * 0.3, pleatCount: 6, weights: [[bIdx.Hips, 1]] },
-    { x: 0, y: hipWorldY + 0.055, z: 0, rx: wRx * 1.02, rz: wRz * 1.08, pleatAmp: foldAmp * 0.22, pleatCount: 6, weights: [[bIdx.Hips, 0.84], [bIdx.Spine, 0.16]] },
-    { x: 0, y: waistTopWorldY, z: 0, rx: wRx * 1.0, rz: wRz * 1.06, weights: [[bIdx.Hips, 0.62], [bIdx.Spine, 0.38]] },
+    { x: 0, y: hipJointWorldY + 0.006, z: 0, rx: wRx * 0.96, rz: wRz * 0.95, weights: [[bIdx.Hips, 1]] },
+    { x: 0, y: hipJointWorldY + 0.022, z: 0, rx: wRx * 0.99, rz: wRz * 0.97, pleatAmp: foldAmp * 0.1, pleatCount: 6, weights: [[bIdx.Hips, 1]] },
+    { x: 0, y: hipWorldY + 0.024, z: 0, rx: wRx * 1.0, rz: wRz * 0.99, pleatAmp: foldAmp * 0.18, pleatCount: 6, weights: [[bIdx.Hips, 0.92], [bIdx.Spine, 0.08]] },
+    { x: 0, y: hipWorldY + 0.056, z: 0, rx: wRx * 1.0, rz: wRz * 1.0, pleatAmp: foldAmp * 0.16, pleatCount: 6, weights: [[bIdx.Hips, 0.8], [bIdx.Spine, 0.2]] },
+    { x: 0, y: THREE.MathUtils.lerp(hipWorldY + 0.056, waistTopWorldY, 0.58), z: 0, rx: wRx * 0.99, rz: wRz * 0.99, pleatAmp: foldAmp * 0.1, pleatCount: 6, weights: [[bIdx.Hips, 0.7], [bIdx.Spine, 0.3]] },
+    { x: 0, y: waistTopWorldY, z: 0, rx: wRx * 0.97, rz: wRz * 0.97, weights: [[bIdx.Hips, 0.62], [bIdx.Spine, 0.38]] },
   ];
   const waistGeo = createLoftedSkinnedGeometry(pelvisRings, {
-    radialSegments: 24,
-    capBottom: true,
+    radialSegments: 28,
+    capBottom: false,
     hemThickness: 0.01,
     hemDepth: 0.012,
   });
@@ -1225,9 +1254,9 @@ function buildPantsBase(
     const bFt = bIdx[`${pfx}Foot`];
 
     const legRings: LoftRing[] = [
-      // Deep pelvis overlap anchor so hip/groin crease stays 100% sealed during sit/run/jump
-      { x: lx * 0.84, y: hipWorldY + 0.03, z: 0, rx: rThighTop * 0.94, rz: rThighTop * 0.96, weights: [[bIdx.Hips, 0.85], [bUl, 0.15]] },
-      { x: lx, y: hipJointWorldY + 0.005, z: 0, rx: rThighTop * 1.04, rz: rThighTop * 1.06, pleatAmp: foldAmp * 0.35, pleatCount: 6, weights: [[bIdx.Hips, 0.42], [bUl, 0.58]] },
+      // Deep pelvis overlap anchor so hip/groin crease stays 100% sealed with smooth rounded thigh merge
+      { x: lx * 0.82, y: hipWorldY + 0.036, z: 0, rx: rThighTop * 0.98, rz: rThighTop * 0.99, weights: [[bIdx.Hips, 0.88], [bUl, 0.12]] },
+      { x: lx * 0.98, y: hipJointWorldY + 0.008, z: 0, rx: rThighTop * 1.04, rz: rThighTop * 1.06, pleatAmp: foldAmp * 0.32, pleatCount: 6, weights: [[bIdx.Hips, 0.42], [bUl, 0.58]] },
       { x: lx, y: hipJointWorldY - 0.12, z: 0, rx: rThighTop * 1.0, rz: rThighTop * 1.02, pleatAmp: foldAmp * 0.6, pleatCount: 7, weights: [[bIdx.Hips, 0.08], [bUl, 0.92]] },
     ];
 

@@ -53,7 +53,7 @@ export function CsPanelTitle({
 export interface CsTokenBoxProps {
   active?: boolean;
   rarity?: 'none' | 'emerald' | 'gold' | 'cyan' | 'muted';
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'xs' | 'sm' | 'md' | 'lg';
   asDiv?: boolean;
   onClick?: () => void;
   disabled?: boolean;
@@ -78,11 +78,13 @@ export function CsTokenBox({
   overlayCorner,
 }: CsTokenBoxProps) {
   const sizeClass =
-    size === 'sm'
-      ? 'h-11 w-11'
-      : size === 'lg'
-        ? 'h-[72px] w-[72px]'
-        : 'h-14 w-14';
+    size === 'xs'
+      ? 'h-9 w-[50px]'
+      : size === 'sm'
+        ? 'h-11 w-11'
+        : size === 'lg'
+          ? 'h-[72px] w-[72px]'
+          : 'h-14 w-14';
 
   const frameClass = active
     ? 'border-[#08eaa0] bg-[#0a231c] shadow-[0_0_12px_rgba(8,234,160,0.28)]'

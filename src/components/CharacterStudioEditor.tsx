@@ -22,6 +22,7 @@ import {
   Gem,
   Grid2x2,
   Info,
+  Loader2,
   Pause,
   Play,
   RotateCcw,
@@ -236,6 +237,13 @@ export function CharacterStudioEditor({
   const [wireframe, setWireframe] = useState(false);
   const [windStrength, setWindStrength] = useState(0.55);
   const [statusNote, setStatusNote] = useState<string | null>(null);
+  const [isModelLoading, setIsModelLoading] = useState(true);
+  const [isLandscapeMobile, setIsLandscapeMobile] = useState<boolean>(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(orientation: landscape) and (max-height: 540px)').matches
+      : false,
+  );
+  const [autoSavedFlash, setAutoSavedFlash] = useState(false);
 
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
@@ -243,18 +251,26 @@ export function CharacterStudioEditor({
   const controlsRef = useRef<OrbitControls | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const assetRef = useRef<LoadedCharacterAsset | null>(null);
+  const loadedGenderRef = useRef<string | null>(null);
   const animatorRef = useRef<CharacterAnimator | null>(null);
   const animStateRef = useRef<CharacterAnimState>(animState);
   const isPlayingRef = useRef(isPlaying);
   const autoRotateRef = useRef(autoRotate);
   const windRef = useRef(windStrength);
   const wireframeRef = useRef(wireframe);
+  const latestCharacterRef = useRef<KarinCharacterConfig>(character);
+  const hasEditedRef = useRef(false);
+  const isLandscapeMobileRef = useRef(isLandscapeMobile);
+  const leftPopupOpenRef = useRef(false);
 
   animStateRef.current = animState;
   isPlayingRef.current = isPlaying;
   autoRotateRef.current = autoRotate;
   windRef.current = windStrength;
   wireframeRef.current = wireframe;
+  latestCharacterRef.current = character;
+  isLandscapeMobileRef.current = isLandscapeMobile;
+  leftPopupOpenRef.current = isLandscapeMobile && (wardrobePopupOpen || Boolean(activeTool));
 
   const showToast = useCallback((msg: string) => {
     setStatusNote(msg);
@@ -275,6 +291,61 @@ export function CharacterStudioEditor({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  // Track phone landscape viewport reactively
+  useEffect(() => {
+    const mq = window.matchMedia('(orientation: landscape) and (max-height: 540px)');
+    const onChange = () => setIsLandscapeMobile(mq.matches);
+    onChange();
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  // Debounced auto-save for every edit + flush on unmount so no designed character is ever lost
+  useEffect(() => {
+    if (!hasEditedRef.current) {
+      hasEditedRef.current = true;
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      saveCharacterConfig(latestCharacterRef.current);
+      setAutoSavedFlash(true);
+      window.setTimeout(() => setAutoSavedFlash(false), 1200);
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [character]);
+
+  useEffect(() => {
+    return () => {
+      saveCharacterConfig(latestCharacterRef.current);
+    };
+  }, []);
+
+  const applyCameraFramingOffset = useCallback((cam: THREE.PerspectiveCamera, cw: number, ch: number) => {
+    if (isLandscapeMobileRef.current && leftPopupOpenRef.current && cw > 480) {
+      const popupW = Math.min(264, cw * 0.34) + 8;
+      const railW = 62;
+      const centerShiftPx = Math.round((popupW - railW) * 0.5);
+      cam.setViewOffset(cw, ch, -centerShiftPx, 0, cw, ch);
+    } else {
+      cam.clearViewOffset();
+    }
+    cam.updateProjectionMatrix();
+  }, []);
+
+  const getResponsiveDistance = useCallback((baseDistance: number): { dist: number; targetYOffset: number } => {
+    const container = viewportRef.current;
+    const cw = container?.clientWidth || window.innerWidth || 1024;
+    const ch = container?.clientHeight || window.innerHeight || 720;
+    const aspect = cw / Math.max(ch, 1);
+    if (aspect < 0.78) {
+      return { dist: baseDistance * 1.32, targetYOffset: -0.06 };
+    }
+    if (isLandscapeMobileRef.current) {
+      return { dist: baseDistance * 0.96, targetYOffset: -0.02 };
+    }
+    return { dist: baseDistance, targetYOffset: 0 };
+  }, []);
+
   const updateWardrobe = useCallback(
     (updater: (prev: KarinWardrobeSelection) => KarinWardrobeSelection) => {
       setCharacter((prev) => {
@@ -287,15 +358,20 @@ export function CharacterStudioEditor({
   );
 
   // Move camera smoothly to focus the active wardrobe section
-  const focusCameraForCategory = useCallback((cat: WardrobeCategory) => {
-    const meta = WARDROBE_CATEGORY_META.find((m) => m.id === cat);
-    const cam = cameraRef.current;
-    const ctrl = controlsRef.current;
-    if (!meta || !cam || !ctrl) return;
-    ctrl.target.set(0, meta.cameraTargetY, 0);
-    cam.position.set(0, meta.cameraTargetY + 0.16, meta.cameraDistance);
-    ctrl.update();
-  }, []);
+  const focusCameraForCategory = useCallback(
+    (cat: WardrobeCategory) => {
+      const meta = WARDROBE_CATEGORY_META.find((m) => m.id === cat);
+      const cam = cameraRef.current;
+      const ctrl = controlsRef.current;
+      if (!meta || !cam || !ctrl) return;
+      const { dist, targetYOffset } = getResponsiveDistance(meta.cameraDistance);
+      const targetY = meta.cameraTargetY + targetYOffset;
+      ctrl.target.set(0, targetY, 0);
+      cam.position.set(0, targetY + 0.14, dist);
+      ctrl.update();
+    },
+    [getResponsiveDistance],
+  );
 
   // Initialize Three.js CharacterStudio scene once
   useEffect(() => {
@@ -313,8 +389,11 @@ export function CharacterStudioEditor({
     const w = Math.max(container.clientWidth, 320);
     const h = Math.max(container.clientHeight, 320);
 
-    const camera = new THREE.PerspectiveCamera(32, w / h, 0.1, 60);
-    camera.position.set(0, 1.06, 3.45);
+    const aspect = w / h;
+    const initDist = aspect < 0.78 ? 4.35 : h < 540 ? 3.25 : 3.45;
+    const initTargetY = aspect < 0.78 ? 0.84 : 0.9;
+    const camera = new THREE.PerspectiveCamera(32, aspect, 0.1, 60);
+    camera.position.set(0, initTargetY + 0.16, initDist);
     cameraRef.current = camera;
 
     const studio = createStudioRenderer(container, scene, { maxPixelRatio: 2 });
@@ -324,9 +403,9 @@ export function CharacterStudioEditor({
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
-    controls.target.set(0, 0.9, 0);
+    controls.target.set(0, initTargetY, 0);
     controls.minDistance = 0.85;
-    controls.maxDistance = 6.0;
+    controls.maxDistance = 6.5;
     controls.maxPolarAngle = Math.PI * 0.51;
     controls.update();
     controlsRef.current = controls;
@@ -402,7 +481,7 @@ export function CharacterStudioEditor({
       const cw = Math.max(container.clientWidth, 160);
       const ch = Math.max(container.clientHeight, 160);
       camera.aspect = cw / ch;
-      camera.updateProjectionMatrix();
+      applyCameraFramingOffset(camera, cw, ch);
       renderer.setSize(cw, ch, false);
     });
     resizeObserver.observe(container);
@@ -478,61 +557,92 @@ export function CharacterStudioEditor({
       }
     };
 
-    void buildStylizedAnimeCharacterWithVrm(character, wardrobe).then((asset) => {
-      if (cancelled) {
-        asset.clothSim?.dispose();
-        disposeObject3D(asset.root);
-        return;
-      }
+    const nextGender = character.genderStyle ?? null;
+    const showSpinner =
+      !assetRef.current || loadedGenderRef.current !== nextGender;
+    if (showSpinner) {
+      setIsModelLoading(true);
+    }
 
-      clearCurrentAsset();
+    void buildStylizedAnimeCharacterWithVrm(character, wardrobe)
+      .then((asset) => {
+        if (cancelled) {
+          asset.clothSim?.dispose();
+          disposeObject3D(asset.root);
+          return;
+        }
 
-      if (wireframeRef.current) {
-        asset.root.traverse((obj) => {
-          if (obj instanceof THREE.Mesh) {
-            const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-            mats.forEach((m) => {
-              if ('wireframe' in m) {
-                (m as THREE.MeshStandardMaterial).wireframe = true;
-              }
-            });
-          }
+        clearCurrentAsset();
+
+        if (wireframeRef.current) {
+          asset.root.traverse((obj) => {
+            if (obj instanceof THREE.Mesh) {
+              const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+              mats.forEach((m) => {
+                if ('wireframe' in m) {
+                  (m as THREE.MeshStandardMaterial).wireframe = true;
+                }
+              });
+            }
+          });
+          asset.clothWorldGroup?.traverse((obj) => {
+            if (obj instanceof THREE.Mesh) {
+              const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+              mats.forEach((m) => {
+                if ('wireframe' in m) {
+                  (m as THREE.MeshStandardMaterial).wireframe = true;
+                }
+              });
+            }
+          });
+        }
+
+        stage.add(asset.root);
+        if (asset.clothWorldGroup) {
+          sceneRef.current?.add(asset.clothWorldGroup);
+        }
+        if (asset.clothSim) {
+          asset.clothSim.windStrength = windRef.current;
+        }
+
+        const animator = new CharacterAnimator(asset);
+        animator.setState(animStateRef.current);
+        // Warm up cloth drape gently
+        for (let i = 0; i < 6; i++) {
+          animator.update(0.016);
+        }
+
+        assetRef.current = asset;
+        loadedGenderRef.current = nextGender;
+        animatorRef.current = animator;
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            if (!cancelled) {
+              setIsModelLoading(false);
+            }
+          });
         });
-        asset.clothWorldGroup?.traverse((obj) => {
-          if (obj instanceof THREE.Mesh) {
-            const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-            mats.forEach((m) => {
-              if ('wireframe' in m) {
-                (m as THREE.MeshStandardMaterial).wireframe = true;
-              }
-            });
-          }
-        });
-      }
-
-      stage.add(asset.root);
-      if (asset.clothWorldGroup) {
-        sceneRef.current?.add(asset.clothWorldGroup);
-      }
-      if (asset.clothSim) {
-        asset.clothSim.windStrength = windRef.current;
-      }
-
-      const animator = new CharacterAnimator(asset);
-      animator.setState(animStateRef.current);
-      // Warm up cloth drape gently
-      for (let i = 0; i < 6; i++) {
-        animator.update(0.016);
-      }
-
-      assetRef.current = asset;
-      animatorRef.current = animator;
-    });
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setIsModelLoading(false);
+        }
+      });
 
     return () => {
       cancelled = true;
     };
   }, [character, wardrobe]);
+
+  // Recenter 3D character inside open area when left popup toggles in phone landscape
+  useEffect(() => {
+    const cam = cameraRef.current;
+    const container = viewportRef.current;
+    if (!cam || !container) return;
+    const cw = Math.max(container.clientWidth, 160);
+    const ch = Math.max(container.clientHeight, 160);
+    applyCameraFramingOffset(cam, cw, ch);
+  }, [isLandscapeMobile, wardrobePopupOpen, activeTool, applyCameraFramingOffset]);
 
   // Live toggle wireframe without full rebuild
   useEffect(() => {
@@ -747,8 +857,8 @@ export function CharacterStudioEditor({
     if (activeCategory === 'shoes') return 'shoes';
     if (
       activeCategory === 'accessories' &&
-      (focusedAccId === 'multi_joint_scarf' ||
-        wardrobe.accessories.some((a) => a.itemId === 'multi_joint_scarf'))
+      focusedAccId === 'multi_joint_scarf' &&
+      wardrobe.accessories.some((a) => a.itemId === 'multi_joint_scarf')
     ) {
       return 'scarf';
     }
@@ -765,23 +875,35 @@ export function CharacterStudioEditor({
   };
 
   const handleSave = () => {
-    saveCharacterConfig(character);
-    onSaveAndActivate(character);
+    saveCharacterConfig(latestCharacterRef.current);
+    onSaveAndActivate(latestCharacterRef.current);
     showToast('تم حفظ وتفعيل الشخصية');
+  };
+
+  const handleBack = () => {
+    saveCharacterConfig(latestCharacterRef.current);
+    onBack();
   };
 
   const handleResetCamera = () => {
     const cam = cameraRef.current;
     const ctrl = controlsRef.current;
     if (!cam || !ctrl) return;
-    ctrl.target.set(0, 0.92, 0);
-    cam.position.set(0, 1.12, 3.15);
+    const { dist, targetYOffset } = getResponsiveDistance(3.25);
+    const targetY = 0.9 + targetYOffset;
+    ctrl.target.set(0, targetY, 0);
+    cam.position.set(0, targetY + 0.16, dist);
     ctrl.update();
   };
 
   const renderWardrobeContent = () => (
     <div
-      className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-hidden p-2.5"
+      className={`flex min-h-0 flex-1 flex-col ${
+        isLandscapeMobile
+          ? 'gap-2 overflow-y-auto overscroll-contain touch-pan-y p-2 [scrollbar-color:#08eaa0_#081519] [scrollbar-width:thin]'
+          : 'gap-2.5 overflow-hidden p-2.5'
+      }`}
+      style={isLandscapeMobile ? { WebkitOverflowScrolling: 'touch' } : undefined}
       onWheel={(e) => e.stopPropagation()}
       onPointerDown={(e) => e.stopPropagation()}
     >
@@ -896,10 +1018,14 @@ export function CharacterStudioEditor({
         </button>
       )}
 
-      {/* Dedicated scroll container wrapping grid (fixes flex+grid scroll lock on mobile & desktop) */}
+      {/* Dedicated scroll container wrapping grid (unified scroll on phone landscape, pinned controls on desktop/portrait) */}
       <div
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y pl-1 pr-0.5 [scrollbar-color:#08eaa0_#081519] [scrollbar-width:thin]"
-        style={{ WebkitOverflowScrolling: 'touch' }}
+        className={
+          isLandscapeMobile
+            ? 'shrink-0'
+            : 'min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y pl-1 pr-0.5 [scrollbar-color:#08eaa0_#081519] [scrollbar-width:thin]'
+        }
+        style={isLandscapeMobile ? undefined : { WebkitOverflowScrolling: 'touch' }}
         onWheel={(e) => e.stopPropagation()}
       >
         <div className="grid grid-cols-2 gap-1.5 pb-6 content-start">
@@ -953,7 +1079,13 @@ export function CharacterStudioEditor({
                   {item.nameAr}
                 </span>
                 <span className="text-[9px] text-white/45">
-                  {item.colors.length} ألوان
+                  {item.colors.length === 1
+                    ? 'لون واحد'
+                    : item.colors.length === 2
+                      ? 'لونان'
+                      : item.colors.length <= 10
+                        ? `${item.colors.length} ألوان`
+                        : `${item.colors.length} لوناً`}
                 </span>
               </button>
             );
@@ -1234,27 +1366,49 @@ export function CharacterStudioEditor({
       className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-[#050b0e] text-white"
       dir="rtl"
     >
-      {/* Top Studio Header Bar (single clean row) */}
-      <header className="relative z-20 flex h-12 shrink-0 items-center justify-between gap-2 border-b border-[#08eaa0]/25 bg-[#050b0e]/95 px-2.5 sm:px-4">
+      {/* Top Studio Header Bar (ultra-compact on phone landscape & portrait, single clean row) */}
+      <header
+        className={`relative z-20 flex shrink-0 items-center justify-between gap-2 border-b border-[#08eaa0]/25 bg-[#050b0e]/95 ${
+          isLandscapeMobile ? 'h-10 px-2' : 'h-12 px-2.5 sm:px-4'
+        }`}
+      >
         <CsEmeraldLine position="bottom" />
-        <div className="flex items-center gap-2 min-w-0">
+        <div className="flex min-w-0 items-center gap-2">
           <button
             type="button"
-            onClick={onBack}
-            className="inline-flex items-center gap-1 rounded-[4px] border border-[#2c3b42] bg-[#0a1418] px-2.5 py-1 text-xs font-bold text-white hover:border-[#08eaa0] hover:text-[#08eaa0] shrink-0"
+            onClick={handleBack}
+            aria-label="رجوع"
+            title="رجوع إلى الشخصيات المصممة"
+            className={`inline-flex shrink-0 items-center justify-center gap-1 rounded-[4px] border border-[#2c3b42] bg-[#0a1418] text-xs font-bold text-white hover:border-[#08eaa0] hover:text-[#08eaa0] ${
+              isLandscapeMobile ? 'h-7 w-7 p-0' : 'px-2 py-1 sm:px-2.5'
+            }`}
           >
-            <ArrowRight className="h-3.5 w-3.5 text-[#08eaa0]" />
-            <span className="hidden sm:inline">رجوع</span>
+            <ArrowRight className="h-4 w-4 text-[#08eaa0]" />
+            {!isLandscapeMobile && <span className="hidden sm:inline">رجوع</span>}
           </button>
-          <span className="truncate text-xs font-extrabold tracking-wide text-[#08eaa0] sm:text-sm">
-            استوديو كارين
-          </span>
-          <span className="hidden text-[11px] text-white/50 md:inline">
-            · {WARDROBE_COUNTS.total} قطعة ملابس وتسريحات وإكسسوارات
-          </span>
+          {!isLandscapeMobile && (
+            <>
+              <span className="hidden truncate text-xs font-extrabold tracking-wide text-[#08eaa0] sm:inline sm:text-sm">
+                استوديو كارين
+              </span>
+              <span className="hidden text-[11px] text-white/50 md:inline">
+                · {WARDROBE_COUNTS.total} قطعة ملابس وتسريحات وإكسسوارات
+              </span>
+            </>
+          )}
+          {autoSavedFlash && (
+            <span className="inline-flex shrink-0 items-center gap-0.5 rounded bg-[#08eaa0]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#08eaa0]">
+              <Check className="h-3 w-3" aria-hidden="true" />
+              <span className={isLandscapeMobile ? 'hidden' : 'hidden sm:inline'}>محفوظ</span>
+            </span>
+          )}
         </div>
 
-        <div className="flex items-center gap-1 rounded-[4px] border border-[#2c3b42] bg-[#081317] p-0.5 shrink-0" role="group" aria-label="اختيار الجنس">
+        <div
+          className="flex shrink-0 items-center gap-1 rounded-[4px] border border-[#2c3b42] bg-[#081317] p-0.5"
+          role="group"
+          aria-label="اختيار الجنس"
+        >
           {(
             [
               { id: 'feminine', label: 'أنثوي' },
@@ -1270,7 +1424,9 @@ export function CharacterStudioEditor({
                 key={g.id}
                 type="button"
                 onClick={() => handleSelectGender(g.id)}
-                className={`rounded-[3px] px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                className={`rounded-[3px] font-bold transition-colors ${
+                  isLandscapeMobile ? 'px-2 py-0.5 text-[10.5px]' : 'px-2.5 py-1 text-[11px]'
+                } ${
                   isSelected
                     ? 'bg-[#08eaa0] text-[#04100d]'
                     : 'text-white/75 hover:bg-[#0f2429] hover:text-white'
@@ -1282,8 +1438,8 @@ export function CharacterStudioEditor({
           })}
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
-          {statusNote && (
+        <div className="flex shrink-0 items-center gap-1.5">
+          {statusNote && !isLandscapeMobile && (
             <span className="hidden rounded bg-[#08eaa0]/15 px-2 py-0.5 text-[11px] font-bold text-[#08eaa0] lg:inline">
               {statusNote}
             </span>
@@ -1292,23 +1448,35 @@ export function CharacterStudioEditor({
             type="button"
             onClick={handleRandomize}
             title="تنسيق عشوائي"
-            className="inline-flex items-center gap-1 rounded-[4px] border border-[#2c3b42] bg-[#0a1418] px-2.5 py-1 text-xs font-bold text-white hover:border-[#08eaa0] hover:text-[#08eaa0]"
+            aria-label="تنسيق عشوائي"
+            className={`inline-flex items-center justify-center gap-1 rounded-[4px] border border-[#2c3b42] bg-[#0a1418] text-xs font-bold text-white hover:border-[#08eaa0] hover:text-[#08eaa0] ${
+              isLandscapeMobile ? 'h-7 w-7 p-0' : 'px-2 py-1 sm:px-2.5'
+            }`}
           >
             <Shuffle className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">عشوائي</span>
+            {!isLandscapeMobile && <span className="hidden sm:inline">عشوائي</span>}
           </button>
           <button
             type="button"
             onClick={handleSave}
-            className="inline-flex items-center gap-1 rounded-[4px] border border-[#08eaa0]/65 bg-[#0a231c] px-2.5 py-1 text-xs font-bold text-[#08eaa0] hover:bg-[#0f3429]"
+            title="حفظ"
+            aria-label="حفظ"
+            className={`inline-flex items-center justify-center gap-1 rounded-[4px] border border-[#08eaa0]/65 bg-[#0a231c] text-xs font-bold text-[#08eaa0] hover:bg-[#0f3429] ${
+              isLandscapeMobile ? 'h-7 w-7 p-0' : 'px-2 py-1 sm:px-2.5'
+            }`}
           >
             <Save className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">حفظ</span>
+            {!isLandscapeMobile && <span className="hidden sm:inline">حفظ</span>}
           </button>
           <button
             type="button"
-            onClick={() => onEnterWorldWithCharacter(character)}
-            className="inline-flex items-center gap-1 rounded-[4px] bg-[#08eaa0] px-2.5 py-1 text-xs font-extrabold text-[#04100d] hover:brightness-110"
+            onClick={() => {
+              saveCharacterConfig(latestCharacterRef.current);
+              onEnterWorldWithCharacter(latestCharacterRef.current);
+            }}
+            className={`inline-flex items-center gap-1 rounded-[4px] bg-[#08eaa0] font-extrabold text-[#04100d] hover:brightness-110 ${
+              isLandscapeMobile ? 'h-7 px-2 text-[11px]' : 'px-2.5 py-1 text-xs'
+            }`}
           >
             <Play className="h-3 w-3 fill-current" />
             <span>تجربة</span>
@@ -1327,13 +1495,35 @@ export function CharacterStudioEditor({
               'radial-gradient(circle at 50% 42%, #0e2426 0%, #050b0e 65%, #030709 100%)',
           }}
         />
+        {isModelLoading && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center"
+          >
+            <div className="flex items-center gap-2 rounded-full border border-[#08eaa0]/45 bg-[#050b0e]/85 px-4 py-2 text-xs font-bold text-[#08eaa0] shadow-[0_8px_28px_rgba(0,0,0,0.65)] backdrop-blur-sm">
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              <span>جارٍ تحميل الشخصية...</span>
+            </div>
+          </div>
+        )}
 
-        {/* DESKTOP RIGHT RAIL: Wardrobe Category Icons */}
-        <aside className="relative z-20 hidden h-full shrink-0 md:flex">
-          <div className="flex h-full min-h-0 w-[76px] flex-col border-l border-[#08eaa0]/25 bg-[#050b0e]">
-            <CsPanelTitle title="الأقسام" compact />
+        {/* RIGHT VERTICAL RAIL: Wardrobe Category Icons (Phone Landscape & Desktop) */}
+        <aside
+          className={`relative z-20 h-full shrink-0 ${
+            isLandscapeMobile ? 'flex' : 'hidden md:flex'
+          }`}
+        >
+          <div
+            className={`flex h-full min-h-0 flex-col border-l border-[#08eaa0]/25 bg-[#050b0e] ${
+              isLandscapeMobile ? 'w-[62px]' : 'w-[76px]'
+            }`}
+          >
+            {!isLandscapeMobile && <CsPanelTitle title="الأقسام" compact />}
             <div
-              className="flex min-h-0 flex-1 flex-col items-center gap-2 overflow-y-auto overscroll-contain touch-pan-y py-2 [scrollbar-color:#08eaa0_#081519] [scrollbar-width:thin]"
+              className={`flex min-h-0 flex-1 flex-col items-center overflow-y-auto overscroll-contain touch-pan-y [scrollbar-color:#08eaa0_#081519] [scrollbar-width:thin] ${
+                isLandscapeMobile ? 'gap-1 py-1.5' : 'gap-2 py-2'
+              }`}
               style={{ WebkitOverflowScrolling: 'touch' }}
               onWheel={(e) => e.stopPropagation()}
             >
@@ -1345,7 +1535,7 @@ export function CharacterStudioEditor({
                     key={cat.id}
                     active={active}
                     rarity={active ? 'emerald' : 'none'}
-                    size="md"
+                    size={isLandscapeMobile ? 'xs' : 'md'}
                     title={cat.labelAr}
                     onClick={() => {
                       if (wardrobePopupOpen && activeCategory === cat.id) {
@@ -1361,35 +1551,80 @@ export function CharacterStudioEditor({
                   >
                     <div className="flex flex-col items-center justify-center gap-0.5 text-center">
                       <Icon
-                        className={`h-4 w-4 ${active ? 'text-[#08eaa0]' : 'text-white/75'}`}
+                        className={`${isLandscapeMobile ? 'h-3 w-3' : 'h-4 w-4'} ${
+                          active ? 'text-[#08eaa0]' : 'text-white/75'
+                        }`}
                       />
-                      <span className="text-[9px] font-bold leading-none text-white/90">
+                      <span
+                        className={`font-bold leading-none text-white/90 ${
+                          isLandscapeMobile ? 'text-[7.5px]' : 'text-[9px]'
+                        }`}
+                      >
                         {cat.shortAr}
                       </span>
-                      <span className="text-[8px] text-[#08eaa0]/80">
-                        {WARDROBE_COUNTS[cat.id]}
-                      </span>
+                      {!isLandscapeMobile && (
+                        <span className="text-[8px] text-[#08eaa0]/80">
+                          {WARDROBE_COUNTS[cat.id]}
+                        </span>
+                      )}
                     </div>
                   </CsTokenBox>
                 );
               })}
+
+              {isLandscapeMobile && (
+                <CsTokenBox
+                  active={Boolean(activeTool)}
+                  rarity={activeTool ? 'emerald' : 'none'}
+                  size="xs"
+                  title="أدوات الاستوديو"
+                  onClick={() => {
+                    if (activeTool) {
+                      setActiveTool(null);
+                    } else {
+                      setActiveTool('body');
+                      setWardrobePopupOpen(false);
+                    }
+                  }}
+                >
+                  <div className="flex flex-col items-center justify-center gap-0.5 text-center">
+                    <SlidersHorizontal
+                      className={`h-3 w-3 ${activeTool ? 'text-[#08eaa0]' : 'text-white/75'}`}
+                    />
+                    <span className="text-[7.5px] font-bold leading-none text-white/90">
+                      أدوات
+                    </span>
+                  </div>
+                </CsTokenBox>
+              )}
             </div>
           </div>
         </aside>
 
-        {/* FLOATING WARDROBE POPUP WINDOW (Desktop & Mobile — opaque emerald framed, smooth scroll) */}
+        {/* FLOATING WARDROBE POPUP WINDOW
+            - Phone Landscape: pinned to user's physical LEFT side, leaving character clear in CENTER
+            - Phone Portrait: compact bottom sheet
+            - Desktop: floating right-side drawer */}
         {wardrobePopupOpen && (
           <div
             role="dialog"
-            aria-label={WARDROBE_CATEGORY_META.find((m) => m.id === activeCategory)?.labelAr ?? 'خزانة كارين'}
+            aria-label={
+              WARDROBE_CATEGORY_META.find((m) => m.id === activeCategory)?.labelAr ??
+              'خزانة كارين'
+            }
             onWheel={(e) => e.stopPropagation()}
             onPointerDown={(e) => e.stopPropagation()}
-            className="absolute inset-x-2.5 bottom-3 z-30 flex h-[min(420px,58vh)] max-h-[calc(100%-20px)] min-h-0 flex-col overflow-hidden rounded-[6px] border border-[#08eaa0]/55 bg-[#050b0e] shadow-[0_20px_54px_rgba(0,0,0,0.82)] md:inset-x-auto md:top-3.5 md:right-[88px] md:bottom-auto md:h-[min(600px,calc(100%-28px))] md:w-[300px]"
+            className={
+              isLandscapeMobile
+                ? 'absolute top-2 bottom-2 left-2 z-30 flex w-[min(264px,34vw)] min-h-0 flex-col overflow-hidden rounded-[6px] border border-[#08eaa0]/55 bg-[#050b0e]/95 shadow-[0_18px_48px_rgba(0,0,0,0.85)]'
+                : 'absolute inset-x-2.5 bottom-2.5 z-30 flex h-[min(340px,46vh)] max-h-[calc(100%-20px)] min-h-0 flex-col overflow-hidden rounded-[6px] border border-[#08eaa0]/55 bg-[#050b0e] shadow-[0_20px_54px_rgba(0,0,0,0.82)] md:inset-x-auto md:top-3.5 md:right-[88px] md:bottom-auto md:h-[min(600px,calc(100%-28px))] md:w-[300px]'
+            }
           >
-            <div className="relative flex shrink-0 items-center justify-between bg-[#081317] px-3 py-2 text-xs font-bold text-[#08eaa0]">
+            <div className="relative flex shrink-0 items-center justify-between bg-[#081317] px-3 py-1.5 text-xs font-bold text-[#08eaa0]">
               <CsEmeraldLine position="top" />
               <span className="truncate">
-                {WARDROBE_CATEGORY_META.find((m) => m.id === activeCategory)?.labelAr ?? ''} ({WARDROBE_COUNTS[activeCategory]})
+                {WARDROBE_CATEGORY_META.find((m) => m.id === activeCategory)?.labelAr ?? ''} (
+                {WARDROBE_COUNTS[activeCategory]})
               </span>
               <button
                 type="button"
@@ -1405,16 +1640,20 @@ export function CharacterStudioEditor({
           </div>
         )}
 
-        {/* FLOATING TOOL POPUP WINDOW (Desktop & Mobile — mutually exclusive with wardrobe popup) */}
+        {/* FLOATING TOOL POPUP WINDOW (mutually exclusive with wardrobe popup) */}
         {activeTool && (
           <div
             role="dialog"
             aria-label="أدوات الاستوديو"
             onWheel={(e) => e.stopPropagation()}
             onPointerDown={(e) => e.stopPropagation()}
-            className="absolute inset-x-2.5 bottom-3 z-30 flex max-h-[min(440px,calc(100%-20px))] min-h-0 flex-col overflow-hidden rounded-[6px] border border-[#08eaa0]/55 bg-[#050b0e] shadow-[0_20px_54px_rgba(0,0,0,0.82)] md:inset-x-auto md:top-3.5 md:left-[76px] md:bottom-auto md:w-[272px] md:max-h-[calc(100%-28px)]"
+            className={
+              isLandscapeMobile
+                ? 'absolute top-2 bottom-2 left-2 z-30 flex w-[min(264px,34vw)] min-h-0 flex-col overflow-hidden rounded-[6px] border border-[#08eaa0]/55 bg-[#050b0e]/95 shadow-[0_18px_48px_rgba(0,0,0,0.85)]'
+                : 'absolute inset-x-2.5 bottom-2.5 z-30 flex max-h-[min(360px,50vh)] min-h-0 flex-col overflow-hidden rounded-[6px] border border-[#08eaa0]/55 bg-[#050b0e] shadow-[0_20px_54px_rgba(0,0,0,0.82)] md:inset-x-auto md:top-3.5 md:left-[76px] md:bottom-auto md:w-[272px] md:max-h-[calc(100%-28px)]'
+            }
           >
-            <div className="relative flex shrink-0 items-center justify-between bg-[#081317] px-3 py-2 text-xs font-bold text-[#5eb086]">
+            <div className="relative flex shrink-0 items-center justify-between bg-[#081317] px-3 py-1.5 text-xs font-bold text-[#5eb086]">
               <CsEmeraldLine position="top" />
               <span>
                 {activeTool === 'info'
@@ -1436,8 +1675,12 @@ export function CharacterStudioEditor({
               <CsEmeraldLine position="bottom" />
             </div>
 
-            {/* Mobile tool switcher tabs inside popup */}
-            <div className="flex shrink-0 gap-1 border-b border-white/10 p-2 md:hidden">
+            {/* Mobile & Phone Landscape tool switcher tabs inside popup */}
+            <div
+              className={`flex shrink-0 gap-1 border-b border-white/10 p-1.5 ${
+                isLandscapeMobile ? 'flex' : 'md:hidden'
+              }`}
+            >
               {(
                 [
                   ['info', 'بيانات'],
@@ -1450,7 +1693,7 @@ export function CharacterStudioEditor({
                   key={tid}
                   type="button"
                   onClick={() => setActiveTool(tid)}
-                  className={`flex-1 rounded-[4px] border py-1 text-[11px] font-bold ${
+                  className={`flex-1 rounded-[4px] border py-1 text-[10.5px] font-bold ${
                     activeTool === tid
                       ? 'border-[#08eaa0] bg-[#0a231c] text-[#08eaa0]'
                       : 'border-white/15 bg-[#091216] text-white/70'
@@ -1474,8 +1717,12 @@ export function CharacterStudioEditor({
         {/* Spacer over center canvas */}
         <div className="pointer-events-none flex-1" />
 
-        {/* DESKTOP LEFT RAIL: Studio Tool Icons */}
-        <aside className="relative z-20 hidden h-full shrink-0 md:flex">
+        {/* DESKTOP LEFT RAIL: Studio Tool Icons (hidden on phone landscape so left stays wide open for popups) */}
+        <aside
+          className={`relative z-20 h-full shrink-0 ${
+            isLandscapeMobile ? 'hidden' : 'hidden md:flex'
+          }`}
+        >
           <div className="flex h-full min-h-0 w-[64px] flex-col border-r border-[#08eaa0]/25 bg-[#050b0e]">
             <CsPanelTitle title="أدوات" compact />
             <div
@@ -1518,72 +1765,83 @@ export function CharacterStudioEditor({
       <footer className="relative z-20 flex shrink-0 flex-col border-t border-[#08eaa0]/25 bg-[#050b0e]">
         <CsEmeraldLine position="top" />
 
-        {/* Mobile Category Quick Tabs */}
-        <div className="flex items-center gap-1 overflow-x-auto border-b border-white/10 px-2 py-1.5 md:hidden">
-          {WARDROBE_CATEGORY_META.map((cat) => {
-            const active = wardrobePopupOpen && activeCategory === cat.id;
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => {
-                  if (active) {
-                    setWardrobePopupOpen(false);
-                  } else {
-                    setActiveCategory(cat.id);
-                    setSearchQuery('');
-                    setWardrobePopupOpen(true);
-                    setActiveTool(null);
-                    focusCameraForCategory(cat.id);
-                  }
-                }}
-                className={`shrink-0 rounded-[4px] border px-2.5 py-1 text-[11px] font-bold ${
-                  active
-                    ? 'border-[#08eaa0] bg-[#0a231c] text-[#08eaa0]'
-                    : 'border-[#25363d] bg-[#091216] text-white/80'
-                }`}
-              >
-                {cat.shortAr}
-              </button>
-            );
-          })}
-          <button
-            type="button"
-            onClick={() => {
-              if (activeTool) {
-                setActiveTool(null);
-              } else {
-                setActiveTool('body');
-                setWardrobePopupOpen(false);
-              }
-            }}
-            className={`shrink-0 rounded-[4px] border px-2.5 py-1 text-[11px] font-bold ${
-              activeTool
-                ? 'border-[#08eaa0] bg-[#0a231c] text-[#08eaa0]'
-                : 'border-[#25363d] bg-[#091216] text-white/80'
-            }`}
-          >
-            أدوات
-          </button>
-        </div>
+        {/* Portrait Mobile Category Quick Tabs (hidden on phone landscape where right vertical rail is used) */}
+        {!isLandscapeMobile && (
+          <div className="flex items-center justify-between gap-1 overflow-x-auto border-b border-white/10 px-1.5 py-1.5 [scrollbar-width:none] md:hidden">
+            {WARDROBE_CATEGORY_META.map((cat) => {
+              const active = wardrobePopupOpen && activeCategory === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => {
+                    if (active) {
+                      setWardrobePopupOpen(false);
+                    } else {
+                      setActiveCategory(cat.id);
+                      setSearchQuery('');
+                      setWardrobePopupOpen(true);
+                      setActiveTool(null);
+                      focusCameraForCategory(cat.id);
+                    }
+                  }}
+                  className={`shrink-0 rounded-[4px] border px-1.5 py-1 text-[9.5px] font-bold ${
+                    active
+                      ? 'border-[#08eaa0] bg-[#0a231c] text-[#08eaa0]'
+                      : 'border-[#25363d] bg-[#091216] text-white/80'
+                  }`}
+                >
+                  {cat.shortAr}
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              onClick={() => {
+                if (activeTool) {
+                  setActiveTool(null);
+                } else {
+                  setActiveTool('body');
+                  setWardrobePopupOpen(false);
+                }
+              }}
+              className={`shrink-0 rounded-[4px] border px-1.5 py-1 text-[9.5px] font-bold ${
+                activeTool
+                  ? 'border-[#08eaa0] bg-[#0a231c] text-[#08eaa0]'
+                  : 'border-[#25363d] bg-[#091216] text-white/80'
+              }`}
+            >
+              أدوات
+            </button>
+          </div>
+        )}
 
-        {/* Desktop Compact Animation & Control Bar */}
-        <div className="hidden h-11 items-center justify-between gap-2 px-4 md:flex">
-          <div className="flex items-center gap-1.5">
+        {/* Compact Animation & Control Bar (Desktop + Phone Landscape) */}
+        <div
+          className={`items-center justify-between gap-2 overflow-x-auto [scrollbar-width:none] ${
+            isLandscapeMobile ? 'flex h-9 px-2' : 'hidden h-11 px-4 md:flex'
+          }`}
+        >
+          <div className="flex shrink-0 items-center gap-1">
             <button
               type="button"
               onClick={() => setIsPlaying((p) => !p)}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] border border-[#08eaa0]/45 bg-[#0a231c] text-[#08eaa0]"
+              className={`inline-flex items-center justify-center rounded-[4px] border border-[#08eaa0]/45 bg-[#0a231c] text-[#08eaa0] ${
+                isLandscapeMobile ? 'h-6 w-6' : 'h-7 w-7'
+              }`}
               title={isPlaying ? 'إيقاف الحركة' : 'تشغيل الحركة'}
+              aria-label={isPlaying ? 'إيقاف الحركة' : 'تشغيل الحركة'}
             >
-              {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+              {isPlaying ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
             </button>
             {ANIM_OPTIONS.map((a) => (
               <button
                 key={a.id}
                 type="button"
                 onClick={() => setAnimState(a.id)}
-                className={`rounded-[4px] border px-2.5 py-1 text-[11px] font-bold ${
+                className={`shrink-0 rounded-[4px] border font-bold ${
+                  isLandscapeMobile ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-1 text-[11px]'
+                } ${
                   animState === a.id
                     ? 'border-[#08eaa0] bg-[#0a231c] text-[#08eaa0]'
                     : 'border-[#25363d] bg-[#091216] text-white/75 hover:border-[#08eaa0]/60'
@@ -1594,38 +1852,52 @@ export function CharacterStudioEditor({
             ))}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5">
             <button
               type="button"
               onClick={() => setWindStrength((w) => (w > 0.1 ? 0 : 0.75))}
-              className={`inline-flex items-center gap-1 rounded-[4px] border px-2.5 py-1 text-[11px] font-bold ${
+              title={windStrength > 0.1 ? 'الرياح: فعّالة' : 'الرياح: متوقفة'}
+              aria-label={windStrength > 0.1 ? 'الرياح: فعّالة' : 'الرياح: متوقفة'}
+              className={`inline-flex items-center gap-1 rounded-[4px] border font-bold ${
+                isLandscapeMobile ? 'px-1.5 py-0.5 text-[10px]' : 'px-2.5 py-1 text-[11px]'
+              } ${
                 windStrength > 0.1
                   ? 'border-[#08eaa0] bg-[#0a231c] text-[#08eaa0]'
                   : 'border-[#25363d] bg-[#091216] text-white/70'
               }`}
             >
               <Wind className="h-3 w-3" />
-              <span>{windStrength > 0.1 ? 'الرياح: فعّالة' : 'الرياح: متوقفة'}</span>
+              {!isLandscapeMobile && (
+                <span>{windStrength > 0.1 ? 'الرياح: فعّالة' : 'الرياح: متوقفة'}</span>
+              )}
             </button>
             <button
               type="button"
               onClick={() => setAutoRotate((r) => !r)}
-              className={`inline-flex items-center gap-1 rounded-[4px] border px-2.5 py-1 text-[11px] font-bold ${
+              title="دوران"
+              aria-label="دوران"
+              className={`inline-flex items-center gap-1 rounded-[4px] border font-bold ${
+                isLandscapeMobile ? 'px-1.5 py-0.5 text-[10px]' : 'px-2.5 py-1 text-[11px]'
+              } ${
                 autoRotate
                   ? 'border-[#08eaa0] bg-[#0a231c] text-[#08eaa0]'
                   : 'border-[#25363d] bg-[#091216] text-white/70'
               }`}
             >
               <RotateCw className="h-3 w-3" />
-              <span>دوران</span>
+              {!isLandscapeMobile && <span>دوران</span>}
             </button>
             <button
               type="button"
               onClick={handleResetCamera}
-              className="inline-flex items-center gap-1 rounded-[4px] border border-[#25363d] bg-[#091216] px-2.5 py-1 text-[11px] font-bold text-white/75 hover:border-[#08eaa0]"
+              title="إعادة الكاميرا"
+              aria-label="إعادة الكاميرا"
+              className={`inline-flex items-center gap-1 rounded-[4px] border border-[#25363d] bg-[#091216] font-bold text-white/75 hover:border-[#08eaa0] ${
+                isLandscapeMobile ? 'px-1.5 py-0.5 text-[10px]' : 'px-2.5 py-1 text-[11px]'
+              }`}
             >
               <RotateCcw className="h-3 w-3" />
-              <span>إعادة الكاميرا</span>
+              {!isLandscapeMobile && <span>إعادة الكاميرا</span>}
             </button>
           </div>
         </div>

@@ -1,8 +1,10 @@
 import {
   DEFAULT_KARIN_WARDROBE,
   findWardrobeItem,
+  FIT_SCALE_LIMITS,
   resolveWardrobeColor,
   type KarinWardrobeSelection,
+  type WardrobeFitKey,
 } from './karinWardrobeCatalog';
 import { loadWorldProfiles, saveWorldProfile } from './worlds';
 
@@ -636,6 +638,19 @@ export function sanitizeCharacterConfig(raw: unknown): KarinCharacterConfig | nu
       const accs = Array.isArray(rw.accessories)
         ? rw.accessories.filter((a) => a && typeof a.itemId === 'string' && findWardrobeItem('accessories', a.itemId))
         : DEFAULT_KARIN_WARDROBE.accessories;
+      const rawFits = rw.fitScales as Partial<Record<WardrobeFitKey, unknown>> | undefined;
+      let fitScales: Partial<Record<WardrobeFitKey, number>> | undefined;
+      if (rawFits && typeof rawFits === 'object') {
+        const cleaned: Partial<Record<WardrobeFitKey, number>> = {};
+        (Object.keys(FIT_SCALE_LIMITS) as WardrobeFitKey[]).forEach((k) => {
+          const v = rawFits[k];
+          if (typeof v === 'number' && Number.isFinite(v)) {
+            const lim = FIT_SCALE_LIMITS[k];
+            cleaned[k] = Math.min(lim.max, Math.max(lim.min, Math.round(v * 100) / 100));
+          }
+        });
+        if (Object.keys(cleaned).length > 0) fitScales = cleaned;
+      }
       return {
         topId: top?.id ?? DEFAULT_KARIN_WARDROBE.topId,
         topColorId: resolveWardrobeColor(top, rw.topColorId).id,
@@ -648,6 +663,7 @@ export function sanitizeCharacterConfig(raw: unknown): KarinCharacterConfig | nu
         hairId: hair?.id ?? DEFAULT_KARIN_WARDROBE.hairId,
         hairColorId: resolveWardrobeColor(hair, rw.hairColorId).id,
         accessories: accs,
+        ...(fitScales ? { fitScales } : {}),
       };
     })(),
     updatedAt: typeof r.updatedAt === 'number' ? r.updatedAt : Date.now(),

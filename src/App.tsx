@@ -1,9 +1,19 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { motion } from 'motion/react';
-import { Play } from 'lucide-react';
+import { Loader2, Play } from 'lucide-react';
 import { WorldCard } from './components/WorldCard';
-import { KarinCharacterSelectPage } from './components/KarinCharacterSelectPage';
-import { CharacterTestArenaView } from './components/CharacterTestArenaView';
+import { StudioErrorBoundary } from './components/StudioErrorBoundary';
+
+const KarinCharacterSelectPage = lazy(() =>
+  import('./components/KarinCharacterSelectPage').then((m) => ({
+    default: m.KarinCharacterSelectPage,
+  })),
+);
+const CharacterTestArenaView = lazy(() =>
+  import('./components/CharacterTestArenaView').then((m) => ({
+    default: m.CharacterTestArenaView,
+  })),
+);
 import {
   COVER_BACKGROUND_IMAGE,
   WORLDS,
@@ -51,17 +61,34 @@ export default function App() {
 
   if (activeScreen === 'character_test_arena') {
     return (
-      <CharacterTestArenaView
-        character={activeKarinCharacter}
-        onOpenCustomize={() => {
-          setOpenEditorImmediately(true);
-          setActiveScreen('karin_characters');
-        }}
-        onExitArena={() => {
+      <StudioErrorBoundary
+        fallbackTitle="تعذّر تحميل مساحة التجربة"
+        onBack={() => {
           setOpenEditorImmediately(false);
           setActiveScreen('karin_characters');
         }}
-      />
+      >
+        <Suspense
+          fallback={
+            <div className="flex min-h-screen w-full items-center justify-center bg-[#050b0e] text-xs font-bold text-[#08eaa0]">
+              <Loader2 className="ml-2 h-4 w-4 animate-spin" aria-hidden="true" />
+              <span>جارٍ تحميل مساحة التجربة...</span>
+            </div>
+          }
+        >
+          <CharacterTestArenaView
+            character={activeKarinCharacter}
+            onOpenCustomize={() => {
+              setOpenEditorImmediately(true);
+              setActiveScreen('karin_characters');
+            }}
+            onExitArena={() => {
+              setOpenEditorImmediately(false);
+              setActiveScreen('karin_characters');
+            }}
+          />
+        </Suspense>
+      </StudioErrorBoundary>
     );
   }
 
@@ -165,16 +192,25 @@ export default function App() {
             </div>
           </main>
         ) : (
-          <KarinCharacterSelectPage
-            currentCharacterName={profiles.karin}
-            initialOpenEditor={openEditorImmediately}
-            onConfirmCharacter={handleConfirmKarinCharacter}
-            onEnterWorld={handleEnterTestArena}
-            onBack={() => {
-              setOpenEditorImmediately(false);
-              setActiveScreen('worlds');
-            }}
-          />
+          <Suspense
+            fallback={
+              <div className="my-auto flex min-h-[260px] items-center justify-center text-xs font-bold text-[#08eaa0]">
+                <Loader2 className="ml-2 h-4 w-4 animate-spin" aria-hidden="true" />
+                <span>جارٍ تحميل شخصيات كارين...</span>
+              </div>
+            }
+          >
+            <KarinCharacterSelectPage
+              currentCharacterName={profiles.karin}
+              initialOpenEditor={openEditorImmediately}
+              onConfirmCharacter={handleConfirmKarinCharacter}
+              onEnterWorld={handleEnterTestArena}
+              onBack={() => {
+                setOpenEditorImmediately(false);
+                setActiveScreen('worlds');
+              }}
+            />
+          </Suspense>
         )}
 
         {/* Bottom Footer: Designers & Developers Section */}

@@ -133,13 +133,22 @@ export function createWardrobeFabricMaterial(
       (ctx, s) => {
         ctx.fillStyle = baseHex;
         ctx.fillRect(0, 0, s, s);
-        // Very subtle soft cotton-fleece micro speckle (no harsh stripes)
-        for (let y = 0; y < s; y += 6) {
-          for (let x = 0; x < s; x += 6) {
-            const n = Math.sin(x * 1.3 + y * 0.9) * Math.cos(y * 1.7 - x * 0.7);
-            ctx.fillStyle = n > 0 ? 'rgba(255,255,255,0.025)' : 'rgba(0,0,0,0.025)';
-            ctx.fillRect(x, y, 4, 4);
+        // Ultra-fine cotton-fleece micro grain (no blocky pixel squares)
+        for (let y = 0; y < s; y += 2) {
+          for (let x = 0; x < s; x += 2) {
+            const n = Math.sin(x * 0.71 + y * 1.13) * Math.cos(y * 0.89 - x * 0.57);
+            if (Math.abs(n) < 0.25) continue;
+            ctx.fillStyle = n > 0 ? 'rgba(255,255,255,0.012)' : 'rgba(0,0,0,0.013)';
+            ctx.fillRect(x, y, 2, 2);
           }
+        }
+        ctx.strokeStyle = 'rgba(255,255,255,0.008)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < s; x += 4) {
+          ctx.beginPath();
+          ctx.moveTo(x + 0.5, 0);
+          ctx.lineTo(x + 0.5, s);
+          ctx.stroke();
         }
       },
       repeat,

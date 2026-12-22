@@ -4,7 +4,8 @@
  * inside a miniature clone of the CharacterStudio-main viewport (obsidian floor,
  * glowing emerald pedestal ring, 3-point lighting, soft contact shadow).
  */
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Loader2 } from 'lucide-react';
 import * as THREE from 'three';
 import type { KarinCharacterConfig } from '../data/characterSystem';
 import { CharacterAnimator } from '../engine/characterAnimator';
@@ -36,6 +37,7 @@ export function MiniStudioViewport({
   const draggingRef = useRef(false);
   const lastXRef = useRef(0);
   const manualYawRef = useRef(0.18);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -122,28 +124,34 @@ export function MiniStudioViewport({
     let asset: LoadedCharacterAsset | null = null;
     let animator: CharacterAnimator | null = null;
 
-    void buildStylizedAnimeCharacterWithVrm(character).then((built) => {
-      if (disposed) {
-        built.clothSim?.dispose();
-        disposeObject3D(built.root);
-        return;
-      }
-      asset = built;
-      stageGroup.add(built.root);
-      if (built.clothWorldGroup) {
-        scene.add(built.clothWorldGroup);
-      }
-      if (built.clothSim) {
-        built.clothSim.windStrength = 0.35;
-      }
+    setIsLoading(true);
+    void buildStylizedAnimeCharacterWithVrm(character)
+      .then((built) => {
+        if (disposed) {
+          built.clothSim?.dispose();
+          disposeObject3D(built.root);
+          return;
+        }
+        asset = built;
+        stageGroup.add(built.root);
+        if (built.clothWorldGroup) {
+          scene.add(built.clothWorldGroup);
+        }
+        if (built.clothSim) {
+          built.clothSim.windStrength = 0.35;
+        }
 
-      const anim = new CharacterAnimator(built);
-      anim.setState('idle');
-      for (let i = 0; i < 6; i++) {
-        anim.update(0.016);
-      }
-      animator = anim;
-    });
+        const anim = new CharacterAnimator(built);
+        anim.setState('idle');
+        for (let i = 0; i < 6; i++) {
+          anim.update(0.016);
+        }
+        animator = anim;
+        setIsLoading(false);
+      })
+      .catch(() => {
+        if (!disposed) setIsLoading(false);
+      });
 
     const resizeObserver = new ResizeObserver(() => {
       if (disposed || !container) return;
@@ -204,7 +212,6 @@ export function MiniStudioViewport({
 
   return (
     <div
-      ref={mountRef}
       className={`relative h-full w-full overflow-hidden bg-[#071015] ${interactive ? 'cursor-grab active:cursor-grabbing' : ''} ${className}`}
       style={{
         background:
@@ -227,6 +234,20 @@ export function MiniStudioViewport({
       onPointerLeave={() => {
         draggingRef.current = false;
       }}
-    />
+    >
+      <div ref={mountRef} className="absolute inset-0 h-full w-full" />
+      {isLoading && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center"
+        >
+          <div className="flex items-center gap-1.5 rounded-full border border-[#08eaa0]/40 bg-[#050b0e]/85 px-3 py-1.5 text-[11px] font-bold text-[#08eaa0] backdrop-blur-sm">
+            <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+            <span>تحميل...</span>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
