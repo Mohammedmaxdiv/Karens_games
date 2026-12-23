@@ -352,7 +352,11 @@ export interface GarmentCoverage {
   hideLowerArms?: boolean;
   hidePelvis?: boolean;
   hideThighs?: boolean;
+  /** Optional world-space rest Y cutoff (in 1.72m rig space) above which thigh triangles are hidden */
+  thighHideMinY?: number;
   hideCalves?: boolean;
+  /** Optional world-space rest Y cutoff (in 1.72m rig space) above which calf triangles are hidden */
+  calfHideMinY?: number;
   hideFeet?: boolean;
 }
 

@@ -3,7 +3,9 @@ import {
   findWardrobeItem,
   getWardrobeFitScale,
   resolveWardrobeColor,
+  type FabricKind,
   type KarinWardrobeSelection,
+  type WardrobeColorOption,
 } from '../data/karinWardrobeCatalog';
 import type { ResolvedCharacterConfig } from '../data/characterSystem';
 import {
@@ -25,6 +27,7 @@ import {
   addGarmentMesh,
   applyFoldDisplacement,
   createWardrobeFabricMaterial,
+  tagWardrobeMaterial,
 } from './wardrobeTextures';
 
 const CHEST_WORLD_Y =
@@ -79,6 +82,7 @@ export function computeGarmentCoverage(
         botId === 'loose_leggings' ||
         botId === 'high_waist_wide_pants'));
 
+  const isShortShorts = !isDressOrSkirt && botId === 'wide_sport_shorts';
   const isCroppedPants = !isDressOrSkirt && botId === 'cropped_wide_jeans';
   const isBelowKneePants =
     !isDressOrSkirt &&
@@ -91,14 +95,29 @@ export function computeGarmentCoverage(
         botId === 'track_short_pants' ||
         botId === 'wide_denim_shorts'));
 
+  // Exact rest-pose Y cutoffs (1.72m rig space) tucked ~1.5cm inside garment hems
+  // so covered VRM thighs/calves never clip through while exposed skin has zero gap.
+  const thighHideMinY = isShortShorts
+    ? 0.635
+    : isKneeShorts
+      ? 0.51
+      : undefined;
+  const calfHideMinY = isBelowKneePants
+    ? 0.31
+    : isCroppedPants
+      ? 0.16
+      : undefined;
+
   return {
     hideUpperTorso: !!top,
     hideLowerTorso: !!top && !isCrop,
     hideUpperArms: isLongSleeve,
     hideLowerArms: isLongSleeve,
     hidePelvis: isDressOrSkirt || !!bottom || topId === 'wide_denim_overalls' || topId === 'short_wide_overalls',
-    hideThighs: isFullPants || isCroppedPants || isBelowKneePants || isKneeShorts,
-    hideCalves: isFullPants,
+    hideThighs: isFullPants || isCroppedPants || isBelowKneePants || isKneeShorts || isShortShorts,
+    thighHideMinY,
+    hideCalves: isFullPants || isBelowKneePants || isCroppedPants,
+    calfHideMinY,
     hideFeet: !!wardrobe.shoeId && wardrobe.shoeId !== 'wide_strap_sandals',
   };
 }
@@ -469,10 +488,22 @@ export function buildKarinTop(
   const colOpt = resolveWardrobeColor(item, wardrobe.topColorId);
   const sw = config.shoulderWidth;
   const hw = config.hipWidth;
-  const mat = createWardrobeFabricMaterial(colOpt, item.fabric);
-  const secMat = createWardrobeFabricMaterial(
-    { id: 'sec', labelAr: '', primary: colOpt.secondary ?? '#f4f6fa' },
-    item.fabric === 'denim' || item.fabric === 'leather' ? 'cotton' : item.fabric,
+  const mat = tagWardrobeMaterial(
+    createWardrobeFabricMaterial(colOpt, item.fabric),
+    'top',
+    'primary',
+    item.fabric,
+  );
+  const secFabric =
+    item.fabric === 'denim' || item.fabric === 'leather' ? 'cotton' : item.fabric;
+  const secMat = tagWardrobeMaterial(
+    createWardrobeFabricMaterial(
+      { id: 'sec', labelAr: '', primary: colOpt.secondary ?? '#f4f6fa' },
+      secFabric,
+    ),
+    'top',
+    'secondary',
+    secFabric,
   );
   const id = item.id;
   const topFit = getWardrobeFitScale(wardrobe, 'tops');
@@ -938,7 +969,7 @@ export function buildKarinTop(
     case 'wide_crop_top': {
       buildLooseTorsoShell(rig, mat, {
         topY: baseTopY - 0.01,
-        botY: -0.105,
+        botY: -0.125,
         topRx: chestRx * 1.07,
         topRz: chestRz * 1.1,
         midRx: chestRx * 1.11,
@@ -1198,8 +1229,11 @@ function buildPantsBase(
     balloonCuff?: boolean;
     highWaist?: boolean;
     sideStripeColor?: string;
+    stripeColorOpt?: WardrobeColorOption;
+    stripeFabric?: FabricKind;
     cargoPockets?: 0 | 2 | 4;
     rippedKnee?: boolean;
+    skinColor?: string;
     rolledCuff?: boolean;
     cuffColor?: string;
     bottomFit?: number;
@@ -1212,41 +1246,47 @@ function buildPantsBase(
   const kneeWorldY = hipJointWorldY + SKELETON_ANCHORS.upperLegLenY; // 0.46
   const ankleWorldY = kneeWorldY + SKELETON_ANCHORS.lowerLegLenY; // 0.05
   const bFit = opts?.bottomFit ?? 1.0;
+  // Prevent narrow masculine hipWidth or tight fit slider from collapsing pants inside VRM legs/waist
+  const hwSafe = Math.max(hw, 0.98);
 
-  // 1. Continuous SkinnedMesh pelvis / waistband sized to cleanly enclose VRM waist/hip seam
+  const rThighTop = Math.max(0.073 * thighOversize * hwSafe, 0.086);
+  const rThighBot = Math.max(0.069 * thighOversize * hwSafe, 0.08);
+  const legOuterAnchorX = Math.max(rig.hipJointX, 0.084 * hwSafe * 0.96);
+
+  // 1. Continuous SkinnedMesh pelvis / waistband sized with smooth side flow into legs
   const waistTopWorldY = hipWorldY + (opts?.highWaist ? 0.18 : 0.118);
-  const wRx = 0.132 * hw * Math.min(thighOversize, 1.24) * 0.96 * bFit;
-  const wRz = 0.104 * Math.min(thighOversize, 1.22) * 0.96 * bFit;
+  const wRxBase = Math.max(0.134 * hwSafe * Math.min(thighOversize, 1.24) * 0.97 * bFit, 0.152);
+  // Blend lower hip width closer to combined thigh outer edge so there is zero sharp horizontal shelf
+  const combinedHipOuterX = legOuterAnchorX + rThighTop * 0.88;
+  const wRxHip = Math.max(wRxBase, THREE.MathUtils.lerp(wRxBase, combinedHipOuterX, 0.62));
+  const wRx = wRxBase;
+  const wRz = Math.max(0.106 * Math.min(thighOversize, 1.22) * 0.97 * bFit, 0.12);
   const pelvisRings: LoftRing[] = [
-    { x: 0, y: hipJointWorldY + 0.006, z: 0, rx: wRx * 0.96, rz: wRz * 0.95, weights: [[bIdx.Hips, 1]] },
-    { x: 0, y: hipJointWorldY + 0.022, z: 0, rx: wRx * 0.99, rz: wRz * 0.97, pleatAmp: foldAmp * 0.1, pleatCount: 6, weights: [[bIdx.Hips, 1]] },
-    { x: 0, y: hipWorldY + 0.024, z: 0, rx: wRx * 1.0, rz: wRz * 0.99, pleatAmp: foldAmp * 0.18, pleatCount: 6, weights: [[bIdx.Hips, 0.92], [bIdx.Spine, 0.08]] },
-    { x: 0, y: hipWorldY + 0.056, z: 0, rx: wRx * 1.0, rz: wRz * 1.0, pleatAmp: foldAmp * 0.16, pleatCount: 6, weights: [[bIdx.Hips, 0.8], [bIdx.Spine, 0.2]] },
-    { x: 0, y: THREE.MathUtils.lerp(hipWorldY + 0.056, waistTopWorldY, 0.58), z: 0, rx: wRx * 0.99, rz: wRz * 0.99, pleatAmp: foldAmp * 0.1, pleatCount: 6, weights: [[bIdx.Hips, 0.7], [bIdx.Spine, 0.3]] },
-    { x: 0, y: waistTopWorldY, z: 0, rx: wRx * 0.97, rz: wRz * 0.97, weights: [[bIdx.Hips, 0.62], [bIdx.Spine, 0.38]] },
+    { x: 0, y: hipJointWorldY - 0.016, z: 0, rx: wRxHip * 0.78, rz: wRz * 0.74, weights: [[bIdx.Hips, 1]] },
+    { x: 0, y: hipJointWorldY + 0.016, z: 0, rx: wRxHip * 0.93, rz: wRz * 0.9, pleatAmp: foldAmp * 0.05, pleatCount: 6, weights: [[bIdx.Hips, 1]] },
+    { x: 0, y: hipWorldY + 0.02, z: 0, rx: wRxHip * 0.98, rz: wRz * 0.96, pleatAmp: foldAmp * 0.1, pleatCount: 6, weights: [[bIdx.Hips, 0.92], [bIdx.Spine, 0.08]] },
+    { x: 0, y: hipWorldY + 0.058, z: 0, rx: THREE.MathUtils.lerp(wRxHip, wRx * 0.94, 0.56), rz: wRz * 0.97, pleatAmp: foldAmp * 0.1, pleatCount: 6, weights: [[bIdx.Hips, 0.8], [bIdx.Spine, 0.2]] },
+    { x: 0, y: THREE.MathUtils.lerp(hipWorldY + 0.06, waistTopWorldY, 0.58), z: 0, rx: wRx * 0.945, rz: wRz * 0.965, pleatAmp: foldAmp * 0.06, pleatCount: 6, weights: [[bIdx.Hips, 0.7], [bIdx.Spine, 0.3]] },
+    { x: 0, y: waistTopWorldY, z: 0, rx: wRx * 0.935, rz: wRz * 0.96, weights: [[bIdx.Hips, 0.62], [bIdx.Spine, 0.38]] },
   ];
   const waistGeo = createLoftedSkinnedGeometry(pelvisRings, {
     radialSegments: 28,
     capBottom: false,
-    hemThickness: 0.01,
-    hemDepth: 0.012,
+    hemThickness: 0.005,
+    hemDepth: 0.01,
   });
   root.add(bindMeshToSkeleton(waistGeo, mat, rig, true));
 
   if (opts?.highWaist) {
-    const band = new THREE.TorusGeometry(wRx * 0.97, 0.015, 8, 24);
+    const band = new THREE.TorusGeometry(wRx * 0.98, 0.014, 8, 24);
     band.scale(1.0, wRz / wRx, 1.0);
-    addGarmentMesh(rig.hips, band, mat, [0, waistTopWorldY - hipWorldY - 0.014, 0], [Math.PI / 2, 0, 0]);
+    addGarmentMesh(rig.hips, band, mat, [0, waistTopWorldY - hipWorldY - 0.013, 0], [Math.PI / 2, 0, 0]);
   }
 
-  const rThighTop = 0.072 * thighOversize * hw;
-  const rThighBot = 0.068 * thighOversize * hw;
-
   // 2. Continuous multi-bone SkinnedMesh trouser legs (Hips -> UpperLeg -> LowerLeg -> Foot)
-  // Eliminates disjointed cylinder knee steps & prevents bare skin from EVER poking through when sitting or running!
   ([1, -1] as const).forEach((side) => {
     const pfx = side === 1 ? 'Left' : 'Right';
-    const lx = side * rig.hipJointX;
+    const lx = side * legOuterAnchorX;
     const uLeg = side === 1 ? rig.leftUpperLeg : rig.rightUpperLeg;
     const lLeg = side === 1 ? rig.leftLowerLeg : rig.rightLowerLeg;
     const bUl = bIdx[`${pfx}UpperLeg`];
@@ -1254,20 +1294,24 @@ function buildPantsBase(
     const bFt = bIdx[`${pfx}Foot`];
 
     const legRings: LoftRing[] = [
-      // Deep pelvis overlap anchor so hip/groin crease stays 100% sealed with smooth rounded thigh merge
-      { x: lx * 0.82, y: hipWorldY + 0.036, z: 0, rx: rThighTop * 0.98, rz: rThighTop * 0.99, weights: [[bIdx.Hips, 0.88], [bUl, 0.12]] },
-      { x: lx * 0.98, y: hipJointWorldY + 0.008, z: 0, rx: rThighTop * 1.04, rz: rThighTop * 1.06, pleatAmp: foldAmp * 0.32, pleatCount: 6, weights: [[bIdx.Hips, 0.42], [bUl, 0.58]] },
-      { x: lx, y: hipJointWorldY - 0.12, z: 0, rx: rThighTop * 1.0, rz: rThighTop * 1.02, pleatAmp: foldAmp * 0.6, pleatCount: 7, weights: [[bIdx.Hips, 0.08], [bUl, 0.92]] },
+      // Seamless upper-hip tuck merged softly inside pelvis silhouette with zero step shelf
+      { x: lx * 0.72, y: hipWorldY + 0.052, z: 0, rx: rThighTop * 0.96, rz: rThighTop * 0.96, weights: [[bIdx.Hips, 0.92], [bUl, 0.08]] },
+      { x: lx * 0.94, y: hipJointWorldY + 0.02, z: 0, rx: rThighTop * 0.99, rz: rThighTop * 1.02, pleatAmp: foldAmp * 0.24, pleatCount: 6, weights: [[bIdx.Hips, 0.48], [bUl, 0.52]] },
+      { x: lx, y: hipJointWorldY - 0.12, z: 0, rx: rThighTop * 1.0, rz: rThighTop * 1.02, pleatAmp: foldAmp * 0.56, pleatCount: 7, weights: [[bIdx.Hips, 0.08], [bUl, 0.92]] },
     ];
+
+    let rMid = rThighBot;
+    let rBot = rThighBot;
+    let flare = 1.0;
 
     if (lengthKind === 'short') {
       const shortEndY = hipJointWorldY - 0.275;
       legRings.push(
-        { x: lx, y: shortEndY, z: 0, rx: rThighBot * 1.06, rz: rThighBot * 1.06, pleatAmp: foldAmp * 0.75, pleatCount: 7, weights: [[bUl, 1]] },
+        { x: lx, y: shortEndY, z: 0, rx: rThighBot * 1.08, rz: rThighBot * 1.08, pleatAmp: foldAmp * 0.72, pleatCount: 7, weights: [[bUl, 1]] },
       );
     } else if (lengthKind === 'knee') {
       legRings.push(
-        { x: lx, y: kneeWorldY + 0.035, z: 0, rx: rThighBot * 1.05, rz: rThighBot * 1.05, pleatAmp: foldAmp * 0.75, pleatCount: 7, weights: [[bUl, 0.88], [bLl, 0.12]] },
+        { x: lx, y: kneeWorldY + 0.035, z: 0, rx: rThighBot * 1.06, rz: rThighBot * 1.06, pleatAmp: foldAmp * 0.72, pleatCount: 7, weights: [[bUl, 0.88], [bLl, 0.12]] },
       );
     } else {
       const lowerEndY =
@@ -1276,50 +1320,55 @@ function buildPantsBase(
           : lengthKind === 'cropped'
             ? ankleWorldY + 0.095
             : ankleWorldY + 0.015;
-      const rBot = opts?.balloonCuff ? rThighBot * 0.56 : 0.064 * calfOversize;
-      const rMid = opts?.balloonCuff ? 0.092 * calfOversize : Math.max(rThighBot * 1.0, rBot * 1.05);
+      rBot = opts?.balloonCuff
+        ? Math.max(rThighBot * 0.62, 0.064)
+        : Math.max(0.064 * calfOversize, 0.068);
+      rMid = opts?.balloonCuff
+        ? Math.max(0.092 * calfOversize, 0.084)
+        : Math.max(rThighBot * 1.0, rBot * 1.05, 0.078);
+      flare = calfOversize > 1.3 ? 1.08 : 1.02;
 
       legRings.push(
         { x: lx, y: (hipJointWorldY + kneeWorldY) * 0.5, z: 0, rx: rThighBot * 1.01, rz: rThighBot * 1.04, pleatAmp: foldAmp * 0.65, pleatCount: 7, weights: [[bUl, 1]] },
-        { x: lx, y: kneeWorldY + 0.038, z: 0, rx: rThighBot * 1.02, rz: rThighBot * 1.06, pleatAmp: foldAmp * 0.75, pleatCount: 7, weights: [[bUl, 0.66], [bLl, 0.34]] },
-        { x: lx, y: kneeWorldY - 0.025, z: 0, rx: rThighBot * 1.02, rz: rThighBot * 1.06, pleatAmp: foldAmp * 0.75, pleatCount: 7, weights: [[bUl, 0.34], [bLl, 0.66]] },
+        { x: lx, y: kneeWorldY + 0.038, z: 0, rx: rThighBot * 1.02, rz: rThighBot * 1.06, pleatAmp: foldAmp * 0.72, pleatCount: 7, weights: [[bUl, 0.66], [bLl, 0.34]] },
+        { x: lx, y: kneeWorldY - 0.025, z: 0, rx: rThighBot * 1.02, rz: rThighBot * 1.06, pleatAmp: foldAmp * 0.72, pleatCount: 7, weights: [[bUl, 0.34], [bLl, 0.66]] },
       );
 
       if (opts?.balloonCuff) {
         legRings.push(
-          { x: lx, y: THREE.MathUtils.lerp(kneeWorldY, lowerEndY, 0.42), z: 0, rx: rMid * 1.04, rz: rMid * 1.05, pleatAmp: foldAmp * 0.95, pleatCount: 8, weights: [[bLl, 1]] },
-          { x: lx, y: THREE.MathUtils.lerp(kneeWorldY, lowerEndY, 0.78), z: 0, rx: rMid * 0.94, rz: rMid * 0.95, pleatAmp: foldAmp * 0.85, pleatCount: 9, weights: [[bLl, 1]] },
+          { x: lx, y: THREE.MathUtils.lerp(kneeWorldY, lowerEndY, 0.42), z: 0, rx: rMid * 1.04, rz: rMid * 1.05, pleatAmp: foldAmp * 0.92, pleatCount: 8, weights: [[bLl, 1]] },
+          { x: lx, y: THREE.MathUtils.lerp(kneeWorldY, lowerEndY, 0.78), z: 0, rx: rMid * 0.94, rz: rMid * 0.95, pleatAmp: foldAmp * 0.82, pleatCount: 9, weights: [[bLl, 1]] },
           { x: lx, y: lowerEndY, z: 0, rx: rBot, rz: rBot, weights: [[bLl, 0.82], [bFt, 0.18]] },
         );
       } else {
         const midY = (kneeWorldY + lowerEndY) * 0.5;
-        const flare = calfOversize > 1.3 ? 1.08 : 1.02;
         legRings.push(
-          { x: lx, y: midY, z: 0, rx: rMid, rz: rMid * 1.05, pleatAmp: foldAmp * 0.75, pleatCount: 8, weights: [[bLl, 1]] },
-          { x: lx, y: lowerEndY, z: 0, rx: rBot * flare, rz: rBot * flare * 1.02, pleatAmp: foldAmp * 0.85, pleatCount: 8, weights: [[bLl, lengthKind === 'full' ? 0.88 : 1], [bFt, lengthKind === 'full' ? 0.12 : 0]] },
+          { x: lx, y: midY, z: 0, rx: rMid, rz: rMid * 1.05, pleatAmp: foldAmp * 0.72, pleatCount: 8, weights: [[bLl, 1]] },
+          { x: lx, y: lowerEndY, z: 0, rx: rBot * flare, rz: rBot * flare * 1.02, pleatAmp: foldAmp * 0.82, pleatCount: 8, weights: [[bLl, lengthKind === 'full' ? 0.88 : 1], [bFt, lengthKind === 'full' ? 0.12 : 0]] },
         );
       }
     }
 
     const legGeo = createLoftedSkinnedGeometry(legRings, {
-      radialSegments: 20,
-      hemThickness: 0.01,
-      hemDepth: 0.014,
+      radialSegments: 24,
+      hemThickness: 0.005,
+      hemDepth: 0.01,
     });
-    root.add(bindMeshToSkeleton(legGeo, mat, rig, true));
-
-    // Optional athletic white side stripe
-    if (opts?.sideStripeColor) {
-      const sMat = new THREE.MeshStandardMaterial({ color: opts.sideStripeColor, roughness: 0.7 });
-      const uLen = lengthKind === 'short' ? 0.27 : 0.42;
-      const sGeo = new THREE.BoxGeometry(0.012, uLen, 0.02);
-      addGarmentMesh(uLeg, sGeo, sMat, [side * (rThighTop * 0.99), -uLen * 0.5 + 0.01, 0]);
-      if (lengthKind === 'below_knee' || lengthKind === 'cropped' || lengthKind === 'full') {
-        const lLen = lengthKind === 'below_knee' ? 0.15 : lengthKind === 'cropped' ? 0.31 : 0.38;
-        const slGeo = new THREE.BoxGeometry(0.012, lLen, 0.02);
-        addGarmentMesh(lLeg, slGeo, sMat, [side * (rThighBot * 0.97), -lLen * 0.5, 0]);
-      }
-    }
+    // Use UV-baked athletic side stripe material on outer edge of leg (zero floating boxes!)
+    const sideStr: 'left' | 'right' = side === 1 ? 'left' : 'right';
+    const legMat =
+      opts?.sideStripeColor && opts.stripeColorOpt && opts.stripeFabric
+        ? tagWardrobeMaterial(
+            createWardrobeFabricMaterial(opts.stripeColorOpt, opts.stripeFabric, {
+              sideStripe: { color: opts.sideStripeColor, side: sideStr },
+            }),
+            'bottom',
+            'primary',
+            opts.stripeFabric,
+            { sideStripeSide: sideStr },
+          )
+        : mat;
+    root.add(bindMeshToSkeleton(legGeo, legMat, rig, true));
 
     // Cargo pockets
     if (opts?.cargoPockets && opts.cargoPockets >= 2) {
@@ -1334,23 +1383,27 @@ function buildPantsBase(
     }
 
     if (opts?.rippedKnee && (lengthKind === 'below_knee' || lengthKind === 'cropped' || lengthKind === 'full')) {
-      const skinHint = new THREE.MeshStandardMaterial({ color: '#e8bea2', roughness: 0.85 });
-      const ripGeo = new THREE.BoxGeometry(0.068, 0.036, 0.012);
-      addGarmentMesh(lLeg, ripGeo, skinHint, [0, -0.02, rThighBot * 0.98]);
-      const threadMat = new THREE.MeshStandardMaterial({ color: '#f4f6fa', roughness: 0.9 });
+      const skinHint = new THREE.MeshStandardMaterial({
+        color: opts.skinColor ?? '#f2cfb8',
+        roughness: 0.88,
+      });
+      const ripR = rThighBot * 1.055;
+      const ripGeo = new THREE.CylinderGeometry(ripR, ripR, 0.038, 12, 1, true, -0.34, 0.68);
+      addGarmentMesh(lLeg, ripGeo, skinHint, [0, -0.015, 0]);
+      const threadMat = new THREE.MeshStandardMaterial({ color: '#eef2f7', roughness: 0.92 });
       for (let t = -1; t <= 1; t++) {
-        const thr = new THREE.BoxGeometry(0.07, 0.0035, 0.014);
-        addGarmentMesh(lLeg, thr, threadMat, [0, -0.02 + t * 0.01, rThighBot * 0.99]);
+        const thr = new THREE.CylinderGeometry(ripR + 0.002, ripR + 0.002, 0.0038, 12, 1, true, -0.36, 0.72);
+        addGarmentMesh(lLeg, thr, threadMat, [0, -0.015 + t * 0.011, 0]);
       }
     }
 
     if (opts?.rolledCuff && (lengthKind === 'below_knee' || lengthKind === 'cropped' || lengthKind === 'full')) {
       const lLen = lengthKind === 'below_knee' ? 0.165 : lengthKind === 'cropped' ? 0.315 : 0.395;
-      const rBot = opts?.balloonCuff ? rThighBot * 0.56 : 0.056 * calfOversize;
+      const cuffR = opts?.balloonCuff ? rBot : rBot * flare;
       const cuffMat = opts.cuffColor
         ? new THREE.MeshStandardMaterial({ color: opts.cuffColor, roughness: 0.85 })
         : mat;
-      const cuff = new THREE.TorusGeometry(rBot + 0.006, 0.012, 10, 20);
+      const cuff = new THREE.TorusGeometry(cuffR + 0.004, 0.012, 10, 20);
       addGarmentMesh(lLeg, cuff, cuffMat, [0, -lLen + 0.008, 0], [Math.PI / 2, 0, 0]);
     }
   });
@@ -1372,7 +1425,12 @@ export function buildKarinBottom(
   const colOpt = resolveWardrobeColor(item, wardrobe.bottomColorId);
   const hw = config.hipWidth;
   const bf = getWardrobeFitScale(wardrobe, 'bottoms');
-  const mat = createWardrobeFabricMaterial(colOpt, item.fabric);
+  const mat = tagWardrobeMaterial(
+    createWardrobeFabricMaterial(colOpt, item.fabric),
+    'bottom',
+    'primary',
+    item.fabric,
+  );
 
   switch (item.id) {
     case 'balloon_cuff_pants':
@@ -1380,7 +1438,8 @@ export function buildKarinBottom(
       break;
     case 'wide_knee_shorts': {
       buildPantsBase(rig, mat, hw, 'knee', 1.34 * bf, 1.3 * bf, 0.01, { bottomFit: bf });
-      // Light billowing hem ring cloth around shorts hem
+      // Light billowing hem ring cloth aligned cleanly to outer shorts leg shell
+      const hwS = Math.max(hw, 0.98);
       ([1, -1] as const).forEach((side) => {
         const uLeg = side === 1 ? rig.leftUpperLeg : rig.rightUpperLeg;
         const cHem = new VerletClothMesh(uLeg, mat, {
@@ -1388,10 +1447,10 @@ export function buildKarinBottom(
           rows: 4,
           height: 0.14,
           wrapAround: true,
-          topRadiusX: 0.092 * hw * bf,
-          topRadiusZ: 0.092 * bf,
-          bottomRadiusX: 0.114 * hw * bf,
-          bottomRadiusZ: 0.112 * bf,
+          topRadiusX: Math.max(0.098 * hwS * bf, 0.094),
+          topRadiusZ: Math.max(0.098 * bf, 0.094),
+          bottomRadiusX: Math.max(0.118 * hwS * bf, 0.112),
+          bottomRadiusZ: Math.max(0.116 * bf, 0.11),
           pleatCount: 6,
           pleatAmp: 0.008,
           windFactor: 0.85,
@@ -1426,7 +1485,8 @@ export function buildKarinBottom(
       break;
     case 'super_wide_leg_pants': {
       buildPantsBase(rig, mat, hw, 'full', 1.48 * bf, 1.72 * bf, 0.014, { bottomFit: bf });
-      // Soft Verlet wide leg cuffs swinging dynamically
+      // Soft Verlet wide leg cuffs swinging dynamically outside the skinned shin shell
+      const hwS = Math.max(hw, 0.98);
       ([1, -1] as const).forEach((side) => {
         const lLeg = side === 1 ? rig.leftLowerLeg : rig.rightLowerLeg;
         const flare = new VerletClothMesh(lLeg, mat, {
@@ -1434,10 +1494,10 @@ export function buildKarinBottom(
           rows: 6,
           height: 0.24,
           wrapAround: true,
-          topRadiusX: 0.1 * hw * bf,
-          topRadiusZ: 0.1 * bf,
-          bottomRadiusX: 0.132 * hw * bf,
-          bottomRadiusZ: 0.13 * bf,
+          topRadiusX: Math.max(0.112 * hwS * bf, 0.106),
+          topRadiusZ: Math.max(0.114 * bf, 0.108),
+          bottomRadiusX: Math.max(0.14 * hwS * bf, 0.132),
+          bottomRadiusZ: Math.max(0.138 * bf, 0.13),
           pleatCount: 8,
           pleatAmp: 0.012,
           windFactor: 1.0,
@@ -1451,12 +1511,16 @@ export function buildKarinBottom(
     case 'striped_track_pants':
       buildPantsBase(rig, mat, hw, 'full', 1.32 * bf, 1.32 * bf, 0.01, {
         sideStripeColor: colOpt.secondary ?? '#f4f6fa',
+        stripeColorOpt: colOpt,
+        stripeFabric: item.fabric,
         bottomFit: bf,
       });
       break;
     case 'track_short_pants':
       buildPantsBase(rig, mat, hw, 'knee', 1.28 * bf, 1.25 * bf, 0.009, {
         sideStripeColor: '#f4f6fa',
+        stripeColorOpt: colOpt,
+        stripeFabric: item.fabric,
         bottomFit: bf,
       });
       break;
@@ -1464,10 +1528,15 @@ export function buildKarinBottom(
       buildPantsBase(rig, mat, hw, 'full', 1.34 * bf, 1.38 * bf, 0.011, { bottomFit: bf });
       break;
     case 'ripped_knee_wide_jeans':
-      buildPantsBase(rig, mat, hw, 'full', 1.34 * bf, 1.36 * bf, 0.012, { rippedKnee: true, bottomFit: bf });
+      buildPantsBase(rig, mat, hw, 'full', 1.34 * bf, 1.36 * bf, 0.012, {
+        rippedKnee: true,
+        skinColor: config.skinColor,
+        bottomFit: bf,
+      });
       break;
     case 'light_fabric_wide_pants': {
       buildPantsBase(rig, mat, hw, 'full', 1.4 * bf, 1.56 * bf, 0.013, { bottomFit: bf });
+      const hwS = Math.max(hw, 0.98);
       ([1, -1] as const).forEach((side) => {
         const lLeg = side === 1 ? rig.leftLowerLeg : rig.rightLowerLeg;
         const drape = new VerletClothMesh(lLeg, mat, {
@@ -1475,10 +1544,10 @@ export function buildKarinBottom(
           rows: 6,
           height: 0.26,
           wrapAround: true,
-          topRadiusX: 0.094 * hw * bf,
-          topRadiusZ: 0.094 * bf,
-          bottomRadiusX: 0.126 * hw * bf,
-          bottomRadiusZ: 0.124 * bf,
+          topRadiusX: Math.max(0.104 * hwS * bf, 0.1),
+          topRadiusZ: Math.max(0.106 * bf, 0.102),
+          bottomRadiusX: Math.max(0.132 * hwS * bf, 0.126),
+          bottomRadiusZ: Math.max(0.13 * bf, 0.124),
           pleatCount: 9,
           pleatAmp: 0.012,
           windFactor: 1.15,
@@ -1497,10 +1566,10 @@ export function buildKarinBottom(
       });
       break;
     case 'wide_sport_shorts':
-      buildPantsBase(rig, mat, hw, 'short', 1.28 * bf, 1.22 * bf, 0.008, { bottomFit: bf });
+      buildPantsBase(rig, mat, hw, 'short', 1.34 * bf, 1.3 * bf, 0.008, { bottomFit: bf });
       break;
     case 'loose_leggings':
-      buildPantsBase(rig, mat, hw, 'full', 1.2 * bf, 1.18 * bf, 0.008, { bottomFit: bf });
+      buildPantsBase(rig, mat, hw, 'full', 1.22 * bf, 1.2 * bf, 0.008, { bottomFit: bf });
       break;
     case 'wide_below_knee_pants':
       buildPantsBase(rig, mat, hw, 'below_knee', 1.36 * bf, 1.36 * bf, 0.011, { bottomFit: bf });

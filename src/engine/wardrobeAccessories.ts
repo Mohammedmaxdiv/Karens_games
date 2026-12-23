@@ -190,10 +190,10 @@ export function buildKarinAccessories(
           wrinkleAmp: 0.003,
           windFactor: 0.55,
           damping: 0.935,
-          iterations: 6,
-          collisionMargin: 0.026,
+          iterations: 7,
+          collisionMargin: 0.036,
           selfCollision: false,
-          anchorLocalOffset: new THREE.Vector3(knotX, 0.156, knotZ - 0.004),
+          anchorLocalOffset: new THREE.Vector3(knotX, 0.148, knotZ + 0.018),
           colliders,
         });
         const scarfTailBack = new VerletClothMesh(rig.chest, mat, {
@@ -205,10 +205,10 @@ export function buildKarinAccessories(
           wrinkleAmp: 0.004,
           windFactor: 0.85,
           damping: 0.94,
-          iterations: 6,
-          collisionMargin: 0.026,
+          iterations: 7,
+          collisionMargin: 0.036,
           selfCollision: false,
-          anchorLocalOffset: new THREE.Vector3(-0.04 * scarfFit, 0.158, -0.106 * scarfFit),
+          anchorLocalOffset: new THREE.Vector3(-0.04 * scarfFit, 0.156, -0.128 * scarfFit),
           colliders,
         });
         clothManager.add(scarfTailFront);

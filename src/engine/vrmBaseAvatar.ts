@@ -185,8 +185,23 @@ function hideCoveredVrmBodyTriangles(vrm: VRM, coverage: GarmentCoverage): void 
 
     const hiddenBoneIndices = new Set<number>();
     const keptBoneIndices = new Set<number>();
+    const thighBoneIndices = new Set<number>();
+    const calfBoneIndices = new Set<number>();
+    const thighNodes = new Set<THREE.Object3D>();
+    const calfNodes = new Set<THREE.Object3D>();
+    for (const bn of ['leftUpperLeg', 'rightUpperLeg'] as const) {
+      const n = vrm.humanoid.getRawBoneNode(bn);
+      if (n) thighNodes.add(n);
+    }
+    for (const bn of ['leftLowerLeg', 'rightLowerLeg'] as const) {
+      const n = vrm.humanoid.getRawBoneNode(bn);
+      if (n) calfNodes.add(n);
+    }
+
     obj.skeleton.bones.forEach((b, idx) => {
       const bName = b.name.toLowerCase();
+      if (thighNodes.has(b)) thighBoneIndices.add(idx);
+      if (calfNodes.has(b)) calfBoneIndices.add(idx);
       if (
         hiddenNodes.has(b) ||
         (coverage.hideUpperTorso && bName.includes('bust'))
@@ -199,15 +214,31 @@ function hideCoveredVrmBodyTriangles(vrm: VRM, coverage: GarmentCoverage): void 
     if (hiddenBoneIndices.size === 0) return;
 
     const indexAttr = geom.getIndex();
-    const posCount = geom.getAttribute('position')?.count ?? 0;
+    const posAttr = geom.getAttribute('position');
+    const posCount = posAttr?.count ?? 0;
     const triSourceCount = indexAttr ? indexAttr.count : posCount;
     if (triSourceCount < 3) return;
 
+    const useYCutoff =
+      coverage.thighHideMinY !== undefined ||
+      coverage.calfHideMinY !== undefined;
+    const fullPantsCovered = !!(coverage.hideThighs && coverage.hideCalves && !useYCutoff);
+    const exposedMidriff = !coverage.hideLowerTorso;
+    const keepThreshold = exposedMidriff ? 0.1 : fullPantsCovered ? 0.48 : 0.22;
+    const hideThreshold = exposedMidriff ? 0.86 : fullPantsCovered ? 0.48 : 0.68;
+
     const vertHidden = new Float32Array(posCount);
     const vertKept = new Float32Array(posCount);
+    const vertThigh = new Float32Array(posCount);
+    const vertCalf = new Float32Array(posCount);
+    const vertWorldY = useYCutoff ? new Float32Array(posCount) : null;
+    const _v = new THREE.Vector3();
+
     for (let v = 0; v < posCount; v++) {
       let h = 0;
       let k = 0;
+      let th = 0;
+      let cf = 0;
       for (let j = 0; j < 4; j++) {
         const w =
           j === 0
@@ -226,11 +257,19 @@ function hideCoveredVrmBodyTriangles(vrm: VRM, coverage: GarmentCoverage): void 
               : j === 2
                 ? skinIdx.getZ(v)
                 : skinIdx.getW(v);
+        if (thighBoneIndices.has(b)) th += w;
+        if (calfBoneIndices.has(b)) cf += w;
         if (hiddenBoneIndices.has(b)) h += w;
         else if (keptBoneIndices.has(b)) k += w;
       }
       vertHidden[v] = h;
       vertKept[v] = k;
+      vertThigh[v] = th;
+      vertCalf[v] = cf;
+      if (vertWorldY && posAttr) {
+        _v.fromBufferAttribute(posAttr, v).applyMatrix4(obj.matrixWorld);
+        vertWorldY[v] = _v.y;
+      }
     }
 
     const keptIndices: number[] = [];
@@ -238,9 +277,33 @@ function hideCoveredVrmBodyTriangles(vrm: VRM, coverage: GarmentCoverage): void 
       const a = indexAttr ? indexAttr.getX(i) : i;
       const b = indexAttr ? indexAttr.getX(i + 1) : i + 1;
       const c = indexAttr ? indexAttr.getX(i + 2) : i + 2;
+
+      if (vertWorldY) {
+        const avgY = (vertWorldY[a] + vertWorldY[b] + vertWorldY[c]) / 3;
+        const avgThigh = (vertThigh[a] + vertThigh[b] + vertThigh[c]) / 3;
+        const avgCalf = (vertCalf[a] + vertCalf[b] + vertCalf[c]) / 3;
+        // Preserve exposed skin triangles cleanly below garment hem cutoffs
+        if (
+          coverage.thighHideMinY !== undefined &&
+          avgThigh > 0.35 &&
+          avgY < coverage.thighHideMinY
+        ) {
+          keptIndices.push(a, b, c);
+          continue;
+        }
+        if (
+          coverage.calfHideMinY !== undefined &&
+          avgCalf > 0.35 &&
+          avgY < coverage.calfHideMinY
+        ) {
+          keptIndices.push(a, b, c);
+          continue;
+        }
+      }
+
       const keepMax = Math.max(vertKept[a], vertKept[b], vertKept[c]);
       const hiddenMin = Math.min(vertHidden[a], vertHidden[b], vertHidden[c]);
-      if (keepMax > 0.22 || hiddenMin < 0.68) {
+      if (keepMax > keepThreshold || hiddenMin < hideThreshold) {
         keptIndices.push(a, b, c);
       }
     }
@@ -280,6 +343,7 @@ export async function buildVrmBaseAvatar(
 
     vrm.scene.scale.setScalar(baseScale);
     vrm.scene.position.set(0, -box.min.y * baseScale, 0);
+    vrm.scene.updateMatrixWorld(true);
 
     tintVrmMaterials(vrm, config);
     hideCoveredVrmBodyTriangles(vrm, coverage);

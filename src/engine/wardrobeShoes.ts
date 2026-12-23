@@ -10,6 +10,7 @@ import {
   addGarmentMesh,
   applyFoldDisplacement,
   createWardrobeFabricMaterial,
+  tagWardrobeMaterial,
 } from './wardrobeTextures';
 
 // ==================== MODERN CHUNKY SHOES (18) ====================
@@ -249,13 +250,23 @@ export function buildKarinShoes(
   if (!item) return;
   const colOpt = resolveWardrobeColor(item, wardrobe.shoeColorId);
   const shoeFit = getWardrobeFitScale(wardrobe, 'shoes');
-  const upperMat = createWardrobeFabricMaterial(colOpt, item.fabric);
-  const soleMat = new THREE.MeshPhysicalMaterial({
-    color: colOpt.secondary ?? '#f4f6fa',
-    roughness: 0.42,
-    metalness: 0.04,
-    clearcoat: 0.2,
-  });
+  const upperMat = tagWardrobeMaterial(
+    createWardrobeFabricMaterial(colOpt, item.fabric),
+    'shoe',
+    'primary',
+    item.fabric,
+  );
+  const soleMat = tagWardrobeMaterial(
+    new THREE.MeshPhysicalMaterial({
+      color: colOpt.secondary ?? '#f4f6fa',
+      roughness: 0.42,
+      metalness: 0.04,
+      clearcoat: 0.2,
+    }),
+    'shoe',
+    'secondary',
+    'plastic',
+  );
   const accentPrimary = colOpt.accent ?? colOpt.secondary ?? '#e2e8f0';
   const accentColor =
     colOpt.primary.toLowerCase() === '#ffffff' && accentPrimary.toLowerCase() === '#ffffff'
@@ -263,11 +274,16 @@ export function buildKarinShoes(
       : accentPrimary.toLowerCase() === '#f4f6fa' && colOpt.primary.toLowerCase() === '#f8fafc'
         ? '#cbd5e1'
         : accentPrimary;
-  const accentMat = new THREE.MeshStandardMaterial({
-    color: accentColor,
-    roughness: 0.42,
-    metalness: 0.08,
-  });
+  const accentMat = tagWardrobeMaterial(
+    new THREE.MeshStandardMaterial({
+      color: accentColor,
+      roughness: 0.42,
+      metalness: 0.08,
+    }),
+    'shoe',
+    'accent',
+    'cotton',
+  );
 
   buildSingleModernShoe(rig.leftFoot, rig.leftLowerLeg, item.id, upperMat, soleMat, accentMat, shoeFit);
   buildSingleModernShoe(rig.rightFoot, rig.rightLowerLeg, item.id, upperMat, soleMat, accentMat, shoeFit);

@@ -141,14 +141,14 @@ function buildBodyColliders(skRig: HumanoidSkeletonRig): ClothBodyCollider[] {
     {
       type: 'sphere',
       anchor: skRig.chest,
-      localOffset: new THREE.Vector3(0, 0.03, 0.048),
-      radius: 0.132,
+      localOffset: new THREE.Vector3(0, 0.03, 0.056),
+      radius: 0.138,
     },
     {
       type: 'sphere',
       anchor: skRig.chest,
-      localOffset: new THREE.Vector3(0, 0.03, -0.045),
-      radius: 0.128,
+      localOffset: new THREE.Vector3(0, 0.03, -0.054),
+      radius: 0.134,
     },
     // Neck & head clearance
     {

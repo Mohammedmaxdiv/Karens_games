@@ -14,6 +14,7 @@ import {
   addGarmentMesh,
   applyFoldDisplacement,
   createWardrobeFabricMaterial,
+  tagWardrobeMaterial,
 } from './wardrobeTextures';
 
 const HEAD_CENTER_Y = 0.112;
@@ -29,9 +30,20 @@ export function buildKarinHat(
   if (!item) return;
   const colOpt = resolveWardrobeColor(item, wardrobe.hatColorId);
   const hatFit = getWardrobeFitScale(wardrobe, 'hats');
-  const mat = createWardrobeFabricMaterial(colOpt, item.fabric);
-  const secMat = createWardrobeFabricMaterial(
-    { id: 'hsec', labelAr: '', primary: colOpt.secondary ?? '#f4f6fa' },
+  const mat = tagWardrobeMaterial(
+    createWardrobeFabricMaterial(colOpt, item.fabric),
+    'hat',
+    'primary',
+    item.fabric,
+  );
+  const secMat = tagWardrobeMaterial(
+    createWardrobeFabricMaterial(
+      { id: 'hsec', labelAr: '', primary: colOpt.secondary ?? '#f4f6fa' },
+      item.fabric,
+      { meshBack: item.id === 'mesh_trucker_cap' },
+    ),
+    'hat',
+    'secondary',
     item.fabric,
     { meshBack: item.id === 'mesh_trucker_cap' },
   );

@@ -37,7 +37,16 @@ export function MiniStudioViewport({
   const draggingRef = useRef(false);
   const lastXRef = useRef(0);
   const manualYawRef = useRef(0.18);
+  const activeRef = useRef(active);
+  const outerRingMatRef = useRef<THREE.MeshBasicMaterial | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    activeRef.current = active;
+    if (outerRingMatRef.current) {
+      outerRingMatRef.current.opacity = active ? 0.85 : 0.48;
+    }
+  }, [active]);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -97,9 +106,10 @@ export function MiniStudioViewport({
     const outerRingMat = new THREE.MeshBasicMaterial({
       color: '#08eaa0',
       transparent: true,
-      opacity: active ? 0.85 : 0.48,
+      opacity: activeRef.current ? 0.85 : 0.48,
       side: THREE.DoubleSide,
     });
+    outerRingMatRef.current = outerRingMat;
     const outerRing = new THREE.Mesh(outerRingGeo, outerRingMat);
     outerRing.rotation.x = -Math.PI / 2;
     outerRing.position.y = 0.003;
@@ -147,7 +157,11 @@ export function MiniStudioViewport({
           anim.update(0.016);
         }
         animator = anim;
-        setIsLoading(false);
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            if (!disposed) setIsLoading(false);
+          });
+        });
       })
       .catch(() => {
         if (!disposed) setIsLoading(false);
@@ -172,7 +186,7 @@ export function MiniStudioViewport({
       lastTime = now;
 
       if (!draggingRef.current) {
-        manualYawRef.current += dt * (active ? 0.28 : 0.14);
+        manualYawRef.current += dt * (activeRef.current ? 0.28 : 0.14);
       }
       stageGroup.rotation.y = manualYawRef.current;
 
@@ -202,13 +216,14 @@ export function MiniStudioViewport({
       disposeObject3D(stageGroup);
       floorGeo.dispose();
       floorMat.dispose();
+      outerRingMatRef.current = null;
       outerRingGeo.dispose();
       outerRingMat.dispose();
       innerRingGeo.dispose();
       innerRingMat.dispose();
       studio.dispose();
     };
-  }, [character, active]);
+  }, [character]);
 
   return (
     <div

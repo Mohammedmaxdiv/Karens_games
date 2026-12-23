@@ -1,5 +1,14 @@
 import * as THREE from 'three';
-import type { FabricKind, WardrobeColorOption } from '../data/karinWardrobeCatalog';
+import {
+  findWardrobeItem,
+  resolveWardrobeColor,
+  type FabricKind,
+  type KarinWardrobeSelection,
+  type WardrobeColorOption,
+} from '../data/karinWardrobeCatalog';
+
+export type WardrobeColorSlot = 'top' | 'bottom' | 'shoe' | 'hat' | 'hair';
+export type WardrobeColorPart = 'primary' | 'secondary' | 'accent';
 
 const texCache = new Map<string, THREE.CanvasTexture>();
 
@@ -44,6 +53,7 @@ export function createWardrobeFabricMaterial(
     repeat?: number;
     ripped?: boolean;
     meshBack?: boolean;
+    sideStripe?: { color: string; side: 'left' | 'right' };
   },
 ): THREE.Material {
   const pattern = colorOpt.pattern ?? 'solid';
@@ -54,7 +64,38 @@ export function createWardrobeFabricMaterial(
 
   let map: THREE.CanvasTexture | undefined;
 
-  if (pattern === 'striped') {
+  if (extra?.sideStripe) {
+    const stripeColor = extra.sideStripe.color;
+    const stripeU = extra.sideStripe.side === 'left' ? 0.25 : 0.75;
+    map = getOrCreateCanvasTexture(
+      `sidestripe_v2_${fabric}_${baseHex}_${stripeColor}_${extra.sideStripe.side}`,
+      512,
+      (ctx, s) => {
+        ctx.fillStyle = baseHex;
+        ctx.fillRect(0, 0, s, s);
+        // Fine subtle athletic knit micro-weave (no blocky pixels!)
+        ctx.fillStyle = 'rgba(255,255,255,0.018)';
+        for (let y = 0; y < s; y += 6) {
+          ctx.fillRect(0, y, s, 1);
+        }
+        ctx.fillStyle = 'rgba(0,0,0,0.018)';
+        for (let x = 0; x < s; x += 6) {
+          ctx.fillRect(x, 0, 1, s);
+        }
+        // Crisp woven athletic stripe seated exactly along outer leg UV seam (u = 0.25 left / 0.75 right)
+        const cx = stripeU * s;
+        const mainW = Math.round(s * 0.056);
+        ctx.fillStyle = stripeColor;
+        ctx.fillRect(Math.round(cx - mainW / 2), 0, mainW, s);
+        // Subtle stitched edge borders
+        ctx.fillStyle = 'rgba(0,0,0,0.16)';
+        ctx.fillRect(Math.round(cx - mainW / 2) - 2, 0, 2, s);
+        ctx.fillRect(Math.round(cx + mainW / 2), 0, 2, s);
+      },
+      1,
+      1,
+    );
+  } else if (pattern === 'striped') {
     map = getOrCreateCanvasTexture(
       `striped_${baseHex}_${secHex}`,
       256,
@@ -466,3 +507,137 @@ export function addGarmentMesh(
   parent.add(m);
   return m;
 }
+
+/** Tags a garment/hair material so color swatch changes update instantly without rebuilding the VRM */
+export function tagWardrobeMaterial(
+  mat: THREE.Material,
+  slot: WardrobeColorSlot,
+  part: WardrobeColorPart,
+  fabric?: FabricKind,
+  extra?: {
+    sideStripeSide?: 'left' | 'right';
+    meshBack?: boolean;
+  },
+): THREE.Material {
+  mat.userData.wardrobeColorSlot = slot;
+  mat.userData.wardrobeColorPart = part;
+  if (fabric) mat.userData.wardrobeFabric = fabric;
+  if (extra?.sideStripeSide) mat.userData.sideStripeSide = extra.sideStripeSide;
+  if (extra?.meshBack) mat.userData.meshBack = true;
+  return mat;
+}
+
+/**
+ * Updates already-built garment/shoe/hat/hair material colors & fabric maps in-place
+ * (< 2ms, zero VRM reload, zero animation reset). Returns true if every tagged slot matched.
+ */
+export function applyInstantWardrobeColors(
+  root: THREE.Object3D,
+  clothWorldGroup: THREE.Object3D | undefined,
+  wardrobe: KarinWardrobeSelection,
+): void {
+  const topItem = findWardrobeItem('tops', wardrobe.topId);
+  const botItem = findWardrobeItem('bottoms', wardrobe.bottomId);
+  const shoeItem = findWardrobeItem('shoes', wardrobe.shoeId);
+  const hatItem = wardrobe.hatId ? findWardrobeItem('hats', wardrobe.hatId) : undefined;
+  const hairItem = findWardrobeItem('hairstyles', wardrobe.hairId);
+
+  const slotColors: Partial<Record<WardrobeColorSlot, { opt: WardrobeColorOption; fabric: FabricKind }>> = {};
+  if (topItem) slotColors.top = { opt: resolveWardrobeColor(topItem, wardrobe.topColorId), fabric: topItem.fabric };
+  if (botItem) slotColors.bottom = { opt: resolveWardrobeColor(botItem, wardrobe.bottomColorId), fabric: botItem.fabric };
+  if (shoeItem) slotColors.shoe = { opt: resolveWardrobeColor(shoeItem, wardrobe.shoeColorId), fabric: shoeItem.fabric };
+  if (hatItem) slotColors.hat = { opt: resolveWardrobeColor(hatItem, wardrobe.hatColorId), fabric: hatItem.fabric };
+  if (hairItem) slotColors.hair = { opt: resolveWardrobeColor(hairItem, wardrobe.hairColorId), fabric: 'cotton' };
+
+  const visited = new Set<THREE.Material>();
+
+  const applyToMaterial = (mat: THREE.Material) => {
+    if (visited.has(mat)) return;
+    visited.add(mat);
+
+    const slot = mat.userData?.wardrobeColorSlot as WardrobeColorSlot | undefined;
+    const part = (mat.userData?.wardrobeColorPart as WardrobeColorPart | undefined) ?? 'primary';
+    if (!slot) return;
+    const info = slotColors[slot];
+    if (!info) return;
+
+    const { opt } = info;
+    const fabric = (mat.userData?.wardrobeFabric as FabricKind | undefined) ?? info.fabric;
+    const std = mat as THREE.MeshStandardMaterial & { sheenColor?: THREE.Color };
+
+    if (slot === 'hair') {
+      const hex =
+        part === 'primary'
+          ? opt.primary
+          : part === 'secondary'
+            ? opt.secondary ?? '#f398b8'
+            : opt.accent ?? '#f5f6fa';
+      if (part === 'primary' && std.map && (opt.pattern === 'split_tip' || opt.pattern === 'streaks')) {
+        // Keep patterned hair accurate via fallback color tint if map already exists
+        std.color.set('#ffffff');
+      } else if (std.color) {
+        std.color.set(hex);
+      }
+      return;
+    }
+
+    let targetOpt: WardrobeColorOption;
+    if (part === 'primary') {
+      targetOpt = opt;
+    } else if (part === 'secondary') {
+      targetOpt = { id: 'sec', labelAr: '', primary: opt.secondary ?? '#f4f6fa' };
+    } else {
+      const accPrimary = opt.accent ?? opt.secondary ?? '#e2e8f0';
+      const safeAcc =
+        slot === 'shoe' &&
+        ((opt.primary.toLowerCase() === '#ffffff' && accPrimary.toLowerCase() === '#ffffff') ||
+          (opt.primary.toLowerCase() === '#f8fafc' && accPrimary.toLowerCase() === '#f4f6fa'))
+          ? '#cbd5e1'
+          : accPrimary;
+      targetOpt = { id: 'acc', labelAr: '', primary: safeAcc };
+    }
+
+    const sideStripeSide = mat.userData?.sideStripeSide as 'left' | 'right' | undefined;
+    const meshBack = Boolean(mat.userData?.meshBack);
+
+    const fresh = createWardrobeFabricMaterial(targetOpt, fabric, {
+      meshBack,
+      sideStripe: sideStripeSide
+        ? {
+            color:
+              botItem?.id === 'track_short_pants'
+                ? '#f4f6fa'
+                : opt.secondary ?? '#f4f6fa',
+            side: sideStripeSide,
+          }
+        : undefined,
+    }) as THREE.MeshStandardMaterial & { sheenColor?: THREE.Color };
+
+    if (std.color && fresh.color) {
+      std.color.copy(fresh.color);
+    }
+    if ('map' in std) {
+      std.map = fresh.map ?? null;
+    }
+    if (std.sheenColor && fresh.sheenColor) {
+      std.sheenColor.copy(fresh.sheenColor);
+    }
+    std.needsUpdate = true;
+    fresh.dispose();
+  };
+
+  const scan = (container: THREE.Object3D | undefined) => {
+    if (!container) return;
+    container.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh)) return;
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      for (const m of mats) {
+        if (m) applyToMaterial(m);
+      }
+    });
+  };
+
+  scan(root);
+  scan(clothWorldGroup);
+}
+

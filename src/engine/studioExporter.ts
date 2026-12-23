@@ -57,6 +57,7 @@ export async function exportCharacterAsGlb(
       `${slug}.glb`,
     );
   } finally {
+    asset.clothSim?.dispose();
     disposeObject3D(asset.root);
   }
 }

@@ -82,6 +82,7 @@ import {
   exportCharacterAsGlb,
   exportCharacterAsJson,
 } from '../engine/studioExporter';
+import { applyInstantWardrobeColors } from '../engine/wardrobeTextures';
 import {
   CsEmeraldLine,
   CsPanelTitle,
@@ -252,6 +253,9 @@ export function CharacterStudioEditor({
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const assetRef = useRef<LoadedCharacterAsset | null>(null);
   const loadedGenderRef = useRef<string | null>(null);
+  const loadedStructuralKeyRef = useRef<string | null>(null);
+  const latestWardrobeRef = useRef<KarinWardrobeSelection>(wardrobe);
+  const latestCharacterForBuildRef = useRef<KarinCharacterConfig>(character);
   const animatorRef = useRef<CharacterAnimator | null>(null);
   const animStateRef = useRef<CharacterAnimState>(animState);
   const isPlayingRef = useRef(isPlaying);
@@ -262,6 +266,9 @@ export function CharacterStudioEditor({
   const hasEditedRef = useRef(false);
   const isLandscapeMobileRef = useRef(isLandscapeMobile);
   const leftPopupOpenRef = useRef(false);
+
+  latestWardrobeRef.current = wardrobe;
+  latestCharacterForBuildRef.current = character;
 
   animStateRef.current = animState;
   isPlayingRef.current = isPlaying;
@@ -538,7 +545,53 @@ export function CharacterStudioEditor({
     };
   }, []);
 
-  // Rebuild 3D character whenever appearance or wardrobe selection changes
+  // Compute structural key excluding pure swatch color IDs so color clicks update instantly without reloading VRM
+  const hairItemForKey = findWardrobeItem('hairstyles', wardrobe.hairId);
+  const hairColorPattern = hairItemForKey
+    ? resolveWardrobeColor(hairItemForKey, wardrobe.hairColorId).pattern ?? 'solid'
+    : 'solid';
+  const structuralKey = JSON.stringify({
+    genderStyle: character.genderStyle,
+    bodyBuild: character.bodyBuild,
+    heightScale: character.heightScale,
+    shoulderWidth: character.shoulderWidth,
+    waistWidth: character.waistWidth,
+    hipWidth: character.hipWidth,
+    shoulderSlope: character.shoulderSlope,
+    skinColor: character.skinColor,
+    eyeColor: character.eyeColor,
+    eyeStyle: character.eyeStyle,
+    eyebrowStyle: character.eyebrowStyle,
+    noseStyle: character.noseStyle,
+    mouthStyle: character.mouthStyle,
+    faceShape: character.faceShape,
+    facialHair: character.facialHair,
+    customModelId: character.customModelId,
+    topId: wardrobe.topId,
+    bottomId: wardrobe.bottomId,
+    shoeId: wardrobe.shoeId,
+    hatId: wardrobe.hatId,
+    hairId: wardrobe.hairId,
+    hairColorPattern,
+    accessories: wardrobe.accessories,
+    fitScales: wardrobe.fitScales,
+  });
+
+  // Fast path: swap colors & baked fabric maps directly in-place (< 2ms, zero VRM reload)
+  useEffect(() => {
+    const asset = assetRef.current;
+    if (!asset || loadedStructuralKeyRef.current !== structuralKey) return;
+    applyInstantWardrobeColors(asset.root, asset.clothWorldGroup, wardrobe);
+  }, [
+    structuralKey,
+    wardrobe.topColorId,
+    wardrobe.bottomColorId,
+    wardrobe.shoeColorId,
+    wardrobe.hatColorId,
+    wardrobe.hairColorId,
+  ]);
+
+  // Rebuild 3D character only when geometry/structure/VRM/fit changes (debounced lightly for smooth slider drags)
   useEffect(() => {
     const stage = stageGroupRef.current;
     if (!stage) return;
@@ -557,82 +610,96 @@ export function CharacterStudioEditor({
       }
     };
 
-    const nextGender = character.genderStyle ?? null;
+    const nextCharacter = latestCharacterForBuildRef.current;
+    const nextWardrobe = latestWardrobeRef.current;
+    const nextGender = nextCharacter.genderStyle ?? null;
     const showSpinner =
       !assetRef.current || loadedGenderRef.current !== nextGender;
     if (showSpinner) {
       setIsModelLoading(true);
     }
 
-    void buildStylizedAnimeCharacterWithVrm(character, wardrobe)
-      .then((asset) => {
-        if (cancelled) {
-          asset.clothSim?.dispose();
-          disposeObject3D(asset.root);
-          return;
-        }
+    const delayMs = showSpinner ? 0 : 95;
+    const buildTimer = window.setTimeout(() => {
+      if (cancelled) return;
+      const charNow = latestCharacterForBuildRef.current;
+      const wardNow = latestWardrobeRef.current;
 
-        clearCurrentAsset();
+      void buildStylizedAnimeCharacterWithVrm(charNow, wardNow)
+        .then((asset) => {
+          if (cancelled) {
+            asset.clothSim?.dispose();
+            disposeObject3D(asset.root);
+            return;
+          }
 
-        if (wireframeRef.current) {
-          asset.root.traverse((obj) => {
-            if (obj instanceof THREE.Mesh) {
-              const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-              mats.forEach((m) => {
-                if ('wireframe' in m) {
-                  (m as THREE.MeshStandardMaterial).wireframe = true;
-                }
-              });
-            }
-          });
-          asset.clothWorldGroup?.traverse((obj) => {
-            if (obj instanceof THREE.Mesh) {
-              const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-              mats.forEach((m) => {
-                if ('wireframe' in m) {
-                  (m as THREE.MeshStandardMaterial).wireframe = true;
-                }
-              });
-            }
-          });
-        }
+          clearCurrentAsset();
 
-        stage.add(asset.root);
-        if (asset.clothWorldGroup) {
-          sceneRef.current?.add(asset.clothWorldGroup);
-        }
-        if (asset.clothSim) {
-          asset.clothSim.windStrength = windRef.current;
-        }
+          if (wireframeRef.current) {
+            asset.root.traverse((obj) => {
+              if (obj instanceof THREE.Mesh) {
+                const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+                mats.forEach((m) => {
+                  if ('wireframe' in m) {
+                    (m as THREE.MeshStandardMaterial).wireframe = true;
+                  }
+                });
+              }
+            });
+            asset.clothWorldGroup?.traverse((obj) => {
+              if (obj instanceof THREE.Mesh) {
+                const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+                mats.forEach((m) => {
+                  if ('wireframe' in m) {
+                    (m as THREE.MeshStandardMaterial).wireframe = true;
+                  }
+                });
+              }
+            });
+          }
 
-        const animator = new CharacterAnimator(asset);
-        animator.setState(animStateRef.current);
-        // Warm up cloth drape gently
-        for (let i = 0; i < 6; i++) {
-          animator.update(0.016);
-        }
+          // Re-apply latest color swatches in case user clicked a color while VRM was building
+          applyInstantWardrobeColors(asset.root, asset.clothWorldGroup, latestWardrobeRef.current);
 
-        assetRef.current = asset;
-        loadedGenderRef.current = nextGender;
-        animatorRef.current = animator;
-        requestAnimationFrame(() => {
+          stage.add(asset.root);
+          if (asset.clothWorldGroup) {
+            sceneRef.current?.add(asset.clothWorldGroup);
+          }
+          if (asset.clothSim) {
+            asset.clothSim.windStrength = windRef.current;
+          }
+
+          const animator = new CharacterAnimator(asset);
+          animator.setState(animStateRef.current);
+          // Warm up cloth drape gently
+          for (let i = 0; i < 6; i++) {
+            animator.update(0.016);
+          }
+
+          assetRef.current = asset;
+          loadedGenderRef.current = charNow.genderStyle ?? null;
+          loadedStructuralKeyRef.current = structuralKey;
+          animatorRef.current = animator;
           requestAnimationFrame(() => {
-            if (!cancelled) {
-              setIsModelLoading(false);
-            }
+            requestAnimationFrame(() => {
+              if (!cancelled) {
+                setIsModelLoading(false);
+              }
+            });
           });
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setIsModelLoading(false);
+          }
         });
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setIsModelLoading(false);
-        }
-      });
+    }, delayMs);
 
     return () => {
       cancelled = true;
+      window.clearTimeout(buildTimer);
     };
-  }, [character, wardrobe]);
+  }, [structuralKey]);
 
   // Recenter 3D character inside open area when left popup toggles in phone landscape
   useEffect(() => {
@@ -797,7 +864,38 @@ export function CharacterStudioEditor({
   };
 
   const handleSelectGender = (style: GenderFaceStyle) => {
+    const FEMININE_ONLY_HAIRS = new Set([
+      'long_center_part',
+      'long_wavy_shoulders',
+      'high_ponytail',
+      'low_ponytail',
+      'side_ponytail',
+      'twin_short_chest_braids',
+      'twin_long_waist_braids',
+      'high_twintails',
+      'low_twintails',
+      'single_french_braid',
+      'twin_french_braids',
+      'blonde_long_straight',
+      'pink_long_wavy',
+      'long_short_bangs',
+      'long_side_bangs',
+      'long_front_bangs',
+      'long_straight_with_bangs',
+      'big_bow_hair',
+    ]);
+    const MASC_DEFAULT_HAIRS = new Set([
+      'very_short_with_bangs',
+      'short_straight_neck',
+    ]);
+
     if (style === 'masculine') {
+      if (FEMININE_ONLY_HAIRS.has(wardrobe.hairId)) {
+        updateWardrobe((prev) => ({
+          ...prev,
+          hairId: 'very_short_with_bangs',
+        }));
+      }
       setCharacter((prev) => ({
         ...prev,
         genderStyle: 'masculine',
@@ -805,7 +903,7 @@ export function CharacterStudioEditor({
         heightScale: 1.04,
         shoulderWidth: 1.12,
         waistWidth: 1.02,
-        hipWidth: 0.92,
+        hipWidth: 0.97,
         shoulderSlope: 0.012,
         faceShape: 'square',
         eyeStyle: 'sharp_male',
@@ -815,6 +913,12 @@ export function CharacterStudioEditor({
         facialHair: 'none',
       }));
     } else if (style === 'feminine') {
+      if (MASC_DEFAULT_HAIRS.has(wardrobe.hairId)) {
+        updateWardrobe((prev) => ({
+          ...prev,
+          hairId: 'long_center_part',
+        }));
+      }
       setCharacter((prev) => ({
         ...prev,
         genderStyle: 'feminine',

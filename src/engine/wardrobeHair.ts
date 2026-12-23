@@ -10,7 +10,7 @@ import {
   type ClothSimulationManager,
 } from './clothSimulation';
 import type { HumanoidSkeletonRig } from './skeletonBuilder';
-import { addGarmentMesh } from './wardrobeTextures';
+import { addGarmentMesh, tagWardrobeMaterial } from './wardrobeTextures';
 
 const HEAD_CENTER_Y = 0.112;
 
@@ -201,16 +201,28 @@ export function buildKarinHair(
   const item = findWardrobeItem('hairstyles', wardrobe.hairId);
   if (!item) return;
   const colOpt = resolveWardrobeColor(item, wardrobe.hairColorId);
-  const hairMat = createHairMaterial(colOpt.primary, colOpt.secondary, colOpt.pattern);
-  const accentMat = new THREE.MeshStandardMaterial({
-    color: colOpt.secondary ?? '#f398b8',
-    roughness: 0.45,
-    metalness: 0.12,
-  });
-  const thirdMat = new THREE.MeshStandardMaterial({
-    color: colOpt.accent ?? '#f5f6fa',
-    roughness: 0.6,
-  });
+  const hairMat = tagWardrobeMaterial(
+    createHairMaterial(colOpt.primary, colOpt.secondary, colOpt.pattern),
+    'hair',
+    'primary',
+  );
+  const accentMat = tagWardrobeMaterial(
+    new THREE.MeshStandardMaterial({
+      color: colOpt.secondary ?? '#f398b8',
+      roughness: 0.45,
+      metalness: 0.12,
+    }),
+    'hair',
+    'secondary',
+  );
+  const thirdMat = tagWardrobeMaterial(
+    new THREE.MeshStandardMaterial({
+      color: colOpt.accent ?? '#f5f6fa',
+      roughness: 0.6,
+    }),
+    'hair',
+    'accent',
+  );
   const id = item.id;
 
   const hatId = wardrobe.hatId;
@@ -227,12 +239,16 @@ export function buildKarinHair(
   // 1. Sculpted matte Afro halo (skip the smooth forehead cap shell so zero flat headband cuts across curls!)
   if (id === 'curly_afro_fluffy') {
     const afroScale = hasCoveringHat ? 0.76 : 1.0;
-    const afroMat = new THREE.MeshStandardMaterial({
-      color: colOpt.primary,
-      roughness: 0.94,
-      metalness: 0.0,
-      side: THREE.DoubleSide,
-    });
+    const afroMat = tagWardrobeMaterial(
+      new THREE.MeshStandardMaterial({
+        color: colOpt.primary,
+        roughness: 0.94,
+        metalness: 0.0,
+        side: THREE.DoubleSide,
+      }),
+      'hair',
+      'primary',
+    );
     const halo = new THREE.SphereGeometry(0.15 * afroScale, 36, 26);
     halo.scale(1.06, hasCoveringHat ? 0.72 : 0.95, 0.99);
     const hp = halo.attributes.position as THREE.BufferAttribute;
@@ -343,24 +359,26 @@ export function buildKarinHair(
       }
     });
   } else if (isShortAny) {
-    // Textured layered short/masculine fringe hugging the brow (no rigid blocky girl bangs)
+    // Textured layered short/masculine fringe pushed cleanly in front of forehead curvature
     const count = isVeryShort ? 7 : 7;
+    const zPush = hasCoveringHat ? 0 : isVeryShort ? 0.008 : 0.008;
+    const rootY = bangRootY + (hasCoveringHat ? 0 : 0.002);
     for (let i = 0; i < count; i++) {
       const f = (i / (count - 1)) * 2 - 1;
       const partOff = centerPart ? Math.sign(f || 1) * 0.008 : 0;
-      const spreadX = hasCoveringHat ? 0.064 : 0.078;
+      const spreadX = hasCoveringHat ? 0.064 : 0.082;
       const xBase = f * spreadX + partOff;
-      const xTip = xBase + (centerPart ? Math.sign(f || 1) * 0.014 : 0.01 * (i % 2 === 0 ? 1 : -1));
-      const tipY = HEAD_CENTER_Y + (isVeryShort ? 0.056 : 0.044) - (hasCoveringHat ? 0.018 : 0);
+      const xTip = xBase + (centerPart ? Math.sign(f || 1) * 0.014 : 0.007 * (i % 2 === 0 ? 1 : -1));
+      const tipY = HEAD_CENTER_Y + (isVeryShort ? 0.042 : 0.04) - (hasCoveringHat ? 0.018 : 0);
       headHolder.add(
         createHairLock(
           [
-            new THREE.Vector3(f * (hasCoveringHat ? 0.038 : 0.046), bangRootY, bangRootZ),
-            new THREE.Vector3(xBase * 0.84, HEAD_CENTER_Y + (hasCoveringHat ? 0.04 : 0.072), bangMidZ),
-            new THREE.Vector3(xTip, tipY, hasCoveringHat ? 0.098 : 0.11),
+            new THREE.Vector3(f * (hasCoveringHat ? 0.038 : 0.048), rootY, bangRootZ + zPush * 0.35),
+            new THREE.Vector3(xBase * 0.86, HEAD_CENTER_Y + (hasCoveringHat ? 0.04 : 0.066), bangMidZ + zPush),
+            new THREE.Vector3(xTip, tipY, (hasCoveringHat ? 0.098 : 0.106) + zPush * 0.6),
           ],
-          hasCoveringHat ? 0.015 : 0.024,
-          hasCoveringHat ? 0.014 : 0.022,
+          hasCoveringHat ? 0.015 : 0.028,
+          hasCoveringHat ? 0.014 : 0.025,
           0.005,
           isStreaks && (i === 0 || i === count - 1) ? accentMat : hairMat,
           isWavy ? 0.003 : 0,

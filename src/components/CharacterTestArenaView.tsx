@@ -14,7 +14,10 @@ import {
   UserCog,
 } from 'lucide-react';
 import type { KarinCharacterConfig } from '../data/characterSystem';
-import { loadCharacterModel } from '../engine/characterBuilder';
+import {
+  loadCharacterModel,
+  type LoadedCharacterAsset,
+} from '../engine/characterBuilder';
 import {
   CharacterAnimator,
   type CharacterAnimState,
@@ -150,6 +153,7 @@ export function CharacterTestArenaView({
     scene.add(contactShadow);
 
     let animator: CharacterAnimator | null = null;
+    let loadedAsset: LoadedCharacterAsset | null = null;
     let playerYaw = Math.PI;
     let verticalVel = 0;
     let isGrounded = true;
@@ -159,25 +163,35 @@ export function CharacterTestArenaView({
     const smoothedCamPos = new THREE.Vector3(0, 2.7, 5.2);
     const smoothedFocus = new THREE.Vector3(0, 1.35, 0);
 
-    void loadCharacterModel(character).then((asset) => {
-      if (disposed) {
-        disposeObject3D(asset.root);
-        return;
-      }
-      playerHolder.add(asset.root);
-      if (asset.clothWorldGroup) {
-        scene.add(asset.clothWorldGroup);
-      }
-      playerHolder.rotation.y = playerYaw;
-      animator = new CharacterAnimator(asset);
-      animator.setState('idle');
-      animator.update(0.016, 0, 0);
-      camera.position.copy(smoothedCamPos);
-      camera.lookAt(smoothedFocus);
-      arena.update(playerPos);
-      renderer.render(scene, camera);
-      setIsLoading(false);
-    });
+    void loadCharacterModel(character)
+      .then((asset) => {
+        if (disposed) {
+          asset.clothSim?.dispose();
+          disposeObject3D(asset.root);
+          return;
+        }
+        loadedAsset = asset;
+        playerHolder.add(asset.root);
+        if (asset.clothWorldGroup) {
+          scene.add(asset.clothWorldGroup);
+        }
+        playerHolder.rotation.y = playerYaw;
+        animator = new CharacterAnimator(asset);
+        animator.setState('idle');
+        animator.update(0.016, 0, 0);
+        camera.position.copy(smoothedCamPos);
+        camera.lookAt(smoothedFocus);
+        arena.update(playerPos);
+        renderer.render(scene, camera);
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            if (!disposed) setIsLoading(false);
+          });
+        });
+      })
+      .catch(() => {
+        if (!disposed) setIsLoading(false);
+      });
 
     const handleResize = () => {
       if (!container) return;
@@ -205,11 +219,13 @@ export function CharacterTestArenaView({
 
     let frameId = 0;
     let timerId = 0;
-    const clock = new THREE.Clock();
+    let lastTimeMs = performance.now();
 
     const tick = () => {
       if (disposed) return;
-      const dt = Math.min(clock.getDelta(), 0.05);
+      const nowMs = performance.now();
+      const dt = Math.min(Math.max((nowMs - lastTimeMs) * 0.001, 0), 0.05);
+      lastTimeMs = nowMs;
 
       if (resetPlayerTriggerRef.current) {
         resetPlayerTriggerRef.current = false;
@@ -264,6 +280,9 @@ export function CharacterTestArenaView({
       playerPos.x += _moveVec.x * currentSpeed * dt;
       playerPos.z += _moveVec.z * currentSpeed * dt;
 
+      // Collide horizontally with solid blocks taller than automatic step-up height
+      arena.resolveHorizontalCollision(playerPos, 0.38);
+
       // Soft open boundary so player stays within the floor plane
       const r = Math.hypot(playerPos.x, playerPos.z);
       if (r > arena.arenaRadius) {
@@ -272,7 +291,7 @@ export function CharacterTestArenaView({
         playerPos.z *= s;
       }
 
-      // 3. Jump & Gravity on flat test floor (y = 0)
+      // 3. Jump & Gravity against dynamic arena platforms/ramps/stairs
       if (isGrounded) {
         coyoteTimer = 0.12;
       } else {
@@ -290,25 +309,32 @@ export function CharacterTestArenaView({
       }
 
       const wasGrounded = isGrounded;
+      const groundY = arena.getGroundHeight(playerPos.x, playerPos.z, playerPos.y);
       verticalVel -= 23.5 * dt;
       playerPos.y += verticalVel * dt;
 
-      if (playerPos.y <= 0) {
+      if (playerPos.y <= groundY) {
         const impactVel = verticalVel;
-        playerPos.y = 0;
+        playerPos.y = groundY;
         verticalVel = 0;
         isGrounded = true;
         if (!wasGrounded && impactVel < -3.0) {
           animator?.triggerLanding();
         }
-      } else if (playerPos.y > 0.08) {
+      } else if (wasGrounded && playerPos.y - groundY <= 0.22 && verticalVel <= 0) {
+        // Snap smoothly while walking down stairs/ramps
+        playerPos.y = groundY;
+        verticalVel = 0;
+        isGrounded = true;
+      } else if (playerPos.y - groundY > 0.08) {
         isGrounded = false;
       }
 
       playerHolder.position.copy(playerPos);
 
-      const shadowScale = THREE.MathUtils.clamp(1 - playerPos.y * 0.18, 0.45, 1);
-      contactShadow.position.set(playerPos.x, 0.02, playerPos.z);
+      const heightAboveGround = Math.max(0, playerPos.y - groundY);
+      const shadowScale = THREE.MathUtils.clamp(1 - heightAboveGround * 0.18, 0.45, 1);
+      contactShadow.position.set(playerPos.x, groundY + 0.02, playerPos.z);
       contactShadow.scale.setScalar(shadowScale);
 
       // 4. Animation state sync
@@ -377,6 +403,10 @@ export function CharacterTestArenaView({
       window.removeEventListener('resize', handleResize);
       renderer.domElement.removeEventListener('wheel', handleWheel);
       resizeObs?.disconnect();
+      loadedAsset?.clothSim?.dispose();
+      if (loadedAsset?.clothWorldGroup) {
+        scene.remove(loadedAsset.clothWorldGroup);
+      }
       disposeObject3D(scene);
       studio.dispose();
     };
