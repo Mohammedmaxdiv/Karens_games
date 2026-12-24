@@ -565,6 +565,17 @@ export function applyInstantWardrobeColors(
     const fabric = (mat.userData?.wardrobeFabric as FabricKind | undefined) ?? info.fabric;
     const std = mat as THREE.MeshStandardMaterial & { sheenColor?: THREE.Color };
 
+    if (typeof mat.userData?.rebuildDesignerTexture === 'function') {
+      const nextTex = mat.userData.rebuildDesignerTexture(opt) as THREE.Texture | null;
+      if (std.color) std.color.set('#ffffff');
+      if ('map' in std) std.map = nextTex;
+      if (std.sheenColor) {
+        std.sheenColor.copy(new THREE.Color(opt.primary).lerp(new THREE.Color('#ffffff'), 0.2));
+      }
+      std.needsUpdate = true;
+      return;
+    }
+
     if (slot === 'hair') {
       const hex =
         part === 'primary'

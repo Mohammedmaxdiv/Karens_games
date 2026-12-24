@@ -41,6 +41,9 @@ export function buildKarinAccessories(
   const hasBulkyTop =
     wardrobe.topId === 'puffer_jacket' ||
     wardrobe.topId === 'oversized_hoodie' ||
+    wardrobe.topId === 'purple_zip_hoodie' ||
+    wardrobe.topId === 'crimson_striker_jacket' ||
+    wardrobe.topId === 'denim_crest_jacket' ||
     wardrobe.topId === 'winter_hood_sweater' ||
     wardrobe.topId === 'winter_pocket_sweater' ||
     wardrobe.topId === 'oversized_long_blazer';

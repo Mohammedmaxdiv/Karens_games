@@ -29,6 +29,7 @@ import {
   createWardrobeFabricMaterial,
   tagWardrobeMaterial,
 } from './wardrobeTextures';
+import { buildDesignerTopGarment } from './designerApparel';
 
 const CHEST_WORLD_Y =
   SKELETON_ANCHORS.hipRestY +
@@ -50,6 +51,7 @@ export function computeGarmentCoverage(
   const isCrop = topId === 'wide_crop_top';
   const isSleeveless = topId === 'sleeveless_jacket';
   const isShortOrElbowSleeve =
+    topId === 'void_wolf_tee' ||
     topId === 'oversized_tshirt' ||
     topId === 'short_sleeve_wide_tee' ||
     topId === 'wide_crop_top' ||
@@ -515,6 +517,20 @@ export function buildKarinTop(
   const chestRz = 0.122 * topFit;
 
   switch (id) {
+    case 'void_wolf_tee':
+    case 'denim_crest_jacket':
+    case 'purple_zip_hoodie':
+    case 'crimson_striker_jacket': {
+      buildDesignerTopGarment(id, rig, colOpt, clothManager, colliders, {
+        baseTopY,
+        chestRx,
+        chestRz,
+        hipRx,
+        hipRz,
+        topFit,
+      });
+      break;
+    }
     case 'white_button_shirt': {
       buildLooseTorsoShell(rig, mat, {
         topY: baseTopY - 0.026,

@@ -32,6 +32,8 @@ export interface LoftOptions {
   /** Adds a subtle inward thickness return lip at start/end for cloth hems & collars */
   hemThickness?: number;
   hemDepth?: number;
+  /** Optional azimuth offset in radians (e.g. Math.PI puts UV u=0.5 cleanly on center front +Z) */
+  thetaOffset?: number;
 }
 
 /**
@@ -110,7 +112,7 @@ export function createLoftedSkinnedGeometry(
       const theta =
         gapAngle > 0.01
           ? gapAngle + u * (Math.PI * 2 - gapAngle * 2)
-          : u * Math.PI * 2;
+          : u * Math.PI * 2 + (options.thetaOffset ?? 0);
 
       const sinT = Math.sin(theta);
       const cosT = Math.cos(theta);

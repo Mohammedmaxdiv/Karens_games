@@ -105,8 +105,61 @@ const c = (
   pattern?: WardrobeColorOption['pattern'],
 ): WardrobeColorOption => ({ id, labelAr, primary, secondary, accent, pattern });
 
-// ==================== 1. القمصان والملابس العلوية (24) ====================
+// ==================== 1. القمصان والملابس العلوية (28) ====================
 export const TOP_ITEMS: WardrobeItemSpec[] = [
+  {
+    id: 'void_wolf_tee',
+    category: 'tops',
+    nameAr: 'تيشيرت VOID 04 الذئب',
+    fabric: 'cotton',
+    hasCloth: true,
+    descriptionAr: 'تيشيرت أوفر سايز بطباعة الذئب والهلال الأرجواني وياقة محاكة وشعار 04 على الكم',
+    colors: [
+      c('white_void', 'أبيض بنفسجي', '#f4f6fb', '#7c3aed', '#ec4899'),
+      c('black_void', 'أسود بنفسجي', '#141822', '#8b5cf6', '#38bdf8'),
+      c('ice_cyan', 'ثلجي سماوي', '#eaf4ff', '#0284c7', '#6366f1'),
+      c('crimson_dark', 'فحمي قرمزي', '#1e2028', '#e11d48', '#f59e0b'),
+    ],
+  },
+  {
+    id: 'denim_crest_jacket',
+    category: 'tops',
+    nameAr: 'جاكيت دينيم بشارة وجيوب',
+    fabric: 'denim',
+    descriptionAr: 'جاكيت دينيم مفتوح فوق تيشيرت أبيض وسلسلة فضية، ياقة مثنية وأربع جيوب بخياطة مزدوجة',
+    colors: [
+      c('classic_indigo', 'أزرق دينيم', '#255299', '#f4f6fa', '#8b5cf6'),
+      c('dark_indigo', 'كحلي غامق', '#172e59', '#f4f6fa', '#38bdf8'),
+      c('sky_wash', 'أزرق ثلجي', '#5e8cc4', '#f8fafc', '#a855f7'),
+      c('charcoal_denim', 'دينيم أسود', '#232833', '#f4f6fa', '#d4af37'),
+    ],
+  },
+  {
+    id: 'purple_zip_hoodie',
+    category: 'tops',
+    nameAr: 'هودي سحّاب أسود وبنفسجي',
+    fabric: 'fleece',
+    descriptionAr: 'هودي سحّاب ببطانة قبعة بنفسجية وأربطة مجدولة وسحّاب معدني وحواف مخططة وجيوب مائلة',
+    colors: [
+      c('black_purple', 'أسود بنفسجي', '#161822', '#7e22ce', '#f8fafc'),
+      c('navy_cyan', 'كحلي سماوي', '#151f36', '#0284c7', '#f8fafc'),
+      c('slate_emerald', 'فحمي زمردي', '#1d2429', '#059669', '#f8fafc'),
+      c('obsidian_gold', 'أسود ذهبي', '#14161d', '#d4af37', '#f8fafc'),
+    ],
+  },
+  {
+    id: 'crimson_striker_jacket',
+    category: 'tops',
+    nameAr: 'جاكيت سحّاب قرمزي بشعار V',
+    fabric: 'cotton',
+    descriptionAr: 'جاكيت قرمزي بقبعة مبطنة أسود وسحّاب فضي وألواح صدر حادة وخطوط برق ورموز على الأكمام',
+    colors: [
+      c('crimson_black', 'قرمزي أسود', '#b91c28', '#141720', '#f8fafc'),
+      c('cobalt_black', 'أزرق ملكي', '#1d4ed8', '#121620', '#f8fafc'),
+      c('emerald_black', 'أخضر رياضي', '#0f766e', '#11161f', '#f8fafc'),
+      c('charcoal_gold', 'رمادي ذهبي', '#2a2f3c', '#12141c', '#facc15'),
+    ],
+  },
   {
     id: 'white_button_shirt',
     category: 'tops',
