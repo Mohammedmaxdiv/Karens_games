@@ -37,6 +37,14 @@ export interface KarinVrmPoseInput {
   rightFingerCurl: number;
   blinkAmt: number;
   mouthStyle?: string;
+  hipsRotX?: number;
+  hipsRotY?: number;
+  hipsRotZ?: number;
+  leftLegZ?: number;
+  rightLegZ?: number;
+  leftArmY?: number;
+  rightArmY?: number;
+  torsoZ?: number;
 }
 
 const VRM_PATHS: Record<KarinVrmVariant, string> = {
@@ -376,13 +384,18 @@ export function syncKarinVrmPose(
   const hips = hum.getNormalizedBoneNode('hips');
   if (hips) {
     hips.position.y = vrmRestHipsY + (pose.hipY - pose.hipRestY) / baseScale;
+    hips.rotation.set(
+      -(pose.hipsRotX ?? 0),
+      pose.hipsRotY ?? 0,
+      pose.hipsRotZ ?? 0,
+    );
   }
 
   const spine = hum.getNormalizedBoneNode('spine');
   if (spine) spine.rotation.set(-pose.spineX, 0, 0);
 
   const chest = hum.getNormalizedBoneNode('chest');
-  if (chest) chest.rotation.set(-pose.torsoX, pose.torsoY, 0);
+  if (chest) chest.rotation.set(-pose.torsoX, pose.torsoY, pose.torsoZ ?? 0);
 
   const head = hum.getNormalizedBoneNode('head');
   if (head) head.rotation.set(-pose.headX, pose.headY, 0);
@@ -391,24 +404,30 @@ export function syncKarinVrmPose(
     node: THREE.Object3D | null,
     armX: number,
     armZ: number,
+    armY: number,
     dropQuat: THREE.Quaternion,
   ) => {
     if (!node) return;
     _qSwingX.setFromAxisAngle(_axisX, -armX);
     _qSwingZ.setFromAxisAngle(_axisZ, -armZ);
     node.quaternion.copy(_qSwingX).multiply(_qSwingZ).multiply(dropQuat);
+    if (armY !== 0) {
+      node.rotateY(armY);
+    }
   };
 
   applyArm(
     hum.getNormalizedBoneNode('leftUpperArm'),
     pose.leftArmX,
     pose.leftArmZ,
+    pose.leftArmY ?? 0,
     _qDropLeft,
   );
   applyArm(
     hum.getNormalizedBoneNode('rightUpperArm'),
     pose.rightArmX,
     pose.rightArmZ,
+    pose.rightArmY ?? 0,
     _qDropRight,
   );
 
@@ -419,14 +438,14 @@ export function syncKarinVrmPose(
   if (rightFore) rightFore.rotation.set(0, -pose.rightForeX, 0);
 
   const leftLeg = hum.getNormalizedBoneNode('leftUpperLeg');
-  if (leftLeg) leftLeg.rotation.set(-pose.leftLegX, 0, 0);
+  if (leftLeg) leftLeg.rotation.set(-pose.leftLegX, 0, pose.leftLegZ ?? 0);
   const leftShin = hum.getNormalizedBoneNode('leftLowerLeg');
   if (leftShin) leftShin.rotation.set(-pose.leftShinX, 0, 0);
   const leftFoot = hum.getNormalizedBoneNode('leftFoot');
   if (leftFoot) leftFoot.rotation.set(-pose.leftFootX, 0, 0);
 
   const rightLeg = hum.getNormalizedBoneNode('rightUpperLeg');
-  if (rightLeg) rightLeg.rotation.set(-pose.rightLegX, 0, 0);
+  if (rightLeg) rightLeg.rotation.set(-pose.rightLegX, 0, pose.rightLegZ ?? 0);
   const rightShin = hum.getNormalizedBoneNode('rightLowerLeg');
   if (rightShin) rightShin.rotation.set(-pose.rightShinX, 0, 0);
   const rightFoot = hum.getNormalizedBoneNode('rightFoot');

@@ -7,6 +7,7 @@ interface BoxPlatform {
   minZ: number;
   maxZ: number;
   topY: number;
+  tag?: 'wall' | 'deck' | 'door_closed' | 'diving_board';
 }
 
 interface RampPlatform {
@@ -15,7 +16,6 @@ interface RampPlatform {
   maxX: number;
   minZ: number;
   maxZ: number;
-  /** Direction along which height rises from 0 to topY */
   axis: 'x' | 'z';
   dir: 1 | -1;
   topY: number;
@@ -23,15 +23,77 @@ interface RampPlatform {
 
 type ArenaCollider = BoxPlatform | RampPlatform;
 
+export interface ClimbWallZone {
+  /** Wall face plane X coordinate (facing +X toward arena center) */
+  faceX: number;
+  minZ: number;
+  maxZ: number;
+  minY: number;
+  topY: number;
+  /** Outward unit normal pointing toward player when facing the wall */
+  normalX: number;
+  normalZ: number;
+  /** Ledge landing coordinate just past top edge */
+  ledgeX: number;
+}
+
+export interface WaterPoolZone {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+  surfaceY: number;
+  floorY: number;
+}
+
+export interface DivingBoardZone {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+  topY: number;
+}
+
+export interface ArenaCarState {
+  group: THREE.Group;
+  position: THREE.Vector3;
+  yaw: number;
+  speed: number;
+  steerAngle: number;
+  frontWheelPivots: THREE.Object3D[];
+  allWheelMeshes: THREE.Object3D[];
+  headlightGlow: THREE.MeshBasicMaterial;
+  occupied: boolean;
+}
+
 export interface OpenTestArena {
   arenaGroup: THREE.Group;
   keyLight: THREE.DirectionalLight;
   arenaRadius: number;
-  update: (playerPos: THREE.Vector3) => void;
-  /** Returns highest walkable surface Y beneath (x, z) reachable from currentY */
+  climbWalls: ClimbWallZone[];
+  waterPool: WaterPoolZone;
+  divingBoard: DivingBoardZone;
+  chair: {
+    seatPos: THREE.Vector3;
+    facingYaw: number;
+    interactPos: THREE.Vector3;
+  };
+  door: {
+    interactPos: THREE.Vector3;
+    isOpen: boolean;
+    toggle: () => boolean;
+  };
+  chest: {
+    interactPos: THREE.Vector3;
+    isOpen: boolean;
+    open: () => boolean;
+    reset: () => void;
+  };
+  car: ArenaCarState;
+  update: (playerPos: THREE.Vector3, dt: number, timeSec: number) => void;
   getGroundHeight: (x: number, z: number, currentY: number) => number;
-  /** Pushes player XZ cleanly outside solid blocks taller than step-up height */
-  resolveHorizontalCollision: (pos: THREE.Vector3, radius: number) => void;
+  resolveHorizontalCollision: (pos: THREE.Vector3, radius: number, ignoreDoor?: boolean) => void;
+  resetProps: () => void;
 }
 
 function createOpenGridTexture(maxAnisotropy: number): THREE.CanvasTexture {
@@ -75,10 +137,37 @@ function createOpenGridTexture(maxAnisotropy: number): THREE.CanvasTexture {
   return tex;
 }
 
+function createWaterTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = '#0ea5c6';
+    ctx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 28; i++) {
+      ctx.strokeStyle = `rgba(186, 230, 253, ${0.12 + (i % 4) * 0.05})`;
+      ctx.lineWidth = 2 + (i % 3);
+      ctx.beginPath();
+      const cx = (i * 53) % 256;
+      const cy = (i * 91) % 256;
+      ctx.ellipse(cx, cy, 18 + (i % 5) * 9, 8 + (i % 3) * 5, (i % 6) * 0.3, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2.5, 2.0);
+  return tex;
+}
+
 /**
- * Builds an open 3D movement & physics test arena featuring a clean spawn circle
- * surrounded by minimalist stairs, an elevated platform, a walkable ramp, escalating
- * jump blocks, and slalom pillars for verifying animations, cloth flow, and collisions.
+ * Builds an enriched open 3D movement & interaction test arena supporting all 24 Hunter movements:
+ * stairs, elevated platform, ramp, escalating jump blocks, slalom beacons, climbable wall with ledge,
+ * swimming pool with diving board, interactive chair lounge, hinged doorway, glowing loot chest,
+ * and a drivable multi-part stylized sports coupe.
  */
 export function buildOpenTestArena(
   scene: THREE.Scene,
@@ -90,55 +179,37 @@ export function buildOpenTestArena(
   const colliders: ArenaCollider[] = [];
 
   scene.background = new THREE.Color('#091020');
-  scene.fog = new THREE.FogExp2('#091020', 0.0085);
+  scene.fog = new THREE.FogExp2('#091020', 0.008);
 
-  const hemi = new THREE.HemisphereLight('#a8c8ff', '#161c2b', 0.95);
+  const hemi = new THREE.HemisphereLight('#a8c8ff', '#161c2b', 1.0);
   arenaGroup.add(hemi);
 
   const keyLight = new THREE.DirectionalLight('#fff2d6', 2.05);
   keyLight.position.set(16, 26, 14);
   keyLight.castShadow = !isSoftwareGl;
   keyLight.shadow.mapSize.set(1024, 1024);
-  const d = 18;
+  const d = 22;
   keyLight.shadow.camera.left = -d;
   keyLight.shadow.camera.right = d;
   keyLight.shadow.camera.top = d;
   keyLight.shadow.camera.bottom = -d;
   keyLight.shadow.camera.near = 1;
-  keyLight.shadow.camera.far = 70;
+  keyLight.shadow.camera.far = 75;
   keyLight.shadow.bias = -0.0005;
   keyLight.shadow.normalBias = 0.02;
   arenaGroup.add(keyLight);
   arenaGroup.add(keyLight.target);
 
-  const rimLight = new THREE.DirectionalLight('#60b4ff', 0.7);
+  const rimLight = new THREE.DirectionalLight('#60b4ff', 0.72);
   rimLight.position.set(-18, 14, -20);
   arenaGroup.add(rimLight);
 
+  // Shared PBR materials with clear roughness/metalness contrast
   const floorMat = new THREE.MeshStandardMaterial({
     map: createOpenGridTexture(maxAniso),
-    roughness: 0.82,
+    roughness: 0.84,
     metalness: 0.08,
   });
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(280, 280), floorMat);
-  floor.rotation.x = -Math.PI / 2;
-  floor.receiveShadow = true;
-  arenaGroup.add(floor);
-
-  // Origin ring marker at (0, 0, 0)
-  const originRing = new THREE.Mesh(
-    new THREE.RingGeometry(1.75, 1.85, 48),
-    new THREE.MeshBasicMaterial({
-      color: '#d4af37',
-      transparent: true,
-      opacity: 0.45,
-      side: THREE.DoubleSide,
-    }),
-  );
-  originRing.rotation.x = -Math.PI / 2;
-  originRing.position.y = 0.01;
-  arenaGroup.add(originRing);
-
   const blockMat = new THREE.MeshStandardMaterial({
     color: '#1b263f',
     roughness: 0.65,
@@ -146,17 +217,61 @@ export function buildOpenTestArena(
   });
   const trimMat = new THREE.MeshStandardMaterial({
     color: '#d4af37',
-    roughness: 0.36,
-    metalness: 0.68,
+    roughness: 0.34,
+    metalness: 0.74,
+  });
+  const darkMetalMat = new THREE.MeshStandardMaterial({
+    color: '#0f172a',
+    roughness: 0.38,
+    metalness: 0.72,
+  });
+  const woodMat = new THREE.MeshStandardMaterial({
+    color: '#5c3d28',
+    roughness: 0.78,
+    metalness: 0.04,
   });
   const accentMat = new THREE.MeshStandardMaterial({
     color: '#08eaa0',
     emissive: '#059669',
-    emissiveIntensity: 0.38,
-    roughness: 0.35,
+    emissiveIntensity: 0.42,
+    roughness: 0.32,
+  });
+  const cyanGlowMat = new THREE.MeshStandardMaterial({
+    color: '#38bdf8',
+    emissive: '#0284c7',
+    emissiveIntensity: 0.68,
+    roughness: 0.2,
+    metalness: 0.3,
   });
 
-  const addBlock = (cx: number, cz: number, w: number, depth: number, h: number, trimTop = true) => {
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(280, 280), floorMat);
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  arenaGroup.add(floor);
+
+  // Spawn circle marker
+  const originRing = new THREE.Mesh(
+    new THREE.RingGeometry(1.75, 1.85, 48),
+    new THREE.MeshBasicMaterial({
+      color: '#d4af37',
+      transparent: true,
+      opacity: 0.48,
+      side: THREE.DoubleSide,
+    }),
+  );
+  originRing.rotation.x = -Math.PI / 2;
+  originRing.position.y = 0.01;
+  arenaGroup.add(originRing);
+
+  const addBlock = (
+    cx: number,
+    cz: number,
+    w: number,
+    depth: number,
+    h: number,
+    trimTop = true,
+    tag?: BoxPlatform['tag'],
+  ) => {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, depth), blockMat);
     mesh.position.set(cx, h * 0.5, cz);
     mesh.castShadow = !isSoftwareGl;
@@ -169,17 +284,20 @@ export function buildOpenTestArena(
       arenaGroup.add(strip);
     }
 
-    colliders.push({
+    const col: BoxPlatform = {
       kind: 'box',
       minX: cx - w * 0.5,
       maxX: cx + w * 0.5,
       minZ: cz - depth * 0.5,
       maxZ: cz + depth * 0.5,
       topY: h,
-    });
+      tag,
+    };
+    colliders.push(col);
+    return col;
   };
 
-  // 1. Elevated observation platform (north-east) with crisp staircase
+  // --- 1. Elevated observation platform + stairs + ramp ---
   const platX = -7.5;
   const platZ = -8.5;
   addBlock(platX, platZ, 5.2, 4.4, 1.2);
@@ -192,7 +310,6 @@ export function buildOpenTestArena(
     addBlock(platX, z, 3.0, stepD, h, false);
   }
 
-  // 2. Smooth walkable ramp running up to the elevated platform from the east side (-X -> +X? Actually ramp along +X facing left)
   const rampW = 3.8;
   const rampD = 2.6;
   const rampH = 1.2;
@@ -202,10 +319,7 @@ export function buildOpenTestArena(
   rampShape.lineTo(rampW, 0);
   rampShape.lineTo(0, rampH);
   rampShape.closePath();
-  const rampGeo = new THREE.ExtrudeGeometry(rampShape, {
-    depth: rampD,
-    bevelEnabled: false,
-  });
+  const rampGeo = new THREE.ExtrudeGeometry(rampShape, { depth: rampD, bevelEnabled: false });
   rampGeo.translate(-rampW * 0.5, 0, -rampD * 0.5);
   const rampMesh = new THREE.Mesh(rampGeo, blockMat);
   rampMesh.position.set(rampCx, 0, platZ);
@@ -219,21 +333,20 @@ export function buildOpenTestArena(
     minZ: platZ - rampD * 0.5,
     maxZ: platZ + rampD * 0.5,
     axis: 'x',
-    dir: -1, // rises toward minX (platform edge)
+    dir: -1,
     topY: rampH,
   });
 
-  // 3. Escalating jump-test blocks (right side of spawn)
+  // --- 2. Escalating jump blocks ---
   addBlock(6.2, -5.2, 2.2, 2.2, 0.45);
   addBlock(9.2, -5.2, 2.2, 2.2, 0.85);
   addBlock(12.2, -5.2, 2.4, 2.4, 1.25);
 
-  // 4. Low sprint slalom beacons along front-left arc for testing turns & cloth swing
+  // --- 3. Slalom sprint beacons ---
   const beaconCoords: [number, number][] = [
-    [-5.5, 5.5],
-    [-2.5, 8.2],
-    [1.8, 9.0],
-    [5.8, 7.2],
+    [-4.8, 11.2],
+    [-0.5, 13.0],
+    [4.2, 11.5],
   ];
   beaconCoords.forEach(([bx, bz], idx) => {
     const colH = 1.6;
@@ -243,7 +356,10 @@ export function buildOpenTestArena(
     cyl.receiveShadow = true;
     arenaGroup.add(cyl);
 
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.04, 8, 24), idx % 2 === 0 ? accentMat : trimMat);
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(0.32, 0.04, 8, 24),
+      idx % 2 === 0 ? accentMat : trimMat,
+    );
     ring.rotation.x = Math.PI / 2;
     ring.position.set(bx, colH + 0.02, bz);
     arenaGroup.add(ring);
@@ -258,13 +374,443 @@ export function buildOpenTestArena(
     });
   });
 
+  // --- 4. Climbable Wall & Ledge Tower (West side, facing +X) ---
+  const wallCx = -12.6;
+  const wallCz = -0.2;
+  const wallW = 2.6;
+  const wallD = 5.0;
+  const wallH = 4.2;
+  addBlock(wallCx, wallCz, wallW, wallD, wallH, true, 'wall');
+
+  const wallFaceX = wallCx + wallW * 0.5;
+  // Tactile climbing holds/rungs on the +X face
+  const holdColors = [trimMat, accentMat, cyanGlowMat];
+  for (let row = 0; row < 7; row++) {
+    for (let col = -1; col <= 1; col++) {
+      const hy = 0.55 + row * 0.52;
+      const hz = wallCz + col * 1.15 + (row % 2 === 0 ? 0.25 : -0.25);
+      const hold = new THREE.Mesh(
+        new THREE.BoxGeometry(0.14, 0.14, 0.42),
+        holdColors[(row + col + 3) % holdColors.length],
+      );
+      hold.position.set(wallFaceX + 0.06, hy, hz);
+      arenaGroup.add(hold);
+    }
+  }
+  const climbWalls: ClimbWallZone[] = [
+    {
+      faceX: wallFaceX,
+      minZ: wallCz - wallD * 0.46,
+      maxZ: wallCz + wallD * 0.46,
+      minY: 0,
+      topY: wallH,
+      normalX: 1,
+      normalZ: 0,
+      ledgeX: wallFaceX - 0.85,
+    },
+  ];
+
+  // --- 5. Swimming Pool + Diving Board (East side) ---
+  const poolCx = 12.2;
+  const poolCz = 4.6;
+  const poolW = 7.6;
+  const poolD = 6.2;
+  const waterSurfaceY = 0.28;
+  const poolFloorY = -0.55;
+  const rimH = 0.36;
+  const rimT = 0.42;
+
+  // Raised turquoise pool surround rim (4 sides, non-blocking low step!)
+  const rimTopMat = new THREE.MeshStandardMaterial({
+    color: '#22314f',
+    roughness: 0.52,
+    metalness: 0.18,
+  });
+  const addRimPiece = (cx: number, cz: number, w: number, depth: number) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, rimH, depth), rimTopMat);
+    m.position.set(cx, rimH * 0.5, cz);
+    m.receiveShadow = true;
+    arenaGroup.add(m);
+    const t = new THREE.Mesh(new THREE.BoxGeometry(w + 0.02, 0.04, depth + 0.02), trimMat);
+    t.position.set(cx, rimH - 0.02, cz);
+    arenaGroup.add(t);
+    colliders.push({
+      kind: 'box',
+      minX: cx - w * 0.5,
+      maxX: cx + w * 0.5,
+      minZ: cz - depth * 0.5,
+      maxZ: cz + depth * 0.5,
+      topY: rimH,
+      tag: 'deck',
+    });
+  };
+  addRimPiece(poolCx, poolCz - poolD * 0.5 - rimT * 0.5, poolW + rimT * 2, rimT);
+  addRimPiece(poolCx, poolCz + poolD * 0.5 + rimT * 0.5, poolW + rimT * 2, rimT);
+  addRimPiece(poolCx - poolW * 0.5 - rimT * 0.5, poolCz, rimT, poolD);
+  addRimPiece(poolCx + poolW * 0.5 + rimT * 0.5, poolCz, rimT, poolD);
+
+  // Inner pool liner floor (tinted deep cyan-blue)
+  const liner = new THREE.Mesh(
+    new THREE.PlaneGeometry(poolW, poolD),
+    new THREE.MeshStandardMaterial({
+      color: '#0b4a6f',
+      roughness: 0.4,
+      metalness: 0.1,
+    }),
+  );
+  liner.rotation.x = -Math.PI / 2;
+  liner.position.set(poolCx, 0.03, poolCz);
+  arenaGroup.add(liner);
+
+  // Animated translucent water surface
+  const waterTex = createWaterTexture();
+  const waterMat = new THREE.MeshPhysicalMaterial({
+    map: waterTex,
+    color: '#22d3ee',
+    transparent: true,
+    opacity: 0.62,
+    roughness: 0.14,
+    metalness: 0.05,
+    depthWrite: false,
+  });
+  const waterPlane = new THREE.Mesh(new THREE.PlaneGeometry(poolW, poolD, 16, 16), waterMat);
+  waterPlane.rotation.x = -Math.PI / 2;
+  waterPlane.position.set(poolCx, waterSurfaceY, poolCz);
+  arenaGroup.add(waterPlane);
+
+  // Diving platform tower on the far east edge (+X) of the pool
+  const boardW = 1.9;
+  const boardD = 1.5;
+  const boardH = 1.95;
+  const boardCx = poolCx + poolW * 0.5 + 1.05;
+  addBlock(boardCx, poolCz, boardW, boardD, boardH, true, 'diving_board');
+  // Springboard plank jutting over the pool (-X)
+  const plank = new THREE.Mesh(
+    new THREE.BoxGeometry(2.3, 0.1, 0.9),
+    new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.42, metalness: 0.15 }),
+  );
+  plank.position.set(boardCx - boardW * 0.5 - 0.85, boardH + 0.05, poolCz);
+  plank.castShadow = !isSoftwareGl;
+  arenaGroup.add(plank);
+  // Ramp up the back (+Z) side of diving tower
+  const dSteps = 6;
+  for (let i = 0; i < dSteps; i++) {
+    const sh = ((i + 1) / dSteps) * boardH;
+    addBlock(boardCx, poolCz + boardD * 0.5 + (dSteps - i - 0.5) * 0.48, 1.3, 0.48, sh, false);
+  }
+  const divingBoard: DivingBoardZone = {
+    minX: plank.position.x - 1.15,
+    maxX: boardCx + boardW * 0.5,
+    minZ: poolCz - 0.75,
+    maxZ: poolCz + 0.75,
+    topY: boardH + 0.05,
+  };
+  colliders.push({
+    kind: 'box',
+    minX: plank.position.x - 1.15,
+    maxX: plank.position.x + 1.15,
+    minZ: poolCz - 0.45,
+    maxZ: poolCz + 0.45,
+    topY: boardH + 0.05,
+    tag: 'diving_board',
+  });
+
+  const waterPool: WaterPoolZone = {
+    minX: poolCx - poolW * 0.5,
+    maxX: poolCx + poolW * 0.5,
+    minZ: poolCz - poolD * 0.5,
+    maxZ: poolCz + poolD * 0.5,
+    surfaceY: waterSurfaceY,
+    floorY: poolFloorY,
+  };
+
+  // --- 6. Interactive Cafe Chair & Side Lantern Table (North-West of spawn) ---
+  const chairGroup = new THREE.Group();
+  const chairX = -3.8;
+  const chairZ = -3.4;
+  chairGroup.position.set(chairX, 0, chairZ);
+  chairGroup.rotation.y = Math.PI * 0.2;
+  // Base cushion seat
+  const seatMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(0.62, 0.08, 0.58),
+    new THREE.MeshStandardMaterial({ color: '#27344f', roughness: 0.85 }),
+  );
+  seatMesh.position.set(0, 0.48, 0);
+  seatMesh.castShadow = !isSoftwareGl;
+  chairGroup.add(seatMesh);
+  // Sculpted backrest
+  const backMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(0.62, 0.54, 0.08),
+    new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.82 }),
+  );
+  backMesh.position.set(0, 0.79, -0.25);
+  backMesh.castShadow = !isSoftwareGl;
+  chairGroup.add(backMesh);
+  // 4 tapered legs + gold armrests
+  [
+    [-0.25, -0.23],
+    [0.25, -0.23],
+    [-0.25, 0.23],
+    [0.25, 0.23],
+  ].forEach(([lx, lz]) => {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.018, 0.48, 8), darkMetalMat);
+    leg.position.set(lx, 0.24, lz);
+    chairGroup.add(leg);
+  });
+  [-0.31, 0.31].forEach((ax) => {
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.04, 0.46), trimMat);
+    arm.position.set(ax, 0.66, -0.02);
+    chairGroup.add(arm);
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.18, 8), darkMetalMat);
+    post.position.set(ax, 0.56, 0.16);
+    chairGroup.add(post);
+  });
+  // Small companion side table + lantern lamp
+  const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.26, 0.05, 16), woodMat);
+  tableTop.position.set(0.75, 0.6, 0.05);
+  chairGroup.add(tableTop);
+  const tableStem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.6, 10), darkMetalMat);
+  tableStem.position.set(0.75, 0.3, 0.05);
+  chairGroup.add(tableStem);
+  const lantern = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.07, 0.09, 0.16, 8),
+    new THREE.MeshBasicMaterial({ color: '#fde68a' }),
+  );
+  lantern.position.set(0.75, 0.71, 0.05);
+  chairGroup.add(lantern);
+  arenaGroup.add(chairGroup);
+
+  // Subtle floor ring under chair lounge
+  const chairMarker = new THREE.Mesh(
+    new THREE.RingGeometry(0.55, 0.62, 24),
+    new THREE.MeshBasicMaterial({ color: '#d4af37', transparent: true, opacity: 0.35, side: THREE.DoubleSide }),
+  );
+  chairMarker.rotation.x = -Math.PI / 2;
+  chairMarker.position.set(chairX, 0.015, chairZ);
+  arenaGroup.add(chairMarker);
+
+  // --- 7. Interactive Hinged Doorway (North center) ---
+  const doorX = 0.0;
+  const doorZ = -9.5;
+  const doorFrameGroup = new THREE.Group();
+  doorFrameGroup.position.set(doorX, 0, doorZ);
+  // Left & right pillars + top lintel
+  const pillarL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 2.75, 0.42), blockMat);
+  pillarL.position.set(-0.92, 1.375, 0);
+  pillarL.castShadow = !isSoftwareGl;
+  const pillarR = pillarL.clone();
+  pillarR.position.x = 0.92;
+  const lintel = new THREE.Mesh(new THREE.BoxGeometry(2.24, 0.34, 0.48), trimMat);
+  lintel.position.set(0, 2.8, 0);
+  doorFrameGroup.add(pillarL, pillarR, lintel);
+
+  // Hinged door pivot at left jamb
+  const doorHinge = new THREE.Group();
+  doorHinge.position.set(-0.76, 0, 0);
+  const doorLeaf = new THREE.Mesh(new THREE.BoxGeometry(1.52, 2.6, 0.1), woodMat);
+  doorLeaf.position.set(0.76, 1.3, 0);
+  doorLeaf.castShadow = !isSoftwareGl;
+  const doorGlass = new THREE.Mesh(
+    new THREE.BoxGeometry(0.84, 1.05, 0.12),
+    new THREE.MeshPhysicalMaterial({ color: '#38bdf8', transparent: true, opacity: 0.35, roughness: 0.1 }),
+  );
+  doorGlass.position.set(0.76, 1.72, 0);
+  const doorHandle = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 10), trimMat);
+  doorHandle.position.set(1.36, 1.12, 0.11);
+  const doorHandleBack = doorHandle.clone();
+  doorHandleBack.position.z = -0.11;
+  doorHinge.add(doorLeaf, doorGlass, doorHandle, doorHandleBack);
+  doorFrameGroup.add(doorHinge);
+  arenaGroup.add(doorFrameGroup);
+
+  const doorState = {
+    isOpen: false,
+    curAngle: 0,
+  };
+  const doorCollider: BoxPlatform = {
+    kind: 'box',
+    minX: doorX - 0.8,
+    maxX: doorX + 0.8,
+    minZ: doorZ - 0.16,
+    maxZ: doorZ + 0.16,
+    topY: 2.65,
+    tag: 'door_closed',
+  };
+  colliders.push(doorCollider);
+  colliders.push(
+    { kind: 'box', minX: doorX - 1.1, maxX: doorX - 0.74, minZ: doorZ - 0.24, maxZ: doorZ + 0.24, topY: 2.8 },
+    { kind: 'box', minX: doorX + 0.74, maxX: doorX + 1.1, minZ: doorZ - 0.24, maxZ: doorZ + 0.24, topY: 2.8 },
+  );
+
+  // --- 8. Interactive Glowing Loot Chest (North-East of spawn) ---
+  const chestX = 3.8;
+  const chestZ = -3.4;
+  const chestGroup = new THREE.Group();
+  chestGroup.position.set(chestX, 0, chestZ);
+  chestGroup.rotation.y = -Math.PI * 0.2;
+  const chestBase = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.48, 0.62), darkMetalMat);
+  chestBase.position.y = 0.24;
+  chestBase.castShadow = !isSoftwareGl;
+  const chestTrim = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.06, 0.66), trimMat);
+  chestTrim.position.y = 0.47;
+  const chestLidPivot = new THREE.Group();
+  chestLidPivot.position.set(0, 0.48, -0.3);
+  const chestLid = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.22, 0.64), darkMetalMat);
+  chestLid.position.set(0, 0.11, 0.3);
+  const lidBand = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.05, 0.67), trimMat);
+  lidBand.position.set(0, 0.21, 0.3);
+  chestLidPivot.add(chestLid, lidBand);
+  const chestLock = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 0.06), cyanGlowMat);
+  chestLock.position.set(0, 0.44, 0.33);
+  // Floating crystal hovering above chest
+  const floatGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), cyanGlowMat);
+  floatGem.position.set(0, 0.96, 0);
+  chestGroup.add(chestBase, chestTrim, chestLidPivot, chestLock, floatGem);
+  arenaGroup.add(chestGroup);
+
+  const chestState = {
+    isOpen: false,
+    lidAngle: 0,
+  };
+  colliders.push({
+    kind: 'box',
+    minX: chestX - 0.5,
+    maxX: chestX + 0.5,
+    minZ: chestZ - 0.36,
+    maxZ: chestZ + 0.36,
+    topY: 0.72,
+  });
+
+  // --- 9. Drivable Composite Stylized Sports Coupe (South-West bay) ---
+  const carGroup = new THREE.Group();
+  const carStartPos = new THREE.Vector3(-7.5, 0, 6.8);
+  carGroup.position.copy(carStartPos);
+  const carStartYaw = Math.PI * 0.42;
+  carGroup.rotation.y = carStartYaw;
+
+  const carBodyMat = new THREE.MeshStandardMaterial({
+    color: '#172033',
+    roughness: 0.28,
+    metalness: 0.65,
+  });
+  const carGlassMat = new THREE.MeshPhysicalMaterial({
+    color: '#38bdf8',
+    transparent: true,
+    opacity: 0.42,
+    roughness: 0.08,
+    metalness: 0.2,
+  });
+  const tireMat = new THREE.MeshStandardMaterial({ color: '#0f1115', roughness: 0.88, metalness: 0.05 });
+  const headlightGlow = new THREE.MeshBasicMaterial({ color: '#e0f2fe' });
+
+  // Lower sculpted chassis + sloped nose hood
+  const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.54, 4.35), carBodyMat);
+  chassis.position.set(0, 0.6, 0);
+  chassis.castShadow = !isSoftwareGl;
+  carGroup.add(chassis);
+  const hoodStripe = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.04, 1.55), trimMat);
+  hoodStripe.position.set(0, 0.89, 1.25);
+  carGroup.add(hoodStripe);
+  const bumper = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.16, 0.22), darkMetalMat);
+  bumper.position.set(0, 0.36, 2.15);
+  carGroup.add(bumper);
+  // Gold side skirts
+  [-1.04, 1.04].forEach((sx) => {
+    const skirt = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.1, 3.2), trimMat);
+    skirt.position.set(sx, 0.36, 0);
+    carGroup.add(skirt);
+  });
+  // Sleek upper cabin + sloped windshield & rear glass (translucent so driver shows inside!)
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.54, 1.65), carGlassMat);
+  cabin.position.set(0, 1.13, -0.25);
+  carGroup.add(cabin);
+  const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.62, 0.06), carGlassMat);
+  windshield.position.set(0, 1.1, 0.72);
+  windshield.rotation.x = -0.68;
+  carGroup.add(windshield);
+  const rearGlass = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.64, 0.06), carGlassMat);
+  rearGlass.position.set(0, 1.1, -1.28);
+  rearGlass.rotation.x = 0.72;
+  carGroup.add(rearGlass);
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.08, 1.48), carBodyMat);
+  roof.position.set(0, 1.42, -0.25);
+  roof.castShadow = !isSoftwareGl;
+  carGroup.add(roof);
+  // Steering wheel inside cockpit
+  const steerWheel = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.025, 6, 14), trimMat);
+  steerWheel.position.set(-0.42, 0.96, 0.42);
+  steerWheel.rotation.x = -0.35;
+  carGroup.add(steerWheel);
+  // Rear wing spoiler
+  const spoiler = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.07, 0.34), trimMat);
+  spoiler.position.set(0, 1.16, -2.02);
+  carGroup.add(spoiler);
+  [-0.65, 0.65].forEach((px) => {
+    const strut = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.3, 0.14), darkMetalMat);
+    strut.position.set(px, 0.98, -2.02);
+    carGroup.add(strut);
+  });
+  // Headlights & Taillights
+  [-0.68, 0.68].forEach((lx) => {
+    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 0.08), headlightGlow);
+    hl.position.set(lx, 0.68, 2.18);
+    carGroup.add(hl);
+    const tl = new THREE.Mesh(
+      new THREE.BoxGeometry(0.5, 0.1, 0.08),
+      new THREE.MeshBasicMaterial({ color: '#ef4444' }),
+    );
+    tl.position.set(lx, 0.72, -2.18);
+    carGroup.add(tl);
+  });
+
+  // 4 rotating wheels (front 2 inside steer pivots)
+  const frontWheelPivots: THREE.Object3D[] = [];
+  const allWheelMeshes: THREE.Object3D[] = [];
+  const wheelGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.28, 18);
+  wheelGeo.rotateZ(Math.PI / 2);
+  const rimGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.3, 12);
+  rimGeo.rotateZ(Math.PI / 2);
+  const wheelCoords: Array<[number, number, boolean]> = [
+    [-1.02, 1.32, true],
+    [1.02, 1.32, true],
+    [-1.02, -1.32, false],
+    [1.02, -1.32, false],
+  ];
+  wheelCoords.forEach(([wx, wz, isFront]) => {
+    const pivot = new THREE.Group();
+    pivot.position.set(wx, 0.36, wz);
+    const wheel = new THREE.Group();
+    const tire = new THREE.Mesh(wheelGeo, tireMat);
+    tire.castShadow = !isSoftwareGl;
+    const rim = new THREE.Mesh(rimGeo, trimMat);
+    wheel.add(tire, rim);
+    pivot.add(wheel);
+    carGroup.add(pivot);
+    if (isFront) frontWheelPivots.push(pivot);
+    allWheelMeshes.push(wheel);
+  });
+  arenaGroup.add(carGroup);
+
+  const carState: ArenaCarState = {
+    group: carGroup,
+    position: carStartPos.clone(),
+    yaw: carStartYaw,
+    speed: 0,
+    steerAngle: 0,
+    frontWheelPivots,
+    allWheelMeshes,
+    headlightGlow,
+    occupied: false,
+  };
+
   scene.add(arenaGroup);
 
-  const stepUpHeight = 0.38;
+  const stepUpHeight = 0.4;
 
   const getGroundHeight = (x: number, z: number, currentY: number): number => {
     let bestY = 0;
     for (const c of colliders) {
+      if (c.kind === 'box' && c.tag === 'door_closed') continue;
       if (x < c.minX || x > c.maxX || z < c.minZ || z > c.maxZ) continue;
       let surfY = 0;
       if (c.kind === 'box') {
@@ -284,10 +830,10 @@ export function buildOpenTestArena(
     return bestY;
   };
 
-  const resolveHorizontalCollision = (pos: THREE.Vector3, radius: number): void => {
+  const resolveHorizontalCollision = (pos: THREE.Vector3, radius: number, ignoreDoor = false): void => {
     for (const c of colliders) {
       if (c.kind !== 'box') continue;
-      // Only collide horizontally against faces higher than automatic step-up height
+      if (c.tag === 'door_closed' && (doorState.isOpen || ignoreDoor)) continue;
       if (pos.y + stepUpHeight >= c.topY) continue;
       const closestX = THREE.MathUtils.clamp(pos.x, c.minX, c.maxX);
       const closestZ = THREE.MathUtils.clamp(pos.z, c.minZ, c.maxZ);
@@ -302,7 +848,6 @@ export function buildOpenTestArena(
         pos.x += (dx / dist) * push;
         pos.z += (dz / dist) * push;
       } else {
-        // Inside box: push out along nearest edge
         const left = pos.x - c.minX;
         const right = c.maxX - pos.x;
         const front = pos.z - c.minZ;
@@ -316,16 +861,92 @@ export function buildOpenTestArena(
     }
   };
 
+  const chairInteractPos = new THREE.Vector3(chairX, 0, chairZ);
+  const doorInteractPos = new THREE.Vector3(doorX, 0, doorZ);
+  const chestInteractPos = new THREE.Vector3(chestX, 0, chestZ);
+
   return {
     arenaGroup,
     keyLight,
-    arenaRadius: 115,
-    update: (playerPos: THREE.Vector3) => {
+    arenaRadius: 110,
+    climbWalls,
+    waterPool,
+    divingBoard,
+    chair: {
+      seatPos: new THREE.Vector3(chairX, 0.04, chairZ),
+      facingYaw: chairGroup.rotation.y,
+      interactPos: chairInteractPos,
+    },
+    door: {
+      interactPos: doorInteractPos,
+      get isOpen() {
+        return doorState.isOpen;
+      },
+      toggle: () => {
+        doorState.isOpen = !doorState.isOpen;
+        return doorState.isOpen;
+      },
+    },
+    chest: {
+      interactPos: chestInteractPos,
+      get isOpen() {
+        return chestState.isOpen;
+      },
+      open: () => {
+        const newlyOpened = !chestState.isOpen;
+        chestState.isOpen = true;
+        return newlyOpened;
+      },
+      reset: () => {
+        chestState.isOpen = false;
+      },
+    },
+    car: carState,
+    update: (playerPos: THREE.Vector3, dt: number, timeSec: number) => {
       keyLight.position.set(playerPos.x + 16, playerPos.y + 26, playerPos.z + 14);
       keyLight.target.position.copy(playerPos);
       keyLight.target.updateMatrixWorld();
+
+      // Animate water surface shimmer
+      waterTex.offset.x = timeSec * 0.045;
+      waterTex.offset.y = Math.sin(timeSec * 0.6) * 0.035;
+      waterPlane.position.y = waterSurfaceY + Math.sin(timeSec * 1.4) * 0.015;
+
+      // Animate door hinge smoothly
+      const tgtDoorAng = doorState.isOpen ? -Math.PI * 0.56 : 0;
+      doorState.curAngle = THREE.MathUtils.damp(doorState.curAngle, tgtDoorAng, 8, dt);
+      doorHinge.rotation.y = doorState.curAngle;
+
+      // Animate chest lid + floating crystal
+      const tgtLidAng = chestState.isOpen ? -Math.PI * 0.62 : 0;
+      chestState.lidAngle = THREE.MathUtils.damp(chestState.lidAngle, tgtLidAng, 7, dt);
+      chestLidPivot.rotation.x = chestState.lidAngle;
+      floatGem.visible = !chestState.isOpen;
+      floatGem.position.y = 0.94 + Math.sin(timeSec * 2.4) * 0.08;
+      floatGem.rotation.y = timeSec * 1.8;
+
+      // Update car transform + wheel steering & rolling
+      carGroup.position.copy(carState.position);
+      carGroup.rotation.y = carState.yaw;
+      for (const fp of frontWheelPivots) {
+        fp.rotation.y = carState.steerAngle;
+      }
+      const wheelSpinDelta = (carState.speed * dt) / 0.36;
+      for (const w of allWheelMeshes) {
+        w.rotation.x += wheelSpinDelta;
+      }
+      headlightGlow.color.set(carState.occupied ? '#ffffff' : '#bae6fd');
     },
     getGroundHeight,
     resolveHorizontalCollision,
+    resetProps: () => {
+      doorState.isOpen = false;
+      chestState.isOpen = false;
+      carState.position.copy(carStartPos);
+      carState.yaw = carStartYaw;
+      carState.speed = 0;
+      carState.steerAngle = 0;
+      carState.occupied = false;
+    },
   };
 }

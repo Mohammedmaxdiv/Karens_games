@@ -449,8 +449,8 @@ export class VerletClothMesh {
     const adz = this.lastAnchorWorld.z - _prevAnchorWorld.z;
     const anchorDist = Math.hypot(adx, ady, adz);
 
-    // If character teleports (e.g., reset player), snap cloth immediately
-    if (anchorDist > 0.85) {
+    // If character teleports or moves abruptly (e.g., reset / flip frame jump), snap cloth immediately
+    if (anchorDist > 0.35) {
       this.snapToAnchor();
       return;
     }
@@ -515,14 +515,20 @@ export class VerletClothMesh {
       const extX = externalWorldVel ? -externalWorldVel.x * 1.2 : 0;
       const extZ = externalWorldVel ? -externalWorldVel.z * 1.2 : 0;
 
-      // Gentle rest-shape spring keeps flared silhouette full even in calm air
+      // Adaptive rest-shape spring keeps natural breeze sway when calm,
+      // yet prevents back hair/cloth from inverting into a stiff slab during flips/attacks
       _tmpV2.set(this.restLocal[i3], this.restLocal[i3 + 1], this.restLocal[i3 + 2]);
       _tmpV2.applyMatrix4(_tmpMat);
-      const shapePull = 2.8;
+      const restDx = _tmpV2.x - px;
+      const restDy = _tmpV2.y - py;
+      const restDz = _tmpV2.z - pz;
+      const restDist = Math.hypot(restDx, restDy, restDz);
+      const motionBoost = Math.min(24, anchorDist * 55 + (restDist > 0.2 ? (restDist - 0.2) * 32 : 0));
+      const shapePull = 3.2 + motionBoost;
 
-      const ax = wx + turbX + extX + (_tmpV2.x - px) * shapePull;
-      const ay = this.gravity + wy + (_tmpV2.y - py) * (shapePull * 0.65);
-      const az = wz + turbZ + extZ + (_tmpV2.z - pz) * shapePull;
+      const ax = wx + turbX + extX + restDx * shapePull;
+      const ay = this.gravity + wy + restDy * (shapePull * 0.8);
+      const az = wz + turbZ + extZ + restDz * shapePull;
 
       let nx = px + vx + ax * dtSq;
       let ny = py + vy + ay * dtSq;
@@ -539,6 +545,22 @@ export class VerletClothMesh {
         nx = px + stepX * s;
         ny = py + stepY * s;
         nz = pz + stepZ * s;
+      }
+
+      // Soft tether prevents vertices from inverting wildly above the head/shoulders on fast flips
+      const postDx = nx - _tmpV2.x;
+      const postDy = ny - _tmpV2.y;
+      const postDz = nz - _tmpV2.z;
+      const postDist = Math.hypot(postDx, postDy, postDz);
+      const maxTether = 0.16;
+      if (postDist > maxTether) {
+        const s = maxTether / postDist;
+        nx = _tmpV2.x + postDx * s;
+        ny = _tmpV2.y + postDy * s;
+        nz = _tmpV2.z + postDz * s;
+        this.prevPositions[i3] = THREE.MathUtils.lerp(this.prevPositions[i3], nx, 0.82);
+        this.prevPositions[i3 + 1] = THREE.MathUtils.lerp(this.prevPositions[i3 + 1], ny, 0.82);
+        this.prevPositions[i3 + 2] = THREE.MathUtils.lerp(this.prevPositions[i3 + 2], nz, 0.82);
       }
 
       this.positions[i3] = nx;
