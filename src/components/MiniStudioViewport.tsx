@@ -257,7 +257,7 @@ export function MiniStudioViewport({
           aria-live="polite"
           className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center"
         >
-          <div className="flex items-center gap-1.5 rounded-full border border-[#08eaa0]/40 bg-[#050b0e]/85 px-3 py-1.5 text-[11px] font-bold text-[#08eaa0] backdrop-blur-sm">
+          <div className="flex items-center gap-1.5 rounded-full border border-[#08eaa0]/40 bg-[#050b0e]/95 px-3 py-1 text-[11px] font-bold text-[#08eaa0]">
             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
             <span>تحميل...</span>
           </div>

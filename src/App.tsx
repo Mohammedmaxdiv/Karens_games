@@ -1,6 +1,6 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { Loader2, Play } from 'lucide-react';
+import { Loader2, Play, RotateCw } from 'lucide-react';
 import { WorldCard } from './components/WorldCard';
 import { StudioErrorBoundary } from './components/StudioErrorBoundary';
 
@@ -28,6 +28,21 @@ import {
 
 type ActiveScreen = 'worlds' | 'karin_characters' | 'character_test_arena';
 
+function tryLockLandscapeOrientation() {
+  try {
+    const orientation = screen?.orientation as ScreenOrientation & {
+      lock?: (orientation: string) => Promise<void>;
+    };
+    if (orientation && typeof orientation.lock === 'function') {
+      void orientation.lock('landscape').catch(() => {
+        // Browsers outside fullscreen/PWA may ignore silent lock; Android Manifest handles APK launch.
+      });
+    }
+  } catch {
+    // Safe fallback
+  }
+}
+
 export default function App() {
   const [activeScreen, setActiveScreen] = useState<ActiveScreen>('worlds');
   const [openEditorImmediately, setOpenEditorImmediately] = useState(false);
@@ -37,6 +52,47 @@ export default function App() {
     () => getActiveKarinCharacter(),
   );
   const [bgError, setBgError] = useState(false);
+  const [isTouchPortrait, setIsTouchPortrait] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(pointer: coarse) and (orientation: portrait)').matches
+      : false,
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    tryLockLandscapeOrientation();
+
+    const mq = window.matchMedia('(pointer: coarse) and (orientation: portrait)');
+    const syncOrientation = () => {
+      setIsTouchPortrait(mq.matches);
+    };
+    syncOrientation();
+    mq.addEventListener?.('change', syncOrientation);
+    window.addEventListener('resize', syncOrientation);
+
+    const onFirstPointer = () => {
+      tryLockLandscapeOrientation();
+    };
+    window.addEventListener('pointerdown', onFirstPointer, { once: true, passive: true });
+
+    return () => {
+      mq.removeEventListener?.('change', syncOrientation);
+      window.removeEventListener('resize', syncOrientation);
+      window.removeEventListener('pointerdown', onFirstPointer);
+    };
+  }, []);
+
+  const handleRequestFullscreenLandscape = async () => {
+    try {
+      const rootEl = document.documentElement;
+      if (!document.fullscreenElement && rootEl.requestFullscreen) {
+        await rootEl.requestFullscreen();
+      }
+    } catch {
+      // Ignore if fullscreen is blocked
+    }
+    tryLockLandscapeOrientation();
+  };
 
   const handleSelectWorld = (world: WorldItem) => {
     setSelectedWorld(world);
@@ -94,7 +150,7 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen w-full overflow-x-hidden bg-[#05070d] text-white">
-      {/* Cover background: blue planet + moon with ultra-faint violet halo */}
+      {/* Cover background */}
       <div className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
         {!bgError ? (
           <img
@@ -108,46 +164,65 @@ export default function App() {
           <div className="h-full w-full bg-[radial-gradient(circle_at_70%_40%,#172a57_0%,#090e1d_45%,#05070d_100%)]" />
         )}
 
-        {/* Dark semi-transparent scrim so typography remains crisp */}
         <div className="absolute inset-0 bg-[#05070d]/65" />
         <div className="absolute inset-0 bg-gradient-to-b from-[#05070d]/70 via-[#05070d]/35 to-[#05070d]/90" />
       </div>
 
-      {/* Main Content Layer */}
-      <div className="relative z-10 mx-auto flex min-h-screen max-w-6xl flex-col justify-between px-4 py-7 sm:px-6 lg:px-8">
-        {/* Top Header: Glowing Golden KARINS Title */}
+      {/* Main Content Layer with Safe Area */}
+      <div
+        className="relative z-10 mx-auto flex min-h-screen max-w-5xl flex-col justify-between px-3 py-3 sm:px-5 sm:py-4"
+        style={{
+          paddingTop: 'max(0.75rem, env(safe-area-inset-top, 0px))',
+          paddingRight: 'max(0.75rem, env(safe-area-inset-right, 0px))',
+          paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom, 0px))',
+          paddingLeft: 'max(0.75rem, env(safe-area-inset-left, 0px))',
+        }}
+      >
+        {/* Compact Top Header */}
         <motion.header
-          initial={{ opacity: 0, y: -12 }}
+          initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-col items-center pt-2 pb-6 text-center"
+          transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+          className="flex flex-col items-center pt-0.5 pb-2 text-center sm:pb-3"
         >
-          <h1
-            dir="ltr"
-            className="font-display-karins karins-title-glow text-5xl font-extrabold tracking-[0.22em] sm:text-6xl lg:text-7xl"
-          >
-            KARINS
-          </h1>
+          <div className="flex w-full items-center justify-center gap-3">
+            <h1
+              dir="ltr"
+              className="font-display-karins karins-title-glow text-3xl font-extrabold tracking-[0.2em] sm:text-5xl"
+            >
+              KARINS
+            </h1>
+            {isTouchPortrait && (
+              <button
+                type="button"
+                onClick={handleRequestFullscreenLandscape}
+                className="inline-flex items-center gap-1 rounded-full border border-[#d4af37]/60 bg-[#05070d]/90 px-2.5 py-1 text-[11px] font-bold text-[#f5d77f] hover:border-[#f5d77f]"
+              >
+                <RotateCw className="h-3 w-3" aria-hidden="true" />
+                <span>وضع أفقي</span>
+              </button>
+            )}
+          </div>
           <div
-            className="mt-3 h-px w-40 bg-gradient-to-r from-transparent via-[#d4af37]/80 to-transparent"
+            className="mt-1.5 h-px w-28 bg-gradient-to-r from-transparent via-[#d4af37]/80 to-transparent sm:mt-2 sm:w-36"
             aria-hidden="true"
           />
           {activeScreen === 'worlds' && (
-            <p className="mt-3 text-sm font-medium text-white/80 sm:text-base">
+            <p className="mt-1.5 text-xs font-medium text-white/80 sm:text-sm">
               اختر العالم الذي تريد دخوله
             </p>
           )}
         </motion.header>
 
-        {/* Center Content: Worlds Grid OR Full-Page KARIN Character Selection */}
+        {/* Center Content: Compact 2-up (mobile/landscape) or 3-up (desktop) Worlds Grid OR Character Selection */}
         {activeScreen === 'worlds' ? (
-          <main className="my-auto py-2">
+          <main className="my-auto py-1">
             <motion.section
               aria-label="قائمة العوالم"
-              initial={{ opacity: 0, y: 14 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-              className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+              transition={{ duration: 0.42, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
+              className="grid grid-cols-2 gap-2.5 sm:gap-3.5 lg:grid-cols-3"
             >
               {WORLDS.map((world) => (
                 <WorldCard
@@ -161,7 +236,7 @@ export default function App() {
             </motion.section>
 
             {/* Quick launch or selection feedback */}
-            <div className="mt-5 flex min-h-9 flex-wrap items-center justify-center gap-3 text-center text-sm">
+            <div className="mt-3 flex min-h-8 flex-wrap items-center justify-center gap-2.5 text-center text-xs sm:mt-4">
               {selectedWorld ? (
                 <p className="text-white/90">
                   <span className="text-white/65">العالم المختار: </span>
@@ -174,7 +249,7 @@ export default function App() {
                   )}
                 </p>
               ) : (
-                <p className="text-xs text-white/55">
+                <p className="text-[11px] text-white/55 sm:text-xs">
                   اضغط على عالم كارين لاختيار أو تخصيص شخصيتك أو فتح مساحة التجربة الحرة
                 </p>
               )}
@@ -183,9 +258,9 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => handleEnterTestArena(activeKarinCharacter)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-b from-[#f5d77f] to-[#c99b26] px-4 py-1.5 text-xs font-extrabold text-[#05070d] shadow-[0_0_16px_rgba(212,175,55,0.28)] hover:scale-[1.02]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#f5d77f]/60 bg-gradient-to-b from-[#f5d77f] to-[#c99b26] px-3.5 py-1.5 text-xs font-extrabold text-[#05070d] shadow-[0_0_14px_rgba(212,175,55,0.28)] hover:scale-[1.02]"
                 >
-                  <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                  <Play className="h-3 w-3 fill-current" aria-hidden="true" />
                   <span>تجربة الشخصية ({activeKarinCharacter.nameAr})</span>
                 </button>
               )}
@@ -194,7 +269,7 @@ export default function App() {
         ) : (
           <Suspense
             fallback={
-              <div className="my-auto flex min-h-[260px] items-center justify-center text-xs font-bold text-[#08eaa0]">
+              <div className="my-auto flex min-h-[220px] items-center justify-center text-xs font-bold text-[#08eaa0]">
                 <Loader2 className="ml-2 h-4 w-4 animate-spin" aria-hidden="true" />
                 <span>جارٍ تحميل شخصيات كارين...</span>
               </div>
@@ -213,16 +288,16 @@ export default function App() {
           </Suspense>
         )}
 
-        {/* Bottom Footer: Designers & Developers Section */}
-        <footer className="mt-6 border-t border-[#d4af37]/25 pt-4 pb-1">
-          <div className="flex flex-col items-center justify-center gap-1.5 text-center sm:flex-row sm:gap-4">
-            <span className="text-xs font-bold tracking-wide text-[#d4af37]">
+        {/* Compact Bottom Footer */}
+        <footer className="mt-3 border-t border-[#d4af37]/25 pt-2.5 pb-0.5 sm:mt-4">
+          <div className="flex flex-wrap items-center justify-center gap-2 text-center text-xs sm:gap-4">
+            <span className="font-bold tracking-wide text-[#d4af37]">
               قسم المصممين والمطورين
             </span>
-            <span className="hidden text-white/35 sm:inline" aria-hidden="true">
+            <span className="text-white/35" aria-hidden="true">
               ·
             </span>
-            <div className="flex items-center gap-3 text-sm font-medium text-white/90">
+            <div className="flex items-center gap-2.5 font-medium text-white/90">
               <span>محمد عاصم</span>
               <span className="text-[#d4af37]/70" aria-hidden="true">
                 ·

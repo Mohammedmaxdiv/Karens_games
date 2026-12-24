@@ -12,7 +12,7 @@ interface WorldCardProps {
 function AstralThroneFallbackArt() {
   return (
     <svg
-      viewBox="0 0 400 260"
+      viewBox="0 0 400 220"
       className="h-full w-full object-cover"
       aria-hidden="true"
     >
@@ -32,25 +32,25 @@ function AstralThroneFallbackArt() {
           <stop offset="100%" stopColor="#9c7a1c" />
         </linearGradient>
       </defs>
-      <rect width="400" height="260" fill="url(#astralSky)" />
-      <circle cx="200" cy="96" r="78" fill="url(#astralMoon)" />
-      <circle cx="200" cy="96" r="24" fill="#ffffff" fillOpacity="0.9" />
-      <circle cx="200" cy="96" r="46" fill="none" stroke="#d4af37" strokeOpacity="0.45" strokeWidth="1" />
-      <circle cx="200" cy="96" r="64" fill="none" stroke="#ffffff" strokeOpacity="0.2" strokeDasharray="3 5" strokeWidth="1" />
+      <rect width="400" height="220" fill="url(#astralSky)" />
+      <circle cx="200" cy="84" r="70" fill="url(#astralMoon)" />
+      <circle cx="200" cy="84" r="21" fill="#ffffff" fillOpacity="0.9" />
+      <circle cx="200" cy="84" r="40" fill="none" stroke="#d4af37" strokeOpacity="0.45" strokeWidth="1" />
+      <circle cx="200" cy="84" r="56" fill="none" stroke="#ffffff" strokeOpacity="0.2" strokeDasharray="3 5" strokeWidth="1" />
       <g fill="#ffffff" fillOpacity="0.7">
-        <circle cx="52" cy="44" r="1.3" />
-        <circle cx="114" cy="28" r="1" />
-        <circle cx="310" cy="38" r="1.4" />
-        <circle cx="356" cy="76" r="1.1" />
-        <circle cx="76" cy="118" r="1" />
-        <circle cx="332" cy="126" r="1.2" />
+        <circle cx="52" cy="40" r="1.3" />
+        <circle cx="114" cy="24" r="1" />
+        <circle cx="310" cy="34" r="1.4" />
+        <circle cx="356" cy="70" r="1.1" />
+        <circle cx="76" cy="108" r="1" />
+        <circle cx="332" cy="116" r="1.2" />
       </g>
-      <path d="M0 210 Q105 182 200 198 T400 186 L400 260 L0 260 Z" fill="#090c18" />
-      <path d="M135 205 L152 146 L166 154 L166 205 Z" fill="#13192e" stroke="#d4af37" strokeOpacity="0.4" strokeWidth="0.9" />
-      <path d="M265 205 L248 146 L234 154 L234 205 Z" fill="#13192e" stroke="#d4af37" strokeOpacity="0.4" strokeWidth="0.9" />
-      <path d="M174 206 L174 132 Q200 108 226 132 L226 206" fill="none" stroke="url(#goldGate)" strokeWidth="2.4" />
-      <path d="M188 206 L188 148 Q200 132 212 148 L212 206" fill="#d4af37" fillOpacity="0.14" />
-      <line x1="200" y1="120" x2="200" y2="206" stroke="#f5d77f" strokeOpacity="0.35" strokeWidth="1" />
+      <path d="M0 176 Q105 152 200 166 T400 156 L400 220 L0 220 Z" fill="#090c18" />
+      <path d="M135 174 L152 124 L166 132 L166 174 Z" fill="#13192e" stroke="#d4af37" strokeOpacity="0.4" strokeWidth="0.9" />
+      <path d="M265 174 L248 124 L234 132 L234 174 Z" fill="#13192e" stroke="#d4af37" strokeOpacity="0.4" strokeWidth="0.9" />
+      <path d="M174 174 L174 112 Q200 90 226 112 L226 174" fill="none" stroke="url(#goldGate)" strokeWidth="2.4" />
+      <path d="M188 174 L188 126 Q200 112 212 126 L212 174" fill="#d4af37" fillOpacity="0.14" />
+      <line x1="200" y1="102" x2="200" y2="174" stroke="#f5d77f" strokeOpacity="0.35" strokeWidth="1" />
     </svg>
   );
 }
@@ -70,14 +70,14 @@ export function WorldCard({
       type="button"
       onClick={() => onSelect(world)}
       aria-pressed={isSelected}
-      className={`group relative flex flex-col overflow-hidden rounded-xl border text-right transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d77f] ${
+      className={`group relative flex w-full min-w-0 flex-col overflow-hidden rounded-xl border text-right transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5d77f] ${
         isSelected
-          ? 'border-[#f5d77f] bg-[#0a0d17]/90 shadow-[0_0_28px_rgba(212,175,55,0.28)] -translate-y-0.5'
-          : 'border-[#d4af37]/30 bg-[#070912]/80 hover:border-[#f5d77f]/70 hover:bg-[#0a0d17]/88 hover:-translate-y-0.5'
+          ? 'border-[#f5d77f] bg-[#0a0d17]/92 shadow-[0_0_22px_rgba(212,175,55,0.28)]'
+          : 'border-[#d4af37]/30 bg-[#070912]/82 hover:border-[#f5d77f]/70 hover:bg-[#0a0d17]/90'
       }`}
     >
-      {/* Artwork container */}
-      <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[#d4af37]/20 bg-[#090c17]">
+      {/* Compact Artwork Header */}
+      <div className="relative h-20 w-full overflow-hidden border-b border-[#d4af37]/20 bg-[#090c17] sm:h-24 lg:h-28">
         {world.imageSrc && !imageError ? (
           <img
             src={world.imageSrc}
@@ -94,60 +94,56 @@ export function WorldCard({
           </div>
         )}
 
-        {/* Measured scrim for crisp edge blend */}
         <div
           className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070912] via-[#070912]/25 to-transparent"
           aria-hidden="true"
         />
 
-        {/* World index in top-right (subtle unboxed typographic mark) */}
-        <div className="pointer-events-none absolute top-3 right-3 text-xs font-medium tracking-wide text-white/85 drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
+        <div className="pointer-events-none absolute top-1.5 right-2 text-[10px] font-semibold tracking-wide text-white/85 drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
           0{world.order}
         </div>
 
-        {/* Coming soon label (clean unboxed bar, strictly Gold & White) */}
         {isComingSoon && (
-          <div className="pointer-events-none absolute top-3 left-3 border-b border-[#f5d77f]/75 bg-[#05070d]/80 px-2.5 py-0.5 text-xs font-bold tracking-wide text-[#f5d77f]">
+          <div className="pointer-events-none absolute top-1.5 left-2 border-b border-[#f5d77f]/75 bg-[#05070d]/85 px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#f5d77f]">
             قريباً
           </div>
         )}
       </div>
 
-      {/* Card Content */}
-      <div className="flex flex-1 flex-col justify-between gap-3 p-4">
-        <div className="space-y-1.5">
-          <div className="flex items-baseline justify-between gap-2">
-            <h2 className="text-lg font-bold tracking-tight text-white transition-colors group-hover:text-[#f5d77f]">
+      {/* Compact Card Content */}
+      <div className="flex flex-1 flex-col justify-between gap-1.5 p-2.5 sm:p-3">
+        <div className="space-y-0.5 sm:space-y-1">
+          <div className="flex items-baseline justify-between gap-1.5">
+            <h2 className="truncate text-xs font-bold tracking-tight text-white transition-colors group-hover:text-[#f5d77f] sm:text-sm lg:text-base">
               {world.nameAr}
             </h2>
             {world.nameEn && (
-              <span className="font-display-karins shrink-0 text-xs font-bold tracking-[0.18em] text-[#d4af37]">
+              <span className="font-display-karins shrink-0 text-[9px] font-bold tracking-[0.14em] text-[#d4af37] sm:text-[10px]">
                 {world.nameEn}
               </span>
             )}
           </div>
 
-          <p className="line-clamp-2 text-sm leading-relaxed text-white/75">
+          <p className="line-clamp-1 text-[11px] leading-snug text-white/70 sm:line-clamp-2 sm:text-xs">
             {world.description}
           </p>
         </div>
 
-        {/* Hairline divider + Player registration state */}
-        <div className="flex items-center justify-between border-t border-white/10 pt-2.5 text-xs">
+        <div className="flex items-center justify-between border-t border-white/10 pt-1.5 text-[10px] sm:text-[11px]">
           {hasRegistered ? (
-            <div className="flex items-center gap-1.5 font-medium text-[#f5d77f]">
-              <UserCheck className="h-3.5 w-3.5 shrink-0 text-[#d4af37]" aria-hidden="true" />
+            <div className="flex min-w-0 items-center gap-1 font-medium text-[#f5d77f]">
+              <UserCheck className="h-3 w-3 shrink-0 text-[#d4af37]" aria-hidden="true" />
               <span className="truncate">{characterName}</span>
             </div>
           ) : (
-            <div className="flex items-center gap-1.5 text-white/60">
-              <UserX className="h-3.5 w-3.5 shrink-0 text-[#d4af37]/75" aria-hidden="true" />
-              <span>لم يتم التسجيل</span>
+            <div className="flex min-w-0 items-center gap-1 text-white/55">
+              <UserX className="h-3 w-3 shrink-0 text-[#d4af37]/70" aria-hidden="true" />
+              <span className="truncate">لم يتم التسجيل</span>
             </div>
           )}
 
           {isSelected && (
-            <span className="font-semibold text-[#f5d77f]">مُختار</span>
+            <span className="shrink-0 font-semibold text-[#f5d77f]">مُختار</span>
           )}
         </div>
       </div>

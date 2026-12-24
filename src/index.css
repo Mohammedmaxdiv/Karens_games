@@ -8,12 +8,20 @@
     --gold-bright: #f5d77f;
     --gold-deep: #9c7a1c;
     --ink-white: #ffffff;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
   }
 
+  html,
   body {
     font-family: var(--font-sans);
     background-color: #05070d;
     color: var(--ink-white);
+    overscroll-behavior: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 }
 
@@ -28,4 +36,11 @@
   color: transparent;
   filter: drop-shadow(0 0 18px rgba(212, 175, 55, 0.42))
     drop-shadow(0 0 42px rgba(212, 175, 55, 0.2));
+}
+
+.safe-hud-padding {
+  padding-top: max(0.5rem, env(safe-area-inset-top, 0px));
+  padding-right: max(0.75rem, env(safe-area-inset-right, 0px));
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+  padding-left: max(0.75rem, env(safe-area-inset-left, 0px));
 }
