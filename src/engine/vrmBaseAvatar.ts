@@ -11,6 +11,8 @@ export interface LoadedKarinVrmAvatar {
   variant: KarinVrmVariant;
   baseScale: number;
   vrmRestHipsY: number;
+  headAnchor?: THREE.Object3D;
+  skHead?: THREE.Object3D;
 }
 
 export interface KarinVrmPoseInput {
@@ -60,6 +62,9 @@ const _qDropLeft = new THREE.Quaternion().setFromAxisAngle(_axisZ, Math.PI / 2);
 const _qDropRight = new THREE.Quaternion().setFromAxisAngle(_axisZ, -Math.PI / 2);
 const _qSwingX = new THREE.Quaternion();
 const _qSwingZ = new THREE.Quaternion();
+const _headWPos = new THREE.Vector3();
+const _headWQuat = new THREE.Quaternion();
+const _headParentInvQuat = new THREE.Quaternion();
 
 function fetchVrmBuffer(variant: KarinVrmVariant): Promise<ArrayBuffer> {
   if (!cachedVrmBuffers[variant]) {
@@ -490,4 +495,15 @@ export function syncKarinVrmPose(
   }
 
   vrm.update(dt);
+
+  if (avatar.headAnchor && avatar.skHead && avatar.skHead.parent) {
+    avatar.vrm.scene.updateMatrixWorld(true);
+    avatar.skHead.parent.updateMatrixWorld(true);
+    avatar.headAnchor.getWorldPosition(_headWPos);
+    avatar.headAnchor.getWorldQuaternion(_headWQuat);
+    avatar.skHead.parent.worldToLocal(_headWPos);
+    avatar.skHead.parent.getWorldQuaternion(_headParentInvQuat).invert();
+    avatar.skHead.position.copy(_headWPos);
+    avatar.skHead.quaternion.copy(_headParentInvQuat).multiply(_headWQuat);
+  }
 }

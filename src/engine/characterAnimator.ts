@@ -11,7 +11,6 @@ export type CharacterAnimState =
   | 'double_jump'
   | 'front_flip'
   | 'backflip'
-  | 'side_flip'
   | 'roll'
   | 'slide'
   | 'crouch'
@@ -40,7 +39,6 @@ export const ANIM_LABELS: Record<CharacterAnimState, string> = {
   double_jump: 'قفز مزدوج',
   front_flip: 'شقلبة أمامية',
   backflip: 'شقلبة خلفية',
-  side_flip: 'شقلبة جانبية',
   roll: 'دحرجة',
   slide: 'انزلاق',
   crouch: 'انحناء',
@@ -60,64 +58,6 @@ export const ANIM_LABELS: Record<CharacterAnimState, string> = {
   land: 'هبوط',
   wave: 'تلويح',
 };
-
-export interface MovementShowcaseGroup {
-  id: string;
-  labelAr: string;
-  items: Array<{ id: CharacterAnimState; labelAr: string; keyHint?: string }>;
-}
-
-/** All 24 movements from the Hunter Movement Showcase, grouped cleanly in Arabic. */
-export const MOVEMENT_SHOWCASE_GROUPS: MovementShowcaseGroup[] = [
-  {
-    id: 'locomotion',
-    labelAr: 'التنقل والقفز',
-    items: [
-      { id: 'walk', labelAr: 'مشي', keyHint: 'WASD' },
-      { id: 'run', labelAr: 'جري', keyHint: 'Shift' },
-      { id: 'sprint', labelAr: 'عدو سريع', keyHint: 'Shift+' },
-      { id: 'jump', labelAr: 'قفز', keyHint: 'Space' },
-      { id: 'double_jump', labelAr: 'قفز مزدوج', keyHint: 'Space×2' },
-      { id: 'front_flip', labelAr: 'شقلبة أمامية', keyHint: '1' },
-    ],
-  },
-  {
-    id: 'acrobatics',
-    labelAr: 'بهلوانية ووضعيات',
-    items: [
-      { id: 'backflip', labelAr: 'شقلبة خلفية', keyHint: '2' },
-      { id: 'side_flip', labelAr: 'شقلبة جانبية', keyHint: '3' },
-      { id: 'roll', labelAr: 'دحرجة', keyHint: 'C' },
-      { id: 'slide', labelAr: 'انزلاق', keyHint: 'Ctrl' },
-      { id: 'crouch', labelAr: 'انحناء', keyHint: 'Ctrl' },
-      { id: 'prone', labelAr: 'انبطاح', keyHint: 'Z' },
-    ],
-  },
-  {
-    id: 'vertical_water',
-    labelAr: 'التسلق والماء والتفاعل',
-    items: [
-      { id: 'climb_wall', labelAr: 'تسلق الجدار', keyHint: 'W' },
-      { id: 'wall_jump', labelAr: 'قفز من الجدار', keyHint: 'Space' },
-      { id: 'hang_edge', labelAr: 'التعلق بالحافة' },
-      { id: 'swim', labelAr: 'سباحة', keyHint: 'WASD' },
-      { id: 'dive', labelAr: 'غوص' },
-      { id: 'sit', labelAr: 'جلوس على كرسي', keyHint: 'E' },
-    ],
-  },
-  {
-    id: 'combat_interact',
-    labelAr: 'المركبات والقتال',
-    items: [
-      { id: 'drive_car', labelAr: 'قيادة سيارة', keyHint: 'E' },
-      { id: 'open_door', labelAr: 'فتح باب', keyHint: 'E' },
-      { id: 'pickup_loot', labelAr: 'التقاط غنائم', keyHint: 'E' },
-      { id: 'attack', labelAr: 'هجوم', keyHint: 'LMB' },
-      { id: 'block', labelAr: 'دفاع', keyHint: 'RMB' },
-      { id: 'dodge', labelAr: 'مراوغة', keyHint: 'Alt' },
-    ],
-  },
-];
 
 // Pre-allocated scratch helpers (zero GC inside tick)
 const _pivotEuler = new THREE.Euler(0, 0, 0, 'YXZ');
@@ -537,12 +477,13 @@ export class CharacterAnimator {
       }
 
       case 'front_flip': {
-        // Forward aerial somersault tuck (smooth continuous rotation around waist!)
+        // Single crisp forward aerial somersault tuck (once-only 360°, zero endless loop)
         overrideHipY = hipRestY;
-        const flipSpeed = Math.PI * 2 / 0.58;
-        tgtRootPitchX = (this.actionTime * flipSpeed) % (Math.PI * 2);
+        const p = Math.min(1, this.actionTime / 0.48);
+        const eased = 1 - Math.pow(1 - p, 1.35);
+        tgtRootPitchX = eased * Math.PI * 2;
         snapRootRot = true;
-        tgtRootDropY = 0.42; // lift slightly during preview
+        tgtRootDropY = Math.sin(p * Math.PI) * 0.08;
         tgtSpineX = 0.42;
         tgtTorsoX = 0.55;
         tgtHeadX = 0.35;
@@ -563,127 +504,135 @@ export class CharacterAnimator {
       }
 
       case 'backflip': {
-        // Backward aerial layout / arched backflip rotation
+        // Single crisp backward aerial somersault (once-only 360° back arc, lands upright)
         overrideHipY = hipRestY;
-        const flipSpeed = Math.PI * 2 / 0.64;
-        tgtRootPitchX = -((this.actionTime * flipSpeed) % (Math.PI * 2));
+        const p = Math.min(1, this.actionTime / 0.48);
+        const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) * 0.5;
+        tgtRootPitchX = -(eased * Math.PI * 2);
         snapRootRot = true;
-        tgtRootDropY = 0.45;
-        tgtSpineX = -0.28;
-        tgtTorsoX = -0.32;
-        tgtHeadX = -0.38;
-        tgtLeftLegX = -0.78;
-        tgtLeftShinX = 1.18;
-        tgtRightLegX = -0.58;
-        tgtRightShinX = 0.95;
-        tgtLeftArmX = -2.25;
-        tgtRightArmX = -2.25;
-        tgtLeftArmZ = 0.42;
-        tgtRightArmZ = -0.42;
-        tgtLeftForeX = -0.45;
-        tgtRightForeX = -0.45;
+        tgtRootDropY = Math.sin(p * Math.PI) * 0.06;
+        tgtSpineX = p < 0.45 ? -0.28 : 0.14;
+        tgtTorsoX = p < 0.45 ? -0.32 : 0.16;
+        tgtHeadX = -0.32;
+        tgtLeftLegX = THREE.MathUtils.lerp(-0.92, -0.38, p);
+        tgtLeftShinX = THREE.MathUtils.lerp(1.32, 0.56, p);
+        tgtRightLegX = THREE.MathUtils.lerp(-0.78, -0.28, p);
+        tgtRightShinX = THREE.MathUtils.lerp(1.16, 0.44, p);
+        tgtLeftArmX = p < 0.35 ? -2.25 : -0.85;
+        tgtRightArmX = p < 0.35 ? -2.25 : -0.85;
+        tgtLeftArmZ = 0.38;
+        tgtRightArmZ = -0.38;
+        tgtLeftForeX = -0.48;
+        tgtRightForeX = -0.48;
         tgtCapeX = 0.45;
         break;
       }
 
-      case 'side_flip': {
-        // Lateral aerial cartwheel / side flip tuck
-        overrideHipY = hipRestY;
-        const flipSpeed = Math.PI * 2 / 0.62;
-        tgtRootRollZ = (this.actionTime * flipSpeed) % (Math.PI * 2);
-        snapRootRot = true;
-        tgtRootDropY = 0.42;
-        tgtSpineX = 0.25;
-        tgtTorsoX = 0.3;
-        tgtTorsoZ = 0.16;
-        tgtHeadY = -0.35;
-        tgtLeftLegX = -1.2;
-        tgtLeftLegZ = 0.32;
-        tgtLeftShinX = 1.48;
-        tgtRightLegX = -0.75;
-        tgtRightLegZ = -0.35;
-        tgtRightShinX = 1.2;
-        tgtLeftArmX = -1.55;
-        tgtRightArmX = -0.55;
-        tgtLeftArmZ = 0.72;
-        tgtRightArmZ = -0.68;
-        tgtLeftForeX = -0.95;
-        tgtRightForeX = -1.1;
-        tgtCapeX = 0.9;
-        break;
-      }
-
       case 'roll': {
-        // Low forward dodge roll tuck right on the ground
+        // Single forward tactical combat roll (once-only 360° around tucked shoulder, zero loop)
         overrideHipY = hipRestY;
-        const rollSpeed = Math.PI * 2 / 0.52;
-        tgtRootPitchX = (this.actionTime * rollSpeed) % (Math.PI * 2);
+        const p = Math.min(1, this.actionTime / 0.54);
+        const eased = 1 - Math.pow(1 - p, 1.25);
+        tgtRootPitchX = eased * Math.PI * 2;
         snapRootRot = true;
-        tgtRootDropY = -0.34;
-        tgtSpineX = 0.48;
-        tgtTorsoX = 0.58;
+        const riseBlend = p > 0.78 ? 1 - (p - 0.78) / 0.22 : Math.min(1, p / 0.16);
+        tgtRootDropY = -0.35 * riseBlend;
+        tgtSpineX = 0.5;
+        tgtTorsoX = 0.56;
+        tgtTorsoY = 0.16;
         tgtHeadX = 0.42;
-        tgtLeftLegX = -1.45;
-        tgtLeftShinX = 1.85;
-        tgtRightLegX = -1.35;
-        tgtRightShinX = 1.75;
+        tgtLeftLegX = -1.42;
+        tgtLeftShinX = 1.82;
+        tgtRightLegX = -1.32;
+        tgtRightShinX = 1.72;
         tgtLeftArmX = -0.92;
         tgtRightArmX = -0.92;
         tgtLeftForeX = -1.42;
         tgtRightForeX = -1.42;
-        tgtLeftArmZ = 0.2;
-        tgtRightArmZ = -0.2;
-        tgtCapeX = 0.9;
+        tgtLeftArmZ = 0.22;
+        tgtRightArmZ = -0.22;
+        tgtCapeX = 0.88;
         tgtLeftFingerCurl = 0.92;
         tgtRightFingerCurl = 0.92;
         break;
       }
 
       case 'slide': {
-        // Low baseball / parkour slide: leaned back, right leg extended forward, left leg tucked under
-        overrideHipY = 0.58;
-        tgtRootPitchX = -0.68;
-        tgtRootDropY = -0.24;
+        // Dynamic single forward tactical baseball/parkour slide tapering cleanly
+        const p = Math.min(1, this.actionTime / 0.62);
+        const settle = p > 0.78 ? (p - 0.78) / 0.22 : 0;
+        overrideHipY = THREE.MathUtils.lerp(0.56, 0.66, settle);
+        tgtRootPitchX = THREE.MathUtils.lerp(-0.72, -0.22, settle);
+        tgtRootDropY = THREE.MathUtils.lerp(-0.22, -0.06, settle);
         tgtSpineX = 0.12;
         tgtTorsoX = 0.26;
-        tgtTorsoY = -0.28;
-        tgtHeadX = 0.34;
-        tgtHeadY = 0.24;
-        tgtRightLegX = -0.82;
+        tgtTorsoY = -0.28 * (1 - settle * 0.5);
+        tgtHeadX = 0.36 * (1 - settle * 0.5);
+        tgtHeadY = 0.22;
+        tgtRightLegX = -0.84;
         tgtRightShinX = 0.14;
         tgtLeftLegX = -0.58;
         tgtLeftLegZ = 0.36;
         tgtLeftShinX = 1.55;
         tgtRightArmX = -0.45;
         tgtRightArmZ = -0.82;
-        tgtRightForeX = -0.3;
+        tgtRightForeX = -0.32;
         tgtLeftArmX = 0.55;
         tgtLeftArmZ = 0.58;
-        tgtLeftForeX = -0.4;
-        tgtCapeX = 0.28;
-        tgtLeftFingerCurl = 0.2;
+        tgtLeftForeX = -0.42;
+        tgtCapeX = 0.32;
+        tgtLeftFingerCurl = 0.22;
         tgtRightFingerCurl = 0.55;
         break;
       }
 
       case 'crouch': {
         const breath = Math.sin(this.phase * 0.9);
-        const step = moving ? s * 0.28 : 0;
-        tgtSpineX = 0.18;
-        tgtTorsoX = 0.22 + breath * 0.02;
-        tgtTorsoY = -step * 0.25;
-        tgtHeadX = -0.34;
-        tgtLeftLegX = -0.92 + step;
-        tgtLeftShinX = 1.48 - Math.max(0, step) * 0.3;
-        tgtRightLegX = -0.84 - step;
-        tgtRightShinX = 1.38 + Math.min(0, step) * 0.3;
-        tgtLeftArmX = -0.44 - step * 0.5;
-        tgtRightArmX = -0.38 + step * 0.5;
-        tgtLeftArmZ = 0.24;
-        tgtRightArmZ = -0.24;
-        tgtLeftForeX = -0.78;
-        tgtRightForeX = -0.78;
-        tgtCapeX = 0.32 + breath * 0.04;
+        if (moving) {
+          // Low stealth walk from crouch when moving
+          const step = s * 0.34;
+          overrideHipY = 0.63;
+          tgtSpineX = 0.2;
+          tgtTorsoX = 0.24 + breath * 0.02;
+          tgtTorsoY = -step * 0.22;
+          tgtHeadX = -0.38;
+          tgtLeftLegX = -1.06 + step;
+          tgtLeftShinX = 1.48 - Math.max(0, step) * 0.26;
+          tgtRightLegX = -0.96 - step;
+          tgtRightShinX = 1.42 + Math.min(0, step) * 0.26;
+          tgtLeftArmX = -0.42 - step * 0.45;
+          tgtRightArmX = -0.38 + step * 0.45;
+          tgtLeftArmZ = 0.22;
+          tgtRightArmZ = -0.22;
+          tgtLeftForeX = -0.82;
+          tgtRightForeX = -0.82;
+        } else {
+          // Tactical kneeling pose: Right knee resting cleanly on ground + right shin extending back,
+          // Left foot sole planted flat forward with left thigh/knee level with torso!
+          overrideHipY = 0.515;
+          tgtHipsRotY = -0.06;
+          tgtSpineX = 0.1;
+          tgtTorsoX = 0.12 + breath * 0.015;
+          tgtTorsoY = 0.06;
+          tgtHeadX = -0.18;
+          tgtHeadY = 0.02;
+          // Left leg forward: thigh horizontal level forward, shin vertical down to flat sole on ground
+          tgtLeftLegX = -1.52;
+          tgtLeftLegZ = 0.07;
+          tgtLeftShinX = 1.52;
+          // Right leg kneeling: knee resting directly on ground, shin pointing straight back
+          tgtRightLegX = 0.14;
+          tgtRightLegZ = -0.05;
+          tgtRightShinX = 1.48;
+          // Arms poised low/ready
+          tgtLeftArmX = -0.54;
+          tgtLeftArmZ = 0.2;
+          tgtLeftForeX = -0.88;
+          tgtRightArmX = -0.34;
+          tgtRightArmZ = -0.26;
+          tgtRightForeX = -0.86;
+        }
+        tgtCapeX = 0.22 + breath * 0.03;
         tgtLeftFingerCurl = hasWeapon ? 0.85 : 0.45;
         tgtRightFingerCurl = hasWeapon ? 0.85 : 0.45;
         break;
@@ -715,28 +664,33 @@ export class CharacterAnimator {
       }
 
       case 'climb_wall': {
-        // Alternating hand-over-hand rock/wall climb
-        overrideHipY = hipRestY - 0.04;
-        const climb = moving ? s : Math.sin(this.phase * 0.5) * 0.08;
-        tgtSpineX = 0.12;
-        tgtTorsoX = 0.1;
-        tgtTorsoY = climb * 0.12;
-        tgtHeadX = -0.52;
-        tgtLeftArmX = -2.18 + climb * 0.58;
-        tgtRightArmX = -2.18 - climb * 0.58;
-        tgtLeftForeX = -0.58 - Math.max(0, -climb) * 0.45;
-        tgtRightForeX = -0.58 - Math.max(0, climb) * 0.45;
-        tgtLeftArmZ = 0.32;
-        tgtRightArmZ = -0.32;
-        tgtLeftLegX = -0.62 - climb * 0.52;
-        tgtLeftShinX = 0.96 + Math.max(0, climb) * 0.42;
-        tgtRightLegX = -0.62 + climb * 0.52;
-        tgtRightShinX = 0.96 + Math.max(0, -climb) * 0.42;
-        tgtLeftLegZ = 0.16;
-        tgtRightLegZ = -0.16;
-        tgtLeftFingerCurl = 0.9;
-        tgtRightFingerCurl = 0.9;
-        tgtCapeX = 0.18;
+        // Realistic hand-over-hand rock/wall climb: alternating grasp + knee push-up against wall holds
+        overrideHipY = hipRestY - 0.05;
+        const climbDir = verticalVelocity < -0.15 ? -1 : 1;
+        const reach = moving ? s * climbDir : 0.35;
+        const counterReach = moving ? c * climbDir : 0.15;
+        tgtSpineX = 0.08;
+        tgtTorsoX = 0.07;
+        tgtTorsoY = reach * 0.14;
+        tgtHeadX = -0.58; // Look up toward top holds
+        tgtHeadY = -reach * 0.1;
+        // Left & right arms alternate: high reach open -> grasp & bend elbow to pull body up
+        tgtLeftArmX = -2.26 + reach * 0.62;
+        tgtRightArmX = -2.26 - reach * 0.62;
+        tgtLeftForeX = -0.42 - Math.max(0, -reach) * 0.85 - Math.max(0, counterReach) * 0.22;
+        tgtRightForeX = -0.42 - Math.max(0, reach) * 0.85 - Math.max(0, -counterReach) * 0.22;
+        tgtLeftArmZ = 0.34;
+        tgtRightArmZ = -0.34;
+        // Alternating high knee step onto footholds synced opposite to pulling hand
+        tgtLeftLegX = -0.68 - reach * 0.58;
+        tgtRightLegX = -0.68 + reach * 0.58;
+        tgtLeftShinX = 0.92 + Math.max(0, reach) * 0.68;
+        tgtRightShinX = 0.92 + Math.max(0, -reach) * 0.68;
+        tgtLeftLegZ = 0.2;
+        tgtRightLegZ = -0.2;
+        tgtLeftFingerCurl = moving && reach > 0.35 ? 0.32 : 0.94;
+        tgtRightFingerCurl = moving && reach < -0.35 ? 0.32 : 0.94;
+        tgtCapeX = 0.15;
         break;
       }
 
@@ -1089,15 +1043,19 @@ export class CharacterAnimator {
     const tgtLeftFootX =
       this.state === 'jump' || this.state === 'double_jump' || this.state === 'swim' || this.state === 'dive'
         ? 0.36
-        : this.state === 'run' || this.state === 'sprint'
-          ? THREE.MathUtils.clamp(-(tgtLeftLegX + tgtLeftShinX) + s * 0.28, -0.7, 0.72)
-          : THREE.MathUtils.clamp(-(tgtLeftLegX + tgtLeftShinX), -0.65, 0.55);
+        : this.state === 'crouch' && !moving
+          ? 0.02
+          : this.state === 'run' || this.state === 'sprint'
+            ? THREE.MathUtils.clamp(-(tgtLeftLegX + tgtLeftShinX) + s * 0.28, -0.7, 0.72)
+            : THREE.MathUtils.clamp(-(tgtLeftLegX + tgtLeftShinX), -0.65, 0.55);
     const tgtRightFootX =
       this.state === 'jump' || this.state === 'double_jump' || this.state === 'swim' || this.state === 'dive'
         ? 0.32
-        : this.state === 'run' || this.state === 'sprint'
-          ? THREE.MathUtils.clamp(-(tgtRightLegX + tgtRightShinX) - s * 0.28, -0.7, 0.72)
-          : THREE.MathUtils.clamp(-(tgtRightLegX + tgtRightShinX), -0.65, 0.55);
+        : this.state === 'crouch' && !moving
+          ? 1.25
+          : this.state === 'run' || this.state === 'sprint'
+            ? THREE.MathUtils.clamp(-(tgtRightLegX + tgtRightShinX) - s * 0.28, -0.7, 0.72)
+            : THREE.MathUtils.clamp(-(tgtRightLegX + tgtRightShinX), -0.65, 0.55);
 
     const maxForwardLeg = Math.max(0, -tgtLeftLegX, -tgtRightLegX);
     const maxBackLeg = Math.max(0, tgtLeftLegX, tgtRightLegX);
@@ -1111,8 +1069,8 @@ export class CharacterAnimator {
     const dampRate =
       this.state === 'attack' || this.state === 'dodge' || this.state === 'land'
         ? 26
-        : this.state === 'sprint' || this.state === 'run' || this.state === 'roll'
-          ? 20
+        : this.state === 'sprint' || this.state === 'run' || this.state === 'roll' || this.state === 'crouch'
+          ? 22
           : 14;
 
     this.curHipY = THREE.MathUtils.damp(this.curHipY, tgtHipY, dampRate, safeDt);
@@ -1213,10 +1171,11 @@ export class CharacterAnimator {
     if (rig.capeOrScarf) rig.capeOrScarf.rotation.x = this.curCapeX;
     if (rig.hairBack) {
       if (this.state === 'idle') {
-        rig.hairBack.rotation.x = 0.038 + Math.sin(this.phase * 1.15) * 0.022;
-        rig.hairBack.rotation.z = Math.sin(this.phase * 0.72) * 0.02;
+        rig.hairBack.rotation.x = 0.015 + Math.sin(this.phase * 1.15) * 0.014;
+        rig.hairBack.rotation.z = Math.sin(this.phase * 0.72) * 0.018;
       } else {
-        rig.hairBack.rotation.x = Math.max(0.02, this.curCapeX * 0.45);
+        // Keep back hair anchored tightly inside crown/nape while swaying smoothly
+        rig.hairBack.rotation.x = Math.min(0.14, Math.max(0.01, this.curCapeX * 0.14));
         rig.hairBack.rotation.z = THREE.MathUtils.damp(rig.hairBack.rotation.z, 0, 8, safeDt);
       }
     }

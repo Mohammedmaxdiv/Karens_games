@@ -7,11 +7,8 @@ import {
 import * as THREE from 'three';
 import {
   ArrowRight,
-  ChevronDown,
-  ChevronUp,
   Eye,
   RotateCcw,
-  Sparkles,
   UserCog,
 } from 'lucide-react';
 import type { KarinCharacterConfig } from '../data/characterSystem';
@@ -22,10 +19,9 @@ import {
 import {
   ANIM_LABELS,
   CharacterAnimator,
-  MOVEMENT_SHOWCASE_GROUPS,
   type CharacterAnimState,
 } from '../engine/characterAnimator';
-import { buildOpenTestArena } from '../engine/characterTestArena';
+import { buildOpenTestArena, type ArenaLootItem } from '../engine/characterTestArena';
 import { MovementVfxSystem } from '../engine/movementVfx';
 import {
   createStudioRenderer,
@@ -37,28 +33,24 @@ import {
   IconArrowRight,
   IconCarEnter,
   IconCarExit,
-  IconClimb,
   IconClose,
   IconCrouch,
-  IconDive,
-  IconDodgeDash,
   IconDoorOpen,
+  IconFlip,
   IconFistAttack,
   IconHorn,
   IconInteractHand,
+  IconInventoryBag,
   IconJump,
   IconPedal,
+  IconPickupLoot,
   IconProne,
   IconRoll,
-  IconRun,
   IconShieldBlock,
   IconSit,
-  IconSprint,
+  IconSlide,
   IconSteeringWheel,
-  IconSwim,
-  IconWalk,
   IconWallJump,
-  getMovementPoseIcon,
 } from './HudIcons';
 
 interface CharacterTestArenaViewProps {
@@ -67,9 +59,19 @@ interface CharacterTestArenaViewProps {
   onExitArena: () => void;
 }
 
-type GaitMode = 'walk' | 'run' | 'sprint';
-type InteractKind = 'chair' | 'stand' | 'door' | 'chest' | 'car_enter' | 'car_exit';
-type HudContext = 'explore' | 'combat' | 'driving' | 'swimming' | 'climbing' | 'sitting';
+type InteractKind = 'chair' | 'stand' | 'door' | 'car_enter' | 'car_exit';
+type HudContext = 'explore' | 'driving' | 'swimming' | 'climbing' | 'sitting';
+
+interface NearbyLootSnap {
+  id: string;
+  nameAr: string;
+  categoryAr: string;
+  rarity: ArenaLootItem['rarity'];
+}
+
+interface InventoryEntry extends NearbyLootSnap {
+  count: number;
+}
 
 const _camFocus = new THREE.Vector3();
 const _desiredCamPos = new THREE.Vector3();
@@ -82,9 +84,15 @@ const INTERACT_LABELS: Record<InteractKind, string> = {
   chair: 'جلوس',
   stand: 'القيام',
   door: 'فتح الباب',
-  chest: 'فتح الصندوق',
   car_enter: 'ركوب السيارة',
   car_exit: 'خروج',
+};
+
+const RARITY_STYLES: Record<ArenaLootItem['rarity'], string> = {
+  gold: 'border-[#f5d77f]/75 text-[#f5d77f] bg-[#f5d77f]/12',
+  cyan: 'border-[#38bdf8]/75 text-[#7dd3fc] bg-[#38bdf8]/12',
+  emerald: 'border-[#08eaa0]/75 text-[#08eaa0] bg-[#08eaa0]/12',
+  violet: 'border-[#c084fc]/75 text-[#e9d5ff] bg-[#c084fc]/12',
 };
 
 function shortestAngleDiff(current: number, target: number): number {
@@ -133,50 +141,56 @@ export function CharacterTestArenaView({
   const radarCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const [isLoading, setIsLoading] = useState(true);
-  const [gaitMode, setGaitMode] = useState<GaitMode>('walk');
   const [camPreset, setCamPreset] = useState<'near' | 'mid' | 'far'>('mid');
   const [knobOffset, setKnobOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [animLabel, setAnimLabel] = useState<CharacterAnimState>('idle');
   const [hudContext, setHudContext] = useState<HudContext>('explore');
   const [interactPrompt, setInteractPrompt] = useState<InteractKind | null>(null);
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [previewLocked, setPreviewLocked] = useState<CharacterAnimState | null>(null);
   const [carSpeedKmh, setCarSpeedKmh] = useState(0);
   const [isCrouchUi, setIsCrouchUi] = useState(false);
   const [isProneUi, setIsProneUi] = useState(false);
   const [isBlockUi, setIsBlockUi] = useState(false);
-  const [swimBoost, setSwimBoost] = useState(false);
   const [hornActive, setHornActive] = useState(false);
+  const [nearbyLootUi, setNearbyLootUi] = useState<NearbyLootSnap[]>([]);
+  const [inventoryOpen, setInventoryOpen] = useState(false);
+  const [inventoryItems, setInventoryItems] = useState<InventoryEntry[]>([]);
+  const [lootNotice, setLootNotice] = useState<string | null>(null);
 
   const joystickVecRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
-  const gaitModeRef = useRef<GaitMode>('walk');
-  const swimBoostRef = useRef(false);
+  const joystickActiveRef = useRef(false);
   const camDistanceRef = useRef(5.6);
   const camYawRef = useRef(0);
   const camPitchRef = useRef(0.32);
   const keysRef = useRef<Record<string, boolean>>({});
 
-  // Context touch control refs (Driving / Climbing / Swimming / Combat)
+  // Gesture double-tap tracking for Dodge (no dodge button!)
+  const lastDirTapRef = useRef<{ code: string; time: number }>({ code: '', time: 0 });
+  const lastJoyFlickRef = useRef<{ x: number; y: number; time: number; armed: boolean }>({
+    x: 0,
+    y: 0,
+    time: 0,
+    armed: false,
+  });
+
+  // Context touch control refs (Driving)
   const carSteerRef = useRef<number>(0);
   const carThrottleRef = useRef<number>(0);
-  const climbUpHeldRef = useRef<boolean>(false);
-  const releaseClimbQueuedRef = useRef<boolean>(false);
-  const swimDiveQueuedRef = useRef<boolean>(false);
   const hornFlashTimerRef = useRef<number>(0);
-  const combatTimerRef = useRef<number>(0);
-  const manualCombatRef = useRef<boolean>(false);
 
-  // Action queues written by keyboard / touch buttons and consumed inside tick()
+  // Action queues written by keyboard / multi-touch buttons and consumed inside tick()
   const jumpQueuedRef = useRef(false);
   const rollQueuedRef = useRef(false);
-  const crouchOrSlideQueuedRef = useRef(false);
+  const slideQueuedRef = useRef(false);
+  const crouchToggleQueuedRef = useRef(false);
+  const crouchOrSlideKeyRef = useRef(false);
   const proneQueuedRef = useRef(false);
   const dodgeQueuedRef = useRef(false);
+  const dodgeVecRef = useRef<{ x: number; y: number }>({ x: 0, y: -1 });
   const attackQueuedRef = useRef(false);
   const blockHeldRef = useRef(false);
   const interactQueuedRef = useRef(false);
-  const flipQueuedRef = useRef<'front_flip' | 'backflip' | 'side_flip' | null>(null);
-  const previewStateRef = useRef<CharacterAnimState | null>(null);
+  const flipQueuedRef = useRef<'front_flip' | 'backflip' | null>(null);
+  const pickLootIdRef = useRef<string | null>(null);
   const resetPlayerTriggerRef = useRef(false);
 
   const joyPointerIdRef = useRef<number | null>(null);
@@ -184,19 +198,16 @@ export function CharacterTestArenaView({
   const lookPointerIdRef = useRef<number | null>(null);
   const lookLastRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
 
-  gaitModeRef.current = gaitMode;
-  swimBoostRef.current = swimBoost;
-
   useEffect(() => {
     camDistanceRef.current =
       camPreset === 'near' ? 3.8 : camPreset === 'far' ? 8.4 : 5.6;
   }, [camPreset]);
 
-  const cancelPreview = () => {
-    if (previewStateRef.current !== null) {
-      previewStateRef.current = null;
-      setPreviewLocked(null);
-    }
+  const showNotice = (msg: string) => {
+    setLootNotice(msg);
+    window.setTimeout(() => {
+      setLootNotice((prev) => (prev === msg ? null : prev));
+    }, 1800);
   };
 
   const triggerHorn = () => {
@@ -207,63 +218,61 @@ export function CharacterTestArenaView({
   };
 
   useEffect(() => {
+    const DIR_CODES = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
     const onKeyDown = (e: KeyboardEvent) => {
       if (
         e.repeat &&
-        ['Space', 'KeyC', 'KeyE', 'KeyZ', 'KeyJ', 'KeyH', 'Digit1', 'Digit2', 'Digit3'].includes(
+        ['Space', 'KeyC', 'KeyE', 'KeyZ', 'KeyJ', 'KeyH', 'KeyV', 'Digit1', 'Digit2', ...DIR_CODES].includes(
           e.code,
         )
       ) {
         return;
       }
       keysRef.current[e.code] = true;
+
+      // Movement double-tap directional dodge gesture
+      if (DIR_CODES.includes(e.code)) {
+        const now = performance.now();
+        if (lastDirTapRef.current.code === e.code && now - lastDirTapRef.current.time < 270) {
+          const dx = e.code === 'KeyD' || e.code === 'ArrowRight' ? 1 : e.code === 'KeyA' || e.code === 'ArrowLeft' ? -1 : 0;
+          const dy = e.code === 'KeyW' || e.code === 'ArrowUp' ? 1 : e.code === 'KeyS' || e.code === 'ArrowDown' ? -1 : 0;
+          dodgeVecRef.current = { x: dx, y: dy };
+          dodgeQueuedRef.current = true;
+          lastDirTapRef.current.time = 0;
+        } else {
+          lastDirTapRef.current = { code: e.code, time: now };
+        }
+      }
+
       if (e.code === 'Space') {
         e.preventDefault();
-        cancelPreview();
-        jumpQueuedRef.current = true;
+        // Quick back+jump gesture while blocking or pulling sharp back performs backward dodge
+        if (blockHeldRef.current && (keysRef.current['KeyS'] || keysRef.current['ArrowDown'])) {
+          dodgeVecRef.current = { x: 0, y: -1 };
+          dodgeQueuedRef.current = true;
+        } else {
+          jumpQueuedRef.current = true;
+        }
       } else if (e.code === 'KeyC') {
-        cancelPreview();
         rollQueuedRef.current = true;
-        combatTimerRef.current = 5.0;
+      } else if (e.code === 'KeyV') {
+        slideQueuedRef.current = true;
       } else if (e.code === 'ControlLeft' || e.code === 'ControlRight') {
-        cancelPreview();
-        crouchOrSlideQueuedRef.current = true;
+        crouchOrSlideKeyRef.current = true;
       } else if (e.code === 'KeyZ') {
-        cancelPreview();
         proneQueuedRef.current = true;
-      } else if (e.code === 'AltLeft' || e.code === 'AltRight') {
-        e.preventDefault();
-        cancelPreview();
-        dodgeQueuedRef.current = true;
-        combatTimerRef.current = 5.0;
       } else if (e.code === 'KeyJ') {
-        cancelPreview();
         attackQueuedRef.current = true;
-        combatTimerRef.current = 5.0;
       } else if (e.code === 'KeyK') {
-        cancelPreview();
         blockHeldRef.current = true;
-        combatTimerRef.current = 5.0;
       } else if (e.code === 'KeyE') {
-        cancelPreview();
         interactQueuedRef.current = true;
       } else if (e.code === 'KeyH') {
         triggerHorn();
       } else if (e.code === 'Digit1') {
-        cancelPreview();
         flipQueuedRef.current = 'front_flip';
       } else if (e.code === 'Digit2') {
-        cancelPreview();
         flipQueuedRef.current = 'backflip';
-      } else if (e.code === 'Digit3') {
-        cancelPreview();
-        flipQueuedRef.current = 'side_flip';
-      } else if (
-        ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(
-          e.code,
-        )
-      ) {
-        cancelPreview();
       }
     };
     const onKeyUp = (e: KeyboardEvent) => {
@@ -332,7 +341,7 @@ export function CharacterTestArenaView({
     let lastReportedState: CharacterAnimState = 'idle';
     let lastReportedContext: HudContext = 'explore';
     let lastPrompt: InteractKind | null = null;
-    let lastPreviewApplied: CharacterAnimState | null = null;
+    let lastNearbyLootKey = '';
     let lastKmhReported = -1;
     let lastCrouchReported = false;
     let lastProneReported = false;
@@ -346,12 +355,19 @@ export function CharacterTestArenaView({
     let isClimbing = false;
     let isHanging = false;
     let isSwimming = false;
+    let isDiving = false;
     let activeClimbWallIdx = -1;
+    let climbCooldown = 0;
     let wasInWater = false;
+    let waterDepthY = 0;
 
     // Timed one-shot action state
     let actionState: CharacterAnimState | null = null;
     let actionTimer = 0;
+    let actionDuration = 0.5;
+    let actionStartSpeed = 0;
+    let actionEndSpeed = 0;
+    let actionPreserveYaw = false;
     const actionDir = new THREE.Vector3(0, 0, 1);
     let actionSpeed = 0;
     let attackCombo: 0 | 1 | 2 = 0;
@@ -521,13 +537,19 @@ export function CharacterTestArenaView({
       dirX: number,
       dirZ: number,
       speed: number,
+      endSpeed = speed,
+      preserveYaw = false,
     ) => {
       actionState = state;
+      actionDuration = Math.max(duration, 0.05);
       actionTimer = duration;
       actionDir.set(dirX, 0, dirZ);
       if (actionDir.lengthSq() > 0.001) actionDir.normalize();
       else actionDir.set(Math.sin(playerYaw), 0, Math.cos(playerYaw));
+      actionStartSpeed = speed;
+      actionEndSpeed = endSpeed;
       actionSpeed = speed;
+      actionPreserveYaw = preserveYaw;
       animator?.setState(state);
       animator?.resetActionTime();
     };
@@ -539,11 +561,11 @@ export function CharacterTestArenaView({
       lastTimeMs = nowMs;
       timeSec += dt;
 
-      if (combatTimerRef.current > 0) {
-        combatTimerRef.current = Math.max(0, combatTimerRef.current - dt);
-      }
       if (hornFlashTimerRef.current > 0) {
         hornFlashTimerRef.current = Math.max(0, hornFlashTimerRef.current - dt);
+      }
+      if (climbCooldown > 0) {
+        climbCooldown = Math.max(0, climbCooldown - dt);
       }
 
       if (resetPlayerTriggerRef.current) {
@@ -560,14 +582,15 @@ export function CharacterTestArenaView({
         isClimbing = false;
         isHanging = false;
         isSwimming = false;
-        manualCombatRef.current = false;
-        combatTimerRef.current = 0;
+        isDiving = false;
         actionState = null;
         actionTimer = 0;
         camYawRef.current = 0;
         camPitchRef.current = 0.32;
         arena.resetProps();
-        cancelPreview();
+        setInventoryItems([]);
+        setNearbyLootUi([]);
+        lastNearbyLootKey = '';
       }
 
       const keys = keysRef.current;
@@ -577,10 +600,11 @@ export function CharacterTestArenaView({
       if (keys['KeyS'] || keys['ArrowDown']) inputY -= 1;
       if (keys['KeyD'] || keys['ArrowRight']) inputX += 1;
       if (keys['KeyA'] || keys['ArrowLeft']) inputX -= 1;
-      const inputLen = Math.hypot(inputX, inputY);
+      let inputLen = Math.hypot(inputX, inputY);
       if (inputLen > 1) {
         inputX /= inputLen;
         inputY /= inputLen;
+        inputLen = 1;
       }
 
       const camYaw = camYawRef.current;
@@ -591,81 +615,7 @@ export function CharacterTestArenaView({
         _moveVec.addScaledVector(_forward, inputY).addScaledVector(_right, inputX).normalize();
       }
 
-      // Check Showcase Preview Mode (lets user inspect ANY of the 24 movements on demand!)
-      const preview = previewStateRef.current;
-      if (preview !== null) {
-        if (preview !== lastPreviewApplied) {
-          lastPreviewApplied = preview;
-          animator?.setState(preview);
-          animator?.resetActionTime();
-          if (preview === 'double_jump') vfx.spawnDoubleJump(playerPos);
-          else if (preview === 'attack') {
-            attackCombo = ((attackCombo + 1) % 3) as 0 | 1 | 2;
-            animator?.setAttackComboStep(attackCombo);
-            vfx.spawnSlash(playerPos, playerYaw, attackCombo);
-          } else if (preview === 'pickup_loot') {
-            vfx.spawnLootBurst(playerPos);
-          } else if (preview === 'dive') {
-            vfx.spawnWaterSplash(playerPos, playerPos.y);
-          } else if (preview === 'slide' || preview === 'roll') {
-            vfx.spawnDustPuff(playerPos);
-          }
-        }
-        playerHolder.position.copy(playerPos);
-        playerHolder.rotation.y = playerYaw;
-        vfx.setShieldActive(preview === 'block');
-        animator?.setMovingInStance(true);
-        animator?.update(
-          dt,
-          preview === 'sprint' ? 12 : preview === 'run' ? 8 : preview === 'walk' ? 3.5 : 0,
-          0,
-        );
-        if (preview === 'attack' && (timeSec % 0.72) < dt) {
-          attackCombo = ((attackCombo + 1) % 3) as 0 | 1 | 2;
-          animator?.setAttackComboStep(attackCombo);
-          animator?.resetActionTime();
-          vfx.spawnSlash(playerPos, playerYaw, attackCombo);
-        }
-        if (preview === 'double_jump' && (timeSec % 1.15) < dt) {
-          vfx.spawnDoubleJump(playerPos);
-        }
-        contactShadow.position.set(playerPos.x, playerPos.y + 0.02, playerPos.z);
-        vfx.update(
-          dt,
-          playerPos,
-          playerYaw,
-          preview === 'sprint' || preview === 'dodge' || preview === 'slide',
-        );
-
-        const curState = animator?.getState() ?? 'idle';
-        if (curState !== lastReportedState) {
-          lastReportedState = curState;
-          setAnimLabel(curState);
-        }
-
-        const pitch = camPitchRef.current;
-        const dist = camDistanceRef.current;
-        _camFocus.set(playerPos.x, playerPos.y + 1.25, playerPos.z);
-        smoothedFocus.lerp(_camFocus, 1 - Math.exp(-14 * dt));
-        _desiredCamPos.set(
-          smoothedFocus.x + Math.sin(camYaw) * Math.cos(pitch) * dist,
-          Math.max(0.55, smoothedFocus.y + Math.sin(pitch) * dist),
-          smoothedFocus.z + Math.cos(camYaw) * Math.cos(pitch) * dist,
-        );
-        smoothedCamPos.lerp(_desiredCamPos, 1 - Math.exp(-15 * dt));
-        camera.position.copy(smoothedCamPos);
-        camera.lookAt(smoothedFocus);
-
-        arena.update(playerPos, dt, timeSec);
-        renderer.render(scene, camera);
-        if (isSoftwareGl) scheduleAfterDraw(renderer, tick, (id) => { timerId = id; });
-        else frameId = requestAnimationFrame(tick);
-        return;
-      } else {
-        lastPreviewApplied = null;
-      }
-
-      // Compute nearest context-sensitive interactive prop
+      // Compute nearest context-sensitive interactive prop (door, chair, car only — loot is side-screen!)
       let nearPrompt: InteractKind | null = null;
       if (isDriving) {
         nearPrompt = 'car_exit';
@@ -675,15 +625,75 @@ export function CharacterTestArenaView({
         const dCar = playerPos.distanceTo(arena.car.position);
         const dChair = playerPos.distanceTo(arena.chair.interactPos);
         const dDoor = playerPos.distanceTo(arena.door.interactPos);
-        const dChest = playerPos.distanceTo(arena.chest.interactPos);
         if (dCar < 3.0) nearPrompt = 'car_enter';
         else if (dChair < 2.0) nearPrompt = 'chair';
         else if (dDoor < 2.5) nearPrompt = 'door';
-        else if (dChest < 2.15) nearPrompt = 'chest';
       }
       if (nearPrompt !== lastPrompt) {
         lastPrompt = nearPrompt;
         setInteractPrompt(nearPrompt);
+      }
+
+      // Handle tapping an item in side-screen Nearby Loot panel
+      if (pickLootIdRef.current) {
+        const targetId = pickLootIdRef.current;
+        pickLootIdRef.current = null;
+        const found = arena.lootItems.find((li) => li.id === targetId && !li.collected);
+        if (found) {
+          found.collected = true;
+          found.mesh.visible = false;
+          if (targetId === 'loot_chest_core' && !arena.chest.isOpen) {
+            arena.chest.open();
+          }
+          const dx = found.position.x - playerPos.x;
+          const dz = found.position.z - playerPos.z;
+          if (dx * dx + dz * dz > 0.01) {
+            playerYaw = Math.atan2(dx, dz);
+            playerHolder.rotation.y = playerYaw;
+          }
+          vfx.spawnLootBurst(found.position);
+          if (isGrounded && !isSwimming && !isClimbing && !isDriving) {
+            startOneShot('pickup_loot', 0.45, 0, 0, 0, 0, true);
+          }
+          setInventoryItems((prev) => {
+            const idx = prev.findIndex((p) => p.id === found.id);
+            if (idx >= 0) {
+              return prev.map((p, i) => (i === idx ? { ...p, count: p.count + 1 } : p));
+            }
+            return [
+              ...prev,
+              {
+                id: found.id,
+                nameAr: found.nameAr,
+                categoryAr: found.categoryAr,
+                rarity: found.rarity,
+                count: 1,
+              },
+            ];
+          });
+          showNotice(`تمت إضافة "${found.nameAr}" إلى المخزون`);
+        }
+      }
+
+      // Update Nearby Loot list when player moves close/away from arena loot
+      const nearbyMatches: NearbyLootSnap[] = [];
+      if (!isDriving) {
+        for (const li of arena.lootItems) {
+          if (li.collected) continue;
+          if (playerPos.distanceTo(li.position) <= 3.4) {
+            nearbyMatches.push({
+              id: li.id,
+              nameAr: li.nameAr,
+              categoryAr: li.categoryAr,
+              rarity: li.rarity,
+            });
+          }
+        }
+      }
+      const nextLootKey = nearbyMatches.map((m) => m.id).join('|');
+      if (nextLootKey !== lastNearbyLootKey) {
+        lastNearbyLootKey = nextLootKey;
+        setNearbyLootUi(nearbyMatches);
       }
 
       // Handle Interact [E] / Touch prompt
@@ -710,8 +720,6 @@ export function CharacterTestArenaView({
           isProne = false;
           isClimbing = false;
           isHanging = false;
-          manualCombatRef.current = false;
-          combatTimerRef.current = 0;
           arena.car.occupied = true;
         } else if (nearPrompt === 'stand') {
           isSitting = false;
@@ -724,8 +732,6 @@ export function CharacterTestArenaView({
           isSitting = true;
           isCrouching = false;
           isProne = false;
-          manualCombatRef.current = false;
-          combatTimerRef.current = 0;
           playerPos.copy(arena.chair.seatPos);
           playerYaw = arena.chair.facingYaw;
           playerHolder.rotation.y = playerYaw;
@@ -736,19 +742,7 @@ export function CharacterTestArenaView({
           const dz = arena.door.interactPos.z - playerPos.z;
           playerYaw = Math.atan2(dx, dz);
           playerHolder.rotation.y = playerYaw;
-          startOneShot('open_door', 0.75, 0, 0, 0);
-        } else if (nearPrompt === 'chest') {
-          const dx = arena.chest.interactPos.x - playerPos.x;
-          const dz = arena.chest.interactPos.z - playerPos.z;
-          playerYaw = Math.atan2(dx, dz);
-          playerHolder.rotation.y = playerYaw;
-          const newly = arena.chest.open();
-          if (newly) {
-            vfx.spawnLootBurst(arena.chest.interactPos);
-          } else {
-            arena.chest.reset();
-          }
-          startOneShot('pickup_loot', 0.9, 0, 0, 0);
+          startOneShot('open_door', 0.68, 0, 0, 0, 0, true);
         }
       }
 
@@ -769,10 +763,7 @@ export function CharacterTestArenaView({
         const steer = keySteer - joystickVecRef.current.x + carSteerRef.current;
         const clampedThrottle = THREE.MathUtils.clamp(throttle, -1, 1);
         const clampedSteer = THREE.MathUtils.clamp(steer, -1, 1);
-        const carMax =
-          keys['ShiftLeft'] || keys['ShiftRight'] || gaitModeRef.current === 'sprint'
-            ? 18.5
-            : 13.5;
+        const carMax = keys['ShiftLeft'] || keys['ShiftRight'] || Math.abs(clampedThrottle) > 0.9 ? 18.5 : 13.5;
         const tgtCarSpeed = clampedThrottle * (clampedThrottle >= 0 ? carMax : 7.0);
         arena.car.speed = THREE.MathUtils.damp(arena.car.speed, tgtCarSpeed, 4.5, dt);
         arena.car.steerAngle = THREE.MathUtils.damp(
@@ -819,48 +810,84 @@ export function CharacterTestArenaView({
         }
 
         const shiftHeld = Boolean(keys['ShiftLeft'] || keys['ShiftRight']);
-        const effGait: GaitMode = shiftHeld ? 'sprint' : gaitModeRef.current;
+        const joyAnalogSprint = joystickActiveRef.current && inputLen >= 0.85;
+        const facingX = Math.sin(playerYaw);
+        const facingZ = Math.cos(playerYaw);
 
+        // Single Flip actions (Backflip travels BACKWARD in air while facing forward; Frontflip travels forward)
         if (flipQueuedRef.current && !isSitting && !isClimbing && !isHanging && !isSwimming) {
           const flip = flipQueuedRef.current;
           flipQueuedRef.current = null;
           isCrouching = false;
           isProne = false;
-          if (isGrounded) {
-            verticalVel = 9.4;
-            isGrounded = false;
+          if (flip === 'backflip') {
+            if (isGrounded) {
+              verticalVel = 9.6;
+              isGrounded = false;
+            }
+            startOneShot('backflip', 0.48, -facingX, -facingZ, 4.9, 3.8, true);
+          } else {
+            if (isGrounded) {
+              verticalVel = 9.6;
+              isGrounded = false;
+            }
+            const dirX = inputLen > 0.1 ? _moveVec.x : facingX;
+            const dirZ = inputLen > 0.1 ? _moveVec.z : facingZ;
+            startOneShot('front_flip', 0.48, dirX, dirZ, 5.4, 4.2, false);
           }
-          startOneShot(
-            flip,
-            flip === 'backflip' ? 0.64 : flip === 'side_flip' ? 0.62 : 0.58,
-            _moveVec.x,
-            _moveVec.z,
-            inputLen > 0.1 ? 5.2 : 1.4,
-          );
           vfx.spawnDoubleJump(playerPos);
         }
 
+        // Single Forward Roll (moves forward cleanly, stops after 1 revolution)
         if (rollQueuedRef.current && !isSitting && !isClimbing && !isHanging && !isSwimming && actionState === null) {
           rollQueuedRef.current = false;
           isProne = false;
-          combatTimerRef.current = 5.0;
-          startOneShot('roll', 0.52, _moveVec.x, _moveVec.z, 8.8);
+          const dirX = inputLen > 0.1 ? _moveVec.x : facingX;
+          const dirZ = inputLen > 0.1 ? _moveVec.z : facingZ;
+          startOneShot('roll', 0.54, dirX, dirZ, 8.6, 2.4, false);
           vfx.spawnDustPuff(playerPos);
         } else {
           rollQueuedRef.current = false;
         }
 
-        if (crouchOrSlideQueuedRef.current && !isSitting && !isClimbing && !isHanging && !isSwimming) {
-          crouchOrSlideQueuedRef.current = false;
-          if (currentSpeed > 5.0 && isGrounded && actionState === null) {
-            startOneShot('slide', 0.58, _moveVec.x, _moveVec.z, 10.6);
-            vfx.spawnDustPuff(playerPos);
+        // Single Forward Slide (dedicated button or Ctrl while running)
+        if (
+          (slideQueuedRef.current || (crouchOrSlideKeyRef.current && currentSpeed > 5.0)) &&
+          !isSitting &&
+          !isClimbing &&
+          !isHanging &&
+          !isSwimming &&
+          actionState === null
+        ) {
+          slideQueuedRef.current = false;
+          crouchOrSlideKeyRef.current = false;
+          isProne = false;
+          const dirX = inputLen > 0.1 ? _moveVec.x : facingX;
+          const dirZ = inputLen > 0.1 ? _moveVec.z : facingZ;
+          startOneShot('slide', 0.62, dirX, dirZ, 11.4, 1.6, false);
+          vfx.spawnDustPuff(playerPos);
+        } else {
+          slideQueuedRef.current = false;
+        }
+
+        // Crouch toggle button (or Ctrl when slower)
+        if (
+          (crouchToggleQueuedRef.current || crouchOrSlideKeyRef.current) &&
+          !isSitting &&
+          !isClimbing &&
+          !isHanging
+        ) {
+          crouchToggleQueuedRef.current = false;
+          crouchOrSlideKeyRef.current = false;
+          if (isSwimming) {
+            isDiving = true;
           } else {
             isProne = false;
             isCrouching = !isCrouching;
           }
         } else {
-          crouchOrSlideQueuedRef.current = false;
+          crouchToggleQueuedRef.current = false;
+          crouchOrSlideKeyRef.current = false;
         }
 
         if (proneQueuedRef.current && !isSitting && !isClimbing && !isHanging && !isSwimming && isGrounded) {
@@ -871,11 +898,18 @@ export function CharacterTestArenaView({
           proneQueuedRef.current = false;
         }
 
+        // Gesture-triggered Dodge (double-tap direction / block+back-jump / stick edge flick)
         if (dodgeQueuedRef.current && !isSitting && !isClimbing && !isHanging && !isSwimming) {
           dodgeQueuedRef.current = false;
           isProne = false;
-          combatTimerRef.current = 5.0;
-          startOneShot('dodge', 0.32, _moveVec.x, _moveVec.z, 14.5);
+          isCrouching = false;
+          _tmpVec
+            .set(0, 0, 0)
+            .addScaledVector(_forward, dodgeVecRef.current.y)
+            .addScaledVector(_right, dodgeVecRef.current.x);
+          if (_tmpVec.lengthSq() < 0.01) _tmpVec.set(-facingX, 0, -facingZ);
+          _tmpVec.normalize();
+          startOneShot('dodge', 0.30, _tmpVec.x, _tmpVec.z, 13.8, 4.5, dodgeVecRef.current.y < -0.5);
           vfx.spawnDustPuff(playerPos);
         } else {
           dodgeQueuedRef.current = false;
@@ -885,14 +919,13 @@ export function CharacterTestArenaView({
           attackQueuedRef.current = false;
           isProne = false;
           isCrouching = false;
-          combatTimerRef.current = 5.0;
           if (inputLen > 0.1) {
             playerYaw = Math.atan2(_moveVec.x, _moveVec.z);
             playerHolder.rotation.y = playerYaw;
           }
           animator?.setAttackComboStep(attackCombo);
           vfx.spawnSlash(playerPos, playerYaw, attackCombo);
-          startOneShot('attack', 0.38, Math.sin(playerYaw), Math.cos(playerYaw), 3.4);
+          startOneShot('attack', 0.38, Math.sin(playerYaw), Math.cos(playerYaw), 3.4, 0.8);
           attackCombo = ((attackCombo + 1) % 3) as 0 | 1 | 2;
           attackResetTimer = 1.1;
         } else {
@@ -906,9 +939,6 @@ export function CharacterTestArenaView({
           !isHanging &&
           !isSwimming &&
           actionState === null;
-        if (isBlocking) {
-          combatTimerRef.current = 5.0;
-        }
         vfx.setShieldActive(isBlocking);
 
         // Water pool check
@@ -919,11 +949,12 @@ export function CharacterTestArenaView({
           playerPos.z >= wp.minZ + 0.18 &&
           playerPos.z <= wp.maxZ - 0.18;
 
-        if (insidePoolXZ && playerPos.y <= wp.surfaceY + 0.05 && !isSitting) {
+        if (insidePoolXZ && playerPos.y <= wp.surfaceY + 0.18 && !isSitting) {
           if (!wasInWater) {
             vfx.spawnWaterSplash(playerPos, wp.surfaceY);
             actionState = null;
             actionTimer = 0;
+            waterDepthY = Math.min(playerPos.y, wp.surfaceY - 0.56);
           }
           isSwimming = true;
           wasInWater = true;
@@ -933,17 +964,18 @@ export function CharacterTestArenaView({
           isProne = false;
         } else if (!insidePoolXZ) {
           isSwimming = false;
+          isDiving = false;
           wasInWater = false;
         }
 
-        // Climbable wall attachment check
-        if (!isClimbing && !isHanging && !isSwimming && !isSitting && activeClimbWallIdx === -1) {
+        // Auto Wall Climb when walking/moving toward climb wall (zero climb button needed!)
+        if (!isClimbing && !isHanging && !isSwimming && !isSitting && activeClimbWallIdx === -1 && climbCooldown <= 0) {
           for (let i = 0; i < arena.climbWalls.length; i++) {
             const w = arena.climbWalls[i];
-            const nearFace = Math.abs(playerPos.x - (w.faceX + 0.38)) < 0.32;
+            const nearFace = Math.abs(playerPos.x - (w.faceX + 0.4)) < 0.46;
             const inZ = playerPos.z >= w.minZ && playerPos.z <= w.maxZ;
-            const pushingIn = _moveVec.x < -0.35;
-            if (nearFace && inZ && playerPos.y < w.topY - 0.6 && pushingIn) {
+            const movingIntoWall = _moveVec.x < -0.16;
+            if (nearFace && inZ && playerPos.y < w.topY - 0.6 && movingIntoWall) {
               isClimbing = true;
               activeClimbWallIdx = i;
               isGrounded = false;
@@ -951,7 +983,7 @@ export function CharacterTestArenaView({
               isCrouching = false;
               isProne = false;
               actionState = null;
-              playerPos.x = w.faceX + 0.38;
+              playerPos.x = w.faceX + 0.4;
               playerYaw = -Math.PI / 2;
               playerHolder.rotation.y = playerYaw;
               break;
@@ -961,53 +993,61 @@ export function CharacterTestArenaView({
           activeClimbWallIdx = -1;
         }
 
-        // === CLIMB / HANG LOGIC ===
+        // === AUTOMATIC WALL CLIMB / LEDGE MANTLE ===
         if (isClimbing || isHanging) {
           const w = arena.climbWalls[Math.max(0, activeClimbWallIdx)];
-          playerPos.x = w.faceX + 0.38;
+          playerPos.x = w.faceX + 0.4;
           playerYaw = -Math.PI / 2;
           playerHolder.rotation.y = playerYaw;
-          const upInput =
-            (keys['KeyW'] || keys['ArrowUp'] || climbUpHeldRef.current ? 1 : 0) -
-            (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0) +
-            joystickVecRef.current.y;
-          const sideInput =
+          const upInput = THREE.MathUtils.clamp(
+            (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0) -
+              (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0) +
+              joystickVecRef.current.y,
+            -1,
+            1,
+          );
+          const sideInput = THREE.MathUtils.clamp(
             (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) -
-            (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0) +
-            joystickVecRef.current.x;
+              (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0) +
+              joystickVecRef.current.x,
+            -1,
+            1,
+          );
 
-          if (releaseClimbQueuedRef.current) {
-            releaseClimbQueuedRef.current = false;
-            isClimbing = false;
-            isHanging = false;
-            activeClimbWallIdx = -1;
-            isGrounded = false;
-            verticalVel = -1.5;
-          } else if (isHanging) {
-            playerPos.y = w.topY - 1.45;
-            if (upInput > 0.35 || climbUpHeldRef.current) {
+          if (isHanging) {
+            playerPos.y = w.topY - 1.35;
+            if (upInput > 0.2) {
+              // Auto mantle onto roof top!
               isHanging = false;
               isClimbing = false;
               activeClimbWallIdx = -1;
+              climbCooldown = 0.55;
               playerPos.x = w.ledgeX;
               playerPos.y = w.topY;
               isGrounded = true;
               verticalVel = 0;
-            } else if (upInput < -0.35) {
+            } else if (upInput < -0.2) {
               isHanging = false;
               isClimbing = true;
             }
           } else {
-            playerPos.y += upInput * 2.8 * dt;
-            playerPos.z = THREE.MathUtils.clamp(playerPos.z - sideInput * 2.0 * dt, w.minZ, w.maxZ);
-            if (playerPos.y >= w.topY - 1.45) {
-              playerPos.y = w.topY - 1.45;
+            playerPos.y += upInput * 3.1 * dt;
+            playerPos.z = THREE.MathUtils.clamp(playerPos.z - sideInput * 2.1 * dt, w.minZ, w.maxZ);
+            if (playerPos.y >= w.topY - 1.35 && upInput > 0.1) {
+              // Seamlessly mantle onto top platform when climbing to ledge
               isClimbing = false;
-              isHanging = true;
+              isHanging = false;
+              activeClimbWallIdx = -1;
+              climbCooldown = 0.55;
+              playerPos.x = w.ledgeX;
+              playerPos.y = w.topY;
+              isGrounded = true;
+              verticalVel = 0;
             } else if (playerPos.y <= 0 && upInput < -0.1) {
               playerPos.y = 0;
               isClimbing = false;
               activeClimbWallIdx = -1;
+              climbCooldown = 0.45;
               isGrounded = true;
             }
           }
@@ -1017,24 +1057,25 @@ export function CharacterTestArenaView({
             isClimbing = false;
             isHanging = false;
             activeClimbWallIdx = -1;
+            climbCooldown = 0.45;
             playerYaw = Math.PI / 2;
             playerHolder.rotation.y = playerYaw;
-            verticalVel = 9.0;
+            verticalVel = 10.6;
             isGrounded = false;
             jumpsRemaining = 1;
-            startOneShot('wall_jump', 0.34, 1, 0, 7.2);
+            startOneShot('wall_jump', 0.34, 1, 0, 7.6, 5.2);
             vfx.spawnDustPuff(playerPos);
           }
 
           playerHolder.position.copy(playerPos);
           playerHolder.rotation.y = playerYaw;
-          animator?.setMovingInStance(Math.abs(upInput) > 0.12 || Math.abs(sideInput) > 0.12);
+          const movingClimb = Math.abs(upInput) > 0.12 || Math.abs(sideInput) > 0.12;
+          animator?.setMovingInStance(movingClimb);
           animator?.setState(isHanging ? 'hang_edge' : 'climb_wall');
-          animator?.update(dt, 0, 0);
+          animator?.update(dt, movingClimb ? 3.2 : 0, upInput);
         } else if (isSwimming) {
-          // === SWIMMING LOGIC ===
-          const swimSpeed =
-            effGait === 'sprint' || swimBoostRef.current ? 5.6 : 3.4;
+          // === STICK-DRIVEN SWIMMING & DIVING ===
+          const swimSpeed = shiftHeld || joyAnalogSprint ? 5.8 : 3.6;
           if (inputLen > 0.08) {
             const tgtYaw = Math.atan2(_moveVec.x, _moveVec.z);
             playerYaw += shortestAngleDiff(playerYaw, tgtYaw) * Math.min(1, dt * 8);
@@ -1043,17 +1084,25 @@ export function CharacterTestArenaView({
           playerPos.x += _moveVec.x * swimSpeed * dt;
           playerPos.z += _moveVec.z * swimSpeed * dt;
 
-          if (swimDiveQueuedRef.current) {
-            swimDiveQueuedRef.current = false;
-            playerPos.y = Math.max(wp.floorY + 0.25, wp.surfaceY - 0.95);
-            vfx.spawnWaterSplash(playerPos, wp.surfaceY);
-            startOneShot('dive', 0.65, Math.sin(playerYaw), Math.cos(playerYaw), 4.6);
+          // Stick down (< -0.68) or downward pitch while swimming forward dives cleanly underwater!
+          const diveStick = joystickActiveRef.current && joystickVecRef.current.y < -0.68;
+          const pitchDive = camPitchRef.current < -0.14 && inputLen > 0.2;
+          const keyDive = Boolean(keys['ControlLeft'] || keys['ControlRight']);
+          if (diveStick || pitchDive || keyDive) {
+            isDiving = true;
+            waterDepthY = Math.max(wp.floorY + 0.35, waterDepthY - 1.55 * dt);
+          } else if (camPitchRef.current > 0.12 || joystickVecRef.current.y > 0.45) {
+            waterDepthY = Math.min(wp.surfaceY - 0.56, waterDepthY + 1.35 * dt);
+            if (waterDepthY >= wp.surfaceY - 0.68) isDiving = false;
           } else {
-            playerPos.y = THREE.MathUtils.damp(playerPos.y, wp.surfaceY - 0.56, 8, dt);
+            // Gentle neutral buoyancy back toward surface when idle
+            waterDepthY = THREE.MathUtils.damp(waterDepthY, wp.surfaceY - 0.56, 1.4, dt);
+            if (waterDepthY >= wp.surfaceY - 0.68) isDiving = false;
           }
+          playerPos.y = THREE.MathUtils.damp(playerPos.y, waterDepthY, 10, dt);
 
           swimRippleTimer -= dt;
-          if (swimRippleTimer <= 0 && (inputLen > 0.1 || swimBoostRef.current)) {
+          if (swimRippleTimer <= 0 && !isDiving && inputLen > 0.1) {
             swimRippleTimer = 0.42;
             vfx.spawnRing(
               new THREE.Vector3(playerPos.x, wp.surfaceY + 0.02, playerPos.z),
@@ -1068,17 +1117,14 @@ export function CharacterTestArenaView({
           if (jumpQueuedRef.current) {
             jumpQueuedRef.current = false;
             isSwimming = false;
-            verticalVel = 8.4;
-            playerPos.y = wp.surfaceY + 0.1;
+            isDiving = false;
+            verticalVel = 10.2;
+            playerPos.y = wp.surfaceY + 0.12;
             vfx.spawnWaterSplash(playerPos, wp.surfaceY);
             animator?.setState('jump');
           } else {
-            animator?.setMovingInStance(inputLen > 0.08 || swimBoostRef.current);
-            animator?.setState(actionState === 'dive' ? 'dive' : 'swim');
-            if (actionState === 'dive') {
-              actionTimer -= dt;
-              if (actionTimer <= 0) actionState = null;
-            }
+            animator?.setMovingInStance(inputLen > 0.08 || isDiving);
+            animator?.setState(isDiving ? 'dive' : 'swim');
           }
           playerHolder.position.copy(playerPos);
           playerHolder.rotation.y = playerYaw;
@@ -1087,17 +1133,23 @@ export function CharacterTestArenaView({
           // === NORMAL / ACTION / AIR MOVEMENT ===
           if (actionState !== null) {
             actionTimer -= dt;
+            const prog = THREE.MathUtils.clamp(1 - actionTimer / actionDuration, 0, 1);
+            actionSpeed = THREE.MathUtils.lerp(actionStartSpeed, actionEndSpeed, prog);
             if (actionState === 'slide') {
-              actionSpeed = THREE.MathUtils.damp(actionSpeed, 1.5, 2.2, dt);
               slideDustTimer -= dt;
               if (slideDustTimer <= 0) {
-                slideDustTimer = 0.14;
+                slideDustTimer = 0.12;
                 vfx.spawnDustPuff(playerPos);
               }
             }
             playerPos.x += actionDir.x * actionSpeed * dt;
             playerPos.z += actionDir.z * actionSpeed * dt;
-            if (actionDir.lengthSq() > 0.01 && actionState !== 'open_door' && actionState !== 'pickup_loot') {
+            if (
+              !actionPreserveYaw &&
+              actionDir.lengthSq() > 0.01 &&
+              actionState !== 'open_door' &&
+              actionState !== 'pickup_loot'
+            ) {
               const tgtYaw = Math.atan2(actionDir.x, actionDir.z);
               playerYaw += shortestAngleDiff(playerYaw, tgtYaw) * Math.min(1, dt * 16);
               playerHolder.rotation.y = playerYaw;
@@ -1105,21 +1157,19 @@ export function CharacterTestArenaView({
             if (actionTimer <= 0) {
               actionState = null;
               actionTimer = 0;
+              actionPreserveYaw = false;
             }
           } else {
-            const maxMoveSpeed = isProne
-              ? 1.55
-              : isCrouching
-                ? 2.25
-                : isBlocking
-                  ? 2.0
-                  : effGait === 'sprint'
-                    ? 12.2
-                    : effGait === 'run'
-                      ? 7.8
-                      : 3.9;
-            const tgtSpeed = inputLen > 0.08 ? maxMoveSpeed * Math.min(inputLen, 1) : 0;
-            currentSpeed = THREE.MathUtils.damp(currentSpeed, tgtSpeed, 14, dt);
+            // Smooth joystick magnitude controls Walk -> Run -> Sprint automatically!
+            let maxMoveSpeed = 8.2;
+            if (isProne) maxMoveSpeed = 1.6;
+            else if (isCrouching) maxMoveSpeed = 2.4;
+            else if (isBlocking) maxMoveSpeed = 2.1;
+            else if (shiftHeld || joyAnalogSprint) maxMoveSpeed = 12.8;
+            else if (joystickActiveRef.current && inputLen < 0.44) maxMoveSpeed = 3.8;
+
+            const tgtSpeed = inputLen > 0.08 ? maxMoveSpeed * (joystickActiveRef.current ? 1 : Math.min(inputLen, 1)) : 0;
+            currentSpeed = THREE.MathUtils.damp(currentSpeed, tgtSpeed, 15, dt);
 
             if (inputLen > 0.08) {
               const tgtYaw = Math.atan2(_moveVec.x, _moveVec.z);
@@ -1147,6 +1197,7 @@ export function CharacterTestArenaView({
             coyoteTimer = Math.max(0, coyoteTimer - dt);
           }
 
+          // Snappy fast jump + double-tap double jump exclusively on Jump button!
           if (jumpQueuedRef.current) {
             jumpQueuedRef.current = false;
             const db = arena.divingBoard;
@@ -1158,13 +1209,13 @@ export function CharacterTestArenaView({
               Math.abs(playerPos.y - db.topY) < 0.25;
 
             if (coyoteTimer > 0 && onDivingBoard) {
-              verticalVel = 5.4;
+              verticalVel = 6.2;
               isGrounded = false;
               coyoteTimer = 0;
               jumpsRemaining = 0;
-              startOneShot('dive', 0.85, -1, 0, 5.2);
+              startOneShot('dive', 0.78, -1, 0, 5.4, 5.0);
             } else if (coyoteTimer > 0) {
-              verticalVel = 8.9;
+              verticalVel = 11.4;
               isGrounded = false;
               coyoteTimer = 0;
               jumpsRemaining = 1;
@@ -1172,16 +1223,16 @@ export function CharacterTestArenaView({
               isProne = false;
               animator?.setState('jump');
             } else if (jumpsRemaining > 0) {
-              verticalVel = 9.2;
+              verticalVel = 11.2;
               jumpsRemaining -= 1;
               vfx.spawnDoubleJump(playerPos);
-              startOneShot('double_jump', 0.45, _moveVec.x, _moveVec.z, Math.max(currentSpeed, 3.2));
+              startOneShot('double_jump', 0.4, _moveVec.x, _moveVec.z, Math.max(currentSpeed, 3.6), Math.max(currentSpeed, 3.0));
             }
           }
 
           const wasGrounded = isGrounded;
           const groundY = arena.getGroundHeight(playerPos.x, playerPos.z, playerPos.y);
-          verticalVel -= 23.5 * dt;
+          verticalVel -= 39.5 * dt;
           playerPos.y += verticalVel * dt;
 
           if (playerPos.y <= groundY) {
@@ -1189,7 +1240,7 @@ export function CharacterTestArenaView({
             playerPos.y = groundY;
             verticalVel = 0;
             isGrounded = true;
-            if (!wasGrounded && impactVel < -3.0 && actionState === null) {
+            if (!wasGrounded && impactVel < -4.2 && actionState === null) {
               vfx.spawnDustPuff(playerPos);
               animator?.triggerLanding();
             }
@@ -1219,9 +1270,9 @@ export function CharacterTestArenaView({
             } else if (isCrouching) {
               animator.setState('crouch');
             } else if (animator.getState() !== 'land') {
-              if (effGait === 'sprint' && currentSpeed > 8.6) {
+              if (currentSpeed > 9.4) {
                 animator.setState('sprint');
-              } else if (currentSpeed > 4.8) {
+              } else if (currentSpeed > 4.6) {
                 animator.setState('run');
               } else if (currentSpeed > 0.35) {
                 animator.setState('walk');
@@ -1247,7 +1298,7 @@ export function CharacterTestArenaView({
         const showStreaks =
           actionState === 'dodge' ||
           actionState === 'slide' ||
-          (effGait === 'sprint' && currentSpeed > 8.8 && !isClimbing && !isSwimming);
+          (currentSpeed > 9.5 && !isClimbing && !isSwimming);
         vfx.update(dt, playerPos, playerYaw, showStreaks);
       }
 
@@ -1266,9 +1317,7 @@ export function CharacterTestArenaView({
             ? 'swimming'
             : isSitting
               ? 'sitting'
-              : combatTimerRef.current > 0 || manualCombatRef.current || curState === 'block'
-                ? 'combat'
-                : 'explore';
+              : 'explore';
 
       if (nextContext !== lastReportedContext) {
         lastReportedContext = nextContext;
@@ -1369,9 +1418,7 @@ export function CharacterTestArenaView({
     lookLastRef.current = { x: e.clientX, y: e.clientY };
     downPosRef.current = { x: e.clientX, y: e.clientY };
     if (e.button === 2) {
-      cancelPreview();
       blockHeldRef.current = true;
-      combatTimerRef.current = 5.0;
     }
     e.currentTarget.setPointerCapture(e.pointerId);
   };
@@ -1381,7 +1428,7 @@ export function CharacterTestArenaView({
     const dy = e.clientY - lookLastRef.current.y;
     lookLastRef.current = { x: e.clientX, y: e.clientY };
     camYawRef.current -= dx * 0.0065;
-    camPitchRef.current = THREE.MathUtils.clamp(camPitchRef.current + dy * 0.0052, -0.14, 0.98);
+    camPitchRef.current = THREE.MathUtils.clamp(camPitchRef.current + dy * 0.0052, -0.35, 0.98);
   };
   const handleLookPointerEnd = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (lookPointerIdRef.current !== e.pointerId) return;
@@ -1392,9 +1439,7 @@ export function CharacterTestArenaView({
       const dx = e.clientX - downPosRef.current.x;
       const dy = e.clientY - downPosRef.current.y;
       if (dx * dx + dy * dy < 36) {
-        cancelPreview();
         attackQueuedRef.current = true;
-        combatTimerRef.current = 5.0;
       }
     }
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
@@ -1402,8 +1447,8 @@ export function CharacterTestArenaView({
     }
   };
 
-  // Virtual thumbstick handlers
-  const JOY_MAX_RADIUS = 34;
+  // Virtual thumbstick handlers (plus sharp flick gesture dodge!)
+  const JOY_MAX_RADIUS = 36;
   const updateJoystickFromEvent = (clientX: number, clientY: number) => {
     const dx = clientX - joyOriginRef.current.x;
     const dy = clientY - joyOriginRef.current.y;
@@ -1413,13 +1458,26 @@ export function CharacterTestArenaView({
     const kx = Math.cos(angle) * clamped;
     const ky = Math.sin(angle) * clamped;
     setKnobOffset({ x: kx, y: ky });
-    if (dist > 6) cancelPreview();
-    joystickVecRef.current = { x: kx / JOY_MAX_RADIUS, y: -ky / JOY_MAX_RADIUS };
+    const nx = kx / JOY_MAX_RADIUS;
+    const ny = -ky / JOY_MAX_RADIUS;
+    joystickVecRef.current = { x: nx, y: ny };
+
+    const mag = Math.hypot(nx, ny);
+    const now = performance.now();
+    if (mag > 0.88 && lastJoyFlickRef.current.armed && now - lastJoyFlickRef.current.time < 260) {
+      const dot = nx * lastJoyFlickRef.current.x + ny * lastJoyFlickRef.current.y;
+      if (dot > 0.55) {
+        dodgeVecRef.current = { x: nx, y: ny };
+        dodgeQueuedRef.current = true;
+        lastJoyFlickRef.current.armed = false;
+      }
+    }
   };
   const handleJoyDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     e.stopPropagation();
     const rect = e.currentTarget.getBoundingClientRect();
     joyPointerIdRef.current = e.pointerId;
+    joystickActiveRef.current = true;
     joyOriginRef.current = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
     e.currentTarget.setPointerCapture(e.pointerId);
     updateJoystickFromEvent(e.clientX, e.clientY);
@@ -1432,7 +1490,17 @@ export function CharacterTestArenaView({
   const handleJoyEnd = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (joyPointerIdRef.current !== e.pointerId) return;
     e.stopPropagation();
+    const lastVec = joystickVecRef.current;
+    if (Math.hypot(lastVec.x, lastVec.y) > 0.65) {
+      lastJoyFlickRef.current = {
+        x: lastVec.x,
+        y: lastVec.y,
+        time: performance.now(),
+        armed: true,
+      };
+    }
     joyPointerIdRef.current = null;
+    joystickActiveRef.current = false;
     setKnobOffset({ x: 0, y: 0 });
     joystickVecRef.current = { x: 0, y: 0 };
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
@@ -1440,21 +1508,8 @@ export function CharacterTestArenaView({
     }
   };
 
-  const cycleGait = () => {
-    setGaitMode((prev) => (prev === 'walk' ? 'run' : prev === 'run' ? 'sprint' : 'walk'));
-  };
-
   const cycleCamPreset = () => {
     setCamPreset((prev) => (prev === 'mid' ? 'far' : prev === 'far' ? 'near' : 'mid'));
-  };
-
-  const triggerPreview = (id: CharacterAnimState) => {
-    if (previewLocked === id) {
-      cancelPreview();
-    } else {
-      previewStateRef.current = id;
-      setPreviewLocked(id);
-    }
   };
 
   const interactIcon = (() => {
@@ -1471,6 +1526,8 @@ export function CharacterTestArenaView({
         return <IconInteractHand className="h-4 w-4 text-[#f5d77f]" />;
     }
   })();
+
+  const totalInvCount = inventoryItems.reduce((sum, item) => sum + item.count, 0);
 
   return (
     <div
@@ -1526,34 +1583,41 @@ export function CharacterTestArenaView({
               <span className="text-white/35">·</span>
               <span className="text-[#f5d77f]">{ANIM_LABELS[animLabel]}</span>
             </div>
-            {previewLocked ? (
-              <button
-                type="button"
-                onClick={cancelPreview}
-                className="mt-0.5 rounded bg-[#38bdf8]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#7dd3fc] hover:bg-[#38bdf8]/35"
-              >
-                إنهاء العرض
-              </button>
-            ) : (
-              <div className="text-[9px] text-white/60 sm:text-[10px]">
-                {hudContext === 'driving'
-                  ? 'وضع القيادة'
-                  : hudContext === 'swimming'
-                    ? 'في الماء'
-                    : hudContext === 'climbing'
-                      ? 'وضع التسلق'
-                      : hudContext === 'combat'
-                        ? 'وضع القتال'
-                        : hudContext === 'sitting'
-                          ? 'جلوس'
-                          : 'التجول الحر'}
-              </div>
-            )}
+            <div className="text-[9px] text-white/60 sm:text-[10px]">
+              {hudContext === 'driving'
+                ? 'وضع القيادة'
+                : hudContext === 'swimming'
+                  ? 'في الماء (العصا للغوص والسباحة)'
+                  : hudContext === 'climbing'
+                    ? 'تسلق تلقائي للجدار'
+                    : hudContext === 'sitting'
+                      ? 'جلوس'
+                      : 'التجول والقتال'}
+            </div>
           </div>
         </div>
 
-        {/* Top-Right Compact Utility Circles/Pills */}
+        {/* Top-Right Compact Utility Circles/Pills + Inventory */}
         <div dir="rtl" className="pointer-events-auto flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setInventoryOpen((v) => !v)}
+            aria-label="المخزون"
+            className={`relative inline-flex h-9 items-center gap-1 rounded-full border px-2.5 text-[11px] font-bold transition-colors sm:h-10 sm:px-3 ${
+              inventoryOpen
+                ? 'border-[#38bdf8] bg-[#0284c7]/30 text-white'
+                : 'border-[#d4af37]/60 bg-[#05070d]/88 text-[#f5d77f] hover:border-[#f5d77f]'
+            }`}
+          >
+            <IconInventoryBag className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">المخزون</span>
+            {totalInvCount > 0 && (
+              <span className="rounded-full bg-[#08eaa0] px-1.5 text-[9px] font-extrabold text-[#04100d]">
+                {totalInvCount}
+              </span>
+            )}
+          </button>
+
           <button
             type="button"
             onClick={cycleCamPreset}
@@ -1600,8 +1664,114 @@ export function CharacterTestArenaView({
         </div>
       </header>
 
-      {/* Contextual Floating Prompt (appears ONLY near valid interactable; never during driving!) */}
-      {interactPrompt && hudContext !== 'driving' && !previewLocked && (
+      {/* Side-Screen Nearby Loot Strip (appears automatically ONLY beside dropped loot/chest items) */}
+      {nearbyLootUi.length > 0 && hudContext !== 'driving' && (
+        <aside
+          dir="rtl"
+          aria-label="غنائم قريبة"
+          className="pointer-events-auto absolute top-20 right-3 z-20 flex w-48 flex-col gap-1.5 rounded-xl border border-[#d4af37]/65 bg-[#05070d]/90 p-2 shadow-[0_8px_28px_rgba(0,0,0,0.75)] backdrop-blur-sm sm:right-5 sm:w-56"
+        >
+          <div className="flex items-center justify-between border-b border-white/10 pb-1 text-[10px] font-extrabold text-[#f5d77f]">
+            <span className="inline-flex items-center gap-1">
+              <IconPickupLoot className="h-3.5 w-3.5" />
+              <span>غنائم قريبة</span>
+            </span>
+            <span className="text-white/55">اضغط للأخذ</span>
+          </div>
+          {nearbyLootUi.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                pickLootIdRef.current = item.id;
+              }}
+              className={`flex items-center justify-between gap-2 rounded-lg border px-2 py-1.5 text-right transition-transform active:scale-95 ${RARITY_STYLES[item.rarity]}`}
+            >
+              <div className="min-w-0">
+                <div className="truncate text-[11px] font-bold text-white">{item.nameAr}</div>
+                <div className="text-[9px] opacity-80">{item.categoryAr}</div>
+              </div>
+              <IconPickupLoot className="h-4 w-4 shrink-0" />
+            </button>
+          ))}
+        </aside>
+      )}
+
+      {/* Inventory Drawer Modal ("المخزون") */}
+      {inventoryOpen && (
+        <div
+          dir="rtl"
+          role="dialog"
+          aria-label="المخزون"
+          onPointerDown={(e) => e.stopPropagation()}
+          className="pointer-events-auto absolute top-16 left-3 z-30 flex max-h-[62vh] w-64 flex-col rounded-2xl border border-[#d4af37]/70 bg-[#05070d]/95 p-3 shadow-2xl backdrop-blur-md sm:left-5 sm:w-72"
+        >
+          <div className="mb-2 flex items-center justify-between border-b border-white/10 pb-2">
+            <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#f5d77f]">
+              <IconInventoryBag className="h-4 w-4" />
+              <span>المخزون ({totalInvCount})</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setInventoryOpen(false)}
+              aria-label="إغلاق المخزون"
+              className="flex h-6 w-6 items-center justify-center rounded-full border border-[#d4af37]/50 text-white/80 hover:border-[#f5d77f]"
+            >
+              <IconClose className="h-3.5 w-3.5" />
+            </button>
+          </div>
+          {inventoryItems.length === 0 ? (
+            <p className="py-6 text-center text-[11px] leading-relaxed text-white/60">
+              المخزون فارغ حالياً. اقترب من العناصر المتوهجة في الساحة واضغط عليها من القائمة الجانبية لالتقاطها!
+            </p>
+          ) : (
+            <div className="flex flex-col gap-1.5 overflow-y-auto pr-0.5">
+              {inventoryItems.map((entry) => (
+                <div
+                  key={entry.id}
+                  className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 ${RARITY_STYLES[entry.rarity]}`}
+                >
+                  <div className="min-w-0">
+                    <div className="truncate text-[11px] font-bold text-white">
+                      {entry.nameAr}
+                    </div>
+                    <div className="text-[9px] opacity-80">
+                      {entry.categoryAr} · ×{entry.count}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      showNotice(`تم استخدام: ${entry.nameAr}`);
+                      setInventoryItems((prev) =>
+                        prev
+                          .map((p) => (p.id === entry.id ? { ...p, count: p.count - 1 } : p))
+                          .filter((p) => p.count > 0),
+                      );
+                    }}
+                    className="shrink-0 rounded-md border border-white/25 bg-[#05070d]/70 px-2 py-0.5 text-[10px] font-bold text-white hover:border-[#f5d77f]"
+                  >
+                    استخدام
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Brief Pickup / Item Notice Toast */}
+      {lootNotice && (
+        <div
+          dir="rtl"
+          className="pointer-events-none fixed top-16 left-1/2 z-30 -translate-x-1/2 rounded-full border border-[#08eaa0]/70 bg-[#05070d]/92 px-3.5 py-1 text-[11px] font-bold text-[#08eaa0] shadow-lg"
+        >
+          {lootNotice}
+        </div>
+      )}
+
+      {/* Contextual Floating Prompt (Door / Chair / Car ONLY) */}
+      {interactPrompt && hudContext !== 'driving' && (
         <div className="pointer-events-auto absolute bottom-20 left-1/2 z-20 -translate-x-1/2 transition-all duration-200 sm:bottom-24">
           <button
             type="button"
@@ -1630,111 +1800,30 @@ export function CharacterTestArenaView({
         </div>
       )}
 
-      {/* Scrollable Movements Drawer ("قائمة الحركات" with Pose Icons + X close button) */}
-      <div className="safe-hud-padding pointer-events-none absolute inset-x-0 bottom-0 z-30 flex flex-col items-center">
-        {drawerOpen && (
-          <div className="pointer-events-auto mb-2 w-full max-w-[430px] overflow-y-auto rounded-2xl border border-[#d4af37]/75 bg-[#05070d]/96 p-2 text-right shadow-2xl max-h-[42vh] md:max-w-[540px] md:p-2.5 lg:max-w-2xl">
-            <div className="mb-2 flex items-center justify-between border-b border-white/10 pb-1.5">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-[#f5d77f]">
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>قائمة الحركات (24)</span>
-              </div>
-              <div className="flex items-center gap-2">
-                {previewLocked && (
-                  <button
-                    type="button"
-                    onClick={cancelPreview}
-                    className="rounded-full border border-[#38bdf8]/60 bg-[#0284c7]/25 px-2.5 py-0.5 text-[10px] font-bold text-white"
-                  >
-                    إيقاف المعاينة
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setDrawerOpen(false)}
-                  aria-label="إغلاق قائمة الحركات"
-                  className="flex h-7 w-7 items-center justify-center rounded-full border border-[#f5d77f]/70 bg-[#11172a] text-[#f5d77f] hover:bg-[#d4af37] hover:text-[#05070d]"
-                >
-                  <IconClose className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {MOVEMENT_SHOWCASE_GROUPS.map((grp) => (
-                <div key={grp.id} className="rounded-xl border border-white/10 bg-[#0b1120] p-1.5">
-                  <div className="mb-1 text-[10px] font-bold text-[#d4af37]">{grp.labelAr}</div>
-                  <div className="grid grid-cols-3 gap-1">
-                    {grp.items.map((item) => {
-                      const active = previewLocked === item.id;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => triggerPreview(item.id)}
-                          className={`flex flex-col items-center justify-center gap-0.5 rounded-lg border px-1 py-1.5 text-center transition-colors ${
-                            active
-                              ? 'border-[#38bdf8] bg-[#0284c7]/35 text-white'
-                              : 'border-white/10 bg-[#05070d] text-white/90 hover:border-[#d4af37]/70'
-                          }`}
-                        >
-                          <span className={active ? 'text-[#38bdf8]' : 'text-white'}>
-                            {getMovementPoseIcon(item.id, 'h-4 w-4')}
-                          </span>
-                          <span className="line-clamp-1 text-[9px] font-semibold">
-                            {item.labelAr}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        <button
-          type="button"
-          onClick={() => setDrawerOpen((v) => !v)}
-          className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-[#d4af37]/65 bg-[#05070d]/92 px-3 py-1 text-[11px] font-bold text-[#f5d77f] transition-colors hover:border-[#38bdf8] hover:text-white"
-        >
-          <Sparkles className="h-3 w-3" aria-hidden="true" />
-          <span>قائمة الحركات</span>
-          {drawerOpen ? (
-            <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-          ) : (
-            <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-          )}
-        </button>
-      </div>
-
-      {/* Bottom Smart Context-Aware Controls (Safe Area, zero overlap, smooth transitions) */}
+      {/* Bottom Smart Context-Aware Multi-Touch Controls (No drawer, no walk/sprint/climb/swim/dive/dodge/pickup buttons!) */}
       <div
         dir="ltr"
         className="safe-hud-padding pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-between"
       >
-        {/* BOTTOM-LEFT: Steering Left/Right in Driving Mode, OR Virtual Thumbstick */}
+        {/* BOTTOM-LEFT: Steering Left/Right in Driving Mode, OR Analog Thumbstick */}
         {hudContext === 'driving' ? (
-          <div className="pointer-events-auto flex items-center gap-3 transition-all duration-200">
+          <div className="pointer-events-auto flex items-center gap-3">
             <button
               type="button"
               aria-label="اتجاه يسار"
               onPointerDown={(e) => {
                 e.stopPropagation();
+                e.currentTarget.setPointerCapture(e.pointerId);
                 carSteerRef.current = 1;
               }}
               onPointerUp={(e) => {
                 e.stopPropagation();
                 carSteerRef.current = 0;
               }}
-              onPointerLeave={() => {
-                carSteerRef.current = 0;
-              }}
               onPointerCancel={() => {
                 carSteerRef.current = 0;
               }}
-              className="flex h-14 w-14 items-center justify-center rounded-full border border-[#d4af37]/80 bg-[#05070d]/90 text-white shadow-[0_0_16px_rgba(212,175,55,0.22)] active:scale-95 active:border-[#38bdf8]"
+              className="flex h-14 w-14 touch-none items-center justify-center rounded-full border border-[#d4af37]/80 bg-[#05070d]/90 text-white shadow-[0_0_16px_rgba(212,175,55,0.22)] active:scale-95 active:border-[#38bdf8]"
             >
               <IconArrowLeft className="h-6 w-6" />
             </button>
@@ -1743,25 +1832,23 @@ export function CharacterTestArenaView({
               aria-label="اتجاه يمين"
               onPointerDown={(e) => {
                 e.stopPropagation();
+                e.currentTarget.setPointerCapture(e.pointerId);
                 carSteerRef.current = -1;
               }}
               onPointerUp={(e) => {
                 e.stopPropagation();
                 carSteerRef.current = 0;
               }}
-              onPointerLeave={() => {
-                carSteerRef.current = 0;
-              }}
               onPointerCancel={() => {
                 carSteerRef.current = 0;
               }}
-              className="flex h-14 w-14 items-center justify-center rounded-full border border-[#d4af37]/80 bg-[#05070d]/90 text-white shadow-[0_0_16px_rgba(212,175,55,0.22)] active:scale-95 active:border-[#38bdf8]"
+              className="flex h-14 w-14 touch-none items-center justify-center rounded-full border border-[#d4af37]/80 bg-[#05070d]/90 text-white shadow-[0_0_16px_rgba(212,175,55,0.22)] active:scale-95 active:border-[#38bdf8]"
             >
               <IconArrowRight className="h-6 w-6" />
             </button>
           </div>
         ) : (
-          <div className="pointer-events-auto flex flex-col items-center gap-1 transition-all duration-200">
+          <div className="pointer-events-auto flex flex-col items-center gap-1">
             <div
               role="application"
               aria-label="عصا الحركة"
@@ -1780,9 +1867,9 @@ export function CharacterTestArenaView({
           </div>
         )}
 
-        {/* BOTTOM-RIGHT: Mutually Exclusive Context Action Cluster */}
+        {/* BOTTOM-RIGHT: Context-Aware Multi-Touch Action Buttons */}
         {hudContext === 'driving' && (
-          <div className="pointer-events-auto flex flex-col items-end gap-2 transition-all duration-200">
+          <div className="pointer-events-auto flex flex-col items-end gap-2">
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -1791,7 +1878,7 @@ export function CharacterTestArenaView({
                   e.stopPropagation();
                   triggerHorn();
                 }}
-                className={`flex h-11 w-11 flex-col items-center justify-center rounded-full border transition-all active:scale-95 ${
+                className={`flex h-11 w-11 touch-none flex-col items-center justify-center rounded-full border transition-all active:scale-95 ${
                   hornActive
                     ? 'border-[#38bdf8] bg-[#0284c7] text-white'
                     : 'border-[#38bdf8]/70 bg-[#05070d]/90 text-[#7dd3fc]'
@@ -1804,10 +1891,11 @@ export function CharacterTestArenaView({
               <button
                 type="button"
                 aria-label="النزول من السيارة"
-                onClick={() => {
+                onPointerDown={(e) => {
+                  e.stopPropagation();
                   interactQueuedRef.current = true;
                 }}
-                className="flex h-11 w-11 flex-col items-center justify-center rounded-full border border-[#f5d77f]/80 bg-[#05070d]/90 text-white transition-colors hover:border-white active:scale-95"
+                className="flex h-11 w-11 touch-none flex-col items-center justify-center rounded-full border border-[#f5d77f]/80 bg-[#05070d]/90 text-white active:scale-95"
               >
                 <IconCarExit className="h-4 w-4 text-[#f5d77f]" />
                 <span className="text-[8px] font-bold">خروج</span>
@@ -1820,19 +1908,17 @@ export function CharacterTestArenaView({
                 aria-label="فرامل أو رجوع"
                 onPointerDown={(e) => {
                   e.stopPropagation();
+                  e.currentTarget.setPointerCapture(e.pointerId);
                   carThrottleRef.current = -1;
                 }}
                 onPointerUp={(e) => {
                   e.stopPropagation();
                   carThrottleRef.current = 0;
                 }}
-                onPointerLeave={() => {
-                  carThrottleRef.current = 0;
-                }}
                 onPointerCancel={() => {
                   carThrottleRef.current = 0;
                 }}
-                className="flex h-12 w-12 flex-col items-center justify-center rounded-full border border-[#d4af37]/75 bg-[#05070d]/90 text-white active:scale-95"
+                className="flex h-12 w-12 touch-none flex-col items-center justify-center rounded-full border border-[#d4af37]/75 bg-[#05070d]/90 text-white active:scale-95"
               >
                 <IconPedal className="h-4 w-4 text-white/90" />
                 <span className="text-[8px] font-bold">فرامل</span>
@@ -1843,19 +1929,17 @@ export function CharacterTestArenaView({
                 aria-label="انطلاق السيارة"
                 onPointerDown={(e) => {
                   e.stopPropagation();
+                  e.currentTarget.setPointerCapture(e.pointerId);
                   carThrottleRef.current = 1;
                 }}
                 onPointerUp={(e) => {
                   e.stopPropagation();
                   carThrottleRef.current = 0;
                 }}
-                onPointerLeave={() => {
-                  carThrottleRef.current = 0;
-                }}
                 onPointerCancel={() => {
                   carThrottleRef.current = 0;
                 }}
-                className="flex h-15 w-15 flex-col items-center justify-center rounded-full border-2 border-[#f5d77f] bg-[#05070d]/92 text-white shadow-[0_0_20px_rgba(212,175,55,0.3)] active:scale-95 active:bg-[#d4af37] active:text-[#05070d] sm:h-16 sm:w-16"
+                className="flex h-15 w-15 touch-none flex-col items-center justify-center rounded-full border-2 border-[#f5d77f] bg-[#05070d]/92 text-white shadow-[0_0_20px_rgba(212,175,55,0.3)] active:scale-95 active:bg-[#d4af37] active:text-[#05070d] sm:h-16 sm:w-16"
               >
                 <IconPedal className="h-5 w-5 text-[#f5d77f]" />
                 <span className="text-[9px] font-extrabold">قيادة</span>
@@ -1865,118 +1949,49 @@ export function CharacterTestArenaView({
         )}
 
         {hudContext === 'swimming' && (
-          <div className="pointer-events-auto flex flex-col items-end gap-2 transition-all duration-200">
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                aria-label="غوص"
-                onPointerDown={(e) => {
-                  e.stopPropagation();
-                  swimDiveQueuedRef.current = true;
-                }}
-                className="flex h-12 w-12 flex-col items-center justify-center rounded-full border border-[#38bdf8]/80 bg-[#05070d]/90 text-[#7dd3fc] active:scale-95"
-              >
-                <IconDive className="h-4 w-4" />
-                <span className="text-[8px] font-bold">غوص</span>
-              </button>
-            </div>
-
-            <div className="flex items-end gap-2.5">
-              <button
-                type="button"
-                aria-label="سباحة سريعة"
-                onClick={() => setSwimBoost((v) => !v)}
-                className={`flex h-14 w-14 flex-col items-center justify-center rounded-full border-2 transition-colors active:scale-95 ${
-                  swimBoost
-                    ? 'border-[#38bdf8] bg-[#0284c7] text-white'
-                    : 'border-[#38bdf8]/75 bg-[#05070d]/90 text-[#7dd3fc]'
-                }`}
-              >
-                <IconSwim className="h-5 w-5" />
-                <span className="text-[8px] font-bold">
-                  {swimBoost ? 'سريع' : 'سباحة'}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                aria-label="قفز من المسبح"
-                onPointerDown={(e) => {
-                  e.stopPropagation();
-                  jumpQueuedRef.current = true;
-                }}
-                className="flex h-15 w-15 flex-col items-center justify-center rounded-full border-2 border-[#f5d77f] bg-[#05070d]/92 text-white shadow-[0_0_20px_rgba(212,175,55,0.28)] active:scale-95 sm:h-16 sm:w-16"
-              >
-                <IconJump className="h-5 w-5 text-[#f5d77f]" />
-                <span className="text-[9px] font-extrabold">قفز</span>
-              </button>
-            </div>
+          <div className="pointer-events-auto flex items-end gap-2">
+            <button
+              type="button"
+              aria-label="قفز من المسبح"
+              onPointerDown={(e) => {
+                e.stopPropagation();
+                jumpQueuedRef.current = true;
+              }}
+              className="flex h-15 w-15 touch-none flex-col items-center justify-center rounded-full border-2 border-[#f5d77f] bg-[#05070d]/92 text-white shadow-[0_0_20px_rgba(212,175,55,0.28)] active:scale-95 sm:h-16 sm:w-16"
+            >
+              <IconJump className="h-5 w-5 text-[#f5d77f]" />
+              <span className="text-[9px] font-extrabold">قفز</span>
+            </button>
           </div>
         )}
 
         {hudContext === 'climbing' && (
-          <div className="pointer-events-auto flex flex-col items-end gap-2 transition-all duration-200">
+          <div className="pointer-events-auto flex items-end gap-2">
             <button
               type="button"
-              aria-label="إفلات الجدار"
-              onClick={() => {
-                releaseClimbQueuedRef.current = true;
+              aria-label="قفز من الجدار"
+              onPointerDown={(e) => {
+                e.stopPropagation();
+                jumpQueuedRef.current = true;
               }}
-              className="flex h-11 w-11 flex-col items-center justify-center rounded-full border border-white/35 bg-[#05070d]/90 text-white active:scale-95"
+              className="flex h-15 w-15 touch-none flex-col items-center justify-center rounded-full border-2 border-[#f5d77f] bg-[#05070d]/92 text-white shadow-[0_0_20px_rgba(212,175,55,0.28)] active:scale-95 sm:h-16 sm:w-16"
             >
-              <IconClose className="h-4 w-4 text-white/80" />
-              <span className="text-[8px] font-bold">إفلات</span>
+              <IconWallJump className="h-5 w-5 text-[#f5d77f]" />
+              <span className="text-[9px] font-extrabold">قفز</span>
             </button>
-
-            <div className="flex items-end gap-2.5">
-              <button
-                type="button"
-                aria-label="تسلق للأعلى"
-                onPointerDown={(e) => {
-                  e.stopPropagation();
-                  climbUpHeldRef.current = true;
-                }}
-                onPointerUp={(e) => {
-                  e.stopPropagation();
-                  climbUpHeldRef.current = false;
-                }}
-                onPointerLeave={() => {
-                  climbUpHeldRef.current = false;
-                }}
-                onPointerCancel={() => {
-                  climbUpHeldRef.current = false;
-                }}
-                className="flex h-14 w-14 flex-col items-center justify-center rounded-full border-2 border-[#38bdf8]/80 bg-[#05070d]/90 text-[#7dd3fc] active:scale-95 active:bg-[#0284c7] active:text-white"
-              >
-                <IconClimb className="h-5 w-5" />
-                <span className="text-[8px] font-bold">تسلق</span>
-              </button>
-
-              <button
-                type="button"
-                aria-label="قفز من الجدار"
-                onPointerDown={(e) => {
-                  e.stopPropagation();
-                  jumpQueuedRef.current = true;
-                }}
-                className="flex h-15 w-15 flex-col items-center justify-center rounded-full border-2 border-[#f5d77f] bg-[#05070d]/92 text-white shadow-[0_0_20px_rgba(212,175,55,0.28)] active:scale-95 sm:h-16 sm:w-16"
-              >
-                <IconWallJump className="h-5 w-5 text-[#f5d77f]" />
-                <span className="text-[9px] font-extrabold">قفز</span>
-              </button>
-            </div>
           </div>
         )}
 
         {hudContext === 'sitting' && (
-          <div className="pointer-events-auto flex items-end transition-all duration-200">
+          <div className="pointer-events-auto flex items-end">
             <button
               type="button"
               aria-label="القيام"
-              onClick={() => {
+              onPointerDown={(e) => {
+                e.stopPropagation();
                 interactQueuedRef.current = true;
               }}
-              className="flex h-14 w-14 flex-col items-center justify-center rounded-full border-2 border-[#f5d77f] bg-[#05070d]/92 text-white shadow-[0_0_18px_rgba(212,175,55,0.28)] active:scale-95"
+              className="flex h-14 w-14 touch-none flex-col items-center justify-center rounded-full border-2 border-[#f5d77f] bg-[#05070d]/92 text-white shadow-[0_0_18px_rgba(212,175,55,0.28)] active:scale-95"
             >
               <IconInteractHand className="h-5 w-5 text-[#f5d77f]" />
               <span className="text-[9px] font-bold">قيام</span>
@@ -1984,71 +1999,102 @@ export function CharacterTestArenaView({
           </div>
         )}
 
-        {hudContext === 'combat' && (
-          <div className="pointer-events-auto flex flex-col items-end gap-2 transition-all duration-200">
-            <div className="flex items-center gap-1.5">
+        {hudContext === 'explore' && (
+          <div className="pointer-events-auto flex flex-col items-end gap-1.5 sm:gap-2">
+            {/* Upper direct action row: Backflip, Slide, Roll, Prone, Crouch (no drawer!) */}
+            <div className="flex flex-wrap items-center justify-end gap-2">
               <button
                 type="button"
-                aria-label="العودة للتجول"
-                onClick={() => {
-                  manualCombatRef.current = false;
-                  combatTimerRef.current = 0;
-                  blockHeldRef.current = false;
-                  setHudContext('explore');
+                aria-label="شقلبة خلفية"
+                onPointerDown={(e) => {
+                  e.stopPropagation();
+                  flipQueuedRef.current = 'backflip';
                 }}
-                className="h-8 rounded-full border border-white/25 bg-[#05070d]/90 px-2.5 text-[10px] font-bold text-white/80 hover:border-[#d4af37]"
+                className="flex h-10 w-10 touch-none flex-col items-center justify-center rounded-full border border-[#d4af37]/60 bg-[#05070d]/90 text-white active:scale-95 sm:h-11 sm:w-11"
               >
-                تبديل
+                <IconFlip className="h-3.5 w-3.5 text-[#f5d77f]" />
+                <span className="text-[7px] font-bold">شقلبة</span>
+              </button>
+
+              <button
+                type="button"
+                aria-label="انزلاق"
+                onPointerDown={(e) => {
+                  e.stopPropagation();
+                  slideQueuedRef.current = true;
+                }}
+                className="flex h-10 w-10 touch-none flex-col items-center justify-center rounded-full border border-[#d4af37]/60 bg-[#05070d]/90 text-white active:scale-95 sm:h-11 sm:w-11"
+              >
+                <IconSlide className="h-3.5 w-3.5 text-white" />
+                <span className="text-[7px] font-bold">انزلاق</span>
               </button>
 
               <button
                 type="button"
                 aria-label="دحرجة"
-                onClick={() => {
-                  cancelPreview();
-                  combatTimerRef.current = 5.0;
+                onPointerDown={(e) => {
+                  e.stopPropagation();
                   rollQueuedRef.current = true;
                 }}
-                className="flex h-11 w-11 flex-col items-center justify-center rounded-full border border-white/35 bg-[#05070d]/90 text-white hover:border-[#d4af37] active:scale-95"
+                className="flex h-10 w-10 touch-none flex-col items-center justify-center rounded-full border border-[#d4af37]/60 bg-[#05070d]/90 text-white active:scale-95 sm:h-11 sm:w-11"
               >
-                <IconRoll className="h-4 w-4 text-white" />
-                <span className="text-[8px] font-bold">دحرجة</span>
+                <IconRoll className="h-3.5 w-3.5 text-white" />
+                <span className="text-[7px] font-bold">دحرجة</span>
               </button>
 
               <button
                 type="button"
-                aria-label="مراوغة"
-                onClick={() => {
-                  cancelPreview();
-                  combatTimerRef.current = 5.0;
-                  dodgeQueuedRef.current = true;
+                aria-label="انبطاح"
+                onPointerDown={(e) => {
+                  e.stopPropagation();
+                  proneQueuedRef.current = true;
                 }}
-                className="flex h-11 w-11 flex-col items-center justify-center rounded-full border border-[#f5d77f]/65 bg-[#05070d]/90 text-white hover:border-[#f5d77f] active:scale-95"
+                className={`flex h-10 w-10 touch-none flex-col items-center justify-center rounded-full border transition-colors active:scale-95 sm:h-11 sm:w-11 ${
+                  isProneUi
+                    ? 'border-[#38bdf8] bg-[#0284c7] text-white'
+                    : 'border-[#d4af37]/60 bg-[#05070d]/90 text-white'
+                }`}
               >
-                <IconDodgeDash className="h-4 w-4 text-[#f5d77f]" />
-                <span className="text-[8px] font-bold">مراوغة</span>
+                <IconProne className="h-3.5 w-3.5" />
+                <span className="text-[7px] font-bold">انبطاح</span>
               </button>
 
+              <button
+                type="button"
+                aria-label="انحناء"
+                onPointerDown={(e) => {
+                  e.stopPropagation();
+                  crouchToggleQueuedRef.current = true;
+                }}
+                className={`flex h-10 w-10 touch-none flex-col items-center justify-center rounded-full border transition-colors active:scale-95 sm:h-11 sm:w-11 ${
+                  isCrouchUi
+                    ? 'border-[#38bdf8] bg-[#0284c7] text-white'
+                    : 'border-[#d4af37]/60 bg-[#05070d]/90 text-white'
+                }`}
+              >
+                <IconCrouch className="h-3.5 w-3.5" />
+                <span className="text-[7px] font-bold">انحناء</span>
+              </button>
+            </div>
+
+            {/* Bottom primary cluster: Defense (hold), Jump (x2 = Double Jump), Attack */}
+            <div className="flex items-end gap-2">
               <button
                 type="button"
                 aria-label="دفاع"
                 onPointerDown={(e) => {
                   e.stopPropagation();
-                  cancelPreview();
-                  combatTimerRef.current = 5.0;
+                  e.currentTarget.setPointerCapture(e.pointerId);
                   blockHeldRef.current = true;
                 }}
                 onPointerUp={(e) => {
                   e.stopPropagation();
                   blockHeldRef.current = false;
                 }}
-                onPointerLeave={() => {
-                  blockHeldRef.current = false;
-                }}
                 onPointerCancel={() => {
                   blockHeldRef.current = false;
                 }}
-                className={`flex h-11 w-11 flex-col items-center justify-center rounded-full border transition-colors active:scale-95 ${
+                className={`flex h-12 w-12 touch-none flex-col items-center justify-center rounded-full border transition-colors active:scale-95 ${
                   isBlockUi
                     ? 'border-[#38bdf8] bg-[#0284c7] text-white'
                     : 'border-[#38bdf8]/80 bg-[#05070d]/90 text-[#7dd3fc]'
@@ -2057,115 +2103,15 @@ export function CharacterTestArenaView({
                 <IconShieldBlock className="h-4 w-4" />
                 <span className="text-[8px] font-bold">دفاع</span>
               </button>
-            </div>
-
-            <div className="flex items-end gap-2.5">
-              <button
-                type="button"
-                aria-label="قفز"
-                onPointerDown={(e) => {
-                  e.stopPropagation();
-                  cancelPreview();
-                  jumpQueuedRef.current = true;
-                }}
-                className="flex h-12 w-12 flex-col items-center justify-center rounded-full border border-[#d4af37]/75 bg-[#05070d]/90 text-white active:scale-95"
-              >
-                <IconJump className="h-5 w-5" />
-                <span className="text-[8px] font-bold">قفز</span>
-              </button>
-
-              <button
-                type="button"
-                aria-label="هجوم"
-                onPointerDown={(e) => {
-                  e.stopPropagation();
-                  cancelPreview();
-                  combatTimerRef.current = 5.0;
-                  attackQueuedRef.current = true;
-                }}
-                className="flex h-16 w-16 flex-col items-center justify-center rounded-full border-2 border-[#f5d77f] bg-[#05070d]/92 text-white shadow-[0_0_22px_rgba(212,175,55,0.34)] active:scale-95 sm:h-17 sm:w-17"
-              >
-                <IconFistAttack className="h-6 w-6 text-[#f5d77f]" />
-                <span className="text-[9px] font-extrabold">هجوم</span>
-              </button>
-            </div>
-          </div>
-        )}
-
-        {hudContext === 'explore' && (
-          <div className="pointer-events-auto flex flex-col items-end gap-2 transition-all duration-200">
-            {/* Upper row: Crouch/Slide & Prone */}
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                aria-label="انبطاح"
-                onClick={() => {
-                  cancelPreview();
-                  proneQueuedRef.current = true;
-                }}
-                className={`flex h-11 w-11 flex-col items-center justify-center rounded-full border transition-colors active:scale-95 ${
-                  isProneUi
-                    ? 'border-[#38bdf8] bg-[#0284c7] text-white'
-                    : 'border-[#d4af37]/55 bg-[#05070d]/90 text-white hover:border-[#f5d77f]'
-                }`}
-              >
-                <IconProne className="h-4 w-4" />
-                <span className="text-[8px] font-bold">انبطاح</span>
-              </button>
-
-              <button
-                type="button"
-                aria-label="انحناء أو انزلاق"
-                onClick={() => {
-                  cancelPreview();
-                  crouchOrSlideQueuedRef.current = true;
-                }}
-                className={`flex h-11 w-11 flex-col items-center justify-center rounded-full border transition-colors active:scale-95 ${
-                  isCrouchUi
-                    ? 'border-[#38bdf8] bg-[#0284c7] text-white'
-                    : 'border-[#d4af37]/55 bg-[#05070d]/90 text-white hover:border-[#f5d77f]'
-                }`}
-              >
-                <IconCrouch className="h-4 w-4" />
-                <span className="text-[8px] font-bold">انحناء</span>
-              </button>
-            </div>
-
-            {/* Bottom row: Run gait toggle, Jump, and Primary Fist Attack (also enters Combat HUD) */}
-            <div className="flex items-end gap-2">
-              <button
-                type="button"
-                onClick={cycleGait}
-                aria-label="سرعة الحركة"
-                className={`flex h-12 w-12 flex-col items-center justify-center rounded-full border transition-colors active:scale-95 ${
-                  gaitMode === 'sprint'
-                    ? 'border-[#38bdf8] bg-[#0284c7] text-white'
-                    : gaitMode === 'run'
-                      ? 'border-[#f5d77f] bg-[#d4af37] text-[#05070d]'
-                      : 'border-[#d4af37]/65 bg-[#05070d]/90 text-white'
-                }`}
-              >
-                {gaitMode === 'sprint' ? (
-                  <IconSprint className="h-4 w-4" />
-                ) : gaitMode === 'run' ? (
-                  <IconRun className="h-4 w-4" />
-                ) : (
-                  <IconWalk className="h-4 w-4" />
-                )}
-                <span className="text-[8px] font-bold">
-                  {gaitMode === 'sprint' ? 'عدو' : gaitMode === 'run' ? 'جري' : 'مشي'}
-                </span>
-              </button>
 
               <button
                 type="button"
                 aria-label="قفز"
                 onPointerDown={(e) => {
                   e.stopPropagation();
-                  cancelPreview();
                   jumpQueuedRef.current = true;
                 }}
-                className="flex h-14 w-14 flex-col items-center justify-center rounded-full border-2 border-[#f5d77f] bg-[#05070d]/90 text-white shadow-[0_0_16px_rgba(212,175,55,0.22)] active:scale-95"
+                className="flex h-14 w-14 touch-none flex-col items-center justify-center rounded-full border-2 border-[#f5d77f] bg-[#05070d]/90 text-white shadow-[0_0_16px_rgba(212,175,55,0.22)] active:scale-95"
               >
                 <IconJump className="h-5 w-5 text-white" />
                 <span className="text-[9px] font-extrabold">قفز</span>
@@ -2173,15 +2119,12 @@ export function CharacterTestArenaView({
 
               <button
                 type="button"
-                aria-label="هجوم ودخول القتال"
+                aria-label="هجوم"
                 onPointerDown={(e) => {
                   e.stopPropagation();
-                  cancelPreview();
-                  manualCombatRef.current = true;
-                  combatTimerRef.current = 5.0;
                   attackQueuedRef.current = true;
                 }}
-                className="flex h-15 w-15 flex-col items-center justify-center rounded-full border-2 border-[#f5d77f] bg-[#05070d]/92 text-white shadow-[0_0_20px_rgba(212,175,55,0.3)] active:scale-95 sm:h-16 sm:w-16"
+                className="flex h-16 w-16 touch-none flex-col items-center justify-center rounded-full border-2 border-[#f5d77f] bg-[#05070d]/92 text-white shadow-[0_0_22px_rgba(212,175,55,0.34)] active:scale-95"
               >
                 <IconFistAttack className="h-6 w-6 text-[#f5d77f]" />
                 <span className="text-[9px] font-extrabold">هجوم</span>

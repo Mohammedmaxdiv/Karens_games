@@ -359,6 +359,17 @@ export function IconPedal({ className = 'h-5 w-5' }: HudIconProps) {
   );
 }
 
+/** Inventory Backpack icon */
+export function IconInventoryBag({ className = 'h-5 w-5' }: HudIconProps) {
+  return (
+    <svg {...svgBase} className={className}>
+      <path d="M9 6.5V5a3 3 0 0 1 6 0v1.5" />
+      <rect x="5" y="6.5" width="14" height="13.5" rx="3" fill="currentColor" fillOpacity="0.16" />
+      <path d="M5 12h14M9.5 12v2.5M14.5 12v2.5" strokeWidth="1.7" />
+    </svg>
+  );
+}
+
 /** Close X icon */
 export function IconClose({ className = 'h-4 w-4' }: HudIconProps) {
   return (
@@ -368,7 +379,7 @@ export function IconClose({ className = 'h-4 w-4' }: HudIconProps) {
   );
 }
 
-/** Maps any of the 24 showcase movement IDs to its dedicated pose SVG icon */
+/** Maps showcase movement IDs to dedicated pose SVG icons */
 export function getMovementPoseIcon(state: CharacterAnimState, className = 'h-5 w-5'): ReactNode {
   switch (state) {
     case 'walk':
@@ -384,7 +395,6 @@ export function getMovementPoseIcon(state: CharacterAnimState, className = 'h-5 
       return <IconDoubleJump className={className} />;
     case 'front_flip':
     case 'backflip':
-    case 'side_flip':
       return <IconFlip className={className} />;
     case 'roll':
       return <IconRoll className={className} />;

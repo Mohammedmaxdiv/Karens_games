@@ -30,6 +30,7 @@ import {
   tagWardrobeMaterial,
 } from './wardrobeTextures';
 import { buildDesignerTopGarment } from './designerApparel';
+import { buildDesignerBottomGarment, isDesignerBottomId } from './designerBottoms';
 
 const CHEST_WORLD_Y =
   SKELETON_ANCHORS.hipRestY +
@@ -82,13 +83,23 @@ export function computeGarmentCoverage(
         botId === 'ripped_knee_wide_jeans' ||
         botId === 'light_fabric_wide_pants' ||
         botId === 'loose_leggings' ||
-        botId === 'high_waist_wide_pants'));
+        botId === 'high_waist_wide_pants' ||
+        botId === 'cyber_cargo_zip_pants' ||
+        botId === 'neo_tech_tactical_joggers' ||
+        botId === 'exo_carbon_street_pants' ||
+        botId === 'chrome_circuit_wide_pants' ||
+        botId === 'orbital_zip_denim' ||
+        botId === 'aether_stripe_track_pants' ||
+        botId === 'stealth_kevlar_utility_pants' ||
+        botId === 'quantum_pleat_wide_pants'));
 
   const isShortShorts = !isDressOrSkirt && botId === 'wide_sport_shorts';
   const isCroppedPants = !isDressOrSkirt && botId === 'cropped_wide_jeans';
   const isBelowKneePants =
     !isDressOrSkirt &&
-    (botId === 'below_knee_relaxed' || botId === 'wide_below_knee_pants');
+    (botId === 'below_knee_relaxed' ||
+      botId === 'wide_below_knee_pants' ||
+      botId === 'prism_mecha_shorts');
   const isKneeShorts =
     topId === 'short_wide_overalls' ||
     (!isDressOrSkirt &&
@@ -1441,6 +1452,11 @@ export function buildKarinBottom(
   const colOpt = resolveWardrobeColor(item, wardrobe.bottomColorId);
   const hw = config.hipWidth;
   const bf = getWardrobeFitScale(wardrobe, 'bottoms');
+  if (isDesignerBottomId(item.id)) {
+    buildDesignerBottomGarment(item.id, rig, config, colOpt, item.fabric, wardrobe);
+    return;
+  }
+
   const mat = tagWardrobeMaterial(
     createWardrobeFabricMaterial(colOpt, item.fabric),
     'bottom',

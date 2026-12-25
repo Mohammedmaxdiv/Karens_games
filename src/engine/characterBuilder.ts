@@ -374,6 +374,26 @@ export async function buildStylizedAnimeCharacterWithVrm(
   root.scale.setScalar(config.heightScale);
   root.updateMatrixWorld(true);
 
+  if (vrmAvatar) {
+    const vrmRawHead = vrmAvatar.vrm.humanoid?.getRawBoneNode('head');
+    if (vrmRawHead) {
+      const anchor = new THREE.Object3D();
+      anchor.name = 'KarinVrmHeadAnchor';
+      const headWorldPos = new THREE.Vector3();
+      const headWorldQuat = new THREE.Quaternion();
+      const parentWorldQuat = new THREE.Quaternion();
+      skRig.head.getWorldPosition(headWorldPos);
+      skRig.head.getWorldQuaternion(headWorldQuat);
+      vrmRawHead.worldToLocal(headWorldPos);
+      vrmRawHead.getWorldQuaternion(parentWorldQuat).invert();
+      anchor.position.copy(headWorldPos);
+      anchor.quaternion.copy(parentWorldQuat).multiply(headWorldQuat);
+      vrmRawHead.add(anchor);
+      vrmAvatar.headAnchor = anchor;
+      vrmAvatar.skHead = skRig.head;
+    }
+  }
+
   const clothWorldGroup = new THREE.Group();
   clothWorldGroup.name = `karin_cloth_${config.id}`;
   clothSim.attachAll(clothWorldGroup);

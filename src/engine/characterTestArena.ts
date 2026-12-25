@@ -66,6 +66,16 @@ export interface ArenaCarState {
   occupied: boolean;
 }
 
+export interface ArenaLootItem {
+  id: string;
+  nameAr: string;
+  categoryAr: string;
+  rarity: 'gold' | 'cyan' | 'emerald' | 'violet';
+  position: THREE.Vector3;
+  collected: boolean;
+  mesh: THREE.Group;
+}
+
 export interface OpenTestArena {
   arenaGroup: THREE.Group;
   keyLight: THREE.DirectionalLight;
@@ -73,6 +83,7 @@ export interface OpenTestArena {
   climbWalls: ClimbWallZone[];
   waterPool: WaterPoolZone;
   divingBoard: DivingBoardZone;
+  lootItems: ArenaLootItem[];
   chair: {
     seatPos: THREE.Vector3;
     facingYaw: number;
@@ -416,7 +427,7 @@ export function buildOpenTestArena(
   const poolW = 7.6;
   const poolD = 6.2;
   const waterSurfaceY = 0.28;
-  const poolFloorY = -0.55;
+  const poolFloorY = -1.15;
   const rimH = 0.36;
   const rimT = 0.42;
 
@@ -449,18 +460,31 @@ export function buildOpenTestArena(
   addRimPiece(poolCx - poolW * 0.5 - rimT * 0.5, poolCz, rimT, poolD);
   addRimPiece(poolCx + poolW * 0.5 + rimT * 0.5, poolCz, rimT, poolD);
 
-  // Inner pool liner floor (tinted deep cyan-blue)
-  const liner = new THREE.Mesh(
-    new THREE.PlaneGeometry(poolW, poolD),
-    new THREE.MeshStandardMaterial({
-      color: '#0b4a6f',
-      roughness: 0.4,
-      metalness: 0.1,
-    }),
-  );
+  // Inner deep pool basin liner + tiled basin walls so diving submerges genuinely inside pool
+  const linerMat = new THREE.MeshStandardMaterial({
+    color: '#0b4a6f',
+    roughness: 0.38,
+    metalness: 0.12,
+  });
+  const liner = new THREE.Mesh(new THREE.PlaneGeometry(poolW, poolD), linerMat);
   liner.rotation.x = -Math.PI / 2;
-  liner.position.set(poolCx, 0.03, poolCz);
+  liner.position.set(poolCx, poolFloorY + 0.02, poolCz);
   arenaGroup.add(liner);
+
+  const basinWallH = rimH - poolFloorY;
+  const basinWallY = poolFloorY + basinWallH * 0.5;
+  const poolWallN = new THREE.Mesh(new THREE.PlaneGeometry(poolW, basinWallH), linerMat);
+  poolWallN.position.set(poolCx, basinWallY, poolCz - poolD * 0.5);
+  const poolWallS = new THREE.Mesh(new THREE.PlaneGeometry(poolW, basinWallH), linerMat);
+  poolWallS.rotation.y = Math.PI;
+  poolWallS.position.set(poolCx, basinWallY, poolCz + poolD * 0.5);
+  const poolWallW = new THREE.Mesh(new THREE.PlaneGeometry(poolD, basinWallH), linerMat);
+  poolWallW.rotation.y = Math.PI / 2;
+  poolWallW.position.set(poolCx - poolW * 0.5, basinWallY, poolCz);
+  const poolWallE = new THREE.Mesh(new THREE.PlaneGeometry(poolD, basinWallH), linerMat);
+  poolWallE.rotation.y = -Math.PI / 2;
+  poolWallE.position.set(poolCx + poolW * 0.5, basinWallY, poolCz);
+  arenaGroup.add(poolWallN, poolWallS, poolWallW, poolWallE);
 
   // Animated translucent water surface
   const waterTex = createWaterTexture();
@@ -468,9 +492,10 @@ export function buildOpenTestArena(
     map: waterTex,
     color: '#22d3ee',
     transparent: true,
-    opacity: 0.62,
+    opacity: 0.58,
     roughness: 0.14,
     metalness: 0.05,
+    side: THREE.DoubleSide,
     depthWrite: false,
   });
   const waterPlane = new THREE.Mesh(new THREE.PlaneGeometry(poolW, poolD, 16, 16), waterMat);
@@ -803,6 +828,106 @@ export function buildOpenTestArena(
     occupied: false,
   };
 
+  // --- 10. Collectible Field Loot Pickups (for side-screen Nearby Loot -> Inventory) ---
+  const lootDefs: Array<{
+    id: string;
+    nameAr: string;
+    categoryAr: string;
+    rarity: ArenaLootItem['rarity'];
+    pos: [number, number, number];
+    hex: string;
+  }> = [
+    {
+      id: 'loot_aether_crystal',
+      nameAr: 'بلورة الأثير السماوية',
+      categoryAr: 'مورد طاقة',
+      rarity: 'cyan',
+      pos: [2.6, 0.48, -2.5],
+      hex: '#38bdf8',
+    },
+    {
+      id: 'loot_chest_core',
+      nameAr: 'نواة الصندوق الذهبية',
+      categoryAr: 'كنز نادر',
+      rarity: 'gold',
+      pos: [3.8, 0.85, -2.7],
+      hex: '#f5d77f',
+    },
+    {
+      id: 'loot_nano_medkit',
+      nameAr: 'كبسولة النانو العلاجية',
+      categoryAr: 'إسعاف',
+      rarity: 'emerald',
+      pos: [-10.2, 0.48, -0.2],
+      hex: '#08eaa0',
+    },
+    {
+      id: 'loot_void_shard',
+      nameAr: 'شظية الفراغ الأرجوانية',
+      categoryAr: 'مادة تطوير',
+      rarity: 'violet',
+      pos: [-7.5, 1.62, -8.5],
+      hex: '#c084fc',
+    },
+    {
+      id: 'loot_hunter_crest',
+      nameAr: 'وسام قمة الجدار',
+      categoryAr: 'تذكار صياد',
+      rarity: 'gold',
+      pos: [-12.6, 4.65, -0.2],
+      hex: '#fbbf24',
+    },
+    {
+      id: 'loot_turbo_chip',
+      nameAr: 'شريحة تسارع المركبة',
+      categoryAr: 'تجهيز آلي',
+      rarity: 'cyan',
+      pos: [-5.1, 0.48, 5.8],
+      hex: '#22d3ee',
+    },
+  ];
+
+  const lootItems: ArenaLootItem[] = lootDefs.map((def) => {
+    const g = new THREE.Group();
+    g.position.set(def.pos[0], def.pos[1], def.pos[2]);
+    const coreMat = new THREE.MeshStandardMaterial({
+      color: def.hex,
+      emissive: def.hex,
+      emissiveIntensity: 0.72,
+      roughness: 0.18,
+      metalness: 0.45,
+    });
+    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.17, 0), coreMat);
+    const orbit = new THREE.Mesh(
+      new THREE.TorusGeometry(0.27, 0.022, 8, 24),
+      new THREE.MeshBasicMaterial({ color: def.hex, transparent: true, opacity: 0.7 }),
+    );
+    orbit.rotation.x = Math.PI * 0.42;
+    const beaconRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.26, 0.34, 24),
+      new THREE.MeshBasicMaterial({
+        color: def.hex,
+        transparent: true,
+        opacity: 0.4,
+        side: THREE.DoubleSide,
+      }),
+    );
+    beaconRing.rotation.x = -Math.PI / 2;
+    beaconRing.position.y = -0.34;
+    g.add(gem, orbit, beaconRing);
+    arenaGroup.add(g);
+
+    return {
+      id: def.id,
+      nameAr: def.nameAr,
+      categoryAr: def.categoryAr,
+      rarity: def.rarity,
+      position: new THREE.Vector3(def.pos[0], def.pos[1], def.pos[2]),
+      collected: false,
+      mesh: g,
+    };
+  });
+
   scene.add(arenaGroup);
 
   const stepUpHeight = 0.4;
@@ -872,6 +997,7 @@ export function buildOpenTestArena(
     climbWalls,
     waterPool,
     divingBoard,
+    lootItems,
     chair: {
       seatPos: new THREE.Vector3(chairX, 0.04, chairZ),
       facingYaw: chairGroup.rotation.y,
@@ -925,6 +1051,16 @@ export function buildOpenTestArena(
       floatGem.position.y = 0.94 + Math.sin(timeSec * 2.4) * 0.08;
       floatGem.rotation.y = timeSec * 1.8;
 
+      // Animate collectible arena loot items
+      for (let i = 0; i < lootItems.length; i++) {
+        const item = lootItems[i];
+        item.mesh.visible = !item.collected;
+        if (!item.collected) {
+          item.mesh.position.y = item.position.y + Math.sin(timeSec * 2.3 + i) * 0.08;
+          item.mesh.rotation.y = timeSec * 1.4 + i * 0.7;
+        }
+      }
+
       // Update car transform + wheel steering & rolling
       carGroup.position.copy(carState.position);
       carGroup.rotation.y = carState.yaw;
@@ -942,6 +1078,10 @@ export function buildOpenTestArena(
     resetProps: () => {
       doorState.isOpen = false;
       chestState.isOpen = false;
+      for (const item of lootItems) {
+        item.collected = false;
+        item.mesh.visible = true;
+      }
       carState.position.copy(carStartPos);
       carState.yaw = carStartYaw;
       carState.speed = 0;
