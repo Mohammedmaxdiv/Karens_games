@@ -1289,9 +1289,9 @@ function buildPantsBase(
   const wRx = wRxBase;
   const wRz = Math.max(0.106 * Math.min(thighOversize, 1.22) * 0.97 * bFit, 0.12);
   const pelvisRings: LoftRing[] = [
-    { x: 0, y: hipJointWorldY - 0.016, z: 0, rx: wRxHip * 0.78, rz: wRz * 0.74, weights: [[bIdx.Hips, 1]] },
-    { x: 0, y: hipJointWorldY + 0.016, z: 0, rx: wRxHip * 0.93, rz: wRz * 0.9, pleatAmp: foldAmp * 0.05, pleatCount: 6, weights: [[bIdx.Hips, 1]] },
-    { x: 0, y: hipWorldY + 0.02, z: 0, rx: wRxHip * 0.98, rz: wRz * 0.96, pleatAmp: foldAmp * 0.1, pleatCount: 6, weights: [[bIdx.Hips, 0.92], [bIdx.Spine, 0.08]] },
+    { x: 0, y: hipJointWorldY - 0.004, z: 0, rx: wRxHip * 0.82, rz: wRz * 0.82, weights: [[bIdx.Hips, 1]] },
+    { x: 0, y: hipJointWorldY + 0.022, z: 0, rx: wRxHip * 0.94, rz: wRz * 0.92, pleatAmp: foldAmp * 0.05, pleatCount: 6, weights: [[bIdx.Hips, 1]] },
+    { x: 0, y: hipWorldY + 0.022, z: 0, rx: wRxHip * 0.985, rz: wRz * 0.965, pleatAmp: foldAmp * 0.1, pleatCount: 6, weights: [[bIdx.Hips, 0.92], [bIdx.Spine, 0.08]] },
     { x: 0, y: hipWorldY + 0.058, z: 0, rx: THREE.MathUtils.lerp(wRxHip, wRx * 0.94, 0.56), rz: wRz * 0.97, pleatAmp: foldAmp * 0.1, pleatCount: 6, weights: [[bIdx.Hips, 0.8], [bIdx.Spine, 0.2]] },
     { x: 0, y: THREE.MathUtils.lerp(hipWorldY + 0.06, waistTopWorldY, 0.58), z: 0, rx: wRx * 0.945, rz: wRz * 0.965, pleatAmp: foldAmp * 0.06, pleatCount: 6, weights: [[bIdx.Hips, 0.7], [bIdx.Spine, 0.3]] },
     { x: 0, y: waistTopWorldY, z: 0, rx: wRx * 0.935, rz: wRz * 0.96, weights: [[bIdx.Hips, 0.62], [bIdx.Spine, 0.38]] },
@@ -1397,15 +1397,70 @@ function buildPantsBase(
         : mat;
     root.add(bindMeshToSkeleton(legGeo, legMat, rig, true));
 
-    // Cargo pockets
+    // Sculpted beveled cargo pockets flush with outer thigh/calf contour (no raw boxy blocks)
     if (opts?.cargoPockets && opts.cargoPockets >= 2) {
-      const p1 = new THREE.BoxGeometry(0.032, 0.11, 0.082);
-      applyFoldDisplacement(p1, { noiseAmp: 0.003 });
-      addGarmentMesh(uLeg, p1, mat, [side * (rThighTop + 0.002), -0.22, 0]);
+      const makeCargoPocket = (
+        parentBone: THREE.Object3D,
+        widthZ: number,
+        heightY: number,
+        depthX: number,
+        posX: number,
+        posY: number,
+        posZ: number,
+      ) => {
+        const hwZ = widthZ * 0.5;
+        const hhY = heightY * 0.5;
+        const r = Math.min(0.012, hwZ * 0.3, hhY * 0.3);
+        const bodyShape = new THREE.Shape();
+        bodyShape.moveTo(-hwZ + r, -hhY);
+        bodyShape.lineTo(hwZ - r, -hhY);
+        bodyShape.quadraticCurveTo(hwZ, -hhY, hwZ, -hhY + r);
+        bodyShape.lineTo(hwZ, hhY - r * 0.4);
+        bodyShape.lineTo(-hwZ, hhY - r * 0.4);
+        bodyShape.lineTo(-hwZ, -hhY + r);
+        bodyShape.quadraticCurveTo(-hwZ, -hhY, -hwZ + r, -hhY);
+
+        const bodyGeo = new THREE.ExtrudeGeometry(bodyShape, {
+          depth: depthX,
+          bevelEnabled: true,
+          bevelThickness: 0.005,
+          bevelSize: 0.004,
+          bevelSegments: 2,
+        });
+        bodyGeo.center();
+        bodyGeo.rotateY(side === 1 ? Math.PI / 2 : -Math.PI / 2);
+        applyFoldDisplacement(bodyGeo, { noiseAmp: 0.0018 });
+        addGarmentMesh(parentBone, bodyGeo, mat, [posX, posY, posZ]);
+
+        // Angled beveled pocket flap
+        const flapH = heightY * 0.3;
+        const flapShape = new THREE.Shape();
+        flapShape.moveTo(-hwZ - 0.003, -flapH * 0.3);
+        flapShape.lineTo(0, -flapH * 0.55);
+        flapShape.lineTo(hwZ + 0.003, -flapH * 0.3);
+        flapShape.lineTo(hwZ + 0.003, flapH * 0.5);
+        flapShape.lineTo(-hwZ - 0.003, flapH * 0.5);
+        flapShape.closePath();
+
+        const flapGeo = new THREE.ExtrudeGeometry(flapShape, {
+          depth: depthX * 0.32,
+          bevelEnabled: true,
+          bevelThickness: 0.0035,
+          bevelSize: 0.0025,
+          bevelSegments: 2,
+        });
+        flapGeo.center();
+        flapGeo.rotateY(side === 1 ? Math.PI / 2 : -Math.PI / 2);
+        addGarmentMesh(parentBone, flapGeo, mat, [
+          posX + side * (depthX * 0.5 + 0.003),
+          posY + hhY - flapH * 0.38,
+          posZ,
+        ]);
+      };
+
+      makeCargoPocket(uLeg, 0.078, 0.108, 0.018, side * (rThighTop - 0.002), -0.22, 0.002);
       if (opts.cargoPockets === 4) {
-        const p2 = new THREE.BoxGeometry(0.03, 0.095, 0.074);
-        applyFoldDisplacement(p2, { noiseAmp: 0.003 });
-        addGarmentMesh(lLeg, p2, mat, [side * (rThighBot + 0.002), -0.1, 0.01]);
+        makeCargoPocket(lLeg, 0.068, 0.09, 0.016, side * (rThighBot - 0.002), -0.105, 0.01);
       }
     }
 

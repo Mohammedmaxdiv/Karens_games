@@ -167,22 +167,24 @@ export function buildKarinAccessories(
         break;
       }
       case 'multi_joint_scarf': {
-        // Thick folded wool collar + sculpted front knot so front/back tails attach seamlessly (zero air gap!)
-        const wrap1 = new THREE.TorusGeometry(0.102 * scarfFit, 0.028 * scarfFit, 12, 26);
-        wrap1.scale(1.04, 0.96, 1.0);
-        addGarmentMesh(rig.chest, wrap1, mat, [0, 0.162, -0.002], [Math.PI / 2 + 0.05, 0, 0]);
-        const wrap2 = new THREE.TorusGeometry(0.106 * scarfFit, 0.024 * scarfFit, 10, 26);
-        wrap2.scale(1.04, 0.96, 1.0);
-        addGarmentMesh(rig.chest, wrap2, mat, [0, 0.182, -0.004], [Math.PI / 2 - 0.05, 0, 0]);
+        // Thick folded wool collar + sculpted front knot with extra clearance over bulky hoodies & drawstrings
+        const bulkyLift = hasBulkyTop ? 0.014 : 0.0;
+        const bulkyOut = hasBulkyTop ? 0.016 : 0.0;
+        const wrap1 = new THREE.TorusGeometry((0.108 + bulkyOut * 0.5) * scarfFit, 0.029 * scarfFit, 12, 28);
+        wrap1.scale(1.06, 0.98, 1.04);
+        addGarmentMesh(rig.chest, wrap1, mat, [0, 0.168 + bulkyLift, -0.006], [Math.PI / 2 + 0.05, 0, 0]);
+        const wrap2 = new THREE.TorusGeometry((0.112 + bulkyOut * 0.5) * scarfFit, 0.024 * scarfFit, 10, 28);
+        wrap2.scale(1.06, 0.98, 1.04);
+        addGarmentMesh(rig.chest, wrap2, mat, [0, 0.188 + bulkyLift, -0.008], [Math.PI / 2 - 0.05, 0, 0]);
 
-        // Sculpted knit knot connecting wrap1 directly into front hanging tail
-        const knotX = 0.04 * scarfFit;
-        const knotZ = 0.114 * scarfFit;
+        // Sculpted knit knot seated clearly outside hoodie strings
+        const knotX = 0.042 * scarfFit;
+        const knotZ = (0.128 + bulkyOut) * scarfFit;
         const knotGeo = new THREE.SphereGeometry(0.032 * scarfFit, 12, 10);
-        knotGeo.scale(1.18, 0.86, 0.82);
-        addGarmentMesh(rig.chest, knotGeo, mat, [knotX, 0.156, knotZ]);
+        knotGeo.scale(1.18, 0.86, 0.84);
+        addGarmentMesh(rig.chest, knotGeo, mat, [knotX, 0.16 + bulkyLift, knotZ]);
         const knotWrap = new THREE.TorusGeometry(0.028 * scarfFit, 0.008 * scarfFit, 8, 16);
-        addGarmentMesh(rig.chest, knotWrap, mat, [knotX, 0.152, knotZ], [Math.PI / 2 + 0.18, 0, 0]);
+        addGarmentMesh(rig.chest, knotWrap, mat, [knotX, 0.156 + bulkyLift, knotZ], [Math.PI / 2 + 0.18, 0, 0]);
 
         const scarfTailFront = new VerletClothMesh(rig.chest, mat, {
           cols: 7,
@@ -193,10 +195,10 @@ export function buildKarinAccessories(
           wrinkleAmp: 0.003,
           windFactor: 0.55,
           damping: 0.935,
-          iterations: 7,
-          collisionMargin: 0.036,
+          iterations: 8,
+          collisionMargin: 0.044,
           selfCollision: false,
-          anchorLocalOffset: new THREE.Vector3(knotX, 0.148, knotZ + 0.018),
+          anchorLocalOffset: new THREE.Vector3(knotX, 0.152 + bulkyLift, knotZ + 0.022),
           colliders,
         });
         const scarfTailBack = new VerletClothMesh(rig.chest, mat, {
@@ -208,10 +210,14 @@ export function buildKarinAccessories(
           wrinkleAmp: 0.004,
           windFactor: 0.85,
           damping: 0.94,
-          iterations: 7,
-          collisionMargin: 0.036,
+          iterations: 8,
+          collisionMargin: 0.044,
           selfCollision: false,
-          anchorLocalOffset: new THREE.Vector3(-0.04 * scarfFit, 0.156, -0.128 * scarfFit),
+          anchorLocalOffset: new THREE.Vector3(
+            -0.04 * scarfFit,
+            0.168 + bulkyLift,
+            -(0.148 + bulkyOut * 1.25) * scarfFit,
+          ),
           colliders,
         });
         clothManager.add(scarfTailFront);

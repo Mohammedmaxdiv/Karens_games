@@ -1,7 +1,7 @@
 /**
- * Authentic M3-org/CharacterStudio UI powered by the 145-item Karin World Wardrobe
+ * Authentic M3-org/CharacterStudio UI powered by the Karin World Wardrobe
  * Features loose/folded procedural garments, real-time Verlet cloth physics with
- * wind gust/swirl control, modern chunky shoes, 36 hairstyles, 18 hats, and 30 accessories.
+ * wind gust/swirl control, modern chunky shoes, hairstyles, hats, and accessories.
  */
 import {
   useCallback,
@@ -56,7 +56,6 @@ import {
   FIT_SCALE_LIMITS,
   getWardrobeFitScale,
   resolveWardrobeColor,
-  saveWardrobe,
   WARDROBE_CATEGORY_META,
   WARDROBE_COUNTS,
   type KarinWardrobeSelection,
@@ -88,6 +87,9 @@ import {
   CsPanelTitle,
   CsTokenBox,
 } from './CharacterStudioFrame';
+import { WardrobeItemThumbnail } from './WardrobeItemThumbnail';
+import { pushAppNotification } from '../services/notificationService';
+import { isPermissionGranted } from '../services/permissionsService';
 
 export type EditorTab =
   | 'character'
@@ -244,11 +246,16 @@ export function CharacterStudioEditor({
       ? window.matchMedia('(orientation: landscape) and (max-height: 540px)').matches
       : false,
   );
+  const [isDesktopMd, setIsDesktopMd] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 768px)').matches : true,
+  );
   const [autoSavedFlash, setAutoSavedFlash] = useState(false);
+  const [isExportingGlb, setIsExportingGlb] = useState(false);
 
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
   const stageGroupRef = useRef<THREE.Group | null>(null);
+  const studioChairRef = useRef<THREE.Group | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const assetRef = useRef<LoadedCharacterAsset | null>(null);
@@ -264,8 +271,12 @@ export function CharacterStudioEditor({
   const wireframeRef = useRef(wireframe);
   const latestCharacterRef = useRef<KarinCharacterConfig>(character);
   const hasEditedRef = useRef(false);
+  const isDeletedRef = useRef(false);
   const isLandscapeMobileRef = useRef(isLandscapeMobile);
   const leftPopupOpenRef = useRef(false);
+  const portraitSheetOpenRef = useRef(false);
+  const toastTimerRef = useRef<number | null>(null);
+  const autoSaveFlashTimerRef = useRef<number | null>(null);
 
   latestWardrobeRef.current = wardrobe;
   latestCharacterForBuildRef.current = character;
@@ -278,12 +289,18 @@ export function CharacterStudioEditor({
   latestCharacterRef.current = character;
   isLandscapeMobileRef.current = isLandscapeMobile;
   leftPopupOpenRef.current = isLandscapeMobile && (wardrobePopupOpen || Boolean(activeTool));
+  portraitSheetOpenRef.current =
+    !isLandscapeMobile && !isDesktopMd && (wardrobePopupOpen || Boolean(activeTool));
 
   const showToast = useCallback((msg: string) => {
     setStatusNote(msg);
-    window.setTimeout(() => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
       setStatusNote((cur) => (cur === msg ? null : cur));
-    }, 2400);
+      toastTimerRef.current = null;
+    }, 2600);
   }, []);
 
   // Close active floating popup on Escape key
@@ -298,32 +315,56 @@ export function CharacterStudioEditor({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  // Track phone landscape viewport reactively
+  // Track phone landscape & desktop breakpoints reactively
   useEffect(() => {
-    const mq = window.matchMedia('(orientation: landscape) and (max-height: 540px)');
-    const onChange = () => setIsLandscapeMobile(mq.matches);
+    const mqLand = window.matchMedia('(orientation: landscape) and (max-height: 540px)');
+    const mqMd = window.matchMedia('(min-width: 768px)');
+    const onChange = () => {
+      setIsLandscapeMobile(mqLand.matches);
+      setIsDesktopMd(mqMd.matches);
+    };
     onChange();
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
+    mqLand.addEventListener('change', onChange);
+    mqMd.addEventListener('change', onChange);
+    return () => {
+      mqLand.removeEventListener('change', onChange);
+      mqMd.removeEventListener('change', onChange);
+    };
   }, []);
 
-  // Debounced auto-save for every edit + flush on unmount so no designed character is ever lost
+  // Debounced auto-save for every edit + flush on unmount (skip if deleted!)
   useEffect(() => {
     if (!hasEditedRef.current) {
       hasEditedRef.current = true;
       return;
     }
+    if (isDeletedRef.current) return;
     const timer = window.setTimeout(() => {
+      if (isDeletedRef.current) return;
       saveCharacterConfig(latestCharacterRef.current);
       setAutoSavedFlash(true);
-      window.setTimeout(() => setAutoSavedFlash(false), 1200);
+      if (autoSaveFlashTimerRef.current !== null) {
+        window.clearTimeout(autoSaveFlashTimerRef.current);
+      }
+      autoSaveFlashTimerRef.current = window.setTimeout(() => {
+        setAutoSavedFlash(false);
+        autoSaveFlashTimerRef.current = null;
+      }, 1200);
     }, 250);
     return () => window.clearTimeout(timer);
   }, [character]);
 
   useEffect(() => {
     return () => {
-      saveCharacterConfig(latestCharacterRef.current);
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+      if (autoSaveFlashTimerRef.current !== null) {
+        window.clearTimeout(autoSaveFlashTimerRef.current);
+      }
+      if (!isDeletedRef.current) {
+        saveCharacterConfig(latestCharacterRef.current);
+      }
     };
   }, []);
 
@@ -333,6 +374,10 @@ export function CharacterStudioEditor({
       const railW = 62;
       const centerShiftPx = Math.round((popupW - railW) * 0.5);
       cam.setViewOffset(cw, ch, -centerShiftPx, 0, cw, ch);
+    } else if (portraitSheetOpenRef.current && ch > 420) {
+      // Shift view upward so legs & shoes stay visible above the portrait bottom sheet
+      const shiftY = Math.round(Math.min(340, ch * 0.46) * 0.42);
+      cam.setViewOffset(cw, ch, 0, shiftY, cw, ch);
     } else {
       cam.clearViewOffset();
     }
@@ -345,19 +390,18 @@ export function CharacterStudioEditor({
     const ch = container?.clientHeight || window.innerHeight || 720;
     const aspect = cw / Math.max(ch, 1);
     if (aspect < 0.78) {
-      return { dist: baseDistance * 1.32, targetYOffset: -0.06 };
+      return { dist: baseDistance * 1.48, targetYOffset: -0.02 };
     }
     if (isLandscapeMobileRef.current) {
-      return { dist: baseDistance * 0.96, targetYOffset: -0.02 };
+      return { dist: baseDistance * 1.02, targetYOffset: -0.02 };
     }
-    return { dist: baseDistance, targetYOffset: 0 };
+    return { dist: baseDistance * 1.06, targetYOffset: 0 };
   }, []);
 
   const updateWardrobe = useCallback(
     (updater: (prev: KarinWardrobeSelection) => KarinWardrobeSelection) => {
       setCharacter((prev) => {
         const nextW = updater(prev.wardrobe ?? DEFAULT_KARIN_WARDROBE);
-        saveWardrobe(nextW);
         return { ...prev, wardrobe: nextW, updatedAt: Date.now() };
       });
     },
@@ -397,8 +441,8 @@ export function CharacterStudioEditor({
     const h = Math.max(container.clientHeight, 320);
 
     const aspect = w / h;
-    const initDist = aspect < 0.78 ? 4.35 : h < 540 ? 3.25 : 3.45;
-    const initTargetY = aspect < 0.78 ? 0.84 : 0.9;
+    const initDist = aspect < 0.78 ? 4.55 : h < 540 ? 3.55 : 3.75;
+    const initTargetY = aspect < 0.78 ? 0.86 : 0.9;
     const camera = new THREE.PerspectiveCamera(32, aspect, 0.1, 60);
     camera.position.set(0, initTargetY + 0.16, initDist);
     cameraRef.current = camera;
@@ -483,6 +527,67 @@ export function CharacterStudioEditor({
     scene.add(stageGroup);
     stageGroupRef.current = stageGroup;
 
+    // Composite Studio Chair (visible only during the 'sit' preview animation)
+    const studioChair = new THREE.Group();
+    const chairWoodMat = new THREE.MeshStandardMaterial({
+      color: '#1b2830',
+      roughness: 0.45,
+      metalness: 0.35,
+    });
+    const chairCushionMat = new THREE.MeshStandardMaterial({
+      color: '#0e332b',
+      roughness: 0.72,
+      metalness: 0.08,
+    });
+    const chairTrimMat = new THREE.MeshStandardMaterial({
+      color: '#08eaa0',
+      emissive: '#04553b',
+      emissiveIntensity: 0.45,
+      roughness: 0.35,
+      metalness: 0.75,
+    });
+    const seatBase = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.055, 0.48), chairWoodMat);
+    seatBase.position.set(0, 0.42, -0.08);
+    seatBase.castShadow = !isSoftwareGl;
+    seatBase.receiveShadow = true;
+    studioChair.add(seatBase);
+
+    const seatPad = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.045, 0.44), chairCushionMat);
+    seatPad.position.set(0, 0.46, -0.08);
+    seatPad.castShadow = !isSoftwareGl;
+    studioChair.add(seatPad);
+
+    const backrest = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.48, 0.05), chairWoodMat);
+    backrest.position.set(0, 0.74, -0.31);
+    backrest.rotation.x = -0.08;
+    backrest.castShadow = !isSoftwareGl;
+    studioChair.add(backrest);
+
+    const backPad = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 0.03), chairCushionMat);
+    backPad.position.set(0, 0.75, -0.275);
+    backPad.rotation.x = -0.08;
+    studioChair.add(backPad);
+
+    const trimStrip = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.016, 0.016), chairTrimMat);
+    trimStrip.position.set(0, 0.42, 0.165);
+    studioChair.add(trimStrip);
+
+    const legPositions: Array<[number, number]> = [
+      [-0.21, -0.28],
+      [0.21, -0.28],
+      [-0.21, 0.12],
+      [0.21, 0.12],
+    ];
+    for (const [lx, lz] of legPositions) {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.018, 0.41, 12), chairWoodMat);
+      leg.position.set(lx, 0.205, lz);
+      leg.castShadow = !isSoftwareGl;
+      studioChair.add(leg);
+    }
+    studioChair.visible = animStateRef.current === 'sit';
+    scene.add(studioChair);
+    studioChairRef.current = studioChair;
+
     const resizeObserver = new ResizeObserver(() => {
       if (disposed || !container) return;
       const cw = Math.max(container.clientWidth, 160);
@@ -509,6 +614,9 @@ export function CharacterStudioEditor({
       const animator = animatorRef.current;
       if (asset?.clothSim) {
         asset.clothSim.windStrength = windRef.current;
+      }
+      if (studioChairRef.current) {
+        studioChairRef.current.visible = animStateRef.current === 'sit';
       }
       if (animator && isPlayingRef.current) {
         animator.setState(animStateRef.current);
@@ -537,6 +645,10 @@ export function CharacterStudioEditor({
         scene.remove(assetRef.current.clothWorldGroup);
       }
       disposeObject3D(stageGroup);
+      if (studioChairRef.current) {
+        disposeObject3D(studioChairRef.current);
+        studioChairRef.current = null;
+      }
       floorGeo.dispose();
       floorMat.dispose();
       controls.dispose();
@@ -701,7 +813,7 @@ export function CharacterStudioEditor({
     };
   }, [structuralKey]);
 
-  // Recenter 3D character inside open area when left popup toggles in phone landscape
+  // Recenter 3D character inside open area when floating panels toggle
   useEffect(() => {
     const cam = cameraRef.current;
     const container = viewportRef.current;
@@ -709,7 +821,7 @@ export function CharacterStudioEditor({
     const cw = Math.max(container.clientWidth, 160);
     const ch = Math.max(container.clientHeight, 160);
     applyCameraFramingOffset(cam, cw, ch);
-  }, [isLandscapeMobile, wardrobePopupOpen, activeTool, applyCameraFramingOffset]);
+  }, [isLandscapeMobile, isDesktopMd, wardrobePopupOpen, activeTool, applyCameraFramingOffset]);
 
   // Live toggle wireframe without full rebuild
   useEffect(() => {
@@ -979,13 +1091,46 @@ export function CharacterStudioEditor({
   };
 
   const handleSave = () => {
-    saveCharacterConfig(latestCharacterRef.current);
-    onSaveAndActivate(latestCharacterRef.current);
-    showToast('تم حفظ وتفعيل الشخصية');
+    if (!isPermissionGranted('storage')) {
+      void pushAppNotification({
+        kind: 'warning',
+        titleAr: 'صلاحية التخزين مرفوضة',
+        bodyAr: 'تم الحفظ مؤقتاً في الجلسة، فعّل صلاحية التخزين لضمان الحفظ الدائم.',
+        titleEn: 'Storage Permission Denied',
+        bodyEn: 'Enable storage permission for persistent saves.',
+        route: 'studio',
+      });
+    }
+    try {
+      saveCharacterConfig(latestCharacterRef.current);
+      onSaveAndActivate(latestCharacterRef.current);
+      showToast('تم حفظ وتفعيل الشخصية');
+      void pushAppNotification({
+        kind: 'success',
+        titleAr: 'تم حفظ الشخصية',
+        bodyAr: `تم حفظ وتفعيل "${latestCharacterRef.current.nameAr}" بنجاح.`,
+        titleEn: 'Character Saved',
+        bodyEn: `${latestCharacterRef.current.nameAr} saved and activated.`,
+        route: 'studio',
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'فشل حفظ بيانات الشخصية.';
+      showToast(msg);
+      void pushAppNotification({
+        kind: 'error',
+        titleAr: 'فشل حفظ الشخصية',
+        bodyAr: msg,
+        titleEn: 'Save Failed',
+        bodyEn: msg,
+        route: 'studio',
+      });
+    }
   };
 
   const handleBack = () => {
-    saveCharacterConfig(latestCharacterRef.current);
+    if (!isDeletedRef.current) {
+      saveCharacterConfig(latestCharacterRef.current);
+    }
     onBack();
   };
 
@@ -1163,12 +1308,15 @@ export function CharacterStudioEditor({
                     : 'border-[#25363d] bg-[#091216] hover:border-[#08eaa0]/65'
                 }`}
               >
-                <div className="flex w-full items-center justify-between gap-1">
-                  <span
-                    className="h-3.5 w-3.5 shrink-0 rounded-full border border-white/35"
-                    style={{ backgroundColor: colInfo?.primary ?? '#ffffff' }}
+                <div className="flex w-full items-start justify-between gap-1.5">
+                  <WardrobeItemThumbnail
+                    category={activeCategory}
+                    itemId={item.id}
+                    primary={colInfo?.primary ?? '#ffffff'}
+                    secondary={colInfo?.secondary}
+                    accent={colInfo?.secondary ?? '#08eaa0'}
                   />
-                  <div className="flex items-center gap-1">
+                  <div className="flex flex-col items-end gap-1">
                     {item.hasCloth && (
                       <span className="rounded bg-[#08eaa0]/15 px-1 text-[9px] font-bold text-[#08eaa0]">
                         قماش
@@ -1228,7 +1376,10 @@ export function CharacterStudioEditor({
           {onDeleteCharacter && character.id !== 'karin_main' && (
             <button
               type="button"
-              onClick={() => onDeleteCharacter(character.id)}
+              onClick={() => {
+                isDeletedRef.current = true;
+                onDeleteCharacter(character.id);
+              }}
               className="inline-flex w-full items-center justify-center gap-1.5 rounded-[4px] border border-red-400/50 bg-red-950/35 py-2 text-xs font-bold text-red-200 hover:bg-red-900/50"
             >
               <Trash2 className="h-3.5 w-3.5" />
@@ -1355,22 +1506,24 @@ export function CharacterStudioEditor({
           <div className="border-t border-white/10 pt-2 space-y-2.5">
             {(
               [
-                ['heightScale', 'الطول', 0.88, 1.12, 1.0],
-                ['headScale', 'حجم الرأس', 0.9, 1.1, 1.0],
-                ['shoulderWidth', 'عرض الأكتاف', 0.88, 1.16, 1.0],
-                ['waistWidth', 'عرض الخصر', 0.84, 1.12, 0.96],
-                ['hipWidth', 'عرض الورك', 0.88, 1.14, 1.0],
+                ['heightScale', 'الطول', 0.88, 1.12, 1.0, 'أقصر', 'أطول'],
+                ['headScale', 'حجم الرأس', 0.9, 1.1, 1.0, 'أصغر', 'أكبر'],
+                ['shoulderWidth', 'عرض الأكتاف', 0.88, 1.16, 1.0, 'أضيق', 'أعرض'],
+                ['waistWidth', 'عرض الخصر', 0.84, 1.12, 0.96, 'أضيق', 'أعرض'],
+                ['hipWidth', 'عرض الورك', 0.88, 1.14, 1.0, 'أضيق', 'أعرض'],
               ] as const
-            ).map(([key, label, min, max, fallback]) => (
+            ).map(([key, label, min, max, fallback, minLabel, maxLabel]) => (
               <div key={key} className="space-y-1">
                 <div className="flex justify-between text-[11px] text-white/80">
                   <span>{label}</span>
-                  <span className="text-[#08eaa0]">
+                  <span className="text-[#08eaa0]" dir="ltr">
                     {Math.round(((character[key] as number | undefined) ?? fallback) * 100)}%
                   </span>
                 </div>
                 <input
                   type="range"
+                  dir="ltr"
+                  aria-label={label}
                   min={min}
                   max={max}
                   step={0.01}
@@ -1380,6 +1533,11 @@ export function CharacterStudioEditor({
                   }
                   className="w-full accent-[#08eaa0]"
                 />
+                <div className="flex justify-between text-[9.5px] text-white/45">
+                  <span>{maxLabel}</span>
+                  <span>متوازن</span>
+                  <span>{minLabel}</span>
+                </div>
               </div>
             ))}
           </div>
@@ -1425,6 +1583,40 @@ export function CharacterStudioEditor({
     }
 
     if (activeTool === 'export') {
+      const handleExportGlb = () => {
+        if (isExportingGlb) return;
+        setIsExportingGlb(true);
+        void exportCharacterAsGlb(latestCharacterRef.current)
+          .then(({ filename, byteLength }) => {
+            const mb = (byteLength / (1024 * 1024)).toFixed(2);
+            showToast(`تم تنزيل ${filename} (${mb} MB)`);
+            void pushAppNotification({
+              kind: 'success',
+              titleAr: 'تم تنزيل GLB بنجاح',
+              bodyAr: `تم تصدير وتنزيل الملف "${filename}" بحجم ${mb} ميجابايت مع تضمين جميع الخامات.`,
+              titleEn: 'GLB Downloaded',
+              bodyEn: `Exported ${filename} (${mb} MB) with embedded textures.`,
+              route: 'studio',
+            });
+          })
+          .catch((err) => {
+            const reason =
+              err instanceof Error ? err.message : 'تعذر تصدير ملف GLB، حاول مرة أخرى.';
+            showToast(`فشل تصدير GLB: ${reason}`);
+            void pushAppNotification({
+              kind: 'error',
+              titleAr: 'فشل تنزيل GLB',
+              bodyAr: reason,
+              titleEn: 'GLB Export Failed',
+              bodyEn: reason,
+              route: 'studio',
+            });
+          })
+          .finally(() => {
+            setIsExportingGlb(false);
+          });
+      };
+
       return (
         <div className="space-y-2 p-3">
           <button
@@ -1437,21 +1629,43 @@ export function CharacterStudioEditor({
           </button>
           <button
             type="button"
-            onClick={() => {
-              void exportCharacterAsGlb(character).then(() => {
-                showToast('تم تصدير نموذج GLB');
-              });
-            }}
-            className="inline-flex w-full items-center justify-center gap-1.5 rounded-[4px] border border-[#08eaa0]/45 bg-[#081b18] py-2 text-xs font-bold text-[#08eaa0]"
+            disabled={isExportingGlb}
+            onClick={handleExportGlb}
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-[4px] border border-[#08eaa0]/45 bg-[#081b18] py-2 text-xs font-bold text-[#08eaa0] disabled:opacity-60"
           >
-            <Download className="h-3.5 w-3.5" />
-            <span>تصدير ملف GLB</span>
+            {isExportingGlb ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Download className="h-3.5 w-3.5" />
+            )}
+            <span>{isExportingGlb ? 'جارٍ تجهيز وتصدير GLB...' : 'تصدير ملف GLB'}</span>
           </button>
           <button
             type="button"
             onClick={() => {
-              exportCharacterAsJson(character);
-              showToast('تم تصدير إعدادات JSON');
+              try {
+                const { filename } = exportCharacterAsJson(latestCharacterRef.current);
+                showToast(`تم تصدير ${filename}`);
+                void pushAppNotification({
+                  kind: 'success',
+                  titleAr: 'تم تنزيل JSON',
+                  bodyAr: `تم حفظ إعدادات الشخصية في الملف "${filename}".`,
+                  titleEn: 'JSON Exported',
+                  bodyEn: `Saved character preset to ${filename}.`,
+                  route: 'studio',
+                });
+              } catch (err) {
+                const msg = err instanceof Error ? err.message : 'فشل تصدير ملف JSON.';
+                showToast(msg);
+                void pushAppNotification({
+                  kind: 'error',
+                  titleAr: 'فشل تصدير JSON',
+                  bodyAr: msg,
+                  titleEn: 'JSON Export Failed',
+                  bodyEn: msg,
+                  route: 'studio',
+                });
+              }
             }}
             className="inline-flex w-full items-center justify-center gap-1.5 rounded-[4px] border border-[#2c3b42] bg-[#091318] py-2 text-xs font-bold text-white"
           >
@@ -1484,21 +1698,23 @@ export function CharacterStudioEditor({
             aria-label="رجوع"
             title="رجوع إلى الشخصيات المصممة"
             className={`inline-flex shrink-0 items-center justify-center gap-1 rounded-[4px] border border-[#2c3b42] bg-[#0a1418] text-xs font-bold text-white hover:border-[#08eaa0] hover:text-[#08eaa0] ${
-              isLandscapeMobile ? 'h-7 w-7 p-0' : 'px-2 py-1 sm:px-2.5'
+              isLandscapeMobile ? 'h-7 px-2 text-[10.5px]' : 'px-2 py-1 sm:px-2.5'
             }`}
           >
-            <ArrowRight className="h-4 w-4 text-[#08eaa0]" />
-            {!isLandscapeMobile && <span className="hidden sm:inline">رجوع</span>}
+            <ArrowRight className="h-3.5 w-3.5 text-[#08eaa0]" />
+            <span>رجوع</span>
           </button>
+          <span
+            className={`truncate font-extrabold tracking-wide text-[#08eaa0] ${
+              isLandscapeMobile ? 'text-[11px]' : 'hidden text-xs sm:inline sm:text-sm'
+            }`}
+          >
+            استوديو كارين
+          </span>
           {!isLandscapeMobile && (
-            <>
-              <span className="hidden truncate text-xs font-extrabold tracking-wide text-[#08eaa0] sm:inline sm:text-sm">
-                استوديو كارين
-              </span>
-              <span className="hidden text-[11px] text-white/50 md:inline">
-                · {WARDROBE_COUNTS.total} قطعة ملابس وتسريحات وإكسسوارات
-              </span>
-            </>
+            <span className="hidden text-[11px] text-white/50 md:inline">
+              · {WARDROBE_COUNTS.total} قطعة ملابس وتسريحات وإكسسوارات
+            </span>
           )}
           {autoSavedFlash && (
             <span className="inline-flex shrink-0 items-center gap-0.5 rounded bg-[#08eaa0]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#08eaa0]">
@@ -1605,7 +1821,7 @@ export function CharacterStudioEditor({
             aria-live="polite"
             className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center"
           >
-            <div className="flex items-center gap-2 rounded-full border border-[#08eaa0]/45 bg-[#050b0e]/85 px-4 py-2 text-xs font-bold text-[#08eaa0] shadow-[0_8px_28px_rgba(0,0,0,0.65)] backdrop-blur-sm">
+            <div className="flex items-center gap-2 rounded-full border border-[#08eaa0]/45 bg-[#050b0e]/95 px-4 py-2 text-xs font-bold text-[#08eaa0] shadow-[0_8px_28px_rgba(0,0,0,0.65)]">
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
               <span>جارٍ تحميل الشخصية...</span>
             </div>
@@ -1779,34 +1995,32 @@ export function CharacterStudioEditor({
               <CsEmeraldLine position="bottom" />
             </div>
 
-            {/* Mobile & Phone Landscape tool switcher tabs inside popup */}
-            <div
-              className={`flex shrink-0 gap-1 border-b border-white/10 p-1.5 ${
-                isLandscapeMobile ? 'flex' : 'md:hidden'
-              }`}
-            >
-              {(
-                [
-                  ['info', 'بيانات'],
-                  ['body', 'الوجه'],
-                  ['wind', 'الرياح'],
-                  ['export', 'تصدير'],
-                ] as const
-              ).map(([tid, lbl]) => (
-                <button
-                  key={tid}
-                  type="button"
-                  onClick={() => setActiveTool(tid)}
-                  className={`flex-1 rounded-[4px] border py-1 text-[10.5px] font-bold ${
-                    activeTool === tid
-                      ? 'border-[#08eaa0] bg-[#0a231c] text-[#08eaa0]'
-                      : 'border-white/15 bg-[#091216] text-white/70'
-                  }`}
-                >
-                  {lbl}
-                </button>
-              ))}
-            </div>
+            {/* Mobile & Phone Landscape tool switcher tabs (rendered only when desktop rail is hidden) */}
+            {(isLandscapeMobile || !isDesktopMd) && (
+              <div className="flex shrink-0 gap-1 border-b border-white/10 p-1.5">
+                {(
+                  [
+                    ['info', 'بيانات'],
+                    ['body', 'الوجه'],
+                    ['wind', 'الرياح'],
+                    ['export', 'تصدير'],
+                  ] as const
+                ).map(([tid, lbl]) => (
+                  <button
+                    key={tid}
+                    type="button"
+                    onClick={() => setActiveTool(tid)}
+                    className={`flex-1 rounded-[4px] border py-1 text-[10.5px] font-bold ${
+                      activeTool === tid
+                        ? 'border-[#08eaa0] bg-[#0a231c] text-[#08eaa0]'
+                        : 'border-white/15 bg-[#091216] text-white/70'
+                    }`}
+                  >
+                    {lbl}
+                  </button>
+                ))}
+              </div>
+            )}
 
             <div
               className="min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y pb-2 [scrollbar-color:#08eaa0_#081519] [scrollbar-width:thin]"
@@ -1821,48 +2035,46 @@ export function CharacterStudioEditor({
         {/* Spacer over center canvas */}
         <div className="pointer-events-none flex-1" />
 
-        {/* DESKTOP LEFT RAIL: Studio Tool Icons (hidden on phone landscape so left stays wide open for popups) */}
-        <aside
-          className={`relative z-20 h-full shrink-0 ${
-            isLandscapeMobile ? 'hidden' : 'hidden md:flex'
-          }`}
-        >
-          <div className="flex h-full min-h-0 w-[64px] flex-col border-r border-[#08eaa0]/25 bg-[#050b0e]">
-            <CsPanelTitle title="أدوات" compact />
-            <div
-              className="flex min-h-0 flex-1 flex-col items-center gap-2 overflow-y-auto overscroll-contain touch-pan-y py-2 [scrollbar-color:#08eaa0_#081519] [scrollbar-width:thin]"
-              style={{ WebkitOverflowScrolling: 'touch' }}
-              onWheel={(e) => e.stopPropagation()}
-            >
-              {(
-                [
-                  { id: 'info', label: 'بيانات', Icon: Info },
-                  { id: 'body', label: 'الوجه', Icon: User },
-                  { id: 'wind', label: 'الرياح', Icon: Wind },
-                  { id: 'export', label: 'تصدير', Icon: Download },
-                ] as const
-              ).map(({ id, label, Icon }) => (
-                <CsTokenBox
-                  key={id}
-                  active={activeTool === id}
-                  size="sm"
-                  title={label}
-                  onClick={() => {
-                    setActiveTool((cur) => (cur === id ? null : id));
-                    setWardrobePopupOpen(false);
-                  }}
-                >
-                  <div className="flex flex-col items-center gap-0.5">
-                    <Icon
-                      className={`h-3.5 w-3.5 ${activeTool === id ? 'text-[#08eaa0]' : 'text-white/75'}`}
-                    />
-                    <span className="text-[8px] font-bold text-white/80">{label}</span>
-                  </div>
-                </CsTokenBox>
-              ))}
+        {/* DESKTOP LEFT RAIL: Studio Tool Icons (mounted only on desktop to prevent duplicate DOM) */}
+        {!isLandscapeMobile && isDesktopMd && (
+          <aside className="relative z-20 flex h-full shrink-0">
+            <div className="flex h-full min-h-0 w-[64px] flex-col border-r border-[#08eaa0]/25 bg-[#050b0e]">
+              <CsPanelTitle title="أدوات" compact />
+              <div
+                className="flex min-h-0 flex-1 flex-col items-center gap-2 overflow-y-auto overscroll-contain touch-pan-y py-2 [scrollbar-color:#08eaa0_#081519] [scrollbar-width:thin]"
+                style={{ WebkitOverflowScrolling: 'touch' }}
+                onWheel={(e) => e.stopPropagation()}
+              >
+                {(
+                  [
+                    { id: 'info', label: 'بيانات', Icon: Info },
+                    { id: 'body', label: 'الوجه', Icon: User },
+                    { id: 'wind', label: 'الرياح', Icon: Wind },
+                    { id: 'export', label: 'تصدير', Icon: Download },
+                  ] as const
+                ).map(({ id, label, Icon }) => (
+                  <CsTokenBox
+                    key={id}
+                    active={activeTool === id}
+                    size="sm"
+                    title={label}
+                    onClick={() => {
+                      setActiveTool((cur) => (cur === id ? null : id));
+                      setWardrobePopupOpen(false);
+                    }}
+                  >
+                    <div className="flex flex-col items-center gap-0.5">
+                      <Icon
+                        className={`h-3.5 w-3.5 ${activeTool === id ? 'text-[#08eaa0]' : 'text-white/75'}`}
+                      />
+                      <span className="text-[8px] font-bold text-white/80">{label}</span>
+                    </div>
+                  </CsTokenBox>
+                ))}
+              </div>
             </div>
-          </div>
-        </aside>
+          </aside>
+        )}
       </div>
 
       {/* Bottom Transport / Category Dock */}

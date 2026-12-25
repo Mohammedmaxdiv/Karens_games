@@ -60,6 +60,7 @@ export const WORLDS: WorldItem[] = [
     order: 6,
     nameAr: 'عرش النجوم الغارق',
     description: 'أطلال فلكية صامتة تطفو على حافة المجرة بانتظار المستكشفين.',
+    imageSrc: '/src/assets/images/world_astral_throne_1798217602176.jpg',
     status: 'coming_soon',
   },
 ];

@@ -334,7 +334,7 @@ export function resolveCharacterConfig(
 }
 
 // No pre-made preset characters — only a single clean editable starter character
-// customized inside the Studio with the 145-item Karin Wardrobe.
+// customized inside the Studio with the Karin Wardrobe catalog.
 export const PRESET_CHARACTER_CONFIGS: KarinCharacterConfig[] = [
   {
     id: 'karin_main',
@@ -752,27 +752,21 @@ export function activateKarinCharacter(
 }
 
 export function deleteCustomCharacter(id: string): KarinCharacterConfig[] {
-  if (PRESET_CHARACTER_CONFIGS.some((p) => p.id === id)) {
-    const nextList = loadCustomCharacters().filter((c) => c.id !== id);
-    try {
-      window.localStorage.setItem(CHARACTERS_STORAGE_KEY, JSON.stringify(nextList));
-    } catch {
-      // Ignore
-    }
-    return loadAllKarinCharacters();
-  }
-
-  const nextList = loadCustomCharacters().filter((c) => c.id !== id);
+  const existing = loadCustomCharacters();
+  const target = existing.find((c) => c.id === id);
+  const nextList = existing.filter((c) => c.id !== id);
   try {
     window.localStorage.setItem(CHARACTERS_STORAGE_KEY, JSON.stringify(nextList));
-    if (getActiveKarinCharacterId() === id) {
+    if (!PRESET_CHARACTER_CONFIGS.some((p) => p.id === id) && getActiveKarinCharacterId() === id) {
       window.localStorage.setItem(ACTIVE_CHARACTER_ID_KEY, PRESET_CHARACTER_CONFIGS[0].id);
       saveWorldProfile('karin', PRESET_CHARACTER_CONFIGS[0].nameAr);
     }
   } catch {
     // Ignore
   }
-  void deleteOfflineModelBinary(id);
+  if (target?.customModelId) {
+    void deleteOfflineModelBinary(target.customModelId);
+  }
   return loadAllKarinCharacters();
 }
 

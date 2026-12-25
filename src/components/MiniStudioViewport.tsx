@@ -35,11 +35,34 @@ export function MiniStudioViewport({
 }: MiniStudioViewportProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const draggingRef = useRef(false);
+  const dragStartXRef = useRef(0);
+  const dragDistRef = useRef(0);
+  const suppressClickRef = useRef(false);
   const lastXRef = useRef(0);
   const manualYawRef = useRef(0.18);
   const activeRef = useRef(active);
+  const characterRef = useRef(character);
+  characterRef.current = character;
   const outerRingMatRef = useRef<THREE.MeshBasicMaterial | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+
+  const characterFingerprint = JSON.stringify({
+    id: character.id,
+    genderStyle: character.genderStyle,
+    skinColor: character.skinColor,
+    eyeColor: character.eyeColor,
+    hairColor: character.hairColor,
+    outfitPrimaryColor: character.outfitPrimaryColor,
+    outfitSecondaryColor: character.outfitSecondaryColor,
+    footwearColor: character.footwearColor,
+    accentColor: character.accentColor,
+    hairStyle: character.hairStyle,
+    mouthStyle: character.mouthStyle,
+    customModelId: character.customModelId,
+    heightScale: character.heightScale,
+    bodyBuild: character.bodyBuild,
+    wardrobe: character.wardrobe,
+  });
 
   useEffect(() => {
     activeRef.current = active;
@@ -64,15 +87,14 @@ export function MiniStudioViewport({
     const width = Math.max(container.clientWidth, 240);
     const height = Math.max(container.clientHeight, 300);
 
-    const camera = new THREE.PerspectiveCamera(32, width / height, 0.1, 40);
-    camera.position.set(0, 1.0, 3.8);
-    camera.lookAt(0, 0.88, 0);
+    const camera = new THREE.PerspectiveCamera(33, width / height, 0.1, 40);
+    camera.position.set(0, 0.96, 3.05);
+    camera.lookAt(0, 0.86, 0);
 
     const studio = createStudioRenderer(container, scene, { maxPixelRatio: 2 });
     const { renderer, isSoftwareGl } = studio;
     renderer.toneMappingExposure = 0.96;
 
-    // Cloned CharacterStudio 3-point lighting (warm neutral fill keeps anime skin clear)
     scene.add(new THREE.HemisphereLight('#faf6f0', '#181412', 0.88));
 
     const key = new THREE.DirectionalLight('#fff8ee', 1.5);
@@ -90,7 +112,6 @@ export function MiniStudioViewport({
     fill.position.set(-2.0, 1.2, 2.2);
     scene.add(fill);
 
-    // Cloned Studio Pedestal + glowing emerald rings
     const floorGeo = new THREE.CircleGeometry(1.15, 48);
     const floorMat = new THREE.MeshStandardMaterial({
       color: '#0b161b',
@@ -127,7 +148,6 @@ export function MiniStudioViewport({
     innerRing.position.y = 0.002;
     scene.add(innerRing);
 
-    // Build character + live world-space cloth group inside cloned Studio
     const stageGroup = new THREE.Group();
     scene.add(stageGroup);
 
@@ -135,7 +155,7 @@ export function MiniStudioViewport({
     let animator: CharacterAnimator | null = null;
 
     setIsLoading(true);
-    void buildStylizedAnimeCharacterWithVrm(character)
+    void buildStylizedAnimeCharacterWithVrm(characterRef.current)
       .then((built) => {
         if (disposed) {
           built.clothSim?.dispose();
@@ -223,31 +243,57 @@ export function MiniStudioViewport({
       innerRingMat.dispose();
       studio.dispose();
     };
-  }, [character]);
+  }, [characterFingerprint]);
+
+  const finishDrag = () => {
+    if (dragDistRef.current > 6) {
+      suppressClickRef.current = true;
+    }
+    draggingRef.current = false;
+  };
 
   return (
     <div
-      className={`relative h-full w-full overflow-hidden bg-[#071015] ${interactive ? 'cursor-grab active:cursor-grabbing' : ''} ${className}`}
+      className={`relative h-full w-full overflow-hidden bg-[#071015] ${interactive ? 'cursor-grab touch-none active:cursor-grabbing' : ''} ${className}`}
       style={{
         background:
           'radial-gradient(circle at 50% 42%, #0e2426 0%, #071015 62%, #04090c 100%)',
       }}
+      onClickCapture={(e) => {
+        if (suppressClickRef.current) {
+          e.stopPropagation();
+          e.preventDefault();
+          suppressClickRef.current = false;
+        }
+      }}
       onPointerDown={(e) => {
         if (!interactive) return;
         draggingRef.current = true;
+        dragStartXRef.current = e.clientX;
+        dragDistRef.current = 0;
+        suppressClickRef.current = false;
         lastXRef.current = e.clientX;
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          // Ignore synthetic/unsupported pointer capture errors
+        }
       }}
       onPointerMove={(e) => {
         if (!interactive || !draggingRef.current) return;
         const dx = e.clientX - lastXRef.current;
         lastXRef.current = e.clientX;
+        dragDistRef.current = Math.max(
+          dragDistRef.current,
+          Math.abs(e.clientX - dragStartXRef.current),
+        );
         manualYawRef.current += dx * 0.014;
       }}
-      onPointerUp={() => {
-        draggingRef.current = false;
-      }}
+      onPointerUp={finishDrag}
+      onPointerCancel={finishDrag}
       onPointerLeave={() => {
-        draggingRef.current = false;
+        if (!draggingRef.current) return;
+        finishDrag();
       }}
     >
       <div ref={mountRef} className="absolute inset-0 h-full w-full" />

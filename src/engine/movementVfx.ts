@@ -25,18 +25,61 @@ interface SpeedStreak {
   offsetY: number;
 }
 
+interface DustPuff {
+  mesh: THREE.Mesh;
+  mat: THREE.MeshBasicMaterial;
+  vel: THREE.Vector3;
+  age: number;
+  maxAge: number;
+  startScale: number;
+  endScale: number;
+}
+
+function createSlashGlowTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 64;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    ctx.clearRect(0, 0, 256, 64);
+    const vGrad = ctx.createLinearGradient(0, 0, 0, 64);
+    vGrad.addColorStop(0.0, 'rgba(56,189,248,0)');
+    vGrad.addColorStop(0.35, 'rgba(56,189,248,0.65)');
+    vGrad.addColorStop(0.75, 'rgba(224,242,254,1)');
+    vGrad.addColorStop(0.95, 'rgba(125,211,252,0.55)');
+    vGrad.addColorStop(1.0, 'rgba(56,189,248,0)');
+    ctx.fillStyle = vGrad;
+    ctx.fillRect(0, 0, 256, 64);
+
+    // Taper smoothly along arc ends
+    ctx.globalCompositeOperation = 'destination-in';
+    const hGrad = ctx.createLinearGradient(0, 0, 256, 0);
+    hGrad.addColorStop(0.0, 'rgba(255,255,255,0)');
+    hGrad.addColorStop(0.28, 'rgba(255,255,255,0.75)');
+    hGrad.addColorStop(0.72, 'rgba(255,255,255,1)');
+    hGrad.addColorStop(1.0, 'rgba(255,255,255,0)');
+    ctx.fillStyle = hGrad;
+    ctx.fillRect(0, 0, 256, 64);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 /**
  * Lightweight, zero-external-asset 3D VFX system for the complete movement controller:
- * double-jump ring, melee slash combo crescent, hexagonal energy shield, dash streaks,
- * water ripples, dust puffs, and loot crystal bursts.
+ * double-jump ring, layered melee slash crescent, hexagonal energy shield, dash streaks,
+ * water ripples, billowing dust puffs, and loot crystal bursts.
  */
 export class MovementVfxSystem {
   private readonly scene: THREE.Scene;
   private readonly root = new THREE.Group();
   private readonly rings: TransientRing[] = [];
   private readonly gems: LootGem[] = [];
+  private readonly puffs: DustPuff[] = [];
   private readonly ringGeo = new THREE.TorusGeometry(0.45, 0.045, 8, 32);
   private readonly gemGeo = new THREE.OctahedronGeometry(0.11, 0);
+  private readonly puffGeo = new THREE.SphereGeometry(0.16, 10, 8);
 
   // Persistent attached-to-player VFX nodes
   private readonly shieldGroup = new THREE.Group();
@@ -46,7 +89,10 @@ export class MovementVfxSystem {
 
   private readonly slashPivot = new THREE.Group();
   private readonly slashMesh: THREE.Mesh;
+  private readonly slashCoreMesh: THREE.Mesh;
   private readonly slashMat: THREE.MeshBasicMaterial;
+  private readonly slashCoreMat: THREE.MeshBasicMaterial;
+  private readonly slashTex: THREE.CanvasTexture;
   private slashAge = 99;
   private slashDur = 0.28;
   private slashStep: 0 | 1 | 2 = 0;
@@ -95,10 +141,22 @@ export class MovementVfxSystem {
     this.shieldGroup.visible = false;
     this.root.add(this.shieldGroup);
 
-    // 2. Melee cyan slash arc crescent (Attack 3-hit combo)
-    const slashGeo = new THREE.RingGeometry(0.85, 1.38, 28, 1, -Math.PI * 0.42, Math.PI * 0.84);
+    // 2. Layered tapered melee cyan slash arc crescent (Attack 3-hit combo)
+    this.slashTex = createSlashGlowTexture();
+    const slashGeo = new THREE.RingGeometry(0.76, 1.46, 36, 1, -Math.PI * 0.45, Math.PI * 0.9);
+    const coreGeo = new THREE.RingGeometry(1.18, 1.38, 32, 1, -Math.PI * 0.36, Math.PI * 0.72);
     this.slashMat = new THREE.MeshBasicMaterial({
+      map: this.slashTex,
       color: '#38bdf8',
+      transparent: true,
+      opacity: 0,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    this.slashCoreMat = new THREE.MeshBasicMaterial({
+      map: this.slashTex,
+      color: '#f0f9ff',
       transparent: true,
       opacity: 0,
       side: THREE.DoubleSide,
@@ -107,7 +165,10 @@ export class MovementVfxSystem {
     });
     this.slashMesh = new THREE.Mesh(slashGeo, this.slashMat);
     this.slashMesh.rotation.x = Math.PI / 2;
-    this.slashPivot.add(this.slashMesh);
+    this.slashCoreMesh = new THREE.Mesh(coreGeo, this.slashCoreMat);
+    this.slashCoreMesh.rotation.x = Math.PI / 2;
+    this.slashCoreMesh.position.y = 0.015;
+    this.slashPivot.add(this.slashMesh, this.slashCoreMesh);
     this.slashPivot.visible = false;
     this.root.add(this.slashPivot);
 
@@ -122,7 +183,7 @@ export class MovementVfxSystem {
     const streakGeo = new THREE.BoxGeometry(0.026, 0.026, 1.15);
     for (let i = 0; i < 8; i++) {
       const mesh = new THREE.Mesh(streakGeo, this.streakMat);
-      const offsetX = ((i % 2 === 0 ? 1 : -1) * (0.42 + (i % 3) * 0.24));
+      const offsetX = (i % 2 === 0 ? 1 : -1) * (0.42 + (i % 3) * 0.24);
       const offsetY = 0.45 + ((i * 0.37) % 1.15);
       const localZ = -((i * 0.5) % 2.2);
       mesh.position.set(offsetX, offsetY, localZ);
@@ -173,7 +234,38 @@ export class MovementVfxSystem {
   }
 
   public spawnDustPuff(pos: THREE.Vector3): void {
-    this.spawnRing(new THREE.Vector3(pos.x, pos.y + 0.04, pos.z), '#e2e8f0', 0.32, 1.6, 0.34, 0.08);
+    const puffColors = ['#cbd5e1', '#94a3b8', '#e2e8f0'];
+    for (let i = 0; i < 4; i++) {
+      const ang = (i / 4) * Math.PI * 2 + Math.random() * 0.9;
+      const mat = new THREE.MeshBasicMaterial({
+        color: puffColors[i % puffColors.length],
+        transparent: true,
+        opacity: 0.42,
+        depthWrite: false,
+      });
+      const mesh = new THREE.Mesh(this.puffGeo, mat);
+      mesh.position.set(
+        pos.x + Math.cos(ang) * 0.18,
+        pos.y + 0.1 + Math.random() * 0.08,
+        pos.z + Math.sin(ang) * 0.18,
+      );
+      const startScale = 0.55 + Math.random() * 0.35;
+      mesh.scale.set(startScale, startScale * 0.72, startScale);
+      this.root.add(mesh);
+      this.puffs.push({
+        mesh,
+        mat,
+        vel: new THREE.Vector3(
+          Math.cos(ang) * (0.65 + Math.random() * 0.55),
+          0.45 + Math.random() * 0.45,
+          Math.sin(ang) * (0.65 + Math.random() * 0.55),
+        ),
+        age: 0,
+        maxAge: 0.45 + Math.random() * 0.2,
+        startScale,
+        endScale: startScale * 2.35,
+      });
+    }
   }
 
   public spawnSlash(playerPos: THREE.Vector3, playerYaw: number, step: 0 | 1 | 2): void {
@@ -245,6 +337,24 @@ export class MovementVfxSystem {
       r.mat.opacity = (1 - t) * 0.88;
     }
 
+    // 1b. Soft billowing dust puffs
+    for (let i = this.puffs.length - 1; i >= 0; i--) {
+      const p = this.puffs[i];
+      p.age += dt;
+      if (p.age >= p.maxAge) {
+        this.root.remove(p.mesh);
+        p.mat.dispose();
+        this.puffs.splice(i, 1);
+        continue;
+      }
+      const t = p.age / p.maxAge;
+      p.mesh.position.addScaledVector(p.vel, dt);
+      p.vel.multiplyScalar(0.92);
+      const s = THREE.MathUtils.lerp(p.startScale, p.endScale, t);
+      p.mesh.scale.set(s, s * 0.72, s);
+      p.mat.opacity = (1 - t) * 0.4;
+    }
+
     // 2. Loot crystal gems burst
     for (let i = this.gems.length - 1; i >= 0; i--) {
       const g = this.gems[i];
@@ -293,9 +403,12 @@ export class MovementVfxSystem {
       const t = Math.min(1, this.slashAge / this.slashDur);
       this.slashPivot.position.set(playerPos.x, playerPos.y + 1.08, playerPos.z);
       const dir = this.slashStep === 1 ? -1 : 1;
-      this.slashMesh.rotation.z = dir * (t * 2.2 - 1.1);
+      const rotZ = dir * (t * 2.2 - 1.1);
+      this.slashMesh.rotation.z = rotZ;
+      this.slashCoreMesh.rotation.z = rotZ;
       this.slashPivot.scale.setScalar(0.85 + t * 0.45);
       this.slashMat.opacity = Math.sin(t * Math.PI) * 0.9;
+      this.slashCoreMat.opacity = Math.sin(t * Math.PI) * 0.95;
       this.slashPivot.visible = true;
     } else {
       this.slashPivot.visible = false;
@@ -320,6 +433,8 @@ export class MovementVfxSystem {
     this.scene.remove(this.root);
     this.ringGeo.dispose();
     this.gemGeo.dispose();
+    this.puffGeo.dispose();
+    this.slashTex.dispose();
     this.root.traverse((obj) => {
       if (obj instanceof THREE.Mesh || obj instanceof THREE.LineSegments) {
         obj.geometry.dispose();

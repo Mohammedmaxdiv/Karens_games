@@ -247,9 +247,9 @@ function createHairLock(
  * lower occiput down to the nape so NO bald skin ever shows idle or while running.
  */
 function buildFullScalpWrap(hasCoveringHat: boolean): THREE.BufferGeometry {
-  const s = hasCoveringHat ? 0.91 : 1.0;
-  const geo = new THREE.SphereGeometry(0.127 * s, 32, 24, 0, Math.PI * 2, 0, Math.PI * 0.94);
-  geo.scale(0.995, 1.06, 1.045);
+  const s = hasCoveringHat ? 0.89 : 1.0;
+  const geo = new THREE.SphereGeometry(0.115 * s, 32, 24, 0, Math.PI * 2, 0, Math.PI * 0.92);
+  geo.scale(0.985, 1.035, 1.02);
 
   const pos = geo.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < pos.count; i++) {
@@ -257,21 +257,26 @@ function buildFullScalpWrap(hasCoveringHat: boolean): THREE.BufferGeometry {
     let y = pos.getY(i);
     let z = pos.getZ(i);
 
-    // Front forehead & eye/ear recess: keep face cleanly open while wrapping back skull all the way down!
-    if (z > 0.004) {
-      const frontT = Math.min(1, (z - 0.004) / 0.11);
-      const earCut = Math.max(0, Math.abs(x) - 0.068) * 0.32;
-      const minFrontY = frontT * 0.044 - Math.abs(x) * 0.075 + earCut * 0.15;
+    // Front forehead & temple recess: keep face & bangs cleanly unobstructed (no shiny helmet rim!)
+    if (z > -0.012) {
+      const frontT = Math.min(1, (z + 0.012) / 0.125);
+      const earCut = Math.max(0, Math.abs(x) - 0.064) * 0.34;
+      const minFrontY = 0.012 + frontT * 0.056 - Math.abs(x) * 0.06 + earCut * 0.14;
       if (y < minFrontY) {
-        y = THREE.MathUtils.lerp(y, minFrontY, 0.92);
-        z *= 1 - frontT * 0.08;
+        y = THREE.MathUtils.lerp(y, minFrontY, 0.96);
+      }
+      // Pull forward vertices subtly inside the sculpted bang roots
+      z -= frontT * frontT * 0.016;
+      if (y < 0.055 && z > 0.03) {
+        z *= 1 - frontT * 0.22;
       }
     } else {
-      // Back & sides: subtly taper lower nape cleanly around neck base without shrinking behind skull
-      if (y < -0.032) {
-        const napeT = Math.min(1, (-y - 0.032) / 0.095);
-        x *= 1 - napeT * 0.14;
-        z = Math.min(z, -0.095) - napeT * 0.004;
+      // Back & sides: preserve full occipital coverage and gently taper nape toward neck base
+      z -= 0.008;
+      if (y < -0.028) {
+        const napeT = Math.min(1, (-y - 0.028) / 0.09);
+        x *= 1 - napeT * 0.15;
+        z = Math.min(z, -0.092) - napeT * 0.004;
       }
     }
     pos.setXYZ(i, x, y, z);

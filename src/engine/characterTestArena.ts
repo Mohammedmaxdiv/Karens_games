@@ -104,6 +104,7 @@ export interface OpenTestArena {
   update: (playerPos: THREE.Vector3, dt: number, timeSec: number) => void;
   getGroundHeight: (x: number, z: number, currentY: number) => number;
   resolveHorizontalCollision: (pos: THREE.Vector3, radius: number, ignoreDoor?: boolean) => void;
+  clampCameraRay: (origin: THREE.Vector3, desired: THREE.Vector3, pad?: number) => void;
   resetProps: () => void;
 }
 
@@ -189,10 +190,54 @@ export function buildOpenTestArena(
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
   const colliders: ArenaCollider[] = [];
 
-  scene.background = new THREE.Color('#091020');
-  scene.fog = new THREE.FogExp2('#091020', 0.008);
+  const horizonHex = '#14223a';
+  scene.background = new THREE.Color(horizonHex);
+  scene.fog = new THREE.FogExp2(horizonHex, 0.0072);
 
-  const hemi = new THREE.HemisphereLight('#a8c8ff', '#161c2b', 1.0);
+  // Procedural twilight-dawn gradient sky dome matching horizon fog
+  const skyCanvas = document.createElement('canvas');
+  skyCanvas.width = 4;
+  skyCanvas.height = 256;
+  const sCtx = skyCanvas.getContext('2d');
+  if (sCtx) {
+    const grad = sCtx.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#070d1f');
+    grad.addColorStop(0.32, '#0d1b38');
+    grad.addColorStop(0.48, '#1a3254');
+    grad.addColorStop(0.54, '#2c3d59');
+    grad.addColorStop(0.59, '#18243c');
+    grad.addColorStop(1.0, '#0a101e');
+    sCtx.fillStyle = grad;
+    sCtx.fillRect(0, 0, 4, 256);
+  }
+  const skyTex = new THREE.CanvasTexture(skyCanvas);
+  skyTex.colorSpace = THREE.SRGBColorSpace;
+  const skyDome = new THREE.Mesh(
+    new THREE.SphereGeometry(180, 28, 18),
+    new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false, depthWrite: false }),
+  );
+  arenaGroup.add(skyDome);
+
+  // Distant decorative stars in upper hemisphere
+  const starCount = 120;
+  const starPos = new Float32Array(starCount * 3);
+  for (let i = 0; i < starCount; i++) {
+    const theta = (i * 2.39996) % (Math.PI * 2);
+    const phi = 0.08 + ((i * 0.618) % 0.42) * Math.PI * 0.85;
+    const r = 158;
+    starPos[i * 3] = Math.sin(phi) * Math.cos(theta) * r;
+    starPos[i * 3 + 1] = Math.cos(phi) * r + 6;
+    starPos[i * 3 + 2] = Math.sin(phi) * Math.sin(theta) * r;
+  }
+  const starGeo = new THREE.BufferGeometry();
+  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+  const stars = new THREE.Points(
+    starGeo,
+    new THREE.PointsMaterial({ color: '#e0f2fe', size: 0.75, sizeAttenuation: true, fog: false, transparent: true, opacity: 0.72 }),
+  );
+  arenaGroup.add(stars);
+
+  const hemi = new THREE.HemisphereLight('#a8c8ff', '#161c2b', 1.05);
   arenaGroup.add(hemi);
 
   const keyLight = new THREE.DirectionalLight('#fff2d6', 2.05);
@@ -614,6 +659,26 @@ export function buildOpenTestArena(
   chairMarker.position.set(chairX, 0.015, chairZ);
   arenaGroup.add(chairMarker);
 
+  // Static colliders for chair & companion side lantern table
+  colliders.push(
+    {
+      kind: 'box',
+      minX: chairX - 0.34,
+      maxX: chairX + 0.34,
+      minZ: chairZ - 0.34,
+      maxZ: chairZ + 0.34,
+      topY: 0.92,
+    },
+    {
+      kind: 'box',
+      minX: chairX + 0.75 * Math.cos(Math.PI * 0.2) - 0.3,
+      maxX: chairX + 0.75 * Math.cos(Math.PI * 0.2) + 0.3,
+      minZ: chairZ - 0.75 * Math.sin(Math.PI * 0.2) - 0.3,
+      maxZ: chairZ - 0.75 * Math.sin(Math.PI * 0.2) + 0.3,
+      topY: 0.65,
+    },
+  );
+
   // --- 7. Interactive Hinged Doorway (North center) ---
   const doorX = 0.0;
   const doorZ = -9.5;
@@ -733,8 +798,8 @@ export function buildOpenTestArena(
   chassis.position.set(0, 0.6, 0);
   chassis.castShadow = !isSoftwareGl;
   carGroup.add(chassis);
-  const hoodStripe = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.04, 1.55), trimMat);
-  hoodStripe.position.set(0, 0.89, 1.25);
+  const hoodStripe = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.04, 1.08), trimMat);
+  hoodStripe.position.set(0, 0.89, 1.54);
   carGroup.add(hoodStripe);
   const bumper = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.16, 0.22), darkMetalMat);
   bumper.position.set(0, 0.36, 2.15);
@@ -745,20 +810,20 @@ export function buildOpenTestArena(
     skirt.position.set(sx, 0.36, 0);
     carGroup.add(skirt);
   });
-  // Sleek upper cabin + sloped windshield & rear glass (translucent so driver shows inside!)
-  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.54, 1.65), carGlassMat);
-  cabin.position.set(0, 1.13, -0.25);
+  // Taller translucent cabin & roof so seated driver head never clips through roof
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.72, 1.66), carGlassMat);
+  cabin.position.set(0, 1.24, -0.25);
   carGroup.add(cabin);
-  const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.62, 0.06), carGlassMat);
-  windshield.position.set(0, 1.1, 0.72);
-  windshield.rotation.x = -0.68;
+  const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.82, 0.06), carGlassMat);
+  windshield.position.set(0, 1.22, 0.76);
+  windshield.rotation.x = -0.58;
   carGroup.add(windshield);
-  const rearGlass = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.64, 0.06), carGlassMat);
-  rearGlass.position.set(0, 1.1, -1.28);
-  rearGlass.rotation.x = 0.72;
+  const rearGlass = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.82, 0.06), carGlassMat);
+  rearGlass.position.set(0, 1.22, -1.32);
+  rearGlass.rotation.x = 0.62;
   carGroup.add(rearGlass);
-  const roof = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.08, 1.48), carBodyMat);
-  roof.position.set(0, 1.42, -0.25);
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.08, 1.52), carBodyMat);
+  roof.position.set(0, 1.62, -0.25);
   roof.castShadow = !isSoftwareGl;
   carGroup.add(roof);
   // Steering wheel inside cockpit
@@ -850,7 +915,7 @@ export function buildOpenTestArena(
       nameAr: 'نواة الصندوق الذهبية',
       categoryAr: 'كنز نادر',
       rarity: 'gold',
-      pos: [3.8, 0.85, -2.7],
+      pos: [3.8, 1.08, -2.5],
       hex: '#f5d77f',
     },
     {
@@ -984,6 +1049,85 @@ export function buildOpenTestArena(
         else pos.z = c.maxZ + radius;
       }
     }
+
+    // Oriented box collider for the parked sports coupe (skip while player is driving)
+    if (!carState.occupied && pos.y + stepUpHeight < 1.65) {
+      const dx = pos.x - carState.position.x;
+      const dz = pos.z - carState.position.z;
+      const cosY = Math.cos(-carState.yaw);
+      const sinY = Math.sin(-carState.yaw);
+      const localX = dx * cosY - dz * sinY;
+      const localZ = dx * sinY + dz * cosY;
+      const halfW = 1.08;
+      const halfL = 2.24;
+      const clX = THREE.MathUtils.clamp(localX, -halfW, halfW);
+      const clZ = THREE.MathUtils.clamp(localZ, -halfL, halfL);
+      const lxDiff = localX - clX;
+      const lzDiff = localZ - clZ;
+      const dSq = lxDiff * lxDiff + lzDiff * lzDiff;
+      if (dSq < radius * radius) {
+        let outLX = localX;
+        let outLZ = localZ;
+        if (dSq > 0.00001) {
+          const d = Math.sqrt(dSq);
+          const push = radius - d;
+          outLX += (lxDiff / d) * push;
+          outLZ += (lzDiff / d) * push;
+        } else {
+          outLX = localX >= 0 ? halfW + radius : -halfW - radius;
+        }
+        const cosFwd = Math.cos(carState.yaw);
+        const sinFwd = Math.sin(carState.yaw);
+        pos.x = carState.position.x + outLX * cosFwd - outLZ * sinFwd;
+        pos.z = carState.position.z + outLX * sinFwd + outLZ * cosFwd;
+      }
+    }
+  };
+
+  /** Pulls `desired` along the ray from `origin` if any solid collider blocks the line of sight. */
+  const clampCameraRay = (origin: THREE.Vector3, desired: THREE.Vector3, pad = 0.28): void => {
+    const dirX = desired.x - origin.x;
+    const dirY = desired.y - origin.y;
+    const dirZ = desired.z - origin.z;
+    const totalDist = Math.hypot(dirX, dirY, dirZ);
+    if (totalDist < 0.05) return;
+    const steps = 14;
+    let safeT = 1;
+    for (let s = 1; s <= steps; s++) {
+      const t = s / steps;
+      const px = origin.x + dirX * t;
+      const py = origin.y + dirY * t;
+      const pz = origin.z + dirZ * t;
+      let hit = false;
+      for (let i = 0; i < colliders.length; i++) {
+        const c = colliders[i];
+        if (c.kind !== 'box') continue;
+        if (c.tag === 'door_closed' && doorState.isOpen) continue;
+        if (c.topY < 1.1) continue; // ignore low curbs/steps
+        if (
+          px >= c.minX - pad &&
+          px <= c.maxX + pad &&
+          pz >= c.minZ - pad &&
+          pz <= c.maxZ + pad &&
+          py >= -0.1 &&
+          py <= c.topY + pad * 0.5
+        ) {
+          hit = true;
+          break;
+        }
+      }
+      if (hit) {
+        safeT = Math.max(0.22, (s - 1) / steps);
+        break;
+      }
+    }
+    if (safeT < 1) {
+      desired.set(
+        origin.x + dirX * safeT,
+        Math.max(0.55, origin.y + dirY * safeT),
+        origin.z + dirZ * safeT,
+      );
+    }
   };
 
   const chairInteractPos = new THREE.Vector3(chairX, 0, chairZ);
@@ -1048,7 +1192,7 @@ export function buildOpenTestArena(
       chestState.lidAngle = THREE.MathUtils.damp(chestState.lidAngle, tgtLidAng, 7, dt);
       chestLidPivot.rotation.x = chestState.lidAngle;
       floatGem.visible = !chestState.isOpen;
-      floatGem.position.y = 0.94 + Math.sin(timeSec * 2.4) * 0.08;
+      floatGem.position.y = 1.08 + Math.sin(timeSec * 2.4) * 0.08;
       floatGem.rotation.y = timeSec * 1.8;
 
       // Animate collectible arena loot items
@@ -1075,6 +1219,7 @@ export function buildOpenTestArena(
     },
     getGroundHeight,
     resolveHorizontalCollision,
+    clampCameraRay,
     resetProps: () => {
       doorState.isOpen = false;
       chestState.isOpen = false;

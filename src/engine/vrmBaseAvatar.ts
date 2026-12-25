@@ -66,14 +66,42 @@ const _headWPos = new THREE.Vector3();
 const _headWQuat = new THREE.Quaternion();
 const _headParentInvQuat = new THREE.Quaternion();
 
+const VRM_CACHE_NAME = 'karins-vrm-cache-v1';
+
+async function fetchAndCacheVrm(url: string): Promise<ArrayBuffer> {
+  if (typeof window !== 'undefined' && 'caches' in window) {
+    try {
+      const cache = await window.caches.open(VRM_CACHE_NAME);
+      const cached = await cache.match(url);
+      if (cached && cached.ok) {
+        return cached.arrayBuffer();
+      }
+      const res = await fetch(url);
+      if (!res.ok) {
+        throw new Error(`Failed to fetch ${url} (${res.status})`);
+      }
+      const clone = res.clone();
+      void cache.put(url, clone).catch(() => {});
+      return res.arrayBuffer();
+    } catch {
+      // Fallback to direct fetch when Cache API is blocked/full
+    }
+  }
+  const res = await fetch(url);
+  if (!res.ok) {
+    throw new Error(`Failed to fetch ${url} (${res.status})`);
+  }
+  return res.arrayBuffer();
+}
+
 function fetchVrmBuffer(variant: KarinVrmVariant): Promise<ArrayBuffer> {
   if (!cachedVrmBuffers[variant]) {
-    cachedVrmBuffers[variant] = fetch(VRM_PATHS[variant]).then(async (res) => {
-      if (!res.ok) {
-        throw new Error(`Failed to fetch ${VRM_PATHS[variant]} (${res.status})`);
-      }
-      return res.arrayBuffer();
-    });
+    cachedVrmBuffers[variant] = fetchAndCacheVrm(VRM_PATHS[variant]).catch(
+      (err) => {
+        delete cachedVrmBuffers[variant];
+        throw err;
+      },
+    );
   }
   return cachedVrmBuffers[variant]!;
 }

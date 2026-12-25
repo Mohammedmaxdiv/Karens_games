@@ -77,7 +77,7 @@ export function WorldCard({
       }`}
     >
       {/* Compact Artwork Header */}
-      <div className="relative h-20 w-full overflow-hidden border-b border-[#d4af37]/20 bg-[#090c17] sm:h-24 lg:h-28">
+      <div className="relative h-16 w-full overflow-hidden border-b border-[#d4af37]/20 bg-[#090c17] sm:h-20 [@media(orientation:landscape)_and_(max-height:520px)]:h-12 lg:h-28">
         {world.imageSrc && !imageError ? (
           <img
             src={world.imageSrc}
@@ -99,20 +99,20 @@ export function WorldCard({
           aria-hidden="true"
         />
 
-        <div className="pointer-events-none absolute top-1.5 right-2 text-[10px] font-semibold tracking-wide text-white/85 drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
+        <div className="pointer-events-none absolute top-1 right-2 text-[10px] font-semibold tracking-wide text-white/85 drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
           0{world.order}
         </div>
 
         {isComingSoon && (
-          <div className="pointer-events-none absolute top-1.5 left-2 border-b border-[#f5d77f]/75 bg-[#05070d]/85 px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#f5d77f]">
+          <div className="pointer-events-none absolute top-1 left-2 border-b border-[#f5d77f]/75 bg-[#05070d]/85 px-1.5 py-0.5 text-[9.5px] font-bold tracking-wide text-[#f5d77f]">
             قريباً
           </div>
         )}
       </div>
 
       {/* Compact Card Content */}
-      <div className="flex flex-1 flex-col justify-between gap-1.5 p-2.5 sm:p-3">
-        <div className="space-y-0.5 sm:space-y-1">
+      <div className="flex flex-1 flex-col justify-between gap-1 p-2 sm:gap-1.5 sm:p-2.5 [@media(orientation:landscape)_and_(max-height:520px)]:p-1.5">
+        <div className="space-y-0.5">
           <div className="flex items-baseline justify-between gap-1.5">
             <h2 className="truncate text-xs font-bold tracking-tight text-white transition-colors group-hover:text-[#f5d77f] sm:text-sm lg:text-base">
               {world.nameAr}
@@ -124,7 +124,7 @@ export function WorldCard({
             )}
           </div>
 
-          <p className="line-clamp-1 text-[11px] leading-snug text-white/70 sm:line-clamp-2 sm:text-xs">
+          <p className="line-clamp-1 text-[10.5px] leading-snug text-white/70 sm:line-clamp-2 sm:text-xs [@media(orientation:landscape)_and_(max-height:520px)]:hidden">
             {world.description}
           </p>
         </div>

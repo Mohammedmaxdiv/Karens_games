@@ -101,16 +101,18 @@ export function IconProne({ className = 'h-5 w-5' }: HudIconProps) {
   );
 }
 
-/** 6. Attack (Bold Fist silhouette matching reference HUD) */
+/** 6. Attack (Bold solid-silhouette punch fist matching reference HUD) */
 export function IconFistAttack({ className = 'h-5 w-5' }: HudIconProps) {
   return (
     <svg {...svgBase} className={className}>
       <path
-        d="M7.5 13V8.2a1.3 1.3 0 0 1 2.6 0V11m0-3.2a1.3 1.3 0 0 1 2.6 0V11m0-2.8a1.3 1.3 0 0 1 2.6 0v3.3m0-2.2a1.25 1.25 0 0 1 2.5 0v4.7c0 2.6-2 4.5-4.7 4.5h-1.8c-2.3 0-4.2-1.3-5-3.4l-1-2.5a1.3 1.3 0 0 1 2.3-1.1l.9 1.5"
+        d="M6.5 11.2V8a1.4 1.4 0 0 1 2.8 0v2.6h.4V7.2a1.4 1.4 0 0 1 2.8 0v3.4h.4V7.6a1.4 1.4 0 0 1 2.8 0v3h.3V8.9a1.35 1.35 0 0 1 2.7 0v5.3c0 3-2.2 5.3-5.4 5.3h-2.5c-2.6 0-4.7-1.5-5.6-4l-.6-1.8a1.4 1.4 0 0 1 2.5-1.2l.8 1.4"
         fill="currentColor"
-        fillOpacity="0.18"
+        fillOpacity="0.88"
+        stroke="currentColor"
+        strokeWidth="1.2"
       />
-      <path d="M8.5 18.5h6.5" />
+      <path d="M8.8 10.6V13M12 10.6V13M15.2 10.6V13M6.8 14h8.6" stroke="#050b0e" strokeWidth="1.35" />
     </svg>
   );
 }
@@ -349,12 +351,34 @@ export function IconArrowRight({ className = 'h-6 w-6' }: HudIconProps) {
   );
 }
 
-/** Pedal icon (Gas / Brake) */
+/** Pedal icon (Gas / Brake generic) */
 export function IconPedal({ className = 'h-5 w-5' }: HudIconProps) {
   return (
     <svg {...svgBase} className={className}>
       <path d="M8 5h8l1.2 13.5a1.2 1.2 0 0 1-1.2 1.3H8a1.2 1.2 0 0 1-1.2-1.3L8 5z" fill="currentColor" fillOpacity="0.18" />
       <path d="M9.5 9h5M9.2 12.5h5.6M9 16h6" strokeWidth="1.6" />
+    </svg>
+  );
+}
+
+/** Distinct Gas / Accelerator Pedal (tall angled pedal + upward speed chevrons) */
+export function IconGasPedal({ className = 'h-5 w-5' }: HudIconProps) {
+  return (
+    <svg {...svgBase} className={className}>
+      <path d="M7.5 19.5l2.2-11.5h6.8l-1 11.5z" fill="currentColor" fillOpacity="0.28" />
+      <path d="M9.2 15.8h6M9.8 12.5h5.6" strokeWidth="1.6" />
+      <path d="M10.5 6.8l3.2-2.8 3.2 2.8" strokeWidth="2.1" />
+    </svg>
+  );
+}
+
+/** Distinct Brake Pedal (wide flat pedal + stop bar) */
+export function IconBrakePedal({ className = 'h-5 w-5' }: HudIconProps) {
+  return (
+    <svg {...svgBase} className={className}>
+      <rect x="4.5" y="10.5" width="15" height="8.5" rx="2" fill="currentColor" fillOpacity="0.28" />
+      <path d="M7.5 13.5v2.5M12 13.5v2.5M16.5 13.5v2.5" strokeWidth="1.8" />
+      <path d="M8 6.5h8" strokeWidth="2.4" />
     </svg>
   );
 }

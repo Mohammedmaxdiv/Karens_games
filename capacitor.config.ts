@@ -4,12 +4,14 @@ const config: CapacitorConfig = {
   appId: 'com.karins.game',
   appName: 'KARINS',
   webDir: 'dist',
-  android: {
-    allowMixedContent: true,
-  },
   server: {
-    androidScheme: 'http',
-    cleartext: true,
+    androidScheme: 'https',
+  },
+  plugins: {
+    LocalNotifications: {
+      smallIcon: 'ic_launcher',
+      iconColor: '#D4AF37',
+    },
   },
 };
 
