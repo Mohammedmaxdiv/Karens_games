@@ -29,6 +29,11 @@ import {
   scheduleAfterDraw,
 } from '../engine/rendererUtils';
 import {
+  attachWeaponToRig,
+  WEAPON_MODE_LABELS,
+  type WeaponMode,
+} from '../engine/weaponModels';
+import {
   IconArrowLeft,
   IconArrowRight,
   IconBrakePedal,
@@ -45,12 +50,18 @@ import {
   IconInventoryBag,
   IconJump,
   IconPickupLoot,
+  IconPlungeAttack,
   IconProne,
   IconRoll,
+  IconRun,
   IconShieldBlock,
   IconSit,
   IconSlide,
+  IconSpeedGauge,
+  IconSprint,
   IconSteeringWheel,
+  IconSword,
+  IconWalk,
   IconWallJump,
 } from './HudIcons';
 import {
@@ -59,6 +70,8 @@ import {
   playDoorSound,
   playJumpSound,
   playPickupSound,
+  playPlungeImpactSound,
+  playPlungeLaunchSound,
 } from '../utils/audioManager';
 import { pushAppNotification } from '../services/notificationService';
 
@@ -70,6 +83,17 @@ interface CharacterTestArenaViewProps {
 
 type InteractKind = 'chair' | 'stand' | 'door' | 'car_enter' | 'car_exit';
 type HudContext = 'explore' | 'driving' | 'swimming' | 'climbing' | 'sitting';
+type SpeedControlMode = 'integrated' | 'walk' | 'run' | 'sprint';
+type SpeedZone = 'idle' | 'walk' | 'run' | 'sprint';
+
+const SPEED_MODE_ORDER: SpeedControlMode[] = ['integrated', 'walk', 'run', 'sprint'];
+const SPEED_MODE_LABELS: Record<SpeedControlMode, string> = {
+  integrated: 'مدمج',
+  walk: 'مشي',
+  run: 'جري',
+  sprint: 'عدو سريع',
+};
+const WEAPON_MODE_ORDER: WeaponMode[] = ['dual', 'blue', 'red', 'none'];
 
 interface NearbyLootSnap {
   id: string;
@@ -154,9 +178,16 @@ export function CharacterTestArenaView({
   const [inventoryItems, setInventoryItems] = useState<InventoryEntry[]>([]);
   const [lootNotice, setLootNotice] = useState<string | null>(null);
   const [activeBuffLabel, setActiveBuffLabel] = useState<string | null>(null);
+  const [weaponMode, setWeaponMode] = useState<WeaponMode>('dual');
+  const [speedMode, setSpeedMode] = useState<SpeedControlMode>('integrated');
+  const [joyZone, setJoyZone] = useState<SpeedZone>('idle');
+  const [isAirborneUi, setIsAirborneUi] = useState(false);
 
   const joystickVecRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const joystickActiveRef = useRef(false);
+  const weaponModeRef = useRef<WeaponMode>('dual');
+  const speedModeRef = useRef<SpeedControlMode>('integrated');
+  const loadedAssetRef = useRef<LoadedCharacterAsset | null>(null);
   const camDistanceRef = useRef(5.6);
   const camYawRef = useRef(0);
   const camPitchRef = useRef(0.32);
@@ -234,6 +265,7 @@ export function CharacterTestArenaView({
 
   const joyPointerIdRef = useRef<number | null>(null);
   const joyOriginRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const joyMaxRadiusRef = useRef(52);
   const lookPointerIdRef = useRef<number | null>(null);
   const lookLastRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
 
@@ -241,6 +273,17 @@ export function CharacterTestArenaView({
     camDistanceRef.current =
       camPreset === 'near' ? 3.8 : camPreset === 'far' ? 8.4 : 5.6;
   }, [camPreset]);
+
+  useEffect(() => {
+    weaponModeRef.current = weaponMode;
+    if (loadedAssetRef.current) {
+      attachWeaponToRig(loadedAssetRef.current, weaponMode);
+    }
+  }, [weaponMode]);
+
+  useEffect(() => {
+    speedModeRef.current = speedMode;
+  }, [speedMode]);
 
   useEffect(() => {
     return () => {
@@ -451,6 +494,15 @@ export function CharacterTestArenaView({
     let radarAccum = 0;
     let timeSec = 0;
 
+    // Aerial Plunge / Dive Attack state
+    let isPlunging = false;
+    let plungeTrailTimer = 0;
+    const plungeHorizVel = new THREE.Vector3();
+    let plungeHasTarget = false;
+    let plungeGravity = 52.0;
+    let cameraShakeTimer = 0;
+    let lastAirborneReported = false;
+
     const smoothedCamPos = new THREE.Vector3(0, 2.9, 5.6);
     const smoothedFocus = new THREE.Vector3(0, 1.38, 0);
 
@@ -530,6 +582,15 @@ export function CharacterTestArenaView({
       ctx.arc(crx, crz, 3.6, 0, Math.PI * 2);
       ctx.fill();
 
+      // Training Enemy target marker (crimson pulsing dot)
+      if (arena.enemy.alive) {
+        const [ex, ez] = toRadar(arena.enemy.position.x, arena.enemy.position.z);
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(ex, ez, 3.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       // Player heading arrow at center
       const relYaw = playerYaw - cYaw;
       ctx.save();
@@ -556,6 +617,8 @@ export function CharacterTestArenaView({
           return;
         }
         loadedAsset = asset;
+        loadedAssetRef.current = asset;
+        attachWeaponToRig(asset, weaponModeRef.current);
         playerHolder.add(asset.root);
         if (asset.clothWorldGroup) scene.add(asset.clothWorldGroup);
         playerHolder.rotation.y = playerYaw;
@@ -682,6 +745,9 @@ export function CharacterTestArenaView({
         setHudContext('explore');
         actionState = null;
         actionTimer = 0;
+        isPlunging = false;
+        plungeHasTarget = false;
+        cameraShakeTimer = 0;
         bufferedActionRef.current = null;
         speedBuffTimerRef.current = 0;
         jumpBuffTimerRef.current = 0;
@@ -931,7 +997,10 @@ export function CharacterTestArenaView({
         }
 
         const shiftHeld = Boolean(keys['ShiftLeft'] || keys['ShiftRight']);
-        const joyAnalogSprint = joystickActiveRef.current && inputLen >= 0.85;
+        const joyMag = joystickActiveRef.current ? inputLen : 0;
+        const activeSpeedMode = speedModeRef.current;
+        const joyAnalogSprint =
+          activeSpeedMode === 'integrated' && joystickActiveRef.current && joyMag >= 0.74;
         const facingX = Math.sin(playerYaw);
         const facingZ = Math.cos(playerYaw);
 
@@ -1068,7 +1137,47 @@ export function CharacterTestArenaView({
 
         if (attackQueuedRef.current && !isSitting && !isClimbing && !isHanging && !isSwimming) {
           attackQueuedRef.current = false;
-          if (actionState === null || actionTimer < 0.11) {
+
+          // Aerial Plunge / Dive Attack when airborne!
+          if (!isGrounded && !isPlunging && playerPos.y - arena.getGroundHeight(playerPos.x, playerPos.z, playerPos.y) > 0.35) {
+            isProne = false;
+            isCrouching = false;
+            isPlunging = true;
+            actionState = null;
+            actionTimer = 0;
+            plungeTrailTimer = 0;
+            const wm = weaponModeRef.current;
+            const trailColor = wm === 'red' ? '#ef4444' : '#38bdf8';
+
+            // Lock onto living enemy within 11m horizontally with exact ballistic dive arc
+            const dx = arena.enemy.position.x - playerPos.x;
+            const dz = arena.enemy.position.z - playerPos.z;
+            const distXZ = Math.hypot(dx, dz);
+            if (arena.enemy.alive && distXZ <= 11.0 && distXZ > 0.05) {
+              plungeHasTarget = true;
+              const targetYaw = Math.atan2(dx, dz);
+              playerYaw = targetYaw;
+              playerHolder.rotation.y = playerYaw;
+              const flightT = THREE.MathUtils.clamp(distXZ / 16.5, 0.2, 0.34);
+              plungeGravity = 24.0;
+              const targetY = arena.enemy.position.y + 0.35;
+              plungeHorizVel.set(dx / flightT, 0, dz / flightT);
+              verticalVel =
+                (targetY - playerPos.y + 0.5 * plungeGravity * flightT * flightT) / flightT;
+            } else {
+              plungeHasTarget = false;
+              plungeGravity = 52.0;
+              const diveX = inputLen > 0.1 ? _moveVec.x : facingX;
+              const diveZ = inputLen > 0.1 ? _moveVec.z : facingZ;
+              playerYaw = Math.atan2(diveX, diveZ);
+              playerHolder.rotation.y = playerYaw;
+              plungeHorizVel.set(diveX * 6.4, 0, diveZ * 6.4);
+              verticalVel = -18.5;
+            }
+            vfx.spawnPlungeTrail(playerPos, trailColor);
+            playPlungeLaunchSound();
+            animator?.setState('plunge_attack');
+          } else if (isGrounded && (actionState === null || actionTimer < 0.11)) {
             isProne = false;
             isCrouching = false;
             if (inputLen > 0.1) {
@@ -1076,12 +1185,48 @@ export function CharacterTestArenaView({
               playerHolder.rotation.y = playerYaw;
             }
             animator?.setAttackComboStep(attackCombo);
-            vfx.spawnSlash(playerPos, playerYaw, attackCombo);
+            const wm = weaponModeRef.current;
+            const slashColor =
+              wm === 'red'
+                ? '#ef4444'
+                : wm === 'blue'
+                  ? '#38bdf8'
+                  : wm === 'dual'
+                    ? attackCombo % 2 === 0
+                      ? '#38bdf8'
+                      : '#ef4444'
+                    : '#f5d77f';
+            vfx.spawnSlash(playerPos, playerYaw, attackCombo, slashColor);
             playAttackSound(attackCombo);
             startOneShot('attack', 0.38, Math.sin(playerYaw), Math.cos(playerYaw), 3.4, 0.8);
+
+            // Check grounded melee hit against Training Enemy
+            if (arena.enemy.alive) {
+              const distE = Math.hypot(
+                arena.enemy.position.x - playerPos.x,
+                arena.enemy.position.z - playerPos.z,
+              );
+              if (distE <= 2.9) {
+                const dmg = attackCombo === 2 ? 28 : 20;
+                const res = arena.enemy.hit(dmg, false);
+                if (res.damaged) {
+                  vfx.spawnRing(
+                    new THREE.Vector3(arena.enemy.position.x, 1.25, arena.enemy.position.z),
+                    slashColor,
+                    0.35,
+                    1.6,
+                    0.32,
+                    0.4,
+                  );
+                  showNotice(res.defeated ? 'تم القضاء على خصم التدريب!' : `ضربة سيف! -${dmg}`);
+                  cameraShakeTimer = 0.08;
+                }
+              }
+            }
+
             attackCombo = ((attackCombo + 1) % 3) as 0 | 1 | 2;
             attackResetTimer = 1.1;
-          } else {
+          } else if (!isPlunging) {
             bufferedActionRef.current = { kind: 'attack', until: timeSec + 0.16 };
           }
         } else {
@@ -1110,6 +1255,9 @@ export function CharacterTestArenaView({
             vfx.spawnWaterSplash(playerPos, wp.surfaceY);
             actionState = null;
             actionTimer = 0;
+            isPlunging = false;
+            plungeHasTarget = false;
+            plungeHorizVel.set(0, 0, 0);
             waterDepthY = Math.min(playerPos.y, wp.surfaceY - 0.56);
           }
           isSwimming = true;
@@ -1296,8 +1444,27 @@ export function CharacterTestArenaView({
           playerHolder.rotation.y = playerYaw;
           animator?.update(dt, inputLen * swimSpeed, 0);
         } else if (!isSitting) {
-          // === NORMAL / ACTION / AIR MOVEMENT ===
-          if (actionState !== null) {
+          // === NORMAL / ACTION / PLUNGE / AIR MOVEMENT ===
+          if (isPlunging) {
+            playerPos.x += plungeHorizVel.x * dt;
+            playerPos.z += plungeHorizVel.z * dt;
+            // Keep exact ballistic dive velocity so targeted plunge always lands cleanly on enemy
+            if (plungeHasTarget && arena.enemy.alive) {
+              const dx = arena.enemy.position.x - playerPos.x;
+              const dz = arena.enemy.position.z - playerPos.z;
+              const d = Math.hypot(dx, dz);
+              if (d < 0.7) {
+                plungeHorizVel.multiplyScalar(0.82);
+              }
+            }
+            plungeTrailTimer -= dt;
+            if (plungeTrailTimer <= 0) {
+              plungeTrailTimer = 0.065;
+              const wm = weaponModeRef.current;
+              const c = wm === 'red' ? '#ef4444' : wm === 'blue' ? '#38bdf8' : '#7dd3fc';
+              vfx.spawnPlungeTrail(playerPos, c);
+            }
+          } else if (actionState !== null) {
             actionTimer -= dt;
             const prog = THREE.MathUtils.clamp(1 - actionTimer / actionDuration, 0, 1);
             actionSpeed = THREE.MathUtils.lerp(actionStartSpeed, actionEndSpeed, prog);
@@ -1326,16 +1493,34 @@ export function CharacterTestArenaView({
               actionPreserveYaw = false;
             }
           } else {
-            // Smooth joystick magnitude controls Walk -> Run -> Sprint automatically!
+            // 4-mode speed controller:
+            // 'integrated' (مدمج): 3 radial joystick zones -> Walk (2.6) / Run (7.4) / Sprint (12.6)
+            // 'walk' (مشي): fixed slow walk (2.6)
+            // 'run' (جري): fixed run (7.4)
+            // 'sprint' (عدو سريع): fixed sprint (12.6)
             const speedMult = speedBuffTimerRef.current > 0 ? 1.42 : 1.0;
-            let maxMoveSpeed = 8.2 * speedMult;
+            let maxMoveSpeed = 7.4 * speedMult;
             if (isProne) maxMoveSpeed = 1.6 * speedMult;
-            else if (isCrouching) maxMoveSpeed = 2.4 * speedMult;
+            else if (isCrouching) maxMoveSpeed = 2.2 * speedMult;
             else if (isBlocking) maxMoveSpeed = 2.1 * speedMult;
-            else if (shiftHeld || joyAnalogSprint) maxMoveSpeed = 12.8 * speedMult;
-            else if (joystickActiveRef.current && inputLen < 0.44) maxMoveSpeed = 3.8 * speedMult;
+            else if (activeSpeedMode === 'walk') {
+              maxMoveSpeed = 2.6 * speedMult;
+            } else if (activeSpeedMode === 'run') {
+              maxMoveSpeed = 7.4 * speedMult;
+            } else if (activeSpeedMode === 'sprint') {
+              maxMoveSpeed = 12.6 * speedMult;
+            } else {
+              // 'integrated' 3-zone speed control
+              if (shiftHeld || joyAnalogSprint) {
+                maxMoveSpeed = 12.6 * speedMult;
+              } else if (joystickActiveRef.current && inputLen < 0.42) {
+                maxMoveSpeed = 2.6 * speedMult;
+              } else {
+                maxMoveSpeed = 7.4 * speedMult;
+              }
+            }
 
-            const tgtSpeed = inputLen > 0.08 ? maxMoveSpeed * (joystickActiveRef.current ? 1 : Math.min(inputLen, 1)) : 0;
+            const tgtSpeed = inputLen > 0.08 ? maxMoveSpeed : 0;
             currentSpeed = THREE.MathUtils.damp(currentSpeed, tgtSpeed, 15, dt);
 
             if (inputLen > 0.08) {
@@ -1403,15 +1588,51 @@ export function CharacterTestArenaView({
 
           const wasGrounded = isGrounded;
           const groundY = arena.getGroundHeight(playerPos.x, playerPos.z, playerPos.y);
-          verticalVel -= 39.5 * dt;
+          verticalVel -= (isPlunging ? plungeGravity : 39.5) * dt;
           playerPos.y += verticalVel * dt;
 
-          if (playerPos.y <= groundY) {
+          // Trigger plunge impact immediately upon hitting ground or slamming right on enemy!
+          const enemyDistXZ = Math.hypot(
+            arena.enemy.position.x - playerPos.x,
+            arena.enemy.position.z - playerPos.z,
+          );
+          const hitEnemyMidAir =
+            isPlunging && arena.enemy.alive && enemyDistXZ < 1.35 && playerPos.y <= groundY + 1.25;
+
+          if (playerPos.y <= groundY || hitEnemyMidAir) {
             const impactVel = verticalVel;
-            playerPos.y = groundY;
-            verticalVel = 0;
-            isGrounded = true;
-            if (!wasGrounded && impactVel < -4.2 && actionState === null) {
+            if (playerPos.y <= groundY) {
+              playerPos.y = groundY;
+              verticalVel = 0;
+              isGrounded = true;
+            }
+            if (isPlunging) {
+              isPlunging = false;
+              plungeHasTarget = false;
+              plungeHorizVel.set(0, 0, 0);
+              const wm = weaponModeRef.current;
+              const pColor = wm === 'red' ? '#ef4444' : '#38bdf8';
+              const sColor = wm === 'blue' ? '#7dd3fc' : wm === 'red' ? '#fb923c' : '#ef4444';
+              vfx.spawnPlungeImpact(playerPos, pColor, sColor);
+              playPlungeImpactSound();
+              cameraShakeTimer = 0.24;
+              if (arena.enemy.alive && enemyDistXZ <= 3.1) {
+                const res = arena.enemy.hit(45, true);
+                if (res.damaged) {
+                  showNotice(
+                    res.defeated
+                      ? 'هجوم مندفع قاضٍ! تم القضاء على الخصم!'
+                      : 'هجوم مندفع ساحق! -45',
+                  );
+                }
+              } else {
+                showNotice('هجوم مندفع!');
+              }
+              animator?.triggerLanding();
+              if (!isGrounded) {
+                verticalVel = -6.0;
+              }
+            } else if (!wasGrounded && impactVel < -4.2 && actionState === null) {
               vfx.spawnDustPuff(playerPos);
               animator?.triggerLanding();
             }
@@ -1428,7 +1649,9 @@ export function CharacterTestArenaView({
 
           if (animator) {
             animator.setMovingInStance(inputLen > 0.08);
-            if (actionState !== null) {
+            if (isPlunging) {
+              animator.setState('plunge_attack');
+            } else if (actionState !== null) {
               animator.setState(actionState);
             } else if (!isGrounded) {
               if (animator.getState() !== 'double_jump') {
@@ -1443,7 +1666,7 @@ export function CharacterTestArenaView({
             } else if (animator.getState() !== 'land') {
               if (currentSpeed > 9.4) {
                 animator.setState('sprint');
-              } else if (currentSpeed > 4.6) {
+              } else if (currentSpeed > 4.2) {
                 animator.setState('run');
               } else if (currentSpeed > 0.35) {
                 animator.setState('walk');
@@ -1520,7 +1743,13 @@ export function CharacterTestArenaView({
         setIsBlockUi(curBlocking);
       }
 
-      // Smooth 3rd-person camera
+      const nowAirborne = !isGrounded && !isSwimming && !isClimbing && !isHanging && !isSitting;
+      if (nowAirborne !== lastAirborneReported) {
+        lastAirborneReported = nowAirborne;
+        setIsAirborneUi(nowAirborne);
+      }
+
+      // Smooth 3rd-person camera + plunge impact shake punch
       const pitch = camPitchRef.current;
       const dist = isDriving ? Math.max(camDistanceRef.current, 8.6) : camDistanceRef.current;
       _camFocus.set(
@@ -1540,6 +1769,12 @@ export function CharacterTestArenaView({
       arena.clampCameraRay(smoothedFocus, _desiredCamPos, 0.28);
       smoothedCamPos.lerp(_desiredCamPos, 1 - Math.exp(-15 * dt));
       camera.position.copy(smoothedCamPos);
+      if (cameraShakeTimer > 0) {
+        cameraShakeTimer = Math.max(0, cameraShakeTimer - dt);
+        const amp = cameraShakeTimer * 0.42;
+        camera.position.x += (Math.random() - 0.5) * amp;
+        camera.position.y += (Math.random() - 0.5) * amp;
+      }
       camera.lookAt(smoothedFocus);
 
       arena.update(_tmpVec.copy(playerPos), dt, timeSec);
@@ -1625,26 +1860,37 @@ export function CharacterTestArenaView({
     safeReleasePointerCapture(e.currentTarget, e.pointerId);
   };
 
-  // Virtual thumbstick handlers (plus sharp flick gesture dodge!)
-  const JOY_MAX_RADIUS = 36;
+  // Larger 3-Zone Speed Virtual Thumbstick (Walk < 0.42 | Run 0.42..0.74 | Sprint >= 0.74)
   const updateJoystickFromEvent = (clientX: number, clientY: number) => {
+    const maxR = joyMaxRadiusRef.current;
     const dx = clientX - joyOriginRef.current.x;
     const dy = clientY - joyOriginRef.current.y;
     const dist = Math.hypot(dx, dy);
-    const clamped = Math.min(dist, JOY_MAX_RADIUS);
+    const clamped = Math.min(dist, maxR);
     const angle = Math.atan2(dy, dx);
     const kx = Math.cos(angle) * clamped;
     const ky = Math.sin(angle) * clamped;
     setKnobOffset({ x: kx, y: ky });
-    const nx = kx / JOY_MAX_RADIUS;
-    const ny = -ky / JOY_MAX_RADIUS;
+    const nx = kx / maxR;
+    const ny = -ky / maxR;
     joystickVecRef.current = { x: nx, y: ny };
 
     const mag = Math.hypot(nx, ny);
+    const nextZone: SpeedZone =
+      mag <= 0.08
+        ? 'idle'
+        : mag < 0.42
+          ? 'walk'
+          : mag < 0.74
+            ? 'run'
+            : 'sprint';
+    setJoyZone((prev) => (prev === nextZone ? prev : nextZone));
+
+    // Tightened flick-dodge window so deliberately sliding into Sprint Zone 3 never misfires dodge
     const now = performance.now();
-    if (mag > 0.88 && lastJoyFlickRef.current.armed && now - lastJoyFlickRef.current.time < 260) {
+    if (mag > 0.92 && lastJoyFlickRef.current.armed && now - lastJoyFlickRef.current.time < 200) {
       const dot = nx * lastJoyFlickRef.current.x + ny * lastJoyFlickRef.current.y;
-      if (dot > 0.55) {
+      if (dot > 0.65) {
         dodgeVecRef.current = { x: nx, y: ny };
         dodgeQueuedRef.current = true;
         lastJoyFlickRef.current.armed = false;
@@ -1657,6 +1903,7 @@ export function CharacterTestArenaView({
     joyPointerIdRef.current = e.pointerId;
     joystickActiveRef.current = true;
     joyOriginRef.current = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    joyMaxRadiusRef.current = Math.max(46, Math.round(rect.width * 0.5 - 24));
     safeSetPointerCapture(e.currentTarget, e.pointerId);
     updateJoystickFromEvent(e.clientX, e.clientY);
   };
@@ -1669,7 +1916,7 @@ export function CharacterTestArenaView({
     if (joyPointerIdRef.current !== e.pointerId) return;
     e.stopPropagation();
     const lastVec = joystickVecRef.current;
-    if (Math.hypot(lastVec.x, lastVec.y) > 0.65) {
+    if (Math.hypot(lastVec.x, lastVec.y) > 0.78) {
       lastJoyFlickRef.current = {
         x: lastVec.x,
         y: lastVec.y,
@@ -1680,12 +1927,27 @@ export function CharacterTestArenaView({
     joyPointerIdRef.current = null;
     joystickActiveRef.current = false;
     setKnobOffset({ x: 0, y: 0 });
+    setJoyZone('idle');
     joystickVecRef.current = { x: 0, y: 0 };
     safeReleasePointerCapture(e.currentTarget, e.pointerId);
   };
 
   const cycleCamPreset = () => {
     setCamPreset((prev) => (prev === 'mid' ? 'far' : prev === 'far' ? 'near' : 'mid'));
+  };
+
+  const cycleSpeedMode = () => {
+    setSpeedMode((prev) => {
+      const idx = SPEED_MODE_ORDER.indexOf(prev);
+      return SPEED_MODE_ORDER[(idx + 1) % SPEED_MODE_ORDER.length];
+    });
+  };
+
+  const cycleWeaponMode = () => {
+    setWeaponMode((prev) => {
+      const idx = WEAPON_MODE_ORDER.indexOf(prev);
+      return WEAPON_MODE_ORDER[(idx + 1) % WEAPON_MODE_ORDER.length];
+    });
   };
 
   const interactIcon = (() => {
@@ -1773,8 +2035,26 @@ export function CharacterTestArenaView({
           </div>
         </div>
 
-        {/* Top-Right Compact Utility Circles/Pills + Inventory */}
+        {/* Top-Right Compact Utility Circles/Pills + Weapon Switch + Inventory */}
         <div dir="rtl" className="pointer-events-auto flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={cycleWeaponMode}
+            aria-label="تبديل السلاح"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#d4af37]/65 bg-[#05070d]/88 px-2.5 text-[11px] font-bold text-white transition-colors hover:border-[#f5d77f] sm:h-10 sm:px-3"
+          >
+            <IconSword className="h-3.5 w-3.5 text-[#f5d77f]" />
+            <span className="flex items-center gap-1">
+              {(weaponMode === 'dual' || weaponMode === 'blue') && (
+                <span className="h-2 w-2 rounded-full bg-[#38bdf8] shadow-[0_0_6px_#38bdf8]" />
+              )}
+              {(weaponMode === 'dual' || weaponMode === 'red') && (
+                <span className="h-2 w-2 rounded-full bg-[#ef4444] shadow-[0_0_6px_#ef4444]" />
+              )}
+            </span>
+            <span className="hidden sm:inline">{WEAPON_MODE_LABELS[weaponMode]}</span>
+          </button>
+
           <button
             type="button"
             onClick={() => setInventoryOpen((v) => !v)}
@@ -2060,22 +2340,122 @@ export function CharacterTestArenaView({
             </button>
           </div>
         ) : (
-          <div className="pointer-events-auto flex flex-col items-center gap-1">
-            <div
-              role="application"
-              aria-label="عصا الحركة"
-              onPointerDown={handleJoyDown}
-              onPointerMove={handleJoyMove}
-              onPointerUp={handleJoyEnd}
-              onPointerCancel={handleJoyEnd}
-              className="relative flex h-24 w-24 touch-none items-center justify-center rounded-full border border-[#d4af37]/75 bg-[#05070d]/72 shadow-[0_0_20px_rgba(5,7,13,0.65)] sm:h-28 sm:w-28"
+          <div className="pointer-events-auto flex flex-col items-center gap-1.5">
+            {/* Speed Mode Toggle Button: مدمج -> مشي -> جري -> عدو سريع */}
+            <button
+              type="button"
+              onClick={cycleSpeedMode}
+              onPointerDown={(e) => e.stopPropagation()}
+              aria-label="تغيير نمط السرعة"
+              dir="rtl"
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-extrabold shadow-[0_4px_14px_rgba(0,0,0,0.55)] transition-colors active:scale-95 ${
+                speedMode === 'integrated'
+                  ? 'border-[#d4af37]/85 bg-[#05070d]/92 text-[#f5d77f]'
+                  : speedMode === 'walk'
+                    ? 'border-[#08eaa0]/85 bg-[#051a14]/92 text-[#08eaa0]'
+                    : speedMode === 'run'
+                      ? 'border-[#f5d77f]/90 bg-[#1f1907]/92 text-[#fde68a]'
+                      : 'border-[#38bdf8]/90 bg-[#041a2b]/92 text-[#7dd3fc]'
+              }`}
             >
-              <div className="pointer-events-none h-14 w-14 rounded-full border border-white/25" />
-              <div
-                className="pointer-events-none absolute h-10 w-10 rounded-full border-2 border-white/85 bg-gradient-to-b from-[#f5d77f] to-[#b58a24] shadow-[0_0_14px_rgba(212,175,55,0.45)] sm:h-11 sm:w-11"
-                style={{ transform: `translate(${knobOffset.x}px, ${knobOffset.y}px)` }}
-              />
-            </div>
+              {speedMode === 'integrated' ? (
+                <IconSpeedGauge className="h-3.5 w-3.5" />
+              ) : speedMode === 'walk' ? (
+                <IconWalk className="h-3.5 w-3.5" />
+              ) : speedMode === 'run' ? (
+                <IconRun className="h-3.5 w-3.5" />
+              ) : (
+                <IconSprint className="h-3.5 w-3.5" />
+              )}
+              <span>{SPEED_MODE_LABELS[speedMode]}</span>
+              {speedMode === 'integrated' && joyZone !== 'idle' && (
+                <span className="text-[10px] font-bold text-white/85">
+                  · {joyZone === 'walk' ? 'مشي' : joyZone === 'run' ? 'جري' : 'عدو'}
+                </span>
+              )}
+            </button>
+
+            {/* Enlarged 3-Zone Speed Virtual Joystick */}
+            {(() => {
+              const effZone: SpeedZone =
+                speedMode === 'integrated'
+                  ? joyZone
+                  : joyZone === 'idle'
+                    ? 'idle'
+                    : speedMode;
+              const isIntegrated = speedMode === 'integrated';
+              return (
+                <div
+                  role="application"
+                  aria-label="عصا الحركة"
+                  onPointerDown={handleJoyDown}
+                  onPointerMove={handleJoyMove}
+                  onPointerUp={handleJoyEnd}
+                  onPointerCancel={handleJoyEnd}
+                  className={`relative flex h-36 w-36 touch-none items-center justify-center rounded-full border-2 bg-[#05070d]/76 shadow-[0_0_24px_rgba(5,7,13,0.72)] transition-colors sm:h-40 sm:w-40 ${
+                    effZone === 'sprint'
+                      ? 'border-[#38bdf8] shadow-[0_0_22px_rgba(56,189,248,0.4)]'
+                      : 'border-[#d4af37]/80'
+                  }`}
+                >
+                  {/* Zone 3 outer subtle sprint band */}
+                  {isIntegrated && (
+                    <div
+                      className={`pointer-events-none absolute inset-1 rounded-full border border-dashed transition-colors ${
+                        effZone === 'sprint' ? 'border-[#38bdf8]/90 bg-[#38bdf8]/12' : 'border-[#38bdf8]/35'
+                      }`}
+                    />
+                  )}
+                  {/* Zone 2 middle run ring (~74% radius) */}
+                  <div
+                    className={`pointer-events-none absolute h-[72%] w-[72%] rounded-full border transition-colors ${
+                      effZone === 'run'
+                        ? 'border-[#f5d77f] bg-[#f5d77f]/14'
+                        : isIntegrated
+                          ? 'border-[#f5d77f]/45'
+                          : 'border-white/18'
+                    }`}
+                  />
+                  {/* Zone 1 inner slow walk ring (~42% radius) */}
+                  <div
+                    className={`pointer-events-none absolute h-[42%] w-[42%] rounded-full border transition-colors ${
+                      effZone === 'walk'
+                        ? 'border-[#08eaa0] bg-[#08eaa0]/18'
+                        : isIntegrated
+                          ? 'border-[#08eaa0]/50'
+                          : 'border-white/15'
+                    }`}
+                  />
+                  {/* Concentric zone labels placed cleanly inside each ring band */}
+                  <span className="pointer-events-none absolute top-[5px] text-[8px] font-bold tracking-wide text-[#7dd3fc]/85">
+                    {isIntegrated ? 'عدو' : SPEED_MODE_LABELS[speedMode]}
+                  </span>
+                  {isIntegrated && (
+                    <>
+                      <span className="pointer-events-none absolute bottom-[16%] text-[8px] font-bold text-[#f5d77f]/85">
+                        جري
+                      </span>
+                      {joyZone === 'idle' && (
+                        <span className="pointer-events-none absolute top-[24%] text-[8px] font-bold text-[#08eaa0]/90">
+                          مشي
+                        </span>
+                      )}
+                    </>
+                  )}
+                  {/* Thumbstick Knob */}
+                  <div
+                    className={`pointer-events-none absolute h-11 w-11 rounded-full border-2 border-white/90 shadow-[0_0_16px_rgba(212,175,55,0.5)] sm:h-12 sm:w-12 ${
+                      effZone === 'sprint'
+                        ? 'bg-gradient-to-b from-[#7dd3fc] to-[#0284c7]'
+                        : effZone === 'walk'
+                          ? 'bg-gradient-to-b from-[#6ee7b7] to-[#059669]'
+                          : 'bg-gradient-to-b from-[#f5d77f] to-[#b58a24]'
+                    }`}
+                    style={{ transform: `translate(${knobOffset.x}px, ${knobOffset.y}px)` }}
+                  />
+                </div>
+              );
+            })()}
           </div>
         )}
 
@@ -2346,15 +2726,27 @@ export function CharacterTestArenaView({
 
               <button
                 type="button"
-                aria-label="هجوم"
+                aria-label={isAirborneUi ? 'هجوم مندفع' : 'هجوم'}
                 onPointerDown={(e) => {
                   e.stopPropagation();
                   attackQueuedRef.current = true;
                 }}
-                className="flex h-16 w-16 touch-none flex-col items-center justify-center rounded-full border-2 border-[#f5d77f] bg-[#05070d]/92 text-white shadow-[0_0_22px_rgba(212,175,55,0.34)] active:scale-95"
+                className={`flex h-16 w-16 touch-none flex-col items-center justify-center rounded-full border-2 text-white transition-colors active:scale-95 ${
+                  isAirborneUi
+                    ? 'border-[#38bdf8] bg-[#082438]/95 shadow-[0_0_24px_rgba(56,189,248,0.55)]'
+                    : 'border-[#f5d77f] bg-[#05070d]/92 shadow-[0_0_22px_rgba(212,175,55,0.34)]'
+                }`}
               >
-                <IconFistAttack className="h-6 w-6 text-[#f5d77f]" />
-                <span className="text-[9.5px] font-extrabold">هجوم</span>
+                {isAirborneUi ? (
+                  <IconPlungeAttack className="h-6 w-6 text-[#7dd3fc]" />
+                ) : weaponMode !== 'none' ? (
+                  <IconSword className="h-6 w-6 text-[#f5d77f]" />
+                ) : (
+                  <IconFistAttack className="h-6 w-6 text-[#f5d77f]" />
+                )}
+                <span className="text-[9px] font-extrabold">
+                  {isAirborneUi ? 'مندفع' : 'هجوم'}
+                </span>
               </button>
             </div>
           </div>

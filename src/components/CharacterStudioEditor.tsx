@@ -39,6 +39,8 @@ import {
   X,
 } from 'lucide-react';
 import {
+  DEFAULT_UNNAMED_CHARACTER,
+  normalizeCharacterName,
   saveCharacterConfig,
   type EyebrowStyle,
   type EyeStyle,
@@ -1102,15 +1104,21 @@ export function CharacterStudioEditor({
       });
     }
     try {
-      saveCharacterConfig(latestCharacterRef.current);
-      onSaveAndActivate(latestCharacterRef.current);
+      const normalized = {
+        ...latestCharacterRef.current,
+        nameAr: normalizeCharacterName(latestCharacterRef.current.nameAr),
+      };
+      latestCharacterRef.current = normalized;
+      setCharacter(normalized);
+      saveCharacterConfig(normalized);
+      onSaveAndActivate(normalized);
       showToast('تم حفظ وتفعيل الشخصية');
       void pushAppNotification({
         kind: 'success',
         titleAr: 'تم حفظ الشخصية',
-        bodyAr: `تم حفظ وتفعيل "${latestCharacterRef.current.nameAr}" بنجاح.`,
+        bodyAr: `تم حفظ وتفعيل "${normalized.nameAr}" بنجاح.`,
         titleEn: 'Character Saved',
-        bodyEn: `${latestCharacterRef.current.nameAr} saved and activated.`,
+        bodyEn: `${normalized.nameAr} saved and activated.`,
         route: 'studio',
       });
     } catch (err) {
@@ -1361,11 +1369,22 @@ export function CharacterStudioEditor({
             <input
               type="text"
               value={character.nameAr}
+              placeholder={DEFAULT_UNNAMED_CHARACTER}
+              maxLength={40}
               onChange={(e) =>
                 setCharacter((prev) => ({ ...prev, nameAr: e.target.value }))
               }
-              className="w-full rounded-[4px] border border-[#2c3b42] bg-[#081317] px-2.5 py-1.5 text-xs text-white focus:border-[#08eaa0] focus:outline-none"
+              onBlur={(e) => {
+                const next = normalizeCharacterName(e.target.value);
+                if (e.target.value !== next) {
+                  setCharacter((prev) => ({ ...prev, nameAr: next }));
+                }
+              }}
+              className="w-full rounded-[4px] border border-[#2c3b42] bg-[#081317] px-2.5 py-1.5 text-xs text-white placeholder:text-white/40 focus:border-[#08eaa0] focus:outline-none"
             />
+            <p className="text-[10px] text-white/50">
+              إذا تُرك الاسم فارغاً فسيُحفظ تلقائياً باسم «{DEFAULT_UNNAMED_CHARACTER}».
+            </p>
           </div>
           <div className="rounded-[4px] border border-[#08eaa0]/25 bg-[#071518] p-2.5 text-[11px] leading-relaxed text-white/75">
             إجمالي خزانة كارين: <strong className="text-[#08eaa0]">{WARDROBE_COUNTS.total}</strong> قطعة
@@ -1791,8 +1810,13 @@ export function CharacterStudioEditor({
           <button
             type="button"
             onClick={() => {
-              saveCharacterConfig(latestCharacterRef.current);
-              onEnterWorldWithCharacter(latestCharacterRef.current);
+              const normalized = {
+                ...latestCharacterRef.current,
+                nameAr: normalizeCharacterName(latestCharacterRef.current.nameAr),
+              };
+              latestCharacterRef.current = normalized;
+              saveCharacterConfig(normalized);
+              onEnterWorldWithCharacter(normalized);
             }}
             className={`inline-flex items-center gap-1 rounded-[4px] bg-[#08eaa0] font-extrabold text-[#04100d] hover:brightness-110 ${
               isLandscapeMobile ? 'h-7 px-2 text-[11px]' : 'px-2.5 py-1 text-xs'

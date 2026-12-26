@@ -96,3 +96,22 @@ export function playDoorSound(isOpen: boolean): void {
     stagger: 0.06,
   });
 }
+
+export function playPlungeLaunchSound(): void {
+  playToneSequence([580, 340, 190], {
+    duration: 0.15,
+    gain: 0.045,
+    type: 'sawtooth',
+    stagger: 0.04,
+  });
+}
+
+export function playPlungeImpactSound(): void {
+  playToneSequence([150, 95, 62], {
+    duration: 0.28,
+    gain: 0.075,
+    type: 'triangle',
+    stagger: 0.025,
+  });
+}
+

@@ -76,6 +76,16 @@ export interface ArenaLootItem {
   mesh: THREE.Group;
 }
 
+export interface ArenaEnemyTarget {
+  position: THREE.Vector3;
+  radius: number;
+  hp: number;
+  maxHp: number;
+  alive: boolean;
+  hit: (damage: number, isPlunge: boolean) => { damaged: boolean; defeated: boolean; hp: number };
+  reset: () => void;
+}
+
 export interface OpenTestArena {
   arenaGroup: THREE.Group;
   keyLight: THREE.DirectionalLight;
@@ -84,6 +94,7 @@ export interface OpenTestArena {
   waterPool: WaterPoolZone;
   divingBoard: DivingBoardZone;
   lootItems: ArenaLootItem[];
+  enemy: ArenaEnemyTarget;
   chair: {
     seatPos: THREE.Vector3;
     facingYaw: number;
@@ -993,6 +1004,230 @@ export function buildOpenTestArena(
     };
   });
 
+  // --- 11. Stylized Armored Combat Training Enemy (for Plunge Attack & Sword Combos!) ---
+  const enemyPos = new THREE.Vector3(0, 0, -4.8);
+  const enemyMaxHp = 120;
+  let enemyHp = enemyMaxHp;
+  let enemyHitFlash = 0;
+  let enemyRecoil = 0;
+  let enemyRespawnTimer = 0;
+
+  const enemyGroup = new THREE.Group();
+  enemyGroup.name = 'KarinTrainingEnemy';
+  enemyGroup.position.copy(enemyPos);
+
+  const enemyBodyPivot = new THREE.Group();
+  enemyGroup.add(enemyBodyPivot);
+
+  const enemyArmorMat = new THREE.MeshStandardMaterial({
+    color: '#252a38',
+    metalness: 0.78,
+    roughness: 0.3,
+  });
+  const enemyTrimMat = new THREE.MeshStandardMaterial({
+    color: '#d4af37',
+    metalness: 0.88,
+    roughness: 0.25,
+  });
+  const enemyCoreMat = new THREE.MeshStandardMaterial({
+    color: '#ff4d4f',
+    emissive: '#ef4444',
+    emissiveIntensity: 1.65,
+    roughness: 0.14,
+    metalness: 0.2,
+  });
+
+  // Glowing ground target lock ring
+  const targetRingOuter = new THREE.Mesh(
+    new THREE.RingGeometry(0.76, 0.9, 36),
+    new THREE.MeshBasicMaterial({
+      color: '#ef4444',
+      transparent: true,
+      opacity: 0.65,
+      side: THREE.DoubleSide,
+    }),
+  );
+  targetRingOuter.rotation.x = -Math.PI / 2;
+  targetRingOuter.position.y = 0.025;
+  enemyGroup.add(targetRingOuter);
+
+  const targetRingInner = new THREE.Mesh(
+    new THREE.RingGeometry(0.42, 0.5, 24),
+    new THREE.MeshBasicMaterial({
+      color: '#f5d77f',
+      transparent: true,
+      opacity: 0.55,
+      side: THREE.DoubleSide,
+    }),
+  );
+  targetRingInner.rotation.x = -Math.PI / 2;
+  targetRingInner.position.y = 0.028;
+  enemyGroup.add(targetRingInner);
+
+  // Heavy armored pedestal base
+  const pedestal = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.44, 0.54, 0.16, 12),
+    enemyArmorMat,
+  );
+  pedestal.position.y = 0.08;
+  pedestal.castShadow = !isSoftwareGl;
+  enemyGroup.add(pedestal);
+
+  // Articulated legs/greaves
+  for (const sx of [-0.18, 0.18]) {
+    const leg = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.095, 0.115, 0.72, 10),
+      enemyArmorMat,
+    );
+    leg.position.set(sx, 0.52, 0);
+    leg.castShadow = !isSoftwareGl;
+    enemyBodyPivot.add(leg);
+
+    const knee = new THREE.Mesh(new THREE.OctahedronGeometry(0.095, 0), enemyTrimMat);
+    knee.position.set(sx, 0.56, 0.09);
+    enemyBodyPivot.add(knee);
+  }
+
+  // Waist & tapered sentinel breastplate
+  const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.2, 0.24, 8), enemyArmorMat);
+  pelvis.position.y = 0.94;
+  enemyBodyPivot.add(pelvis);
+
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.22, 0.56, 8), enemyArmorMat);
+  torso.scale.set(1.05, 1, 0.74);
+  torso.position.y = 1.32;
+  torso.castShadow = !isSoftwareGl;
+  enemyBodyPivot.add(torso);
+
+  // Glowing crimson weakpoint chest core
+  const chestCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.145, 0), enemyCoreMat);
+  chestCore.scale.set(0.95, 1.15, 0.55);
+  chestCore.position.set(0, 1.35, 0.23);
+  enemyBodyPivot.add(chestCore);
+
+  // Sculpted shoulder pauldrons with gold trim
+  for (const sx of [-1, 1]) {
+    const pauldron = new THREE.Mesh(
+      new THREE.SphereGeometry(0.19, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.65),
+      enemyArmorMat,
+    );
+    pauldron.position.set(sx * 0.42, 1.54, 0);
+    pauldron.rotation.z = sx * -0.45;
+    enemyBodyPivot.add(pauldron);
+
+    const trim = new THREE.Mesh(
+      new THREE.TorusGeometry(0.18, 0.022, 6, 16),
+      enemyTrimMat,
+    );
+    trim.position.set(sx * 0.42, 1.48, 0);
+    trim.rotation.set(Math.PI / 2, 0, sx * -0.45);
+    enemyBodyPivot.add(trim);
+
+    const arm = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.068, 0.082, 0.52, 8),
+      enemyArmorMat,
+    );
+    arm.position.set(sx * 0.44, 1.18, 0.06);
+    arm.rotation.z = sx * 0.14;
+    enemyBodyPivot.add(arm);
+  }
+
+  // Visored knight sentinel helm + crest
+  const helm = new THREE.Mesh(new THREE.OctahedronGeometry(0.21, 1), enemyArmorMat);
+  helm.scale.set(0.88, 1.12, 0.96);
+  helm.position.set(0, 1.82, 0);
+  helm.castShadow = !isSoftwareGl;
+  enemyBodyPivot.add(helm);
+
+  const visor = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.055, 0.09), enemyCoreMat);
+  visor.position.set(0, 1.82, 0.17);
+  enemyBodyPivot.add(visor);
+
+  const crest = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.24, 4), enemyTrimMat);
+  crest.position.set(0, 2.08, -0.02);
+  crest.rotation.x = -0.25;
+  enemyBodyPivot.add(crest);
+
+  // Floating Canvas HP bar sprite above enemy head
+  const hpCanvas = document.createElement('canvas');
+  hpCanvas.width = 256;
+  hpCanvas.height = 56;
+  const hpCtx = hpCanvas.getContext('2d')!;
+  const hpTex = new THREE.CanvasTexture(hpCanvas);
+  hpTex.colorSpace = THREE.SRGBColorSpace;
+  const redrawHpBar = () => {
+    hpCtx.clearRect(0, 0, 256, 56);
+    hpCtx.fillStyle = 'rgba(5, 7, 13, 0.85)';
+    hpCtx.strokeStyle = '#d4af37';
+    hpCtx.lineWidth = 3;
+    hpCtx.beginPath();
+    hpCtx.roundRect(14, 14, 228, 28, 10);
+    hpCtx.fill();
+    hpCtx.stroke();
+
+    const pct = THREE.MathUtils.clamp(enemyHp / enemyMaxHp, 0, 1);
+    if (pct > 0) {
+      const grad = hpCtx.createLinearGradient(20, 0, 236, 0);
+      grad.addColorStop(0, '#dc2626');
+      grad.addColorStop(1, '#fb923c');
+      hpCtx.fillStyle = grad;
+      hpCtx.beginPath();
+      hpCtx.roundRect(20, 20, Math.max(8, 216 * pct), 16, 6);
+      hpCtx.fill();
+    }
+    hpCtx.fillStyle = '#ffffff';
+    hpCtx.font = 'bold 14px sans-serif';
+    hpCtx.textAlign = 'center';
+    hpCtx.textBaseline = 'middle';
+    hpCtx.fillText(enemyHp > 0 ? `${Math.ceil(enemyHp)} / ${enemyMaxHp}` : 'تم القضاء عليه', 128, 28);
+    hpTex.needsUpdate = true;
+  };
+  redrawHpBar();
+
+  const hpSprite = new THREE.Sprite(
+    new THREE.SpriteMaterial({ map: hpTex, transparent: true, depthTest: false }),
+  );
+  hpSprite.scale.set(1.55, 0.34, 1);
+  hpSprite.position.set(0, 2.48, 0);
+  enemyGroup.add(hpSprite);
+
+  arenaGroup.add(enemyGroup);
+
+  const enemyState: ArenaEnemyTarget = {
+    position: enemyPos,
+    radius: 0.72,
+    get hp() {
+      return enemyHp;
+    },
+    maxHp: enemyMaxHp,
+    get alive() {
+      return enemyHp > 0;
+    },
+    hit: (damage: number, isPlunge: boolean) => {
+      if (enemyHp <= 0) {
+        return { damaged: false, defeated: false, hp: 0 };
+      }
+      enemyHp = Math.max(0, enemyHp - damage);
+      enemyHitFlash = 0.22;
+      enemyRecoil = isPlunge ? 1.0 : 0.58;
+      const defeated = enemyHp === 0;
+      if (defeated) {
+        enemyRespawnTimer = 2.6;
+      }
+      redrawHpBar();
+      return { damaged: true, defeated, hp: enemyHp };
+    },
+    reset: () => {
+      enemyHp = enemyMaxHp;
+      enemyHitFlash = 0;
+      enemyRecoil = 0;
+      enemyRespawnTimer = 0;
+      enemyBodyPivot.rotation.set(0, 0, 0);
+      enemyBodyPivot.position.y = 0;
+      redrawHpBar();
+    },
+  };
+
   scene.add(arenaGroup);
 
   const stepUpHeight = 0.4;
@@ -1082,6 +1317,20 @@ export function buildOpenTestArena(
         pos.z = carState.position.z + outLX * sinFwd + outLZ * cosFwd;
       }
     }
+
+    // Soft cylinder collision with training enemy while alive
+    if (enemyHp > 0 && pos.y < 1.95) {
+      const dx = pos.x - enemyPos.x;
+      const dz = pos.z - enemyPos.z;
+      const minD = radius + 0.52;
+      const dSq = dx * dx + dz * dz;
+      if (dSq < minD * minD && dSq > 0.0001) {
+        const d = Math.sqrt(dSq);
+        const push = minD - d;
+        pos.x += (dx / d) * push;
+        pos.z += (dz / d) * push;
+      }
+    }
   };
 
   /** Pulls `desired` along the ray from `origin` if any solid collider blocks the line of sight. */
@@ -1142,6 +1391,7 @@ export function buildOpenTestArena(
     waterPool,
     divingBoard,
     lootItems,
+    enemy: enemyState,
     chair: {
       seatPos: new THREE.Vector3(chairX, 0.04, chairZ),
       facingYaw: chairGroup.rotation.y,
@@ -1216,6 +1466,50 @@ export function buildOpenTestArena(
         w.rotation.x += wheelSpinDelta;
       }
       headlightGlow.color.set(carState.occupied ? '#ffffff' : '#bae6fd');
+
+      // Update Training Enemy idle pulse, recoil wobble, hit flash & respawn
+      if (enemyHp <= 0 && enemyRespawnTimer > 0) {
+        enemyRespawnTimer -= dt;
+        if (enemyRespawnTimer <= 0) {
+          enemyState.reset();
+        }
+      }
+      if (enemyHitFlash > 0) {
+        enemyHitFlash = Math.max(0, enemyHitFlash - dt);
+        enemyArmorMat.emissive.set(enemyHitFlash > 0.04 ? '#ffffff' : '#000000');
+        enemyArmorMat.emissiveIntensity = enemyHitFlash > 0.04 ? 1.15 : 0;
+        enemyCoreMat.emissiveIntensity = 3.2;
+      } else {
+        enemyArmorMat.emissive.set('#000000');
+        enemyArmorMat.emissiveIntensity = 0;
+        enemyCoreMat.emissiveIntensity = 1.45 + Math.sin(timeSec * 3.4) * 0.35;
+      }
+      enemyRecoil = THREE.MathUtils.damp(enemyRecoil, 0, 9.5, dt);
+      const koTilt = enemyHp <= 0 ? -Math.PI * 0.42 : 0;
+      enemyBodyPivot.rotation.x = THREE.MathUtils.damp(
+        enemyBodyPivot.rotation.x,
+        koTilt - enemyRecoil * 0.45,
+        12,
+        dt,
+      );
+      enemyBodyPivot.rotation.z =
+        enemyRecoil > 0.05 ? Math.sin(timeSec * 42) * enemyRecoil * 0.14 : 0;
+      enemyBodyPivot.position.y =
+        enemyHp > 0 ? Math.sin(timeSec * 2.2) * 0.025 : -0.15;
+      targetRingOuter.rotation.z = timeSec * 0.45;
+      targetRingInner.rotation.z = -timeSec * 0.8;
+      targetRingOuter.scale.setScalar(
+        enemyHp > 0 ? 1 + Math.sin(timeSec * 2.8) * 0.045 : 0.65,
+      );
+      // Face enemy gently toward player when alive
+      if (enemyHp > 0) {
+        const dx = playerPos.x - enemyPos.x;
+        const dz = playerPos.z - enemyPos.z;
+        const desiredYaw = Math.atan2(dx, dz);
+        enemyGroup.rotation.y +=
+          (((desiredYaw - enemyGroup.rotation.y + Math.PI) % (Math.PI * 2)) - Math.PI) *
+          Math.min(1, dt * 3.2);
+      }
     },
     getGroundHeight,
     resolveHorizontalCollision,
@@ -1232,6 +1526,7 @@ export function buildOpenTestArena(
       carState.speed = 0;
       carState.steerAngle = 0;
       carState.occupied = false;
+      enemyState.reset();
     },
   };
 }

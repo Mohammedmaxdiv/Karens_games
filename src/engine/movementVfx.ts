@@ -43,11 +43,11 @@ function createSlashGlowTexture(): THREE.CanvasTexture {
   if (ctx) {
     ctx.clearRect(0, 0, 256, 64);
     const vGrad = ctx.createLinearGradient(0, 0, 0, 64);
-    vGrad.addColorStop(0.0, 'rgba(56,189,248,0)');
-    vGrad.addColorStop(0.35, 'rgba(56,189,248,0.65)');
-    vGrad.addColorStop(0.75, 'rgba(224,242,254,1)');
-    vGrad.addColorStop(0.95, 'rgba(125,211,252,0.55)');
-    vGrad.addColorStop(1.0, 'rgba(56,189,248,0)');
+    vGrad.addColorStop(0.0, 'rgba(255,255,255,0)');
+    vGrad.addColorStop(0.35, 'rgba(255,255,255,0.68)');
+    vGrad.addColorStop(0.75, 'rgba(255,255,255,1)');
+    vGrad.addColorStop(0.95, 'rgba(255,255,255,0.58)');
+    vGrad.addColorStop(1.0, 'rgba(255,255,255,0)');
     ctx.fillStyle = vGrad;
     ctx.fillRect(0, 0, 256, 64);
 
@@ -268,10 +268,17 @@ export class MovementVfxSystem {
     }
   }
 
-  public spawnSlash(playerPos: THREE.Vector3, playerYaw: number, step: 0 | 1 | 2): void {
+  public spawnSlash(
+    playerPos: THREE.Vector3,
+    playerYaw: number,
+    step: 0 | 1 | 2,
+    colorHex = '#38bdf8',
+  ): void {
     this.slashStep = step;
     this.slashAge = 0;
     this.slashDur = 0.28;
+    this.slashMat.color.set(colorHex);
+    this.slashCoreMat.color.set(colorHex === '#ef4444' ? '#fef08a' : '#f0f9ff');
     this.slashPivot.visible = true;
     this.slashPivot.position.set(playerPos.x, playerPos.y + 1.08, playerPos.z);
     if (step === 0) {
@@ -280,6 +287,48 @@ export class MovementVfxSystem {
       this.slashPivot.rotation.set(-0.22, playerYaw + 0.85, -0.35);
     } else {
       this.slashPivot.rotation.set(0.05, playerYaw, Math.PI * 0.5);
+    }
+  }
+
+  public spawnPlungeTrail(pos: THREE.Vector3, colorHex = '#38bdf8'): void {
+    this.spawnRing(
+      new THREE.Vector3(pos.x, pos.y + 0.45, pos.z),
+      colorHex,
+      0.55,
+      1.35,
+      0.28,
+      2.6,
+    );
+  }
+
+  public spawnPlungeImpact(pos: THREE.Vector3, colorHex = '#38bdf8', secondaryHex = '#ef4444'): void {
+    // Ground-slam expanding shockwave rings + fiery/icy crystal burst + dust cloud
+    this.spawnRing(new THREE.Vector3(pos.x, pos.y + 0.12, pos.z), colorHex, 0.45, 5.2, 0.58, 0.35);
+    this.spawnRing(new THREE.Vector3(pos.x, pos.y + 0.22, pos.z), secondaryHex, 0.3, 3.6, 0.48, 0.9);
+    this.spawnDustPuff(pos);
+    const colors = [colorHex, secondaryHex, '#ffffff', '#f5d77f'];
+    for (let i = 0; i < 14; i++) {
+      const ang = (i / 14) * Math.PI * 2 + Math.random() * 0.2;
+      const mat = new THREE.MeshBasicMaterial({
+        color: colors[i % colors.length],
+        transparent: true,
+        opacity: 0.95,
+        blending: THREE.AdditiveBlending,
+      });
+      const mesh = new THREE.Mesh(this.gemGeo, mat);
+      mesh.position.set(pos.x + Math.cos(ang) * 0.3, pos.y + 0.28, pos.z + Math.sin(ang) * 0.3);
+      mesh.scale.setScalar(0.9 + Math.random() * 0.6);
+      this.root.add(mesh);
+      this.gems.push({
+        mesh,
+        vel: new THREE.Vector3(
+          Math.cos(ang) * (2.6 + Math.random() * 2.2),
+          3.4 + Math.random() * 2.2,
+          Math.sin(ang) * (2.6 + Math.random() * 2.2),
+        ),
+        age: 0,
+        maxAge: 0.65 + Math.random() * 0.28,
+      });
     }
   }
 

@@ -411,12 +411,19 @@ function pickEnum<T extends string>(
   return (allowed as readonly string[]).includes(s) ? (s as T) : fallback;
 }
 
+export const DEFAULT_UNNAMED_CHARACTER = 'بدون اسم';
+
+export function normalizeCharacterName(name?: string | null): string {
+  const trimmed = typeof name === 'string' ? name.trim() : '';
+  return trimmed || DEFAULT_UNNAMED_CHARACTER;
+}
+
 export function sanitizeCharacterConfig(raw: unknown): KarinCharacterConfig | null {
   if (typeof raw !== 'object' || raw === null) return null;
   const r = raw as Record<string, unknown>;
   const id = typeof r.id === 'string' && r.id.trim() ? r.id.trim() : null;
-  const nameAr = typeof r.nameAr === 'string' && r.nameAr.trim() ? r.nameAr.trim() : null;
-  if (!id || !nameAr) return null;
+  if (!id) return null;
+  const nameAr = normalizeCharacterName(typeof r.nameAr === 'string' ? r.nameAr : null);
 
   const base =
     PRESET_CHARACTER_CONFIGS.find((p) => p.id === r.basePresetId) ??
@@ -724,9 +731,11 @@ export function getActiveKarinCharacter(): KarinCharacterConfig {
 export function saveCharacterConfig(
   config: KarinCharacterConfig,
 ): KarinCharacterConfig[] {
+  const normalizedName = normalizeCharacterName(config.nameAr);
   const existing = loadCustomCharacters().filter((c) => c.id !== config.id);
   const nextEntry: KarinCharacterConfig = {
     ...config,
+    nameAr: normalizedName,
     updatedAt: Date.now(),
   };
   const nextList = [nextEntry, ...existing];
@@ -741,14 +750,40 @@ export function saveCharacterConfig(
 export function activateKarinCharacter(
   config: KarinCharacterConfig,
 ): { all: KarinCharacterConfig[]; active: KarinCharacterConfig } {
-  const all = saveCharacterConfig(config);
+  const normalizedConfig: KarinCharacterConfig = {
+    ...config,
+    nameAr: normalizeCharacterName(config.nameAr),
+  };
+  const all = saveCharacterConfig(normalizedConfig);
   try {
-    window.localStorage.setItem(ACTIVE_CHARACTER_ID_KEY, config.id);
+    window.localStorage.setItem(ACTIVE_CHARACTER_ID_KEY, normalizedConfig.id);
   } catch {
     // Ignore storage error
   }
-  saveWorldProfile('karin', config.nameAr);
-  return { all, active: config };
+  saveWorldProfile('karin', normalizedConfig.nameAr);
+  return { all, active: normalizedConfig };
+}
+
+export function renameKarinCharacter(
+  id: string,
+  rawName: string,
+): { all: KarinCharacterConfig[]; updated: KarinCharacterConfig | null } {
+  const nextName = normalizeCharacterName(rawName);
+  const allBefore = loadAllKarinCharacters();
+  const target = allBefore.find((c) => c.id === id);
+  if (!target) {
+    return { all: allBefore, updated: null };
+  }
+  const updated: KarinCharacterConfig = {
+    ...target,
+    nameAr: nextName,
+    updatedAt: Date.now(),
+  };
+  const all = saveCharacterConfig(updated);
+  if (getActiveKarinCharacterId() === id) {
+    saveWorldProfile('karin', nextName);
+  }
+  return { all, updated };
 }
 
 export function deleteCustomCharacter(id: string): KarinCharacterConfig[] {
@@ -778,7 +813,7 @@ export function createNewCustomCharacterTemplate(
   return {
     ...source,
     id: `custom_${Date.now()}_${uniqueSuffix}`,
-    nameAr: `${source.nameAr} مخصّص`,
+    nameAr: '',
     roleAr: source.roleAr,
     description: 'شخصية مخصصة مصممة داخل استوديو كارينز.',
     basePresetId: source.basePresetId,

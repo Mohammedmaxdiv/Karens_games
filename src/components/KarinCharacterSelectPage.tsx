@@ -4,17 +4,22 @@ import {
   ArrowRight,
   Check,
   Loader2,
+  Pencil,
   Play,
   Plus,
   Sparkles,
   UserCog,
+  X,
 } from 'lucide-react';
 import {
   activateKarinCharacter,
   createNewCustomCharacterTemplate,
+  DEFAULT_UNNAMED_CHARACTER,
   deleteCustomCharacter,
   getActiveKarinCharacter,
   loadAllKarinCharacters,
+  normalizeCharacterName,
+  renameKarinCharacter,
   saveCharacterConfig,
   type KarinCharacterConfig,
 } from '../data/characterSystem';
@@ -115,10 +120,48 @@ export function KarinCharacterSelectPage({
   const [editorInitialTab, setEditorInitialTab] =
     useState<EditorTab>('character');
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [renamingId, setRenamingId] = useState<string | null>(null);
+  const [renameDraft, setRenameDraft] = useState('');
 
   const handleSelectCard = (character: KarinCharacterConfig) => {
     setSelectedCharacter(character);
     setStatusMessage(null);
+  };
+
+  const handleStartRename = (character: KarinCharacterConfig) => {
+    setRenamingId(character.id);
+    const current = normalizeCharacterName(character.nameAr);
+    setRenameDraft(current === DEFAULT_UNNAMED_CHARACTER ? '' : current);
+  };
+
+  const handleCommitRename = (characterId: string) => {
+    const { all, updated } = renameKarinCharacter(characterId, renameDraft);
+    setRenamingId(null);
+    setRenameDraft('');
+    if (!updated) return;
+    setCharacters(all);
+    if (activeCharacter.id === updated.id) {
+      setActiveCharacter(updated);
+      onConfirmCharacter(updated);
+    }
+    if (selectedCharacter.id === updated.id) {
+      setSelectedCharacter(updated);
+    }
+    const msg = `تم تعديل الاسم إلى: ${updated.nameAr}`;
+    setStatusMessage(msg);
+    void pushAppNotification({
+      kind: 'success',
+      titleAr: 'تم تعديل الاسم',
+      bodyAr: msg,
+      titleEn: 'Character Renamed',
+      bodyEn: `Renamed character to ${updated.nameAr}.`,
+      route: 'karin_characters',
+    });
+  };
+
+  const handleCancelRename = () => {
+    setRenamingId(null);
+    setRenameDraft('');
   };
 
   const handleConfirm = () => {
@@ -268,16 +311,20 @@ export function KarinCharacterSelectPage({
               saveCharacterConfig(selectedCharacter);
               const newTemplate = createNewCustomCharacterTemplate(selectedCharacter);
               const all = saveCharacterConfig(newTemplate);
+              const savedNew = all.find((c) => c.id === newTemplate.id) ?? {
+                ...newTemplate,
+                nameAr: normalizeCharacterName(newTemplate.nameAr),
+              };
               setCharacters(all);
-              setSelectedCharacter(newTemplate);
+              setSelectedCharacter(savedNew);
               setEditorInitialTab('character');
               setEditorTarget(newTemplate);
               void pushAppNotification({
                 kind: 'info',
                 titleAr: 'شخصية جديدة',
-                bodyAr: `تم إنشاء ${newTemplate.nameAr} وفتح الاستوديو للتخصيص.`,
+                bodyAr: `تم إنشاء «${savedNew.nameAr}» وفتح الاستوديو للتخصيص.`,
                 titleEn: 'New Character Created',
-                bodyEn: `Created ${newTemplate.nameAr} and opened Studio.`,
+                bodyEn: `Created ${savedNew.nameAr} and opened Studio.`,
                 route: 'studio',
               });
             }}
@@ -318,82 +365,140 @@ export function KarinCharacterSelectPage({
           const hairName = w ? findWardrobeItem('hairstyles', w.hairId)?.nameAr : undefined;
           const mountLive = liveIds.has(character.id);
 
+          const displayName = normalizeCharacterName(character.nameAr);
+          const isRenaming = renamingId === character.id;
+
           return (
-            <div
-              key={character.id}
-              role="button"
-              tabIndex={0}
-              onClick={() => handleSelectCard(character)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  handleSelectCard(character);
-                }
-              }}
-              aria-pressed={isSelected}
-              className={`group flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-xl border text-right transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#08eaa0] ${
-                isSelected
-                  ? 'border-[#08eaa0] bg-[#050b0e]/95 shadow-[0_0_20px_rgba(8,234,160,0.2)]'
-                  : 'border-[#253b40] bg-[#050b0e]/88 hover:border-[#08eaa0]/65'
-              }`}
-            >
-              {/* Live 3D Studio Viewport */}
-              <div className="relative h-32 w-full overflow-hidden border-b border-[#08eaa0]/20 bg-[#071015] sm:h-40 md:h-44 [@media(orientation:landscape)_and_(max-height:520px)]:h-24">
-                {mountLive ? (
-                  <MiniStudioViewport
-                    character={character}
-                    active={isSelected}
-                    interactive
-                  />
-                ) : (
-                  <CharacterCardFallbackAvatar character={character} />
-                )}
-
-                <div className="pointer-events-none absolute top-1.5 right-2 rounded bg-[#050b0e]/85 px-1.5 py-0.5 text-[10px] font-bold text-[#08eaa0]">
-                  {mountLive ? 'عرض مباشر' : 'معاينة'}
-                </div>
-
-                {isSavedActive && (
-                  <div className="pointer-events-none absolute top-1.5 left-2 inline-flex items-center gap-1 rounded-md border border-[#08eaa0]/60 bg-[#051a14]/95 px-2 py-0.5 text-xs font-bold text-[#08eaa0]">
-                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>مفعّلة</span>
-                  </div>
-                )}
-              </div>
-
-              {/* Character Outfit Summary */}
-              <div className="flex flex-1 flex-col justify-between gap-1 p-2 sm:p-2.5 [@media(orientation:landscape)_and_(max-height:520px)]:p-1.5">
-                <div className="space-y-0.5">
-                  <div className="flex items-baseline justify-between gap-1.5">
-                    <h3 className="truncate text-sm font-bold text-white group-hover:text-[#08eaa0] sm:text-base [@media(orientation:landscape)_and_(max-height:520px)]:text-xs">
-                      {character.nameAr}
-                    </h3>
-                    <span className="shrink-0 text-[10px] font-medium text-[#5eb086]">
-                      {mountLive ? 'اسحب للتدوير' : 'ثلاثي الأبعاد'}
-                    </span>
-                  </div>
-
-                  <p className="line-clamp-1 text-[11px] text-white/70 [@media(orientation:landscape)_and_(max-height:520px)]:hidden">
-                    {topName ? `${topName}` : 'ملابس مخصصة'}
-                    {hairName ? ` · ${hairName}` : ''}
-                    {shoeName ? ` · ${shoeName}` : ''}
-                  </p>
-                </div>
-
-                <div className="flex items-center justify-between border-t border-white/10 pt-1 text-[10px] sm:text-[11px]">
-                  <span className="truncate text-white/50">فيزياء قماش حية</span>
-                  {isSelected ? (
-                    <span className="flex shrink-0 items-center gap-1 font-semibold text-[#08eaa0]">
-                      <Sparkles className="h-3 w-3" aria-hidden="true" />
-                      مُختارة
-                    </span>
+            <div key={character.id} className="flex min-w-0 flex-col gap-1.5">
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => handleSelectCard(character)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleSelectCard(character);
+                  }
+                }}
+                aria-pressed={isSelected}
+                className={`group flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-xl border text-right transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#08eaa0] ${
+                  isSelected
+                    ? 'border-[#08eaa0] bg-[#050b0e]/95 shadow-[0_0_20px_rgba(8,234,160,0.2)]'
+                    : 'border-[#253b40] bg-[#050b0e]/88 hover:border-[#08eaa0]/65'
+                }`}
+              >
+                {/* Live 3D Studio Viewport */}
+                <div className="relative h-32 w-full overflow-hidden border-b border-[#08eaa0]/20 bg-[#071015] sm:h-40 md:h-44 [@media(orientation:landscape)_and_(max-height:520px)]:h-24">
+                  {mountLive ? (
+                    <MiniStudioViewport
+                      character={character}
+                      active={isSelected}
+                      interactive
+                    />
                   ) : (
-                    <span className="shrink-0 text-white/45 group-hover:text-white/75">
-                      اضغط للاختيار
-                    </span>
+                    <CharacterCardFallbackAvatar character={character} />
+                  )}
+
+                  <div className="pointer-events-none absolute top-1.5 right-2 rounded bg-[#050b0e]/85 px-1.5 py-0.5 text-[10px] font-bold text-[#08eaa0]">
+                    {mountLive ? 'عرض مباشر' : 'معاينة'}
+                  </div>
+
+                  {isSavedActive && (
+                    <div className="pointer-events-none absolute top-1.5 left-2 inline-flex items-center gap-1 rounded-md border border-[#08eaa0]/60 bg-[#051a14]/95 px-2 py-0.5 text-xs font-bold text-[#08eaa0]">
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>مفعّلة</span>
+                    </div>
                   )}
                 </div>
+
+                {/* Character Outfit Summary */}
+                <div className="flex flex-1 flex-col justify-between gap-1 p-2 sm:p-2.5 [@media(orientation:landscape)_and_(max-height:520px)]:p-1.5">
+                  <div className="space-y-0.5">
+                    <div className="flex items-baseline justify-between gap-1.5">
+                      <h3 className="truncate text-sm font-bold text-white group-hover:text-[#08eaa0] sm:text-base [@media(orientation:landscape)_and_(max-height:520px)]:text-xs">
+                        {displayName}
+                      </h3>
+                      <span className="shrink-0 text-[10px] font-medium text-[#5eb086]">
+                        {mountLive ? 'اسحب للتدوير' : 'ثلاثي الأبعاد'}
+                      </span>
+                    </div>
+
+                    <p className="line-clamp-1 text-[11px] text-white/70 [@media(orientation:landscape)_and_(max-height:520px)]:hidden">
+                      {topName ? `${topName}` : 'ملابس مخصصة'}
+                      {hairName ? ` · ${hairName}` : ''}
+                      {shoeName ? ` · ${shoeName}` : ''}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center justify-between border-t border-white/10 pt-1 text-[10px] sm:text-[11px]">
+                    <span className="truncate text-white/50">فيزياء قماش حية</span>
+                    {isSelected ? (
+                      <span className="flex shrink-0 items-center gap-1 font-semibold text-[#08eaa0]">
+                        <Sparkles className="h-3 w-3" aria-hidden="true" />
+                        مُختارة
+                      </span>
+                    ) : (
+                      <span className="shrink-0 text-white/45 group-hover:text-white/75">
+                        اضغط للاختيار
+                      </span>
+                    )}
+                  </div>
+                </div>
               </div>
+
+              {/* Dedicated Rename Button / Inline Editor Directly Below Card */}
+              {isRenaming ? (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    handleCommitRename(character.id);
+                  }}
+                  className="flex items-center gap-1 rounded-lg border border-[#08eaa0]/60 bg-[#051014] p-1"
+                >
+                  <input
+                    type="text"
+                    autoFocus
+                    value={renameDraft}
+                    maxLength={40}
+                    placeholder={DEFAULT_UNNAMED_CHARACTER}
+                    onChange={(e) => setRenameDraft(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Escape') {
+                        e.preventDefault();
+                        handleCancelRename();
+                      }
+                    }}
+                    aria-label="الاسم الجديد للشخصية"
+                    className="min-w-0 flex-1 rounded bg-[#0a1a20] px-2 py-1 text-xs text-white placeholder:text-white/40 focus:outline-none focus:ring-1 focus:ring-[#08eaa0]"
+                  />
+                  <button
+                    type="submit"
+                    title="حفظ الاسم"
+                    aria-label="حفظ الاسم"
+                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded bg-[#08eaa0] text-[#04100d] hover:brightness-110"
+                  >
+                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleCancelRename}
+                    title="إلغاء"
+                    aria-label="إلغاء"
+                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded border border-white/15 bg-[#0b181d] text-white/75 hover:border-red-400/60 hover:text-red-300"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </form>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => handleStartRename(character)}
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#2c4549] bg-[#071216]/95 px-2.5 py-1.5 text-[11px] font-bold text-[#c8f3e4] transition-colors hover:border-[#08eaa0] hover:bg-[#0b231e] hover:text-[#08eaa0]"
+                >
+                  <Pencil className="h-3 w-3" aria-hidden="true" />
+                  <span>تعديل الاسم</span>
+                </button>
+              )}
             </div>
           );
         })}
@@ -405,7 +510,7 @@ export function KarinCharacterSelectPage({
           <p className="truncate text-xs font-medium text-white sm:text-sm">
             الشخصية المحددة:{' '}
             <span className="font-bold text-[#08eaa0]">
-              {selectedCharacter.nameAr}
+              {normalizeCharacterName(selectedCharacter.nameAr)}
             </span>
           </p>
           {statusMessage ? (

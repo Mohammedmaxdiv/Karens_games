@@ -181,13 +181,17 @@ function buildSingleModernShoe(
     vamp.scale(0.94, isChunky ? 0.84 : 0.75, 2.02);
     addGarmentMesh(shoeGroup, vamp, upperMat, [0, upperBaseY, soleZ + 0.012]);
 
-    // Deeper rounded heel counter enclosing the VRM heel cleanly
-    const heelCup = new THREE.CylinderGeometry(0.052, halfW * 0.86, 0.072, 18);
-    heelCup.scale(0.98, 1.0, 1.12);
-    addGarmentMesh(shoeGroup, heelCup, upperMat, [0, upperBaseY + 0.034, soleZ - halfL * 0.58]);
+    // Deeper rounded heel counter enclosing the VRM heel cleanly from back and sides
+    const heelZ = soleZ - halfL * 0.62;
+    const heelCup = new THREE.CylinderGeometry(0.054, halfW * 0.9, 0.078, 20);
+    heelCup.scale(1.06, 1.0, 1.2);
+    addGarmentMesh(shoeGroup, heelCup, upperMat, [0, upperBaseY + 0.036, heelZ]);
 
-    const collarPad = new THREE.TorusGeometry(0.052, 0.0095, 8, 18);
-    addGarmentMesh(shoeGroup, collarPad, accentMat, [0, upperBaseY + 0.064, soleZ - halfL * 0.54], [Math.PI / 2 - 0.14, 0, 0]);
+    if (!isHighTop && !isTallBoot) {
+      const collarPad = new THREE.TorusGeometry(0.054, 0.0085, 8, 20);
+      collarPad.scale(1.04, 1.16, 1.0);
+      addGarmentMesh(shoeGroup, collarPad, accentMat, [0, upperBaseY + 0.07, heelZ], [Math.PI / 2, 0, 0]);
+    }
 
     if (isChunky || itemId === 'high_top_sneakers' || itemId === 'short_sport_sneakers') {
       const accentCap = new THREE.TorusGeometry(halfW * 0.76, 0.01, 8, 18, Math.PI);
@@ -215,28 +219,44 @@ function buildSingleModernShoe(
 
   const shaftFit = THREE.MathUtils.clamp(shoeFit, 0.96, 1.1);
   if (isHighTop) {
-    const collar = new THREE.CylinderGeometry(0.058 * shaftFit, 0.055 * shaftFit, 0.145, 18);
-    applyFoldDisplacement(collar, { sineAmp: 0.003, noiseAmp: 0.002 });
-    addGarmentMesh(shinBone, collar, upperMat, [0, -0.34, 0.002]);
-    const rim = new THREE.TorusGeometry(0.058 * shaftFit, 0.009, 8, 18);
-    addGarmentMesh(shinBone, rim, accentMat, [0, -0.27, 0.002], [Math.PI / 2, 0, 0]);
+    // Centered cleanly around the VRM ankle/calf (-0.032 Z) so back heel and Achilles stay enclosed
+    const ankleZ = -0.032;
+    const collar = new THREE.CylinderGeometry(0.058 * shaftFit, 0.056 * shaftFit, 0.125, 20);
+    collar.scale(1.04, 1.0, 1.18);
+    applyFoldDisplacement(collar, { sineAmp: 0.0025, noiseAmp: 0.0018 });
+    addGarmentMesh(shinBone, collar, upperMat, [0, -0.355, ankleZ]);
+
+    const rim = new THREE.TorusGeometry(0.058 * shaftFit, 0.0085, 8, 20);
+    rim.scale(1.04, 1.18, 1.0);
+    addGarmentMesh(shinBone, rim, accentMat, [0, -0.292, ankleZ], [Math.PI / 2, 0, 0]);
+
+    // Front ankle tongue + crisp top lace bars connecting into the vamp
+    const tongue = new THREE.BoxGeometry(0.044 * shaftFit, 0.105, 0.014);
+    addGarmentMesh(shinBone, tongue, upperMat, [0, -0.352, ankleZ + 0.062 * shaftFit], [-0.08, 0, 0]);
+    for (let i = 0; i < 2; i++) {
+      const lBar = new THREE.BoxGeometry(0.046 * shaftFit, 0.0068, 0.009);
+      addGarmentMesh(shinBone, lBar, accentMat, [0, -0.335 - i * 0.03, ankleZ + 0.07 * shaftFit], [0.1, 0, 0]);
+    }
   }
 
   if (isTallBoot) {
-    const shaft = new THREE.CylinderGeometry(0.072 * shaftFit, 0.058 * shaftFit, 0.38, 20, 8, false);
+    const ankleZ = -0.03;
+    const shaft = new THREE.CylinderGeometry(0.074 * shaftFit, 0.058 * shaftFit, 0.38, 20, 8, false);
+    shaft.scale(1.04, 1.0, 1.16);
     applyFoldDisplacement(shaft, { sineAmp: 0.004, noiseAmp: 0.003, pinTopY: 0.9 });
-    addGarmentMesh(shinBone, shaft, upperMat, [0, -0.21, -0.002]);
-    const topRim = new THREE.TorusGeometry(0.072 * shaftFit, 0.009, 8, 20);
-    addGarmentMesh(shinBone, topRim, upperMat, [0, -0.025, -0.002], [Math.PI / 2, 0, 0]);
+    addGarmentMesh(shinBone, shaft, upperMat, [0, -0.21, ankleZ]);
+    const topRim = new THREE.TorusGeometry(0.074 * shaftFit, 0.009, 8, 20);
+    topRim.scale(1.04, 1.16, 1.0);
+    addGarmentMesh(shinBone, topRim, upperMat, [0, -0.025, ankleZ], [Math.PI / 2, 0, 0]);
 
     if (itemId === 'tall_lace_and_plain_boots' || itemId === 'knee_laced_boots' || itemId === 'tall_sport_boots') {
       const laceMat = accentMat;
       for (let i = 0; i < 6; i++) {
         const y = -0.35 + i * 0.055;
         const bar1 = new THREE.BoxGeometry(0.056, 0.007, 0.01);
-        addGarmentMesh(shinBone, bar1, laceMat, [0, y, 0.062 * shaftFit + i * 0.002], [0, 0, 0.28]);
+        addGarmentMesh(shinBone, bar1, laceMat, [0, y, ankleZ + 0.072 * shaftFit + i * 0.002], [0, 0, 0.28]);
         const bar2 = new THREE.BoxGeometry(0.056, 0.007, 0.01);
-        addGarmentMesh(shinBone, bar2, laceMat, [0, y, 0.064 * shaftFit + i * 0.002], [0, 0, -0.28]);
+        addGarmentMesh(shinBone, bar2, laceMat, [0, y, ankleZ + 0.074 * shaftFit + i * 0.002], [0, 0, -0.28]);
       }
     }
   }

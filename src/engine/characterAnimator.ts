@@ -25,6 +25,7 @@ export type CharacterAnimState =
   | 'open_door'
   | 'pickup_loot'
   | 'attack'
+  | 'plunge_attack'
   | 'block'
   | 'dodge'
   | 'land'
@@ -53,6 +54,7 @@ export const ANIM_LABELS: Record<CharacterAnimState, string> = {
   open_door: 'فتح باب',
   pickup_loot: 'التقاط غنائم',
   attack: 'هجوم',
+  plunge_attack: 'هجوم مندفع',
   block: 'دفاع',
   dodge: 'مراوغة',
   land: 'هبوط',
@@ -928,6 +930,35 @@ export class CharacterAnimator {
         break;
       }
 
+      case 'plunge_attack': {
+        // Dramatic aerial dive stab: steep downward body pitch, weapon(s) thrusting straight down!
+        const p = Math.min(1, this.actionTime / 0.25);
+        tgtRootPitchX = THREE.MathUtils.lerp(0.32, 0.88, p);
+        tgtRootDropY = -0.14;
+        tgtSpineX = 0.28;
+        tgtTorsoX = 0.3;
+        tgtTorsoY = -0.18;
+        tgtHeadX = -0.92;
+        tgtHeadY = 0.14;
+        // Thrust right sword arm straight downward-forward toward enemy beneath!
+        tgtRightArmX = -2.35;
+        tgtRightArmZ = -0.12;
+        tgtRightForeX = -0.18;
+        // Left arm braces & guides downward (dual-wield dive symmetry!)
+        tgtLeftArmX = hasWeapon ? -2.18 : 0.42;
+        tgtLeftArmZ = hasWeapon ? 0.16 : 0.65;
+        tgtLeftForeX = hasWeapon ? -0.22 : -0.75;
+        // Dynamic tucked front knee & trailing back leg
+        tgtLeftLegX = -1.05;
+        tgtLeftShinX = 1.25;
+        tgtRightLegX = 0.55;
+        tgtRightShinX = 0.45;
+        tgtRightFingerCurl = 0.98;
+        tgtLeftFingerCurl = hasWeapon ? 0.98 : 0.78;
+        tgtCapeX = 1.45;
+        break;
+      }
+
       case 'block': {
         // Solid guard stance holding glowing hex energy shield in front
         const breath = Math.sin(this.phase * 1.1);
@@ -1067,7 +1098,10 @@ export class CharacterAnimator {
         : 0.04 + maxForwardLeg * 0.14;
 
     const dampRate =
-      this.state === 'attack' || this.state === 'dodge' || this.state === 'land'
+      this.state === 'attack' ||
+      this.state === 'plunge_attack' ||
+      this.state === 'dodge' ||
+      this.state === 'land'
         ? 26
         : this.state === 'sprint' || this.state === 'run' || this.state === 'roll' || this.state === 'crouch'
           ? 22

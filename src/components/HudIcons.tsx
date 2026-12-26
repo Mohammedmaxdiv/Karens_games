@@ -448,6 +448,8 @@ export function getMovementPoseIcon(state: CharacterAnimState, className = 'h-5 
       return <IconPickupLoot className={className} />;
     case 'attack':
       return <IconFistAttack className={className} />;
+    case 'plunge_attack':
+      return <IconPlungeAttack className={className} />;
     case 'block':
       return <IconShieldBlock className={className} />;
     case 'dodge':
@@ -456,3 +458,40 @@ export function getMovementPoseIcon(state: CharacterAnimState, className = 'h-5 
       return <IconWalk className={className} />;
   }
 }
+
+/** Crisp crossed/angled sword icon for weapon toggle & sword attacks */
+export function IconSword({ className = 'h-5 w-5' }: HudIconProps) {
+  return (
+    <svg {...svgBase} className={className}>
+      <path d="M19.5 4.5L9.5 14.5" strokeWidth="2.1" />
+      <path d="M19.5 4.5l-4.2 1.1L7.8 13l3.2 3.2 7.4-7.5 1.1-4.2z" fill="currentColor" fillOpacity="0.24" />
+      <path d="M6.8 11.8l5.4 5.4" strokeWidth="2.2" />
+      <path d="M8.8 15.2l-3.6 3.6" strokeWidth="2.2" />
+      <circle cx="4.5" cy="19.5" r="1.2" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+/** Aerial dive / plunge sword strike downward icon */
+export function IconPlungeAttack({ className = 'h-5 w-5' }: HudIconProps) {
+  return (
+    <svg {...svgBase} className={className}>
+      <path d="M12 3v12.5" strokeWidth="2.2" />
+      <path d="M8.5 7.5h7" strokeWidth="2" />
+      <path d="M9.5 13l2.5 3.5 2.5-3.5" fill="currentColor" fillOpacity="0.3" />
+      <ellipse cx="12" cy="18.8" rx="7" ry="2" />
+    </svg>
+  );
+}
+
+/** Concentric radial speed gauge icon for 3-zone integrated speed mode */
+export function IconSpeedGauge({ className = 'h-4 w-4' }: HudIconProps) {
+  return (
+    <svg {...svgBase} className={className}>
+      <circle cx="12" cy="12" r="9" opacity="0.55" />
+      <circle cx="12" cy="12" r="5.5" opacity="0.8" />
+      <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
