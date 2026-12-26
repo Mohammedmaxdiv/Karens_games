@@ -1,0 +1,10 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Crisp monochrome KARINS diamond-crest notification glyph (auto-tinted by Android iconColor) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,2L15.6,7.6L21.5,9.2L17.2,14L18,20.5L12,17.6L6,20.5L6.8,14L2.5,9.2L8.4,7.6L12,2ZM12,6.2L9.9,9.6L6.4,10.5L9,13.4L8.5,17.1L12,15.4L15.5,17.1L15,13.4L17.6,10.5L14.1,9.6L12,6.2Z" />
+</vector>

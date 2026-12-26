@@ -8,7 +8,7 @@
         "@capacitor/android": "^8.7.1",
         "@capacitor/cli": "^8.7.1",
         "@capacitor/core": "^8.7.1",
-        "@capacitor/local-notifications": "^9.0.1",
+        "@capacitor/local-notifications": "^8.3.2",
         "@pixiv/three-vrm": "^3.6.1",
         "@tailwindcss/vite": "^4.3.3",
         "@types/three": "^0.187.0",
@@ -39,7 +39,7 @@
 
     "@capacitor/core": ["@capacitor/core@8.7.1", "", { "dependencies": { "tslib": "^2.1.0" } }, "sha512-ysrJo4CG4ympkKotvSWLR1y/mDdJArUcIApVQcULGHWAc06fWwXK66kSFght9q/6Nmcdfr8yTzVn/tu2U9iMZQ=="],
 
-    "@capacitor/local-notifications": ["@capacitor/local-notifications@9.0.1", "", { "peerDependencies": { "@capacitor/core": ">=9.0.0" } }, "sha512-21n+SrtB7Oh19QYFgmQg3fIYhBlCqYyav2HnCNxqdpovIv4JYxAeEQK+OrXOXLLbcXuo8g2bFeZvxsAqFaY+5A=="],
+    "@capacitor/local-notifications": ["@capacitor/local-notifications@8.3.2", "", { "peerDependencies": { "@capacitor/core": ">=8.0.0" } }, "sha512-hTb0meLMTqsIzGRNAnA3m5Vg6DDZnIw6sYpVH30BvicYrWsfSmmxMnvprasL6n3D120aCOOx+dhON0vPLAQPsA=="],
 
     "@dimforge/rapier3d-compat": ["@dimforge/rapier3d-compat@0.12.0", "", {}, "sha512-uekIGetywIgopfD97oDL5PfeezkFpNhwlzlaEYNOA0N6ghdsOvh/HYjSMek5Q2O1PYvRSDFcqFVJl4r4ZBwOow=="],
 
