@@ -22,6 +22,12 @@ import {
   type CharacterAnimState,
 } from '../engine/characterAnimator';
 import { buildOpenTestArena, type ArenaLootItem } from '../engine/characterTestArena';
+import {
+  buildOpenWorldTerrain,
+  type ChunkInfo,
+  type ChunkMaterialMode,
+  type OpenWorldTerrain,
+} from '../engine/openWorldTerrain';
 import { MovementVfxSystem } from '../engine/movementVfx';
 import {
   createStudioRenderer,
@@ -77,6 +83,7 @@ import { pushAppNotification } from '../services/notificationService';
 
 interface CharacterTestArenaViewProps {
   character: KarinCharacterConfig;
+  mode?: 'test_arena' | 'open_world';
   onOpenCustomize: () => void;
   onExitArena: () => void;
 }
@@ -156,9 +163,11 @@ function safeReleasePointerCapture(el: HTMLElement, pointerId: number): void {
 
 export function CharacterTestArenaView({
   character,
+  mode = 'test_arena',
   onOpenCustomize,
   onExitArena,
 }: CharacterTestArenaViewProps) {
+  const isOpenWorld = mode === 'open_world';
   const containerRef = useRef<HTMLDivElement | null>(null);
   const radarCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -182,6 +191,10 @@ export function CharacterTestArenaView({
   const [speedMode, setSpeedMode] = useState<SpeedControlMode>('integrated');
   const [joyZone, setJoyZone] = useState<SpeedZone>('idle');
   const [isAirborneUi, setIsAirborneUi] = useState(false);
+  const [chunkPanelOpen, setChunkPanelOpen] = useState(false);
+  const [currentChunkUi, setCurrentChunkUi] = useState<ChunkInfo | null>(null);
+  const [loadedChunksCount, setLoadedChunksCount] = useState(0);
+  const openWorldRef = useRef<OpenWorldTerrain | null>(null);
 
   const joystickVecRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const joystickActiveRef = useRef(false);
@@ -418,18 +431,21 @@ export function CharacterTestArenaView({
     const camera = new THREE.PerspectiveCamera(
       width < height ? 56 : 50,
       width / height,
-      0.1,
-      260,
+      0.15,
+      isOpenWorld ? 520 : 260,
     );
 
     const studio = createStudioRenderer(container, scene, { maxPixelRatio: 2 });
     const { renderer, isSoftwareGl } = studio;
 
-    const arena = buildOpenTestArena(scene, renderer, isSoftwareGl);
+    const arena = isOpenWorld ? null : buildOpenTestArena(scene, renderer, isSoftwareGl);
+    const openWorld = isOpenWorld ? buildOpenWorldTerrain(scene, renderer, isSoftwareGl) : null;
+    openWorldRef.current = openWorld;
     const vfx = new MovementVfxSystem(scene);
 
+    const spawnGroundY = openWorld ? openWorld.getGroundHeight(0, 0) : 0;
     const playerHolder = new THREE.Group();
-    const playerPos = new THREE.Vector3(0, 0, 0);
+    const playerPos = new THREE.Vector3(0, spawnGroundY, 0);
     playerHolder.position.copy(playerPos);
     scene.add(playerHolder);
 
@@ -443,7 +459,7 @@ export function CharacterTestArenaView({
       }),
     );
     contactShadow.rotation.x = -Math.PI / 2;
-    contactShadow.position.set(0, 0.02, 0);
+    contactShadow.position.set(0, spawnGroundY + 0.02, 0);
     scene.add(contactShadow);
 
     let animator: CharacterAnimator | null = null;
@@ -503,8 +519,25 @@ export function CharacterTestArenaView({
     let cameraShakeTimer = 0;
     let lastAirborneReported = false;
 
-    const smoothedCamPos = new THREE.Vector3(0, 2.9, 5.6);
-    const smoothedFocus = new THREE.Vector3(0, 1.38, 0);
+    const smoothedCamPos = new THREE.Vector3(0, spawnGroundY + 2.9, 5.6);
+    const smoothedFocus = new THREE.Vector3(0, spawnGroundY + 1.38, 0);
+
+    let lastChunkKeyUi = '';
+    const syncCurrentChunkInfo = (force = false) => {
+      if (!openWorld) return;
+      const { cx, cz } = openWorld.getChunkAtWorld(playerPos.x, playerPos.z);
+      const info = openWorld.getChunkState(cx, cz);
+      const stats = openWorld.getStats();
+      const key = `${cx},${cz}:${info.elevationOffset}:${info.materialMode}:${stats.loadedChunks}`;
+      if (force || key !== lastChunkKeyUi) {
+        lastChunkKeyUi = key;
+        setCurrentChunkUi(info);
+        setLoadedChunksCount(stats.loadedChunks);
+      }
+    };
+    if (openWorld) {
+      syncCurrentChunkInfo(true);
+    }
 
     const drawMiniRadar = () => {
       const cvs = radarCanvasRef.current;
@@ -515,7 +548,7 @@ export function CharacterTestArenaView({
       const h = cvs.height;
       const cx = w * 0.5;
       const cy = h * 0.5;
-      const radarRange = 22; // world meters mapped to radar radius
+      const radarRange = arena ? 22 : 75; // world meters mapped to radar radius
       const scale = (w * 0.44) / radarRange;
 
       ctx.clearRect(0, 0, w, h);
@@ -548,47 +581,76 @@ export function CharacterTestArenaView({
         return [cx + rx * scale, cy + rz * scale];
       };
 
-      // Water pool marker (cyan rect)
-      const [px1, pz1] = toRadar(
-        (arena.waterPool.minX + arena.waterPool.maxX) * 0.5,
-        (arena.waterPool.minZ + arena.waterPool.maxZ) * 0.5,
-      );
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.55)';
-      ctx.fillRect(px1 - 6, pz1 - 5, 12, 10);
+      if (arena) {
+        // Water pool marker (cyan rect)
+        const [px1, pz1] = toRadar(
+          (arena.waterPool.minX + arena.waterPool.maxX) * 0.5,
+          (arena.waterPool.minZ + arena.waterPool.maxZ) * 0.5,
+        );
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.55)';
+        ctx.fillRect(px1 - 6, pz1 - 5, 12, 10);
 
-      // Climb wall marker (emerald)
-      const cw = arena.climbWalls[0];
-      if (cw) {
-        const [wx, wz] = toRadar(cw.faceX, (cw.minZ + cw.maxZ) * 0.5);
-        ctx.fillStyle = '#10b981';
+        // Climb wall marker (emerald)
+        const cw = arena.climbWalls[0];
+        if (cw) {
+          const [wx, wz] = toRadar(cw.faceX, (cw.minZ + cw.maxZ) * 0.5);
+          ctx.fillStyle = '#10b981';
+          ctx.beginPath();
+          ctx.arc(wx, wz, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Chest / Door / Chair markers
+        const [chx, chz] = toRadar(arena.chest.interactPos.x, arena.chest.interactPos.z);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(chx - 2, chz - 2, 4, 4);
+
+        const [drx, drz] = toRadar(arena.door.interactPos.x, arena.door.interactPos.z);
+        ctx.fillStyle = '#d4af37';
+        ctx.fillRect(drx - 2, drz - 2, 4, 4);
+
+        // Sports Car marker (bright amber)
+        const [crx, crz] = toRadar(arena.car.position.x, arena.car.position.z);
+        ctx.fillStyle = '#f5d77f';
         ctx.beginPath();
-        ctx.arc(wx, wz, 3, 0, Math.PI * 2);
+        ctx.arc(crx, crz, 3.6, 0, Math.PI * 2);
         ctx.fill();
-      }
 
-      // Chest / Door / Chair markers
-      const [chx, chz] = toRadar(arena.chest.interactPos.x, arena.chest.interactPos.z);
-      ctx.fillStyle = '#38bdf8';
-      ctx.fillRect(chx - 2, chz - 2, 4, 4);
+        // Training Enemy target marker (crimson pulsing dot)
+        if (arena.enemy.alive) {
+          const [ex, ez] = toRadar(arena.enemy.position.x, arena.enemy.position.z);
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath();
+          ctx.arc(ex, ez, 3.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (openWorld) {
+        // Subtle 50m urban block grid lines + origin beacon on compass radar
+        const baseCx = openWorld.worldToChunkCoord(playerPos.x);
+        const baseCz = openWorld.worldToChunkCoord(playerPos.z);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.2)';
+        ctx.lineWidth = 0.8;
+        for (let k = -2; k <= 3; k++) {
+          const gx = (baseCx + k) * openWorld.chunkSize - openWorld.chunkSize * 0.5;
+          const [ax, az] = toRadar(gx, playerPos.z - 120);
+          const [bx, bz] = toRadar(gx, playerPos.z + 120);
+          ctx.beginPath();
+          ctx.moveTo(ax, az);
+          ctx.lineTo(bx, bz);
+          ctx.stroke();
 
-      const [drx, drz] = toRadar(arena.door.interactPos.x, arena.door.interactPos.z);
-      ctx.fillStyle = '#d4af37';
-      ctx.fillRect(drx - 2, drz - 2, 4, 4);
-
-      // Sports Car marker (bright amber)
-      const [crx, crz] = toRadar(arena.car.position.x, arena.car.position.z);
-      ctx.fillStyle = '#f5d77f';
-      ctx.beginPath();
-      ctx.arc(crx, crz, 3.6, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Training Enemy target marker (crimson pulsing dot)
-      if (arena.enemy.alive) {
-        const [ex, ez] = toRadar(arena.enemy.position.x, arena.enemy.position.z);
-        ctx.fillStyle = '#ef4444';
-        ctx.beginPath();
-        ctx.arc(ex, ez, 3.4, 0, Math.PI * 2);
-        ctx.fill();
+          const gz = (baseCz + k) * openWorld.chunkSize - openWorld.chunkSize * 0.5;
+          const [cx1, cz1] = toRadar(playerPos.x - 120, gz);
+          const [cx2, cz2] = toRadar(playerPos.x + 120, gz);
+          ctx.beginPath();
+          ctx.moveTo(cx1, cz1);
+          ctx.lineTo(cx2, cz2);
+          ctx.stroke();
+        }
+        // Origin landmark diamond
+        const [ox, oz] = toRadar(0, 0);
+        ctx.fillStyle = '#08eaa0';
+        ctx.fillRect(ox - 2.5, oz - 2.5, 5, 5);
       }
 
       // Player heading arrow at center
@@ -627,7 +689,7 @@ export function CharacterTestArenaView({
         animator.update(0.016, 0, 0);
         camera.position.copy(smoothedCamPos);
         camera.lookAt(smoothedFocus);
-        arena.update(playerPos, 0.016, 0);
+        (arena ?? openWorld)?.update(playerPos, 0.016, 0);
         drawMiniRadar();
         renderer.render(scene, camera);
         requestAnimationFrame(() => {
@@ -648,6 +710,7 @@ export function CharacterTestArenaView({
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h, false);
+      renderer.render(scene, camera);
     };
     window.addEventListener('resize', handleResize);
     const resizeObs =
@@ -719,7 +782,8 @@ export function CharacterTestArenaView({
 
       if (resetPlayerTriggerRef.current) {
         resetPlayerTriggerRef.current = false;
-        playerPos.set(0, 0, 0);
+        const resetY = openWorld ? openWorld.getGroundHeight(0, 0) : 0;
+        playerPos.set(0, resetY, 0);
         playerYaw = Math.PI;
         playerHolder.rotation.y = playerYaw;
         verticalVel = 0;
@@ -760,17 +824,25 @@ export function CharacterTestArenaView({
         keysRef.current = {};
         camYawRef.current = 0;
         camPitchRef.current = 0.32;
-        arena.resetProps();
+        arena?.resetProps();
         setInventoryItems([]);
         setNearbyLootUi([]);
         lastNearbyLootKey = '';
+        if (openWorld) {
+          openWorld.snapToPlayer(playerPos);
+          smoothedFocus.set(playerPos.x, playerPos.y + 1.38, playerPos.z);
+          smoothedCamPos.set(playerPos.x, playerPos.y + 2.9, playerPos.z + 5.6);
+          syncCurrentChunkInfo(true);
+        }
         pushAppNotification({
           kind: 'info',
-          titleAr: 'تمت إعادة ضبط الساحة',
-          titleEn: 'Arena Reset',
-          bodyAr: 'تمت إعادة الشخصية والعناصر إلى نقطة البداية.',
-          bodyEn: 'Character and props returned to spawn.',
-          route: 'character_test_arena',
+          titleAr: openWorld ? 'تمت العودة لنقطة البداية' : 'تمت إعادة ضبط الساحة',
+          titleEn: openWorld ? 'Returned to World Spawn' : 'Arena Reset',
+          bodyAr: openWorld
+            ? 'تمت إعادة الشخصية إلى مركز الانطلاق في العالم المفتوح.'
+            : 'تمت إعادة الشخصية والعناصر إلى نقطة البداية.',
+          bodyEn: 'Character returned to spawn.',
+          route: openWorld ? 'karin_characters' : 'character_test_arena',
         });
       }
 
@@ -796,19 +868,21 @@ export function CharacterTestArenaView({
         _moveVec.addScaledVector(_forward, inputY).addScaledVector(_right, inputX).normalize();
       }
 
-      // Compute nearest context-sensitive interactive prop (door, chair, car only — loot is side-screen!)
+      // Compute nearest context-sensitive interactive prop (only in Test Arena)
       let nearPrompt: InteractKind | null = null;
-      if (isDriving) {
-        nearPrompt = 'car_exit';
-      } else if (isSitting) {
-        nearPrompt = 'stand';
-      } else if (!isClimbing && !isHanging && !isSwimming) {
-        const dCar = playerPos.distanceTo(arena.car.position);
-        const dChair = playerPos.distanceTo(arena.chair.interactPos);
-        const dDoor = playerPos.distanceTo(arena.door.interactPos);
-        if (dCar < 3.0) nearPrompt = 'car_enter';
-        else if (dChair < 2.0) nearPrompt = 'chair';
-        else if (dDoor < 2.5) nearPrompt = 'door';
+      if (arena) {
+        if (isDriving) {
+          nearPrompt = 'car_exit';
+        } else if (isSitting) {
+          nearPrompt = 'stand';
+        } else if (!isClimbing && !isHanging && !isSwimming) {
+          const dCar = playerPos.distanceTo(arena.car.position);
+          const dChair = playerPos.distanceTo(arena.chair.interactPos);
+          const dDoor = playerPos.distanceTo(arena.door.interactPos);
+          if (dCar < 3.0) nearPrompt = 'car_enter';
+          else if (dChair < 2.0) nearPrompt = 'chair';
+          else if (dDoor < 2.5) nearPrompt = 'door';
+        }
       }
       if (nearPrompt !== lastPrompt) {
         lastPrompt = nearPrompt;
@@ -816,7 +890,7 @@ export function CharacterTestArenaView({
       }
 
       // Handle tapping an item in side-screen Nearby Loot panel
-      if (pickLootIdRef.current) {
+      if (arena && pickLootIdRef.current) {
         const targetId = pickLootIdRef.current;
         pickLootIdRef.current = null;
         const found = arena.lootItems.find((li) => li.id === targetId && !li.collected);
@@ -855,31 +929,35 @@ export function CharacterTestArenaView({
           });
           showNotice(`تمت إضافة "${found.nameAr}" إلى المخزون`);
         }
+      } else {
+        pickLootIdRef.current = null;
       }
 
       // Update Nearby Loot list when player moves close/away from arena loot
-      const nearbyMatches: NearbyLootSnap[] = [];
-      if (!isDriving) {
-        for (const li of arena.lootItems) {
-          if (li.collected) continue;
-          if (playerPos.distanceTo(li.position) <= 3.4) {
-            nearbyMatches.push({
-              id: li.id,
-              nameAr: li.nameAr,
-              categoryAr: li.categoryAr,
-              rarity: li.rarity,
-            });
+      if (arena) {
+        const nearbyMatches: NearbyLootSnap[] = [];
+        if (!isDriving) {
+          for (const li of arena.lootItems) {
+            if (li.collected) continue;
+            if (playerPos.distanceTo(li.position) <= 3.4) {
+              nearbyMatches.push({
+                id: li.id,
+                nameAr: li.nameAr,
+                categoryAr: li.categoryAr,
+                rarity: li.rarity,
+              });
+            }
           }
         }
-      }
-      const nextLootKey = nearbyMatches.map((m) => m.id).join('|');
-      if (nextLootKey !== lastNearbyLootKey) {
-        lastNearbyLootKey = nextLootKey;
-        setNearbyLootUi(nearbyMatches);
+        const nextLootKey = nearbyMatches.map((m) => m.id).join('|');
+        if (nextLootKey !== lastNearbyLootKey) {
+          lastNearbyLootKey = nextLootKey;
+          setNearbyLootUi(nearbyMatches);
+        }
       }
 
       // Handle Interact [E] / Touch prompt
-      if (interactQueuedRef.current) {
+      if (arena && interactQueuedRef.current) {
         interactQueuedRef.current = false;
         if (nearPrompt === 'car_exit') {
           isDriving = false;
@@ -931,6 +1009,8 @@ export function CharacterTestArenaView({
           playerHolder.rotation.y = playerYaw;
           startOneShot('open_door', 0.68, 0, 0, 0, 0, true);
         }
+      } else {
+        interactQueuedRef.current = false;
       }
 
       if (attackResetTimer > 0) {
@@ -938,8 +1018,8 @@ export function CharacterTestArenaView({
         if (attackResetTimer === 0) attackCombo = 0;
       }
 
-      // === DRIVING CAR MODE ===
-      if (isDriving) {
+      // === DRIVING CAR MODE (Test Arena Only) ===
+      if (isDriving && arena) {
         const keyThrottle =
           (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0) -
           (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0);
@@ -987,7 +1067,7 @@ export function CharacterTestArenaView({
       } else {
         contactShadow.visible = true;
 
-        if (isSitting && inputLen > 0.25) {
+        if (arena && isSitting && inputLen > 0.25) {
           isSitting = false;
           playerPos.set(
             arena.chair.seatPos.x + Math.sin(arena.chair.facingYaw) * 0.72,
@@ -1137,9 +1217,12 @@ export function CharacterTestArenaView({
 
         if (attackQueuedRef.current && !isSitting && !isClimbing && !isHanging && !isSwimming) {
           attackQueuedRef.current = false;
+          const curGroundH = arena
+            ? arena.getGroundHeight(playerPos.x, playerPos.z, playerPos.y)
+            : openWorld!.getGroundHeight(playerPos.x, playerPos.z);
 
           // Aerial Plunge / Dive Attack when airborne!
-          if (!isGrounded && !isPlunging && playerPos.y - arena.getGroundHeight(playerPos.x, playerPos.z, playerPos.y) > 0.35) {
+          if (!isGrounded && !isPlunging && playerPos.y - curGroundH > 0.35) {
             isProne = false;
             isCrouching = false;
             isPlunging = true;
@@ -1149,18 +1232,19 @@ export function CharacterTestArenaView({
             const wm = weaponModeRef.current;
             const trailColor = wm === 'red' ? '#ef4444' : '#38bdf8';
 
-            // Lock onto living enemy within 11m horizontally with exact ballistic dive arc
-            const dx = arena.enemy.position.x - playerPos.x;
-            const dz = arena.enemy.position.z - playerPos.z;
+            // Lock onto living enemy within 11m horizontally when in Test Arena
+            const enemyRef = arena?.enemy;
+            const dx = enemyRef ? enemyRef.position.x - playerPos.x : 0;
+            const dz = enemyRef ? enemyRef.position.z - playerPos.z : 0;
             const distXZ = Math.hypot(dx, dz);
-            if (arena.enemy.alive && distXZ <= 11.0 && distXZ > 0.05) {
+            if (enemyRef && enemyRef.alive && distXZ <= 11.0 && distXZ > 0.05) {
               plungeHasTarget = true;
               const targetYaw = Math.atan2(dx, dz);
               playerYaw = targetYaw;
               playerHolder.rotation.y = playerYaw;
               const flightT = THREE.MathUtils.clamp(distXZ / 16.5, 0.2, 0.34);
               plungeGravity = 24.0;
-              const targetY = arena.enemy.position.y + 0.35;
+              const targetY = enemyRef.position.y + 0.35;
               plungeHorizVel.set(dx / flightT, 0, dz / flightT);
               verticalVel =
                 (targetY - playerPos.y + 0.5 * plungeGravity * flightT * flightT) / flightT;
@@ -1200,8 +1284,8 @@ export function CharacterTestArenaView({
             playAttackSound(attackCombo);
             startOneShot('attack', 0.38, Math.sin(playerYaw), Math.cos(playerYaw), 3.4, 0.8);
 
-            // Check grounded melee hit against Training Enemy
-            if (arena.enemy.alive) {
+            // Check grounded melee hit against Training Enemy (Test Arena)
+            if (arena && arena.enemy.alive) {
               const distE = Math.hypot(
                 arena.enemy.position.x - playerPos.x,
                 arena.enemy.position.z - playerPos.z,
@@ -1242,64 +1326,66 @@ export function CharacterTestArenaView({
           actionState === null;
         vfx.setShieldActive(isBlocking);
 
-        // Water pool check
-        const wp = arena.waterPool;
-        const insidePoolXZ =
-          playerPos.x >= wp.minX + 0.18 &&
-          playerPos.x <= wp.maxX - 0.18 &&
-          playerPos.z >= wp.minZ + 0.18 &&
-          playerPos.z <= wp.maxZ - 0.18;
+        // Water pool check (Test Arena only)
+        if (arena) {
+          const wp = arena.waterPool;
+          const insidePoolXZ =
+            playerPos.x >= wp.minX + 0.18 &&
+            playerPos.x <= wp.maxX - 0.18 &&
+            playerPos.z >= wp.minZ + 0.18 &&
+            playerPos.z <= wp.maxZ - 0.18;
 
-        if (insidePoolXZ && playerPos.y <= wp.surfaceY + 0.18 && !isSitting) {
-          if (!wasInWater) {
-            vfx.spawnWaterSplash(playerPos, wp.surfaceY);
-            actionState = null;
-            actionTimer = 0;
-            isPlunging = false;
-            plungeHasTarget = false;
-            plungeHorizVel.set(0, 0, 0);
-            waterDepthY = Math.min(playerPos.y, wp.surfaceY - 0.56);
-          }
-          isSwimming = true;
-          wasInWater = true;
-          isGrounded = false;
-          jumpsRemaining = 2;
-          isCrouching = false;
-          isProne = false;
-        } else if (!insidePoolXZ) {
-          isSwimming = false;
-          isDiving = false;
-          wasInWater = false;
-        }
-
-        // Auto Wall Climb when walking/moving toward climb wall (dot-product generalized to wall normal)
-        if (!isClimbing && !isHanging && !isSwimming && !isSitting && activeClimbWallIdx === -1 && climbCooldown <= 0) {
-          for (let i = 0; i < arena.climbWalls.length; i++) {
-            const w = arena.climbWalls[i];
-            const nearFace = Math.abs(playerPos.x - (w.faceX + 0.4 * w.normalX)) < 0.46;
-            const inZ = playerPos.z >= w.minZ && playerPos.z <= w.maxZ;
-            const dotInto = _moveVec.x * -w.normalX + _moveVec.z * -w.normalZ;
-            const movingIntoWall = dotInto > 0.16;
-            if (nearFace && inZ && playerPos.y < w.topY - 0.6 && movingIntoWall) {
-              isClimbing = true;
-              activeClimbWallIdx = i;
-              isGrounded = false;
-              verticalVel = 0;
-              isCrouching = false;
-              isProne = false;
+          if (insidePoolXZ && playerPos.y <= wp.surfaceY + 0.18 && !isSitting) {
+            if (!wasInWater) {
+              vfx.spawnWaterSplash(playerPos, wp.surfaceY);
               actionState = null;
-              playerPos.x = w.faceX + 0.4 * w.normalX;
-              playerYaw = Math.atan2(-w.normalX, -w.normalZ);
-              playerHolder.rotation.y = playerYaw;
-              break;
+              actionTimer = 0;
+              isPlunging = false;
+              plungeHasTarget = false;
+              plungeHorizVel.set(0, 0, 0);
+              waterDepthY = Math.min(playerPos.y, wp.surfaceY - 0.56);
             }
+            isSwimming = true;
+            wasInWater = true;
+            isGrounded = false;
+            jumpsRemaining = 2;
+            isCrouching = false;
+            isProne = false;
+          } else if (!insidePoolXZ) {
+            isSwimming = false;
+            isDiving = false;
+            wasInWater = false;
           }
-        } else if (!isClimbing && !isHanging) {
-          activeClimbWallIdx = -1;
+
+          // Auto Wall Climb when walking/moving toward climb wall
+          if (!isClimbing && !isHanging && !isSwimming && !isSitting && activeClimbWallIdx === -1 && climbCooldown <= 0) {
+            for (let i = 0; i < arena.climbWalls.length; i++) {
+              const w = arena.climbWalls[i];
+              const nearFace = Math.abs(playerPos.x - (w.faceX + 0.4 * w.normalX)) < 0.46;
+              const inZ = playerPos.z >= w.minZ && playerPos.z <= w.maxZ;
+              const dotInto = _moveVec.x * -w.normalX + _moveVec.z * -w.normalZ;
+              const movingIntoWall = dotInto > 0.16;
+              if (nearFace && inZ && playerPos.y < w.topY - 0.6 && movingIntoWall) {
+                isClimbing = true;
+                activeClimbWallIdx = i;
+                isGrounded = false;
+                verticalVel = 0;
+                isCrouching = false;
+                isProne = false;
+                actionState = null;
+                playerPos.x = w.faceX + 0.4 * w.normalX;
+                playerYaw = Math.atan2(-w.normalX, -w.normalZ);
+                playerHolder.rotation.y = playerYaw;
+                break;
+              }
+            }
+          } else if (!isClimbing && !isHanging) {
+            activeClimbWallIdx = -1;
+          }
         }
 
         // === AUTOMATIC WALL CLIMB / LEDGE HANG / MANTLE ===
-        if (isClimbing || isHanging) {
+        if (arena && (isClimbing || isHanging)) {
           const w = arena.climbWalls[Math.max(0, activeClimbWallIdx)];
           playerPos.x = w.faceX + 0.4 * w.normalX;
           playerYaw = Math.atan2(-w.normalX, -w.normalZ);
@@ -1386,8 +1472,9 @@ export function CharacterTestArenaView({
           animator?.setMovingInStance(movingClimb);
           animator?.setState(isHanging ? 'hang_edge' : 'climb_wall');
           animator?.update(dt, movingClimb ? 3.2 : 0, upInput);
-        } else if (isSwimming) {
+        } else if (arena && isSwimming) {
           // === STICK-DRIVEN SWIMMING & DIVING ===
+          const wp = arena.waterPool;
           const swimSpeed = shiftHeld || joyAnalogSprint ? 5.8 : 3.6;
           if (inputLen > 0.08) {
             const tgtYaw = Math.atan2(_moveVec.x, _moveVec.z);
@@ -1449,7 +1536,7 @@ export function CharacterTestArenaView({
             playerPos.x += plungeHorizVel.x * dt;
             playerPos.z += plungeHorizVel.z * dt;
             // Keep exact ballistic dive velocity so targeted plunge always lands cleanly on enemy
-            if (plungeHasTarget && arena.enemy.alive) {
+            if (arena && plungeHasTarget && arena.enemy.alive) {
               const dx = arena.enemy.position.x - playerPos.x;
               const dz = arena.enemy.position.z - playerPos.z;
               const d = Math.hypot(dx, dz);
@@ -1533,13 +1620,16 @@ export function CharacterTestArenaView({
             playerPos.z += _moveVec.z * currentSpeed * dt;
           }
 
-          arena.resolveHorizontalCollision(playerPos, 0.38);
-
-          const r = Math.hypot(playerPos.x, playerPos.z);
-          if (r > arena.arenaRadius) {
-            const s = arena.arenaRadius / r;
-            playerPos.x *= s;
-            playerPos.z *= s;
+          if (arena) {
+            arena.resolveHorizontalCollision(playerPos, 0.38);
+            const r = Math.hypot(playerPos.x, playerPos.z);
+            if (r > arena.arenaRadius) {
+              const s = arena.arenaRadius / r;
+              playerPos.x *= s;
+              playerPos.z *= s;
+            }
+          } else if (openWorld) {
+            openWorld.resolveHorizontalCollision(playerPos, 0.38);
           }
 
           if (isGrounded) {
@@ -1552,13 +1642,14 @@ export function CharacterTestArenaView({
           // Snappy fast jump + double-tap double jump exclusively on Jump button!
           if (jumpQueuedRef.current) {
             jumpQueuedRef.current = false;
-            const db = arena.divingBoard;
+            const db = arena?.divingBoard;
             const onDivingBoard =
-              playerPos.x >= db.minX &&
-              playerPos.x <= db.maxX &&
-              playerPos.z >= db.minZ &&
-              playerPos.z <= db.maxZ &&
-              Math.abs(playerPos.y - db.topY) < 0.25;
+              Boolean(db) &&
+              playerPos.x >= db!.minX &&
+              playerPos.x <= db!.maxX &&
+              playerPos.z >= db!.minZ &&
+              playerPos.z <= db!.maxZ &&
+              Math.abs(playerPos.y - db!.topY) < 0.25;
 
             const jumpMult = jumpBuffTimerRef.current > 0 ? 1.28 : 1.0;
             if (coyoteTimer > 0 && onDivingBoard) {
@@ -1587,17 +1678,25 @@ export function CharacterTestArenaView({
           }
 
           const wasGrounded = isGrounded;
-          const groundY = arena.getGroundHeight(playerPos.x, playerPos.z, playerPos.y);
+          const groundY = arena
+            ? arena.getGroundHeight(playerPos.x, playerPos.z, playerPos.y)
+            : openWorld!.getGroundHeight(playerPos.x, playerPos.z);
           verticalVel -= (isPlunging ? plungeGravity : 39.5) * dt;
           playerPos.y += verticalVel * dt;
 
           // Trigger plunge impact immediately upon hitting ground or slamming right on enemy!
-          const enemyDistXZ = Math.hypot(
-            arena.enemy.position.x - playerPos.x,
-            arena.enemy.position.z - playerPos.z,
-          );
+          const enemyDistXZ = arena
+            ? Math.hypot(
+                arena.enemy.position.x - playerPos.x,
+                arena.enemy.position.z - playerPos.z,
+              )
+            : Infinity;
           const hitEnemyMidAir =
-            isPlunging && arena.enemy.alive && enemyDistXZ < 1.35 && playerPos.y <= groundY + 1.25;
+            Boolean(arena) &&
+            isPlunging &&
+            arena!.enemy.alive &&
+            enemyDistXZ < 1.35 &&
+            playerPos.y <= groundY + 1.25;
 
           if (playerPos.y <= groundY || hitEnemyMidAir) {
             const impactVel = verticalVel;
@@ -1616,7 +1715,7 @@ export function CharacterTestArenaView({
               vfx.spawnPlungeImpact(playerPos, pColor, sColor);
               playPlungeImpactSound();
               cameraShakeTimer = 0.24;
-              if (arena.enemy.alive && enemyDistXZ <= 3.1) {
+              if (arena && arena.enemy.alive && enemyDistXZ <= 3.1) {
                 const res = arena.enemy.hit(45, true);
                 if (res.damaged) {
                   showNotice(
@@ -1684,7 +1783,9 @@ export function CharacterTestArenaView({
         }
 
         playerHolder.position.copy(playerPos);
-        const groundBelow = arena.getGroundHeight(playerPos.x, playerPos.z, playerPos.y);
+        const groundBelow = arena
+          ? arena.getGroundHeight(playerPos.x, playerPos.z, playerPos.y)
+          : openWorld!.getGroundHeight(playerPos.x, playerPos.z);
         const hAbove = Math.max(0, playerPos.y - groundBelow);
         contactShadow.position.set(playerPos.x, groundBelow + 0.02, playerPos.z);
         contactShadow.scale.setScalar(THREE.MathUtils.clamp(1 - hAbove * 0.16, 0.42, 1));
@@ -1718,7 +1819,7 @@ export function CharacterTestArenaView({
         setHudContext(nextContext);
       }
 
-      if (isDriving) {
+      if (isDriving && arena) {
         const kmh = Math.round(Math.abs(arena.car.speed) * 7.2);
         if (kmh !== lastKmhReported) {
           lastKmhReported = kmh;
@@ -1766,7 +1867,7 @@ export function CharacterTestArenaView({
         Math.max(0.55, smoothedFocus.y + vertDist),
         smoothedFocus.z + Math.cos(camYaw) * horizDist,
       );
-      arena.clampCameraRay(smoothedFocus, _desiredCamPos, 0.28);
+      (arena ?? openWorld)!.clampCameraRay(smoothedFocus, _desiredCamPos, 0.28);
       smoothedCamPos.lerp(_desiredCamPos, 1 - Math.exp(-15 * dt));
       camera.position.copy(smoothedCamPos);
       if (cameraShakeTimer > 0) {
@@ -1777,14 +1878,19 @@ export function CharacterTestArenaView({
       }
       camera.lookAt(smoothedFocus);
 
-      arena.update(_tmpVec.copy(playerPos), dt, timeSec);
-      if (hornFlashTimerRef.current > 0) {
-        arena.car.headlightGlow.color.set('#f5d77f');
+      if (arena) {
+        arena.update(_tmpVec.copy(playerPos), dt, timeSec);
+        if (hornFlashTimerRef.current > 0) {
+          arena.car.headlightGlow.color.set('#f5d77f');
+        }
+      } else if (openWorld) {
+        openWorld.update(_tmpVec.copy(playerPos), dt, timeSec);
       }
 
       radarAccum += dt;
       if (radarAccum >= 0.08) {
         radarAccum = 0;
+        if (openWorld) syncCurrentChunkInfo();
         drawMiniRadar();
       }
 
@@ -1799,6 +1905,55 @@ export function CharacterTestArenaView({
       }
     };
 
+    if (openWorld && typeof window !== 'undefined') {
+      (window as unknown as Record<string, unknown>).__karinsOpenWorld = {
+        getStats: openWorld.getStats,
+        getChunkAtWorld: openWorld.getChunkAtWorld,
+        getChunkState: openWorld.getChunkState,
+        setChunkElevation: (cx: number, cz: number, elev: number) => {
+          const info = openWorld.setChunkElevation(cx, cz, elev);
+          syncCurrentChunkInfo(true);
+          return info;
+        },
+        setChunkMaterial: (cx: number, cz: number, mat: ChunkMaterialMode) => {
+          const info = openWorld.setChunkMaterial(cx, cz, mat);
+          syncCurrentChunkInfo(true);
+          return info;
+        },
+        resetChunkOverride: (cx: number, cz: number) => {
+          const info = openWorld.resetChunkOverride(cx, cz);
+          syncCurrentChunkInfo(true);
+          return info;
+        },
+        teleportTo: (x: number, z: number) => {
+          const gy = openWorld.getGroundHeight(x, z);
+          playerPos.set(x, gy, z);
+          playerHolder.position.copy(playerPos);
+          verticalVel = 0;
+          isGrounded = true;
+          openWorld.snapToPlayer(playerPos);
+          const dist = camDistanceRef.current;
+          const pitch = camPitchRef.current;
+          const cYaw = camYawRef.current;
+          smoothedFocus.set(x, gy + 1.38, z);
+          smoothedCamPos.set(
+            x + Math.sin(cYaw) * Math.cos(pitch) * dist,
+            Math.max(gy + 0.55, smoothedFocus.y + Math.sin(pitch) * dist),
+            z + Math.cos(cYaw) * Math.cos(pitch) * dist,
+          );
+          syncCurrentChunkInfo(true);
+        },
+        getPlayerState: () => ({
+          x: Number(playerPos.x.toFixed(3)),
+          y: Number(playerPos.y.toFixed(3)),
+          z: Number(playerPos.z.toFixed(3)),
+          groundY: Number(openWorld.getGroundHeight(playerPos.x, playerPos.z).toFixed(3)),
+          isGrounded,
+          speed: Number(currentSpeed.toFixed(2)),
+        }),
+      };
+    }
+
     if (isSoftwareGl) tick();
     else frameId = requestAnimationFrame(tick);
 
@@ -1809,13 +1964,18 @@ export function CharacterTestArenaView({
       window.removeEventListener('resize', handleResize);
       renderer.domElement.removeEventListener('wheel', handleWheel);
       resizeObs?.disconnect();
+      if (typeof window !== 'undefined') {
+        delete (window as unknown as Record<string, unknown>).__karinsOpenWorld;
+      }
+      openWorldRef.current = null;
+      openWorld?.dispose();
       vfx.dispose();
       loadedAsset?.clothSim?.dispose();
       if (loadedAsset?.clothWorldGroup) scene.remove(loadedAsset.clothWorldGroup);
       disposeObject3D(scene);
       studio.dispose();
     };
-  }, [character]);
+  }, [character, isOpenWorld]);
 
   // Camera orbit handlers (plus LMB attack tap detection if user clicks quickly without dragging)
   const downPosRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -1990,12 +2150,14 @@ export function CharacterTestArenaView({
             KARINS
           </div>
           <p className="text-sm font-medium text-[#f5d77f]">
-            جاري تجهيز الساحة ({character.nameAr})...
+            {isOpenWorld
+              ? `جاري تجهيز عالم كارين المفتوح (${character.nameAr})...`
+              : `جاري تجهيز الساحة (${character.nameAr})...`}
           </p>
         </div>
       )}
 
-      {/* Top Smart HUD Bar + Functional Mini Arena Radar (Safe Area Aware) */}
+      {/* Top Smart HUD Bar + Functional Mini Radar (Safe Area Aware) */}
       <header
         dir="ltr"
         className="safe-hud-padding pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-2"
@@ -2007,7 +2169,7 @@ export function CharacterTestArenaView({
               ref={radarCanvasRef}
               width={56}
               height={56}
-              aria-label="خريطة الساحة المصغرة"
+              aria-label={isOpenWorld ? 'بوصلة العالم المصغرة' : 'خريطة الساحة المصغرة'}
               className="h-full w-full rounded-full"
             />
           </div>
@@ -2022,20 +2184,24 @@ export function CharacterTestArenaView({
               <span className="text-[#f5d77f]">{ANIM_LABELS[animLabel]}</span>
             </div>
             <div className="text-[9px] text-white/60 sm:text-[10px]">
-              {hudContext === 'driving'
-                ? 'وضع القيادة'
-                : hudContext === 'swimming'
-                  ? 'في الماء (العصا للغوص والسباحة)'
-                  : hudContext === 'climbing'
-                    ? 'تسلق تلقائي للجدار'
-                    : hudContext === 'sitting'
-                      ? 'جلوس'
-                      : 'التجول والقتال'}
+              {isOpenWorld
+                ? currentChunkUi
+                  ? `عالم كارين · مربع (${currentChunkUi.cx}, ${currentChunkUi.cz})`
+                  : 'عالم كارين المفتوح'
+                : hudContext === 'driving'
+                  ? 'وضع القيادة'
+                  : hudContext === 'swimming'
+                    ? 'في الماء (العصا للغوص والسباحة)'
+                    : hudContext === 'climbing'
+                      ? 'تسلق تلقائي للجدار'
+                      : hudContext === 'sitting'
+                        ? 'جلوس'
+                        : 'التجول والقتال'}
             </div>
           </div>
         </div>
 
-        {/* Top-Right Compact Utility Circles/Pills + Weapon Switch + Inventory */}
+        {/* Top-Right Compact Utility Circles/Pills + Weapon Switch + Inventory / Chunk Control */}
         <div dir="rtl" className="pointer-events-auto flex items-center gap-1.5">
           <button
             type="button"
@@ -2055,24 +2221,40 @@ export function CharacterTestArenaView({
             <span className="hidden sm:inline">{WEAPON_MODE_LABELS[weaponMode]}</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => setInventoryOpen((v) => !v)}
-            aria-label="المخزون"
-            className={`relative inline-flex h-9 items-center gap-1 rounded-full border px-2.5 text-[11px] font-bold transition-colors sm:h-10 sm:px-3 ${
-              inventoryOpen
-                ? 'border-[#38bdf8] bg-[#0284c7]/30 text-white'
-                : 'border-[#d4af37]/60 bg-[#05070d]/88 text-[#f5d77f] hover:border-[#f5d77f]'
-            }`}
-          >
-            <IconInventoryBag className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">المخزون</span>
-            {totalInvCount > 0 && (
-              <span className="rounded-full bg-[#08eaa0] px-1.5 text-[9px] font-extrabold text-[#04100d]">
-                {totalInvCount}
-              </span>
-            )}
-          </button>
+          {!isOpenWorld ? (
+            <button
+              type="button"
+              onClick={() => setInventoryOpen((v) => !v)}
+              aria-label="المخزون"
+              className={`relative inline-flex h-9 items-center gap-1 rounded-full border px-2.5 text-[11px] font-bold transition-colors sm:h-10 sm:px-3 ${
+                inventoryOpen
+                  ? 'border-[#38bdf8] bg-[#0284c7]/30 text-white'
+                  : 'border-[#d4af37]/60 bg-[#05070d]/88 text-[#f5d77f] hover:border-[#f5d77f]'
+              }`}
+            >
+              <IconInventoryBag className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">المخزون</span>
+              {totalInvCount > 0 && (
+                <span className="rounded-full bg-[#08eaa0] px-1.5 text-[9px] font-extrabold text-[#04100d]">
+                  {totalInvCount}
+                </span>
+              )}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setChunkPanelOpen((v) => !v)}
+              aria-label="تحكم المربع"
+              className={`inline-flex h-9 items-center gap-1 rounded-full border px-2.5 text-[11px] font-bold transition-colors sm:h-10 sm:px-3 ${
+                chunkPanelOpen
+                  ? 'border-[#08eaa0] bg-[#052920] text-[#08eaa0]'
+                  : 'border-[#d4af37]/60 bg-[#05070d]/88 text-[#08eaa0] hover:border-[#08eaa0]'
+              }`}
+            >
+              <span className="text-[10px] font-extrabold">50×50</span>
+              <span className="hidden sm:inline">مربع الأرض</span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -2119,6 +2301,118 @@ export function CharacterTestArenaView({
           </button>
         </div>
       </header>
+
+      {/* Collapsible Per-Chunk Elevation & Material Panel (Open World Only) */}
+      {isOpenWorld && chunkPanelOpen && currentChunkUi && (
+        <div
+          dir="rtl"
+          role="dialog"
+          aria-label="تحكم مربع الأرض الحالي"
+          onPointerDown={(e) => e.stopPropagation()}
+          className="pointer-events-auto absolute top-16 left-3 z-30 flex w-64 flex-col gap-2 rounded-2xl border border-[#08eaa0]/65 bg-[#05070d]/96 p-3 shadow-2xl sm:left-5 sm:w-72"
+        >
+          <div className="flex items-center justify-between border-b border-white/10 pb-1.5">
+            <div className="text-xs font-extrabold text-[#08eaa0]">
+              مربع ({currentChunkUi.cx}, {currentChunkUi.cz}) · 50×50م
+            </div>
+            <button
+              type="button"
+              onClick={() => setChunkPanelOpen(false)}
+              aria-label="إغلاق لوحة المربع"
+              className="flex h-6 w-6 items-center justify-center rounded-full border border-white/20 text-white/80 hover:border-[#08eaa0]"
+            >
+              <IconClose className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          <div className="flex items-center justify-between text-[11px] text-white/75">
+            <span>المربعات المحمّلة: {loadedChunksCount}</span>
+            <span>مستوى التفصيل: LOD{currentChunkUi.lod}</span>
+          </div>
+
+          <div className="flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-[#0b1320] px-2.5 py-1.5">
+            <span className="text-[11px] font-bold text-white/90">
+              الارتفاع: {currentChunkUi.elevationOffset >= 0 ? `+${currentChunkUi.elevationOffset}` : currentChunkUi.elevationOffset}م
+            </span>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => {
+                  const ow = openWorldRef.current;
+                  if (!ow) return;
+                  const next = ow.setChunkElevation(
+                    currentChunkUi.cx,
+                    currentChunkUi.cz,
+                    currentChunkUi.elevationOffset - 0.5,
+                  );
+                  setCurrentChunkUi(next);
+                }}
+                className="rounded border border-white/20 bg-[#152033] px-2 py-0.5 text-xs font-extrabold text-white hover:border-[#f5d77f]"
+              >
+                -0.5
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const ow = openWorldRef.current;
+                  if (!ow) return;
+                  const next = ow.setChunkElevation(
+                    currentChunkUi.cx,
+                    currentChunkUi.cz,
+                    currentChunkUi.elevationOffset + 0.5,
+                  );
+                  setCurrentChunkUi(next);
+                }}
+                className="rounded border border-[#08eaa0]/60 bg-[#082c23] px-2 py-0.5 text-xs font-extrabold text-[#08eaa0] hover:brightness-110"
+              >
+                +0.5
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-1.5 text-[11px] font-bold">
+            {(
+              [
+                ['auto', 'تلقائي'],
+                ['asphalt', 'أسفلت'],
+                ['concrete', 'خرسانة'],
+                ['stone_tile', 'بلاط حجري'],
+              ] as Array<[ChunkMaterialMode, string]>
+            ).map(([matKey, label]) => (
+              <button
+                key={matKey}
+                type="button"
+                onClick={() => {
+                  const ow = openWorldRef.current;
+                  if (!ow) return;
+                  const next = ow.setChunkMaterial(currentChunkUi.cx, currentChunkUi.cz, matKey);
+                  setCurrentChunkUi(next);
+                }}
+                className={`rounded-lg border px-2 py-1.5 transition-colors ${
+                  currentChunkUi.materialMode === matKey
+                    ? 'border-[#08eaa0] bg-[#08eaa0]/20 text-[#08eaa0]'
+                    : 'border-white/15 bg-[#0b1320] text-white/80 hover:border-white/35'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              const ow = openWorldRef.current;
+              if (!ow) return;
+              const next = ow.resetChunkOverride(currentChunkUi.cx, currentChunkUi.cz);
+              setCurrentChunkUi(next);
+            }}
+            className="rounded-lg border border-white/20 bg-[#111928] py-1 text-[11px] font-bold text-white/85 hover:border-[#f5d77f]"
+          >
+            إعادة هذا المربع للافتراضي
+          </button>
+        </div>
+      )}
 
       {/* Side-Screen Nearby Loot Strip (appears automatically ONLY beside dropped loot/chest items) */}
       {nearbyLootUi.length > 0 && hudContext !== 'driving' && (

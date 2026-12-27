@@ -43,6 +43,7 @@ interface KarinCharacterSelectPageProps {
   initialOpenEditor?: boolean;
   onConfirmCharacter: (character: KarinCharacterConfig) => void;
   onEnterWorld: (character: KarinCharacterConfig) => void;
+  onPlayOpenWorld?: (character: KarinCharacterConfig) => void;
   onBack: () => void;
 }
 
@@ -96,6 +97,7 @@ export function KarinCharacterSelectPage({
   initialOpenEditor = false,
   onConfirmCharacter,
   onEnterWorld,
+  onPlayOpenWorld,
   onBack,
 }: KarinCharacterSelectPageProps) {
   const [characters, setCharacters] = useState<KarinCharacterConfig[]>(() =>
@@ -188,6 +190,14 @@ export function KarinCharacterSelectPage({
     setActiveCharacter(active);
     onConfirmCharacter(active);
     onEnterWorld(active);
+  };
+
+  const handlePlayOpenWorldNow = () => {
+    const { all, active } = activateKarinCharacter(selectedCharacter);
+    setCharacters(all);
+    setActiveCharacter(active);
+    onConfirmCharacter(active);
+    (onPlayOpenWorld ?? onEnterWorld)(active);
   };
 
   const handleSaveFromEditor = (saved: KarinCharacterConfig) => {
@@ -283,11 +293,12 @@ export function KarinCharacterSelectPage({
   }
 
   return (
+    <>
     <motion.main
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-      className="my-auto flex flex-col gap-2 py-0.5 sm:gap-3 [@media(orientation:landscape)_and_(max-height:520px)]:gap-1.5"
+      className="my-auto flex flex-col gap-2 pt-0.5 pb-16 sm:gap-3 sm:pb-20 [@media(orientation:landscape)_and_(max-height:520px)]:gap-1.5 [@media(orientation:landscape)_and_(max-height:520px)]:pb-14"
     >
       {/* Compact Top Action Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#08eaa0]/25 pb-2 [@media(orientation:landscape)_and_(max-height:520px)]:pb-1">
@@ -557,5 +568,21 @@ export function KarinCharacterSelectPage({
         </div>
       </section>
     </motion.main>
+
+      {/* Fixed Floating Play Button in Bottom-Right Corner (Outside motion.main so viewport-fixed always) */}
+      <button
+        type="button"
+        onClick={handlePlayOpenWorldNow}
+        aria-label="اللعب"
+        style={{
+          bottom: 'max(1rem, env(safe-area-inset-bottom, 0px))',
+          right: 'max(1rem, env(safe-area-inset-right, 0px))',
+        }}
+        className="fixed z-40 inline-flex items-center gap-2 rounded-2xl border-2 border-[#f5d77f] bg-gradient-to-b from-[#08eaa0] to-[#059669] px-5 py-3 text-sm font-black text-[#04100d] shadow-[0_10px_28px_rgba(8,234,160,0.38)] transition-transform hover:scale-[1.03] active:scale-95 sm:px-6 sm:py-3.5 sm:text-base"
+      >
+        <Play className="h-4 w-4 fill-current sm:h-5 sm:w-5" aria-hidden="true" />
+        <span>اللعب</span>
+      </button>
+    </>
   );
 }

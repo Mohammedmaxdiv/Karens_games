@@ -38,7 +38,11 @@ import {
   type KarinCharacterConfig,
 } from './data/characterSystem';
 
-type ActiveScreen = 'worlds' | 'karin_characters' | 'character_test_arena';
+type ActiveScreen =
+  | 'worlds'
+  | 'karin_characters'
+  | 'character_test_arena'
+  | 'open_world';
 
 function tryLockLandscapeOrientation() {
   try {
@@ -187,12 +191,20 @@ export default function App() {
     setActiveScreen('character_test_arena');
   };
 
-  if (activeScreen === 'character_test_arena') {
+  const handleEnterOpenWorld = (character: KarinCharacterConfig) => {
+    setActiveKarinCharacter(character);
+    const updated = saveWorldProfile('karin', character.nameAr);
+    setProfiles(updated);
+    setActiveScreen('open_world');
+  };
+
+  if (activeScreen === 'character_test_arena' || activeScreen === 'open_world') {
+    const isWorldMode = activeScreen === 'open_world';
     return (
       <>
         <NotificationHost />
         <StudioErrorBoundary
-          fallbackTitle="تعذّر تحميل مساحة التجربة"
+          fallbackTitle={isWorldMode ? 'تعذّر تحميل عالم كارين' : 'تعذّر تحميل مساحة التجربة'}
           onBack={() => {
             setOpenEditorImmediately(false);
             setActiveScreen('karin_characters');
@@ -202,12 +214,15 @@ export default function App() {
             fallback={
               <div className="flex min-h-screen w-full items-center justify-center bg-[#050b0e] text-xs font-bold text-[#08eaa0]">
                 <Loader2 className="ml-2 h-4 w-4 animate-spin" aria-hidden="true" />
-                <span>جارٍ تحميل مساحة التجربة...</span>
+                <span>
+                  {isWorldMode ? 'جارٍ تحميل عالم كارين المفتوح...' : 'جارٍ تحميل مساحة التجربة...'}
+                </span>
               </div>
             }
           >
             <CharacterTestArenaView
               character={activeKarinCharacter}
+              mode={isWorldMode ? 'open_world' : 'test_arena'}
               onOpenCustomize={() => {
                 setOpenEditorImmediately(true);
                 setActiveScreen('karin_characters');
@@ -360,6 +375,7 @@ export default function App() {
               initialOpenEditor={openEditorImmediately}
               onConfirmCharacter={handleConfirmKarinCharacter}
               onEnterWorld={handleEnterTestArena}
+              onPlayOpenWorld={handleEnterOpenWorld}
               onBack={() => {
                 setOpenEditorImmediately(false);
                 setActiveScreen('worlds');
