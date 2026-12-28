@@ -91,7 +91,7 @@ import {
 } from './CharacterStudioFrame';
 import { WardrobeItemThumbnail } from './WardrobeItemThumbnail';
 import { pushAppNotification } from '../services/notificationService';
-import { isPermissionGranted } from '../services/permissionsService';
+import { bakeAndCacheOptimizedCharacter } from '../engine/characterOptimizer';
 
 export type EditorTab =
   | 'character'
@@ -243,6 +243,7 @@ export function CharacterStudioEditor({
   const [windStrength, setWindStrength] = useState(0.55);
   const [statusNote, setStatusNote] = useState<string | null>(null);
   const [isModelLoading, setIsModelLoading] = useState(true);
+  const [modelLoadProgress, setModelLoadProgress] = useState(18);
   const [isLandscapeMobile, setIsLandscapeMobile] = useState<boolean>(() =>
     typeof window !== 'undefined'
       ? window.matchMedia('(orientation: landscape) and (max-height: 540px)').matches
@@ -253,6 +254,7 @@ export function CharacterStudioEditor({
   );
   const [autoSavedFlash, setAutoSavedFlash] = useState(false);
   const [isExportingGlb, setIsExportingGlb] = useState(false);
+  const [isSavingAndBaking, setIsSavingAndBaking] = useState(false);
 
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
@@ -304,6 +306,18 @@ export function CharacterStudioEditor({
       toastTimerRef.current = null;
     }, 2600);
   }, []);
+
+  useEffect(() => {
+    if (!isModelLoading) {
+      setModelLoadProgress(100);
+      return;
+    }
+    setModelLoadProgress(22);
+    const id = window.setInterval(() => {
+      setModelLoadProgress((p) => (p >= 90 ? p : Math.min(90, p + (p < 55 ? 14 : 6))));
+    }, 90);
+    return () => window.clearInterval(id);
+  }, [isModelLoading]);
 
   // Close active floating popup on Escape key
   useEffect(() => {
@@ -451,7 +465,7 @@ export function CharacterStudioEditor({
 
     const studio = createStudioRenderer(container, scene, { maxPixelRatio: 2 });
     const { renderer, isSoftwareGl } = studio;
-    renderer.toneMappingExposure = 0.96;
+    renderer.toneMappingExposure = 1.16;
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
@@ -465,21 +479,21 @@ export function CharacterStudioEditor({
 
     preloadKarinVrmAvatars();
 
-    // Authentic 3-point CharacterStudio lighting with warm neutral fill + subtle back emerald rim
-    scene.add(new THREE.HemisphereLight('#faf6f0', '#181412', 0.88));
+    // Bright 3-point CharacterStudio lighting with warm neutral fill + crisp emerald rim
+    scene.add(new THREE.HemisphereLight('#ffffff', '#4a5562', 1.25));
 
-    const key = new THREE.DirectionalLight('#fff8ee', 1.5);
+    const key = new THREE.DirectionalLight('#fff9f0', 1.98);
     key.position.set(2.5, 4.0, 3.2);
     key.castShadow = !isSoftwareGl;
     key.shadow.mapSize.set(1024, 1024);
     key.shadow.bias = -0.0005;
     scene.add(key);
 
-    const rim = new THREE.DirectionalLight('#08eaa0', 0.56);
+    const rim = new THREE.DirectionalLight('#3ef5b8', 0.74);
     rim.position.set(-2.4, 2.5, -3.8);
     scene.add(rim);
 
-    const fill = new THREE.DirectionalLight('#ffede2', 0.54);
+    const fill = new THREE.DirectionalLight('#fff2e8', 0.88);
     fill.position.set(-2.4, 1.4, 2.4);
     scene.add(fill);
 
@@ -794,12 +808,11 @@ export function CharacterStudioEditor({
           loadedGenderRef.current = charNow.genderStyle ?? null;
           loadedStructuralKeyRef.current = structuralKey;
           animatorRef.current = animator;
+          setModelLoadProgress(100);
           requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-              if (!cancelled) {
-                setIsModelLoading(false);
-              }
-            });
+            if (!cancelled) {
+              setIsModelLoading(false);
+            }
           });
         })
         .catch(() => {
@@ -1092,17 +1105,9 @@ export function CharacterStudioEditor({
     }));
   };
 
-  const handleSave = () => {
-    if (!isPermissionGranted('storage')) {
-      void pushAppNotification({
-        kind: 'warning',
-        titleAr: 'صلاحية التخزين مرفوضة',
-        bodyAr: 'تم الحفظ مؤقتاً في الجلسة، فعّل صلاحية التخزين لضمان الحفظ الدائم.',
-        titleEn: 'Storage Permission Denied',
-        bodyEn: 'Enable storage permission for persistent saves.',
-        route: 'studio',
-      });
-    }
+  const handleSave = async () => {
+    if (isSavingAndBaking) return;
+    setIsSavingAndBaking(true);
     try {
       const normalized = {
         ...latestCharacterRef.current,
@@ -1111,14 +1116,23 @@ export function CharacterStudioEditor({
       latestCharacterRef.current = normalized;
       setCharacter(normalized);
       saveCharacterConfig(normalized);
+
+      // Bake safe per-bone merged snapshot into zero-permission IndexedDB (idb-keyval).
+      // Live customization viewport stays completely unmerged & responsive.
+      const baked = await bakeAndCacheOptimizedCharacter(normalized);
+
       onSaveAndActivate(normalized);
-      showToast('تم حفظ وتفعيل الشخصية');
+      const optNote =
+        baked && baked.originalDrawCalls > baked.mergedDrawCalls
+          ? ` (تقليل Draw Calls من ${baked.originalDrawCalls} إلى ${baked.mergedDrawCalls})`
+          : '';
+      showToast(`تم حفظ وتجهيز الشخصية للعب${optNote}`);
       void pushAppNotification({
         kind: 'success',
         titleAr: 'تم حفظ الشخصية',
-        bodyAr: `تم حفظ وتفعيل "${normalized.nameAr}" بنجاح.`,
+        bodyAr: `تم حفظ وتجهيز "${normalized.nameAr}" للعب بدون أي أذونات${optNote}.`,
         titleEn: 'Character Saved',
-        bodyEn: `${normalized.nameAr} saved and activated.`,
+        bodyEn: `${normalized.nameAr} saved and prepared for play.`,
         route: 'studio',
       });
     } catch (err) {
@@ -1132,6 +1146,8 @@ export function CharacterStudioEditor({
         bodyEn: msg,
         route: 'studio',
       });
+    } finally {
+      setIsSavingAndBaking(false);
     }
   };
 
@@ -1640,11 +1656,18 @@ export function CharacterStudioEditor({
         <div className="space-y-2 p-3">
           <button
             type="button"
-            onClick={handleSave}
-            className="inline-flex w-full items-center justify-center gap-1.5 rounded-[4px] bg-[#08eaa0] py-2 text-xs font-extrabold text-[#04100d]"
+            disabled={isSavingAndBaking}
+            onClick={() => void handleSave()}
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-[4px] bg-[#08eaa0] py-2 text-xs font-extrabold text-[#04100d] disabled:opacity-65"
           >
-            <Save className="h-3.5 w-3.5" />
-            <span>حفظ وتفعيل الشخصية</span>
+            {isSavingAndBaking ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Save className="h-3.5 w-3.5" />
+            )}
+            <span>
+              {isSavingAndBaking ? 'جارٍ حفظ وتجهيز الشخصية...' : 'حفظ وتفعيل الشخصية'}
+            </span>
           </button>
           <button
             type="button"
@@ -1843,11 +1866,28 @@ export function CharacterStudioEditor({
           <div
             role="status"
             aria-live="polite"
-            className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center"
+            className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-[#050b0e]/60 px-6"
           >
-            <div className="flex items-center gap-2 rounded-full border border-[#08eaa0]/45 bg-[#050b0e]/95 px-4 py-2 text-xs font-bold text-[#08eaa0] shadow-[0_8px_28px_rgba(0,0,0,0.65)]">
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              <span>جارٍ تحميل الشخصية...</span>
+            <div className="w-60 space-y-2 rounded-xl border border-[#08eaa0]/45 bg-[#050b0e]/95 px-4 py-3 shadow-[0_8px_28px_rgba(0,0,0,0.65)]">
+              <div className="flex items-center justify-between text-xs font-bold text-[#08eaa0]">
+                <span>جارٍ تحميل الشخصية...</span>
+                <span className="font-mono tabular-nums text-white/85">
+                  {modelLoadProgress}%
+                </span>
+              </div>
+              <div
+                role="progressbar"
+                aria-label="جارٍ تحميل الشخصية"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={modelLoadProgress}
+                className="h-2 w-full overflow-hidden rounded-full bg-white/10"
+              >
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-[#059669] via-[#08eaa0] to-[#6ee7b7] transition-[width] duration-150 ease-out"
+                  style={{ width: `${modelLoadProgress}%` }}
+                />
+              </div>
             </div>
           </div>
         )}
@@ -2242,6 +2282,24 @@ export function CharacterStudioEditor({
           </div>
         </div>
       </footer>
+
+      {isSavingAndBaking && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="absolute inset-0 z-50 flex items-center justify-center bg-[#04090c]/75 backdrop-blur-xs"
+        >
+          <div className="flex flex-col items-center gap-2.5 rounded-[8px] border border-[#08eaa0]/60 bg-[#061116] px-6 py-4 shadow-[0_18px_48px_rgba(0,0,0,0.85)]">
+            <Loader2 className="h-6 w-6 animate-spin text-[#08eaa0]" />
+            <p className="text-sm font-extrabold text-white">
+              جارٍ حفظ وتجهيز الشخصية للعب...
+            </p>
+            <p className="text-[11px] text-[#8ab7ad]">
+              يتم دمج الأجزاء الثابتة بأمان وحفظها محلياً بدون أي أذونات
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

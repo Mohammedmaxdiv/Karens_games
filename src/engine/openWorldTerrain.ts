@@ -1,6 +1,13 @@
 import * as THREE from 'three';
+import {
+  WorldCitySystem,
+  getCityAtWorld,
+  type CityDefinition,
+  type CitySystemStats,
+} from './worldCitySystem';
 
-export const OPEN_WORLD_CHUNK_SIZE = 50; // 50x50 meter modular terrain tiles
+export const OPEN_WORLD_CHUNK_SIZE = 50; // 50×50m hidden modular terrain tiles
+export const ACTIVE_NEAR_RADIUS_CHUNKS = 1; // Strictly 3×3 (9 chunks) loaded in RAM
 
 export type ChunkMaterialMode = 'auto' | 'asphalt' | 'concrete' | 'stone_tile';
 
@@ -31,15 +38,20 @@ export interface OpenWorldStats {
   overriddenChunks: number;
   playerChunkX: number;
   playerChunkZ: number;
+  groundDrawCalls: number;
+  activeCityNameAr: string;
+  cityStats: CitySystemStats;
 }
 
 export interface OpenWorldTerrain {
   worldGroup: THREE.Group;
   keyLight: THREE.DirectionalLight;
   chunkSize: number;
+  citySystem: WorldCitySystem;
   worldToChunkCoord: (val: number) => number;
   getChunkAtWorld: (x: number, z: number) => { cx: number; cz: number };
   getChunkState: (cx: number, cz: number) => ChunkInfo;
+  getActiveCity: (x: number, z: number) => CityDefinition | null;
   getGroundHeight: (x: number, z: number) => number;
   resolveHorizontalCollision: (pos: THREE.Vector3, radius: number) => void;
   clampCameraRay: (origin: THREE.Vector3, desired: THREE.Vector3, pad?: number) => void;
@@ -58,14 +70,22 @@ export interface OpenWorldTerrain {
   dispose: () => void;
 }
 
+interface RawChunkData {
+  positions: Float32Array;
+  normals: Float32Array;
+  uvs: Float32Array;
+  matWeights: Float32Array;
+  indices: Uint16Array;
+  heights: Float32Array; // (segs + 1) × (segs + 1) exact grid for O(1) height lookup
+}
+
 interface ActiveChunk {
   key: string;
   cx: number;
   cz: number;
   lod: 0 | 1 | 2;
   segs: number;
-  mesh: THREE.Mesh;
-  heights: Float32Array; // (segs + 1) * (segs + 1) exact vertex heights for O(1) collision
+  data: RawChunkData;
   elevationOffset: number;
   materialMode: ChunkMaterialMode;
 }
@@ -88,10 +108,10 @@ function positiveMod(val: number, period: number): number {
 }
 
 /**
- * Deterministic urban zoning field in world XZ coordinates.
- * Produces wide modern avenues (dark asphalt), broad pedestrian sidewalks & civic plazas
- * (light gray concrete), and level architectural building plots (stone tiles) aligned
- * harmoniously to the 50m chunk lattice with zero repetition artifacts.
+ * Deterministic modern-city urban zoning in world XZ space.
+ * Produces clean 18m dark asphalt boulevards, crisp raised light-gray concrete sidewalks,
+ * circular civic welcome plazas at each city center (no pinched street triangles!),
+ * and stone-tile level building pads ready for Phase 2 buildings.
  */
 function sampleUrbanZone(x: number, z: number): {
   asphaltW: number;
@@ -100,74 +120,68 @@ function sampleUrbanZone(x: number, z: number): {
   curbHeight: number;
   roadCrown: number;
 } {
-  // 100m primary boulevard cycle centered at x = 0, ±100... and z = 0, ±100...
-  // Slight organic district rotation/shift across wide city zones keeps long walks varied.
-  const bx = Math.abs(positiveMod(x + 50, 100) - 50); // 0 along boulevard axis, 50 at block center
-  const bz = Math.abs(positiveMod(z + 50, 100) - 50);
+  // Check distance to nearest city center (each of the 3 cities has its own central civic plaza)
+  const city = getCityAtWorld(x, z);
+  const localOriginDist = city
+    ? Math.hypot(x - city.centerX, z - city.centerZ)
+    : Math.hypot(x, z);
 
-  // Boulevard street corridors (18m wide main avenues)
+  // Clean 100m avenue grid centered on x = 0, ±100... and z = 0, ±100...
+  const bx = Math.abs(positiveMod(x + 50, 100) - 50);
+  const bz = Math.abs(positiveMod(z + 50, 100) - 50);
   const streetHalfW = 9.0;
   const distToStreet = Math.min(bx, bz);
 
-  // Central Spawn Civic Plaza at origin (-24..+24m): open concrete & stone welcome square
-  // cleanly framed by avenues extending outward along +/- X and +/- Z.
-  const originR = Math.hypot(x, z);
-  const spawnPlazaMask = 1 - smoothstep(14.0, 22.0, originR);
+  // Circular civic plaza mask (23m concrete/stone ring around each city center)
+  // Streets cleanly stop at the outer edge of the concrete roundabout apron (no triangular pinch!)
+  const plazaCut = 1 - smoothstep(19.5, 22.8, localOriginDist);
+  const rawStreetMask = 1 - smoothstep(streetHalfW - 0.35, streetHalfW + 0.35, distToStreet);
+  const streetMask = rawStreetMask * (1 - plazaCut);
 
-  // Street mask: 1 on asphalt roadway, 0 on sidewalks/blocks
-  const rawStreetMask = 1 - smoothstep(streetHalfW - 0.55, streetHalfW + 0.55, distToStreet);
-  const streetMask = rawStreetMask * (1 - spawnPlazaMask * 0.92);
-
-  // Subtle convex road drainage crown (high at road center, low along gutter edges)
+  // Subtle convex drainage crown along asphalt roads
   const roadProfile = 1 - Math.min(1, distToStreet / streetHalfW);
-  const roadCrown = streetMask * 0.065 * (roadProfile * roadProfile);
+  const roadCrown = streetMask * 0.055 * (roadProfile * roadProfile);
 
-  // Raised sidewalk / block curb height (+0.09m smooth beveled curb over 1.1m ramp)
-  const sidewalkClimb = smoothstep(streetHalfW - 0.35, streetHalfW + 0.95, distToStreet);
-  const curbMask = Math.max(sidewalkClimb, spawnPlazaMask * 0.85);
+  // Raised sidewalk / block curb height (+0.085m smooth ramp)
+  const sidewalkClimb = smoothstep(streetHalfW - 0.25, streetHalfW + 0.85, distToStreet);
+  const curbMask = Math.max(sidewalkClimb, 1 - smoothstep(18.5, 22.0, localOriginDist));
 
-  // Stone-tile building foundation pads inside each city block quadrant (bx > 18 && bz > 18)
-  // plus a crisp central stone-tiled medallion pad at the origin spawn plaza.
-  const padEdgeX = smoothstep(17.2, 18.8, bx);
-  const padEdgeZ = smoothstep(17.2, 18.8, bz);
+  // Stone-tile building foundation pads inside each city block quadrant + center medallion
+  const padEdgeX = smoothstep(17.5, 18.6, bx);
+  const padEdgeZ = smoothstep(17.5, 18.6, bz);
   const blockPadMask = padEdgeX * padEdgeZ;
-  const originMedallionMask = 1 - smoothstep(7.5, 9.6, originR);
-  const stoneMask = Math.max(blockPadMask, originMedallionMask) * (1 - streetMask);
+  const plazaMedallion = 1 - smoothstep(8.2, 9.2, localOriginDist);
+  const stoneMask = Math.max(blockPadMask, plazaMedallion) * (1 - streetMask);
 
-  // Subtle +0.04m plinth bevel on future Guild / building pads
-  const curbHeight = curbMask * 0.085 + stoneMask * 0.04;
+  const curbHeight = curbMask * 0.08 + stoneMask * 0.035;
 
-  // Normalized weights (asphalt, concrete, stone_tile)
   const asphaltW = streetMask;
   const stoneW = stoneMask * (1 - streetMask);
   const concreteW = Math.max(0, 1 - asphaltW - stoneW);
 
-  return {
-    asphaltW,
-    concreteW,
-    stoneW,
-    curbHeight,
-    roadCrown,
-  };
+  return { asphaltW, concreteW, stoneW, curbHeight, roadCrown };
 }
 
 /**
  * Continuous modern city elevation profile:
- * Mostly level and immediately buildable/navigable, with subtle long-wavelength
- * drainage slopes (~0.28m) and gentle curb/road crown relief so walking feels alive.
+ * Gentle long-wavelength drainage slope (~0.24m) across open streets & plazas,
+ * smoothly flattened to ZERO slope inside every stone building pad so future buildings
+ * sit completely flush with zero terrain edits later.
  */
 export function sampleContinuousBaseHeight(x: number, z: number): number {
-  const macro =
-    0.16 * Math.sin(x * 0.019 + 0.45) * Math.cos(z * 0.017 - 0.3) +
-    0.11 * Math.sin((x + z) * 0.012 - 0.2) +
-    0.055 * Math.cos(x * 0.034 - z * 0.028);
-
   const urban = sampleUrbanZone(x, z);
+  const rawMacro =
+    0.13 * Math.sin(x * 0.019 + 0.45) * Math.cos(z * 0.017 - 0.3) +
+    0.09 * Math.sin((x + z) * 0.012 - 0.2) +
+    0.04 * Math.cos(x * 0.034 - z * 0.028);
+
+  // Flatten macro drainage strictly inside stone building pads & spawn medallion
+  const macro = rawMacro * (1 - urban.stoneW * 0.96);
   return macro + urban.curbHeight + urban.roadCrown;
 }
 
 function sampleContinuousNormal(x: number, z: number, out: THREE.Vector3): THREE.Vector3 {
-  const eps = 0.35;
+  const eps = 0.4;
   const hL = sampleContinuousBaseHeight(x - eps, z);
   const hR = sampleContinuousBaseHeight(x + eps, z);
   const hD = sampleContinuousBaseHeight(x, z - eps);
@@ -176,7 +190,7 @@ function sampleContinuousNormal(x: number, z: number, out: THREE.Vector3): THREE
   return out;
 }
 
-// === Seamless Procedural Urban CanvasTextures (SRGB + Anisotropic + Wrapped) ===
+// === Lightweight Seamless Procedural Textures (512×512 sRGB + 256×256 linear micro-normal) ===
 
 function createSeededRand(seed: number): () => number {
   let s = seed | 0;
@@ -188,14 +202,29 @@ function createSeededRand(seed: number): () => number {
   };
 }
 
-function createAsphaltTexture(maxAniso: number): THREE.CanvasTexture {
+function configureTexture(
+  tex: THREE.CanvasTexture,
+  aniso: number,
+  isColor: boolean,
+): THREE.CanvasTexture {
+  tex.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.generateMipmaps = true;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.anisotropy = aniso;
+  return tex;
+}
+
+function createAsphaltTexture(aniso: number): THREE.CanvasTexture {
   const size = 512;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d');
   if (ctx) {
-    ctx.fillStyle = '#1b2028';
+    ctx.fillStyle = '#1b2029';
     ctx.fillRect(0, 0, size, size);
 
     const img = ctx.getImageData(0, 0, size, size);
@@ -203,25 +232,23 @@ function createAsphaltTexture(maxAniso: number): THREE.CanvasTexture {
     const rand = createSeededRand(104729);
     for (let i = 0; i < data.length; i += 4) {
       const r = rand();
-      const grit = (r - 0.5) * 24 + (rand() > 0.94 ? 16 : 0);
-      const baseR = 29 + grit;
-      const baseG = 34 + grit;
-      const baseB = 42 + grit * 1.04;
-      data[i] = Math.max(10, Math.min(255, baseR));
-      data[i + 1] = Math.max(12, Math.min(255, baseG));
-      data[i + 2] = Math.max(15, Math.min(255, baseB));
+      const grit = (r - 0.5) * 20 + (rand() > 0.94 ? 14 : 0);
+      data[i] = Math.max(24, Math.min(255, 52 + grit));
+      data[i + 1] = Math.max(28, Math.min(255, 58 + grit));
+      data[i + 2] = Math.max(34, Math.min(255, 68 + grit));
       data[i + 3] = 255;
     }
     ctx.putImageData(img, 0, 0);
 
-    // Subtle sealed tar micro-flecks wrapped seamlessly on tile edges
-    for (let i = 0; i < 420; i++) {
+    // Subtle wrapped tarmac aggregate specks
+    for (let i = 0; i < 240; i++) {
       const px = rand() * size;
       const py = rand() * size;
-      const rad = 0.8 + rand() * 1.8;
-      ctx.fillStyle = rand() > 0.5 ? 'rgba(58,66,78,0.22)' : 'rgba(12,15,20,0.28)';
+      const rad = 0.8 + rand() * 1.4;
+      ctx.fillStyle = rand() > 0.5 ? 'rgba(62,70,84,0.22)' : 'rgba(10,13,18,0.26)';
       for (const ox of [-size, 0, size]) {
         for (const oy of [-size, 0, size]) {
+          if (px + ox < -4 || px + ox > size + 4 || py + oy < -4 || py + oy > size + 4) continue;
           ctx.beginPath();
           ctx.arc(px + ox, py + oy, rad, 0, Math.PI * 2);
           ctx.fill();
@@ -229,22 +256,18 @@ function createAsphaltTexture(maxAniso: number): THREE.CanvasTexture {
       }
     }
   }
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.anisotropy = maxAniso;
-  return tex;
+  return configureTexture(new THREE.CanvasTexture(canvas), aniso, true);
 }
 
-function createConcreteTexture(maxAniso: number): THREE.CanvasTexture {
+function createConcreteTexture(aniso: number): THREE.CanvasTexture {
   const size = 512;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d');
   if (ctx) {
-    ctx.fillStyle = '#79818d';
+    // Calibrated medium-light architectural gray so it NEVER clips to white under ACES lighting
+    ctx.fillStyle = '#6f7784';
     ctx.fillRect(0, 0, size, size);
 
     const img = ctx.getImageData(0, 0, size, size);
@@ -253,23 +276,20 @@ function createConcreteTexture(maxAniso: number): THREE.CanvasTexture {
     for (let y = 0; y < size; y++) {
       for (let x = 0; x < size; x++) {
         const idx = (y * size + x) * 4;
-        const fine = (rand() - 0.5) * 18;
-        // Soft architectural trowel clouding periodic across 512px
+        const fine = (rand() - 0.5) * 14;
         const cloud =
-          Math.sin((x / size) * Math.PI * 2 * 2) *
-            Math.cos((y / size) * Math.PI * 2 * 2) *
-            5 +
-          Math.sin(((x + y) / size) * Math.PI * 2 * 3) * 3;
-        data[idx] = Math.max(35, Math.min(255, 122 + fine + cloud));
-        data[idx + 1] = Math.max(35, Math.min(255, 129 + fine + cloud));
-        data[idx + 2] = Math.max(35, Math.min(255, 139 + fine + cloud));
+          Math.sin((x / size) * Math.PI * 4) * Math.cos((y / size) * Math.PI * 4) * 5 +
+          Math.sin(((x + y) / size) * Math.PI * 6) * 3;
+        data[idx] = Math.max(40, Math.min(200, 111 + fine + cloud));
+        data[idx + 1] = Math.max(42, Math.min(205, 118 + fine + cloud));
+        data[idx + 2] = Math.max(46, Math.min(212, 128 + fine + cloud));
         data[idx + 3] = 255;
       }
     }
     ctx.putImageData(img, 0, 0);
 
-    // Subtle architectural expansion joints (periodic 256px slabs)
-    ctx.strokeStyle = 'rgba(56, 63, 74, 0.25)';
+    // Subtle crisp architectural expansion seams (periodic 256px)
+    ctx.strokeStyle = 'rgba(42, 48, 58, 0.28)';
     ctx.lineWidth = 2;
     for (const pos of [0, 256]) {
       ctx.beginPath();
@@ -282,22 +302,17 @@ function createConcreteTexture(maxAniso: number): THREE.CanvasTexture {
       ctx.stroke();
     }
   }
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.anisotropy = maxAniso;
-  return tex;
+  return configureTexture(new THREE.CanvasTexture(canvas), aniso, true);
 }
 
-function createStoneTileTexture(maxAniso: number): THREE.CanvasTexture {
+function createStoneTileTexture(aniso: number): THREE.CanvasTexture {
   const size = 512;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d');
   if (ctx) {
-    ctx.fillStyle = '#404650';
+    ctx.fillStyle = '#383e48';
     ctx.fillRect(0, 0, size, size);
 
     const rand = createSeededRand(350377);
@@ -305,29 +320,27 @@ function createStoneTileTexture(maxAniso: number): THREE.CanvasTexture {
     const rows = 4;
     const tileW = size / cols;
     const tileH = size / rows;
-    const mortar = 4;
+    const mortar = 3;
 
     for (let r = 0; r < rows; r++) {
       const stagger = r % 2 === 1 ? tileW * 0.5 : 0;
       for (let c = -1; c <= cols; c++) {
         const tx = c * tileW + stagger;
         const ty = r * tileH;
-        const shade = 88 + Math.round((rand() - 0.5) * 16);
-        const warm = Math.round((rand() - 0.5) * 8);
+        const shade = 82 + Math.round((rand() - 0.5) * 16);
+        const warm = Math.round((rand() - 0.5) * 6);
         ctx.fillStyle = `rgb(${shade + warm}, ${shade + 4}, ${shade + 10 - warm})`;
         ctx.fillRect(tx + mortar * 0.5, ty + mortar * 0.5, tileW - mortar, tileH - mortar);
 
-        // Subtle stone bevel highlight along top/left edges
-        ctx.strokeStyle = 'rgba(205, 214, 224, 0.16)';
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(195, 206, 220, 0.14)';
+        ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(tx + mortar, ty + tileH - mortar);
         ctx.lineTo(tx + mortar, ty + mortar);
         ctx.lineTo(tx + tileW - mortar, ty + mortar);
         ctx.stroke();
 
-        // Subtle dark bevel shadow along bottom/right edges
-        ctx.strokeStyle = 'rgba(20, 24, 32, 0.28)';
+        ctx.strokeStyle = 'rgba(16, 20, 28, 0.3)';
         ctx.beginPath();
         ctx.moveTo(tx + tileW - mortar, ty + mortar);
         ctx.lineTo(tx + tileW - mortar, ty + tileH - mortar);
@@ -336,44 +349,37 @@ function createStoneTileTexture(maxAniso: number): THREE.CanvasTexture {
       }
     }
 
-    // Fine natural granite grain overlay
     const img = ctx.getImageData(0, 0, size, size);
     const data = img.data;
     for (let i = 0; i < data.length; i += 4) {
-      const g = (rand() - 0.5) * 14;
-      data[i] = Math.max(20, Math.min(255, data[i] + g));
-      data[i + 1] = Math.max(20, Math.min(255, data[i + 1] + g));
-      data[i + 2] = Math.max(20, Math.min(255, data[i + 2] + g));
+      const g = (rand() - 0.5) * 12;
+      data[i] = Math.max(20, Math.min(220, data[i] + g));
+      data[i + 1] = Math.max(20, Math.min(220, data[i + 1] + g));
+      data[i + 2] = Math.max(24, Math.min(225, data[i + 2] + g));
     }
     ctx.putImageData(img, 0, 0);
   }
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.anisotropy = maxAniso;
-  return tex;
+  return configureTexture(new THREE.CanvasTexture(canvas), aniso, true);
 }
 
 /**
- * Shared seamless Urban Ground PBR material driven in world XZ space via `onBeforeCompile`.
- * Uses 2-layer stochastic rotated bombing + multi-scale macro variation so zero tiling repetition
- * and zero seams ever appear across 50m chunk boundaries.
+ * Fast Near-Chunk Urban Material (`3×3` chunks only):
+ * - Uses MeshLambertMaterial (zero wasted Cook-Torrance GGX / PMREM CubeUV / dFdx/dFdy overhead on matte asphalt/concrete/stone)
+ * - Unconditional 3-tap world-space PBR albedo sampling (100% WebGL ES mip-safe, 1x weight eval per pixel)
+ * - Full shadows, directional + hemisphere lighting, FogExp2, and ACES tone mapping preserved
  */
-function createSeamlessUrbanMaterial(
+function createNearUrbanMaterial(
   asphaltTex: THREE.CanvasTexture,
   concreteTex: THREE.CanvasTexture,
   stoneTex: THREE.CanvasTexture,
-): THREE.MeshStandardMaterial {
-  const mat = new THREE.MeshStandardMaterial({
+): THREE.MeshLambertMaterial {
+  const mat = new THREE.MeshLambertMaterial({
     color: '#ffffff',
-    roughness: 0.85,
-    metalness: 0.03,
-    envMapIntensity: 0.42,
   });
 
-  mat.customProgramCacheKey = () => 'karins-seamless-urban-ground-v2';
+  mat.customProgramCacheKey = () => 'karins-near-urban-lambert-v5';
   mat.onBeforeCompile = (shader) => {
+    mat.userData.shader = shader;
     shader.uniforms.uAsphaltTex = { value: asphaltTex };
     shader.uniforms.uConcreteTex = { value: concreteTex };
     shader.uniforms.uStoneTex = { value: stoneTex };
@@ -390,9 +396,6 @@ function createSeamlessUrbanMaterial(
         '#include <worldpos_vertex>',
         `#include <worldpos_vertex>
         vec4 kwPos = vec4(transformed, 1.0);
-        #ifdef USE_INSTANCING
-          kwPos = instanceMatrix * kwPos;
-        #endif
         kwPos = modelMatrix * kwPos;
         vWorldPos = kwPos.xyz;
         vMatWeights = aMatWeights;`,
@@ -408,86 +411,65 @@ function createSeamlessUrbanMaterial(
         varying vec4 vMatWeights;
         varying vec3 vWorldPos;
 
-        float kwHash21(vec2 p) {
+        float kwFastHash(vec2 p) {
           p = fract(p * vec2(123.34, 456.21));
           p += dot(p, p + 45.32);
           return fract(p.x * p.y);
         }
 
-        float kwNoise2(vec2 p) {
+        float kwFastNoise(vec2 p) {
           vec2 i = floor(p);
           vec2 f = fract(p);
           vec2 u = f * f * (3.0 - 2.0 * f);
           return mix(
-            mix(kwHash21(i), kwHash21(i + vec2(1.0, 0.0)), u.x),
-            mix(kwHash21(i + vec2(0.0, 1.0)), kwHash21(i + vec2(1.0, 1.0)), u.x),
+            mix(kwFastHash(i), kwFastHash(i + vec2(1.0, 0.0)), u.x),
+            mix(kwFastHash(i + vec2(0.0, 1.0)), kwFastHash(i + vec2(1.0, 1.0)), u.x),
             u.y
           );
         }
 
-        // Per-fragment urban zoning so curbs, sidewalks & building pads remain razor-sharp at every LOD!
-        vec3 evalFragmentUrbanWeights(vec2 worldXZ) {
-          float bx = abs(mod(worldXZ.x + 50.0, 100.0) - 50.0);
-          float bz = abs(mod(worldXZ.y + 50.0, 100.0) - 50.0);
-          float distToStreet = min(bx, bz);
-          float originR = length(worldXZ);
-          float spawnPlazaMask = 1.0 - smoothstep(14.0, 22.0, originR);
-          float rawStreet = 1.0 - smoothstep(8.75, 9.25, distToStreet);
-          float streetMask = rawStreet * (1.0 - spawnPlazaMask * 0.92);
+        // Sharp per-pixel urban zoning synced with CPU sampleUrbanZone
+        vec3 evalFastUrbanWeights(vec2 wp) {
+          // Nearest city center plaza (Karin 0, Iron Harbor +1200, Nova Spire -1200)
+          float dKarin = length(wp);
+          float dIron = length(wp - vec2(1200.0, 0.0));
+          float dNova = length(wp + vec2(1200.0, 0.0));
+          float localR = min(dKarin, min(dIron, dNova));
 
-          float padEdgeX = smoothstep(17.7, 18.3, bx);
-          float padEdgeZ = smoothstep(17.7, 18.3, bz);
-          float originMedallion = 1.0 - smoothstep(8.1, 8.9, originR);
-          float stoneMask = max(padEdgeX * padEdgeZ, originMedallion) * (1.0 - streetMask);
+          float bx = abs(mod(wp.x + 50.0, 100.0) - 50.0);
+          float bz = abs(mod(wp.y + 50.0, 100.0) - 50.0);
+          float distToStreet = min(bx, bz);
+
+          float plazaCut = 1.0 - smoothstep(19.5, 22.8, localR);
+          float rawStreet = 1.0 - smoothstep(8.7, 9.3, distToStreet);
+          float streetMask = rawStreet * (1.0 - plazaCut);
+
+          float padEdgeX = smoothstep(17.7, 18.4, bx);
+          float padEdgeZ = smoothstep(17.7, 18.4, bz);
+          float plazaMedallion = 1.0 - smoothstep(8.2, 9.0, localR);
+          float stoneMask = max(padEdgeX * padEdgeZ, plazaMedallion) * (1.0 - streetMask);
 
           float concreteMask = max(0.0, 1.0 - streetMask - stoneMask);
           return vec3(streetMask, concreteMask, stoneMask);
-        }
-
-        // Anti-tiling rotated dual-layer stochastic sampling in world space
-        vec3 sampleUrbanNoRepeat(sampler2D tex, vec2 worldXZ, float scale, float preserveGrid) {
-          vec2 uvA = worldXZ * scale;
-          vec3 baseSample = texture2D(tex, uvA).rgb;
-
-          vec2 rotUV = vec2(
-            uvA.x * 0.81915 - uvA.y * 0.57358,
-            uvA.x * 0.57358 + uvA.y * 0.81915
-          ) + vec2(0.37, 0.61);
-          vec3 rotSample = texture2D(tex, rotUV * 0.73).rgb;
-
-          float blendMask = kwNoise2(worldXZ * 0.085);
-          vec3 mixed = mix(baseSample, rotSample, mix(0.45, 0.12, preserveGrid) * blendMask);
-
-          float macroMod = 0.91 + 0.18 * kwNoise2(worldXZ * 0.032 + 11.7);
-          float microMod = 0.95 + 0.10 * kwNoise2(worldXZ * 0.24 - 4.3);
-          return mixed * macroMod * microMod;
         }`,
       )
       .replace(
         '#include <map_fragment>',
         `#include <map_fragment>
-        vec3 mw = vMatWeights.w > 0.5
-          ? max(vMatWeights.xyz, vec3(0.0001))
-          : evalFragmentUrbanWeights(vWorldPos.xz);
-        mw /= (mw.x + mw.y + mw.z);
+        // Unconditional 3-tap world-space sampling (100% WebGL ES mip-safe, 1x weight eval per pixel)
+        vec3 kwUrbanWeights = vMatWeights.w > 0.5
+          ? max(vMatWeights.xyz, vec3(0.0))
+          : evalFastUrbanWeights(vWorldPos.xz);
+        float wSum = max(kwUrbanWeights.x + kwUrbanWeights.y + kwUrbanWeights.z, 0.0001);
+        kwUrbanWeights /= wSum;
 
-        vec3 colAsphalt = sampleUrbanNoRepeat(uAsphaltTex, vWorldPos.xz, 0.24, 0.0);
-        vec3 colConcrete = sampleUrbanNoRepeat(uConcreteTex, vWorldPos.xz, 0.14, 0.65);
-        vec3 colStone = sampleUrbanNoRepeat(uStoneTex, vWorldPos.xz, 0.25, 0.85);
+        float macroMod = 0.92 + 0.16 * kwFastNoise(vWorldPos.xz * 0.042);
+        vec3 colAsphalt = texture2D(uAsphaltTex, vWorldPos.xz * 0.22).rgb;
+        vec3 colConcrete = texture2D(uConcreteTex, vWorldPos.xz * 0.16).rgb;
+        vec3 colStone = texture2D(uStoneTex, vWorldPos.xz * 0.34).rgb;
 
-        vec3 urbanAlbedo = colAsphalt * mw.x + colConcrete * mw.y + colStone * mw.z;
-        diffuseColor.rgb *= urbanAlbedo;`,
-      )
-      .replace(
-        '#include <roughnessmap_fragment>',
-        `#include <roughnessmap_fragment>
-        vec3 rw = vMatWeights.w > 0.5
-          ? max(vMatWeights.xyz, vec3(0.0001))
-          : evalFragmentUrbanWeights(vWorldPos.xz);
-        rw /= (rw.x + rw.y + rw.z);
-        float urbanRough = rw.x * 0.90 + rw.y * 0.82 + rw.z * 0.70;
-        float roughVar = (kwNoise2(vWorldPos.xz * 0.18) - 0.5) * 0.08;
-        roughnessFactor = clamp(urbanRough + roughVar, 0.48, 0.96);`,
+        vec3 urbanAlbedo = colAsphalt * kwUrbanWeights.x + colConcrete * kwUrbanWeights.y + colStone * kwUrbanWeights.z;
+        diffuseColor.rgb *= urbanAlbedo * macroMod;`,
       );
   };
 
@@ -495,24 +477,132 @@ function createSeamlessUrbanMaterial(
 }
 
 /**
- * Builds a single 50x50m terrain tile geometry with:
- * - Exact continuous urban height & analytical normal matching across LOD boundaries
- * - Anti-crack perimeter side skirt (prevents any hairline gap across LOD transitions or raised chunks!)
- * - Exact Float32Array top surface height grid cached for O(1) collision queries
+ * Ultra-lightweight Far Horizon Backdrop Material (1 draw call, ZERO textures, ZERO normal maps!).
+ * Matches the exact analytical zoning colors of the near 3×3 chunks so the transition
+ * into horizon fog is completely invisible while using virtually zero GPU/RAM.
  */
-function buildChunkGeometry(
+function createFarHorizonMaterial(): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uFogColor: { value: new THREE.Color('#8cb8e0') },
+      uFogDensity: { value: 0.0036 },
+      uAsphaltColor: { value: new THREE.Color('#2b3340') },
+      uConcreteColor: { value: new THREE.Color('#b6c0cc') },
+      uStoneColor: { value: new THREE.Color('#8e97a8') },
+    },
+    vertexShader: `
+      varying vec3 vWorldPos;
+      varying float vFogDepth;
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        // Subtle macro height match on the horizon frame vertices (zero overlap with 3x3)
+        float macro =
+          0.13 * sin(wp.x * 0.019 + 0.45) * cos(wp.z * 0.017 - 0.3) +
+          0.09 * sin((wp.x + wp.z) * 0.012 - 0.2) +
+          0.04 * cos(wp.x * 0.034 - wp.z * 0.028);
+        wp.y += macro + 0.04;
+        vWorldPos = wp.xyz;
+        vec4 mvPos = viewMatrix * wp;
+        vFogDepth = -mvPos.z;
+        gl_Position = projectionMatrix * mvPos;
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uFogColor;
+      uniform float uFogDensity;
+      uniform vec3 uAsphaltColor;
+      uniform vec3 uConcreteColor;
+      uniform vec3 uStoneColor;
+      varying vec3 vWorldPos;
+      varying float vFogDepth;
+
+      void main() {
+        vec2 wp = vWorldPos.xz;
+        float dKarin = length(wp);
+        float dIron = length(wp - vec2(1200.0, 0.0));
+        float dNova = length(wp + vec2(1200.0, 0.0));
+        float localR = min(dKarin, min(dIron, dNova));
+
+        float bx = abs(mod(wp.x + 50.0, 100.0) - 50.0);
+        float bz = abs(mod(wp.y + 50.0, 100.0) - 50.0);
+        float distToStreet = min(bx, bz);
+
+        float plazaCut = 1.0 - smoothstep(19.5, 22.8, localR);
+        float streetMask = (1.0 - smoothstep(8.7, 9.3, distToStreet)) * (1.0 - plazaCut);
+        float stoneMask = max(
+          smoothstep(17.7, 18.4, bx) * smoothstep(17.7, 18.4, bz),
+          1.0 - smoothstep(8.2, 9.0, localR)
+        ) * (1.0 - streetMask);
+        float concreteMask = max(0.0, 1.0 - streetMask - stoneMask);
+
+        vec3 col = uAsphaltColor * streetMask + uConcreteColor * concreteMask + uStoneColor * stoneMask;
+        float fogFactor = 1.0 - exp(-uFogDensity * uFogDensity * vFogDepth * vFogDepth);
+        gl_FragColor = vec4(mix(col, uFogColor, clamp(fogFactor, 0.0, 1.0)), 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }
+    `,
+    depthWrite: true,
+    toneMapped: true,
+  });
+}
+
+/**
+ * Builds a single hollow horizon frame surrounding the exact 3×3 active area (±innerHalf)
+ * out to ±outerHalf so zero overdraw or z-fighting ever happens under loaded chunks.
+ */
+function buildHorizonFrameGeometry(innerHalf = 74.8, outerHalf = 900): THREE.BufferGeometry {
+  const pos: number[] = [];
+  const idx: number[] = [];
+  const pushStrip = (x0: number, z0: number, x1: number, z1: number, segX: number, segZ: number) => {
+    const base = pos.length / 3;
+    const nx = segX + 1;
+    for (let iz = 0; iz <= segZ; iz++) {
+      const tz = iz / segZ;
+      const z = z0 + (z1 - z0) * tz;
+      for (let ix = 0; ix <= segX; ix++) {
+        const tx = ix / segX;
+        const x = x0 + (x1 - x0) * tx;
+        pos.push(x, 0, z);
+      }
+    }
+    for (let iz = 0; iz < segZ; iz++) {
+      for (let ix = 0; ix < segX; ix++) {
+        const a = base + iz * nx + ix;
+        const b = a + 1;
+        const c = base + (iz + 1) * nx + ix;
+        const d = c + 1;
+        idx.push(a, c, b, b, c, d);
+      }
+    }
+  };
+
+  // North, South, West, East strips around the 3×3 cutout (subtle segments for macro curve match)
+  pushStrip(-outerHalf, -outerHalf, outerHalf, -innerHalf, 12, 2);
+  pushStrip(-outerHalf, innerHalf, outerHalf, outerHalf, 12, 2);
+  pushStrip(-outerHalf, -innerHalf, -innerHalf, innerHalf, 2, 4);
+  pushStrip(innerHalf, -innerHalf, outerHalf, innerHalf, 2, 4);
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setIndex(idx);
+  geo.computeBoundingSphere();
+  return geo;
+}
+
+/**
+ * Generates raw vertex/index arrays for one 50×50m chunk (with crisp perimeter skirts).
+ * Kept in typed arrays so all 9 active chunks merge seamlessly into 1 single draw call!
+ */
+function buildRawChunkData(
   cx: number,
   cz: number,
   segs: number,
   elevationOffset: number,
   materialMode: ChunkMaterialMode,
-): { geometry: THREE.BufferGeometry; heights: Float32Array } {
+): RawChunkData {
   const n = segs + 1;
   const topVertCount = n * n;
-  // Add 4 perimeter skirt edge strips (each has n duplicate edge verts + n bottom skirt verts = 4 * n extra verts)
-  // Actually simplest watertight indexing: 1 ring of n*4 - 4 perimeter verts? Even simpler & cleaner:
-  // Duplicate the 4 outer edges for crisp architectural side-wall normals when a chunk is raised!
-  // 4 edges * (n * 2) vertices = 8 * n extra vertices.
   const skirtVertCount = 8 * n;
   const totalVerts = topVertCount + skirtVertCount;
 
@@ -525,10 +615,8 @@ function buildChunkGeometry(
   const minX = cx * OPEN_WORLD_CHUNK_SIZE - OPEN_WORLD_CHUNK_SIZE * 0.5;
   const minZ = cz * OPEN_WORLD_CHUNK_SIZE - OPEN_WORLD_CHUNK_SIZE * 0.5;
   const step = OPEN_WORLD_CHUNK_SIZE / segs;
-
   const tmpNorm = new THREE.Vector3();
 
-  // Fill top grid vertices
   for (let iz = 0; iz <= segs; iz++) {
     const wz = minZ + iz * step;
     for (let ix = 0; ix <= segs; ix++) {
@@ -546,8 +634,9 @@ function buildChunkGeometry(
       normals[idx * 3 + 1] = tmpNorm.y;
       normals[idx * 3 + 2] = tmpNorm.z;
 
-      uvs[idx * 2] = ix / segs;
-      uvs[idx * 2 + 1] = iz / segs;
+      // World-space UVs for consistent normal-map grain scale across chunks
+      uvs[idx * 2] = wx * 0.55;
+      uvs[idx * 2 + 1] = wz * 0.55;
 
       if (materialMode === 'asphalt') {
         matWeights[idx * 4] = 1;
@@ -574,67 +663,9 @@ function buildChunkGeometry(
     }
   }
 
-  // Build side skirts along all 4 boundaries (-Z north, +Z south, -X west, +X east)
-  const skirtDepth = Math.max(0.45, Math.abs(elevationOffset) + 1.8);
-  let vPtr = topVertCount;
-
-  const pushSkirtStrip = (
-    edgeIndices: number[],
-    nx: number,
-    nz: number,
-    reverseWinding: boolean,
-    triOut: number[],
-  ) => {
-    const baseV = vPtr;
-    for (let i = 0; i < n; i++) {
-      const srcIdx = edgeIndices[i];
-      const sx = positions[srcIdx * 3];
-      const sy = positions[srcIdx * 3 + 1];
-      const sz = positions[srcIdx * 3 + 2];
-
-      // Top edge vertex
-      positions[vPtr * 3] = sx;
-      positions[vPtr * 3 + 1] = sy;
-      positions[vPtr * 3 + 2] = sz;
-      normals[vPtr * 3] = nx;
-      normals[vPtr * 3 + 1] = 0;
-      normals[vPtr * 3 + 2] = nz;
-      matWeights[vPtr * 4] = 0.15;
-      matWeights[vPtr * 4 + 1] = 0.85;
-      matWeights[vPtr * 4 + 2] = 0.0;
-      matWeights[vPtr * 4 + 3] = 1.0;
-      vPtr++;
-
-      // Bottom edge vertex
-      positions[vPtr * 3] = sx;
-      positions[vPtr * 3 + 1] = sy - skirtDepth;
-      positions[vPtr * 3 + 2] = sz;
-      normals[vPtr * 3] = nx;
-      normals[vPtr * 3 + 1] = 0;
-      normals[vPtr * 3 + 2] = nz;
-      matWeights[vPtr * 4] = 0.25;
-      matWeights[vPtr * 4 + 1] = 0.75;
-      matWeights[vPtr * 4 + 2] = 0.0;
-      matWeights[vPtr * 4 + 3] = 1.0;
-      vPtr++;
-    }
-
-    for (let i = 0; i < segs; i++) {
-      const t0 = baseV + i * 2;
-      const b0 = t0 + 1;
-      const t1 = t0 + 2;
-      const b1 = t0 + 3;
-      if (reverseWinding) {
-        triOut.push(t0, t1, b0, b0, t1, b1);
-      } else {
-        triOut.push(t0, b0, t1, t1, b0, b1);
-      }
-    }
-  };
-
   const topIndicesCount = segs * segs * 6;
   const skirtIndicesCount = 4 * segs * 6;
-  const indices: number[] = new Array(topIndicesCount);
+  const indices = new Uint16Array(topIndicesCount + skirtIndicesCount);
   let iPtr = 0;
   for (let iz = 0; iz < segs; iz++) {
     for (let ix = 0; ix < segs; ix++) {
@@ -651,45 +682,143 @@ function buildChunkGeometry(
     }
   }
 
-  const skirtTris: number[] = [];
-  const northEdge: number[] = [];
-  const southEdge: number[] = [];
-  const westEdge: number[] = [];
-  const eastEdge: number[] = [];
+  const skirtDepth = Math.max(0.55, Math.abs(elevationOffset) + 1.8);
+  let vPtr = topVertCount;
+
+  const pushSkirt = (
+    edgeIndices: number[],
+    nx: number,
+    nz: number,
+    reverseWinding: boolean,
+  ) => {
+    const baseV = vPtr;
+    for (let i = 0; i < n; i++) {
+      const srcIdx = edgeIndices[i];
+      const sx = positions[srcIdx * 3];
+      const sy = positions[srcIdx * 3 + 1];
+      const sz = positions[srcIdx * 3 + 2];
+
+      positions[vPtr * 3] = sx;
+      positions[vPtr * 3 + 1] = sy - 0.025;
+      positions[vPtr * 3 + 2] = sz;
+      normals[vPtr * 3] = nx;
+      normals[vPtr * 3 + 1] = 0;
+      normals[vPtr * 3 + 2] = nz;
+      uvs[vPtr * 2] = sx * 0.4;
+      uvs[vPtr * 2 + 1] = sy * 0.4;
+      matWeights[vPtr * 4] = 0.2;
+      matWeights[vPtr * 4 + 1] = 0.8;
+      matWeights[vPtr * 4 + 2] = 0;
+      matWeights[vPtr * 4 + 3] = 1;
+      vPtr++;
+
+      positions[vPtr * 3] = sx;
+      positions[vPtr * 3 + 1] = sy - skirtDepth;
+      positions[vPtr * 3 + 2] = sz;
+      normals[vPtr * 3] = nx;
+      normals[vPtr * 3 + 1] = 0;
+      normals[vPtr * 3 + 2] = nz;
+      uvs[vPtr * 2] = sx * 0.4;
+      uvs[vPtr * 2 + 1] = (sy - skirtDepth) * 0.4;
+      matWeights[vPtr * 4] = 0.28;
+      matWeights[vPtr * 4 + 1] = 0.72;
+      matWeights[vPtr * 4 + 2] = 0;
+      matWeights[vPtr * 4 + 3] = 1;
+      vPtr++;
+    }
+    for (let i = 0; i < segs; i++) {
+      const t0 = baseV + i * 2;
+      const b0 = t0 + 1;
+      const t1 = t0 + 2;
+      const b1 = t0 + 3;
+      if (reverseWinding) {
+        indices[iPtr++] = t0;
+        indices[iPtr++] = t1;
+        indices[iPtr++] = b0;
+        indices[iPtr++] = b0;
+        indices[iPtr++] = t1;
+        indices[iPtr++] = b1;
+      } else {
+        indices[iPtr++] = t0;
+        indices[iPtr++] = b0;
+        indices[iPtr++] = t1;
+        indices[iPtr++] = t1;
+        indices[iPtr++] = b0;
+        indices[iPtr++] = b1;
+      }
+    }
+  };
+
+  const north: number[] = [];
+  const south: number[] = [];
+  const west: number[] = [];
+  const east: number[] = [];
   for (let i = 0; i < n; i++) {
-    northEdge.push(i); // iz = 0, ix = 0..segs
-    southEdge.push(segs * n + i); // iz = segs, ix = 0..segs
-    westEdge.push(i * n); // ix = 0, iz = 0..segs
-    eastEdge.push(i * n + segs); // ix = segs, iz = 0..segs
+    north.push(i);
+    south.push(segs * n + i);
+    west.push(i * n);
+    east.push(i * n + segs);
   }
+  pushSkirt(north, 0, -1, true);
+  pushSkirt(south, 0, 1, false);
+  pushSkirt(west, -1, 0, false);
+  pushSkirt(east, 1, 0, true);
 
-  pushSkirtStrip(northEdge, 0, -1, true, skirtTris);
-  pushSkirtStrip(southEdge, 0, 1, false, skirtTris);
-  pushSkirtStrip(westEdge, -1, 0, false, skirtTris);
-  pushSkirtStrip(eastEdge, 1, 0, true, skirtTris);
-
-  for (let k = 0; k < skirtTris.length && k < skirtIndicesCount; k++) {
-    indices.push(skirtTris[k]);
-  }
-
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  geometry.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
-  geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
-  geometry.setAttribute('aMatWeights', new THREE.BufferAttribute(matWeights, 4));
-  geometry.setIndex(indices);
-  geometry.computeBoundingSphere();
-
-  return { geometry, heights };
+  return { positions, normals, uvs, matWeights, indices, heights };
 }
 
 /**
- * Builds Phase 1 of the KARINS Endless Open World:
- * - Infinite modular 50x50m hidden chunks dynamically streamed & unloaded around player
- * - Multi-tier LOD (LOD0 high-detail near player, LOD1 mid, LOD2 horizon)
- * - Zero visible seams or texture repetition (world-space stochastic PBR asphalt/concrete/stone)
- * - Independent per-chunk elevation & material control without affecting neighboring chunks
- * - Completely empty ground (zero buildings, cars, poles, chests, chairs, enemies)
+ * Merges all loaded chunks into ONE BufferGeometry (1 single draw call for all 3×3 chunks!).
+ */
+function buildMergedChunksGeometry(chunks: Iterable<ActiveChunk>): THREE.BufferGeometry {
+  // Materialize iterator once so both sizing and copy passes visit every active chunk
+  const list = Array.isArray(chunks) ? chunks : Array.from(chunks);
+  let totalVerts = 0;
+  let totalIdx = 0;
+  for (let k = 0; k < list.length; k++) {
+    const d = list[k].data;
+    totalVerts += d.positions.length / 3;
+    totalIdx += d.indices.length;
+  }
+
+  const positions = new Float32Array(totalVerts * 3);
+  const normals = new Float32Array(totalVerts * 3);
+  const uvs = new Float32Array(totalVerts * 2);
+  const matWeights = new Float32Array(totalVerts * 4);
+  const indices = totalVerts > 65535 ? new Uint32Array(totalIdx) : new Uint16Array(totalIdx);
+
+  let vOffset = 0;
+  let iOffset = 0;
+  for (let k = 0; k < list.length; k++) {
+    const d = list[k].data;
+    positions.set(d.positions, vOffset * 3);
+    normals.set(d.normals, vOffset * 3);
+    uvs.set(d.uvs, vOffset * 2);
+    matWeights.set(d.matWeights, vOffset * 4);
+    for (let i = 0; i < d.indices.length; i++) {
+      indices[iOffset + i] = d.indices[i] + vOffset;
+    }
+    vOffset += d.positions.length / 3;
+    iOffset += d.indices.length;
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  geo.setAttribute('aMatWeights', new THREE.BufferAttribute(matWeights, 4));
+  geo.setIndex(new THREE.BufferAttribute(indices, 1));
+  geo.computeBoundingSphere();
+  return geo;
+}
+
+/**
+ * Builds the optimized Open World ground + future city infrastructure:
+ * - Strictly 3×3 (9) high-detail 50×50m chunks merged into 1 draw call
+ * - 1 ultra-lightweight seamless horizon backdrop plane (1 draw call, 0 textures, 0 normal map)
+ * - TOTAL ground draw calls: 2 (down from 177!)
+ * - Incremental background streaming with O(1) idle cost per frame
+ * - Zero buildings/props rendered in this phase; WorldCitySystem ready for 3 modern cities
  */
 export function buildOpenWorldTerrain(
   scene: THREE.Scene,
@@ -697,32 +826,38 @@ export function buildOpenWorldTerrain(
   isSoftwareGl: boolean,
 ): OpenWorldTerrain {
   const worldGroup = new THREE.Group();
-  const maxAniso = renderer.capabilities.getMaxAnisotropy();
+  const isMobile =
+    typeof navigator !== 'undefined' &&
+    /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  const rawMaxAniso = renderer.capabilities.getMaxAnisotropy();
+  const maxAniso = isSoftwareGl ? 1 : isMobile ? Math.min(rawMaxAniso, 4) : Math.min(rawMaxAniso, 8);
 
-  // Crisp modern urban horizon & sky dome anchored around the player
-  const horizonHex = '#1e3354';
+  const citySystem = new WorldCitySystem();
+
+  // Bright, clear daytime urban sky blending smoothly into farHorizonMesh
+  const horizonHex = '#8cb8e0';
+  const fogDensity = isSoftwareGl ? 0.0042 : 0.0036;
   scene.background = new THREE.Color(horizonHex);
-  scene.fog = new THREE.FogExp2(horizonHex, isSoftwareGl ? 0.0056 : 0.0046);
+  scene.fog = new THREE.FogExp2(horizonHex, fogDensity);
 
   const skyCanvas = document.createElement('canvas');
   skyCanvas.width = 4;
-  skyCanvas.height = 256;
+  skyCanvas.height = 128;
   const sCtx = skyCanvas.getContext('2d');
   if (sCtx) {
-    const grad = sCtx.createLinearGradient(0, 0, 0, 256);
-    grad.addColorStop(0.0, '#091229');
-    grad.addColorStop(0.28, '#13264d');
-    grad.addColorStop(0.46, '#274873');
-    grad.addColorStop(0.51, '#1e3354');
-    grad.addColorStop(0.58, '#1e3354');
-    grad.addColorStop(1.0, '#0d182b');
+    const grad = sCtx.createLinearGradient(0, 0, 0, 128);
+    grad.addColorStop(0.0, '#2e6eb5');
+    grad.addColorStop(0.32, '#5796d4');
+    grad.addColorStop(0.5, '#8cb8e0');
+    grad.addColorStop(0.65, '#9ec3e6');
+    grad.addColorStop(1.0, '#5a7896');
     sCtx.fillStyle = grad;
-    sCtx.fillRect(0, 0, 4, 256);
+    sCtx.fillRect(0, 0, 4, 128);
   }
   const skyTex = new THREE.CanvasTexture(skyCanvas);
   skyTex.colorSpace = THREE.SRGBColorSpace;
   const skyDome = new THREE.Mesh(
-    new THREE.SphereGeometry(450, 28, 18),
+    new THREE.SphereGeometry(520, 20, 12),
     new THREE.MeshBasicMaterial({
       map: skyTex,
       side: THREE.BackSide,
@@ -730,92 +865,79 @@ export function buildOpenWorldTerrain(
       depthWrite: false,
     }),
   );
+  skyDome.frustumCulled = false;
   worldGroup.add(skyDome);
 
-  // Subtle upper sky stars for depth
-  const starCount = 140;
-  const starPos = new Float32Array(starCount * 3);
-  for (let i = 0; i < starCount; i++) {
-    const theta = (i * 2.39996) % (Math.PI * 2);
-    const phi = 0.08 + ((i * 0.618) % 0.38) * Math.PI * 0.85;
-    const r = 410;
-    starPos[i * 3] = Math.sin(phi) * Math.cos(theta) * r;
-    starPos[i * 3 + 1] = Math.cos(phi) * r + 10;
-    starPos[i * 3 + 2] = Math.sin(phi) * Math.sin(theta) * r;
-  }
-  const starGeo = new THREE.BufferGeometry();
-  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-  const stars = new THREE.Points(
-    starGeo,
-    new THREE.PointsMaterial({
-      color: '#e0f2fe',
-      size: 1.4,
-      sizeAttenuation: true,
-      fog: false,
-      transparent: true,
-      opacity: 0.72,
-    }),
-  );
-  worldGroup.add(stars);
-
-  // Balanced lighting matching studio & test arena character readability
-  const hemi = new THREE.HemisphereLight('#b8d4ff', '#1c2434', 1.05);
+  // Bright, clear daylight rig for crisp visibility across terrain and character outfits
+  const hemi = new THREE.HemisphereLight('#eef6ff', '#6d7788', 1.45);
   worldGroup.add(hemi);
 
-  const keyLight = new THREE.DirectionalLight('#fff3db', 1.95);
-  keyLight.position.set(18, 30, 14);
+  const keyLight = new THREE.DirectionalLight('#fff9ed', 2.45);
+  keyLight.position.set(16, 28, 12);
   keyLight.castShadow = !isSoftwareGl;
-  keyLight.shadow.mapSize.set(1024, 1024);
-  const shadowSpan = 22;
+  const shadowSize = isMobile ? 512 : 1024;
+  keyLight.shadow.mapSize.set(shadowSize, shadowSize);
+  const shadowSpan = 18;
   keyLight.shadow.camera.left = -shadowSpan;
   keyLight.shadow.camera.right = shadowSpan;
   keyLight.shadow.camera.top = shadowSpan;
   keyLight.shadow.camera.bottom = -shadowSpan;
   keyLight.shadow.camera.near = 2;
-  keyLight.shadow.camera.far = 96;
-  keyLight.shadow.bias = -0.0005;
+  keyLight.shadow.camera.far = 84;
+  keyLight.shadow.bias = -0.0006;
   worldGroup.add(keyLight);
   worldGroup.add(keyLight.target);
 
-  const rimLight = new THREE.DirectionalLight('#8cb8ff', 0.55);
-  rimLight.position.set(-18, 12, -20);
+  const rimLight = new THREE.DirectionalLight('#c4e0ff', 0.88);
+  rimLight.position.set(-18, 12, -18);
   worldGroup.add(rimLight);
 
   scene.add(worldGroup);
 
-  // Shared procedural urban PBR textures & single compiled shader material
+  // Shared lightweight seamless textures & materials
   const asphaltTex = createAsphaltTexture(maxAniso);
   const concreteTex = createConcreteTexture(maxAniso);
   const stoneTex = createStoneTileTexture(maxAniso);
-  const groundMaterial = createSeamlessUrbanMaterial(asphaltTex, concreteTex, stoneTex);
+  const nearMaterial = createNearUrbanMaterial(asphaltTex, concreteTex, stoneTex);
+  const farMaterial = createFarHorizonMaterial();
+  farMaterial.uniforms.uFogDensity.value = fogDensity;
 
-  // LOD settings scaled gracefully for WebGL vs Software-WebGL
-  const LOAD_RADIUS_CHUNKS = isSoftwareGl ? 7 : 8; // 350m-400m radius live
-  const UNLOAD_RADIUS_CHUNKS = LOAD_RADIUS_CHUNKS + 1;
-  const LOD0_SEGS = isSoftwareGl ? 24 : 32;
-  const LOD1_SEGS = 8;
-  const LOD2_SEGS = 2;
+  // 1 single ultra-low-poly hollow horizon frame surrounding the 3×3 active area (0 overlap, 0 textures, 1 draw call!)
+  const farGeo = buildHorizonFrameGeometry(74.8, 900);
+  const farHorizonMesh = new THREE.Mesh(farGeo, farMaterial);
+  farHorizonMesh.position.y = 0;
+  farHorizonMesh.receiveShadow = false;
+  farHorizonMesh.castShadow = false;
+  farHorizonMesh.frustumCulled = false;
+  farHorizonMesh.name = 'far_horizon_backdrop';
+  worldGroup.add(farHorizonMesh);
+
+  // 1 single merged mesh holding ALL 3×3 active chunks (1 draw call!)
+  const nearTerrainMesh = new THREE.Mesh(new THREE.BufferGeometry(), nearMaterial);
+  nearTerrainMesh.receiveShadow = true;
+  nearTerrainMesh.castShadow = false;
+  nearTerrainMesh.matrixAutoUpdate = false;
+  nearTerrainMesh.updateMatrix();
+  nearTerrainMesh.frustumCulled = false;
+  nearTerrainMesh.name = 'near_merged_terrain_3x3';
+  worldGroup.add(nearTerrainMesh);
+
+  // Matching border resolution across all 9 active chunks eliminates T-junction hairlines completely
+  // while keeping total merged geometry ultra-light (~2k verts, 1 single draw call!).
+  const LOD0_SEGS = isSoftwareGl ? 10 : isMobile ? 10 : 12;
+  const LOD1_SEGS = LOD0_SEGS;
 
   const activeChunks = new Map<string, ActiveChunk>();
   const overrides = new Map<string, ChunkOverride>();
+  const pendingQueue: Array<{ cx: number; cz: number; lod: 0 | 1 }> = [];
 
-  let lastCenterCx = 0;
-  let lastCenterCz = 0;
+  let lastCenterCx = Number.NaN;
+  let lastCenterCz = Number.NaN;
+  let lastLightSnapX = Number.NaN;
+  let lastLightSnapZ = Number.NaN;
+  let mergeDirty = false;
   let lod0Count = 0;
   let lod1Count = 0;
-  let lod2Count = 0;
-
-  const getLodForChebyshevDist = (distChunks: number): 0 | 1 | 2 => {
-    if (distChunks <= 2) return 0;
-    if (distChunks <= 4) return 1;
-    return 2;
-  };
-
-  const segsForLod = (lod: 0 | 1 | 2): number => {
-    if (lod === 0) return LOD0_SEGS;
-    if (lod === 1) return LOD1_SEGS;
-    return LOD2_SEGS;
-  };
 
   const getOverrideOrDefault = (cx: number, cz: number): ChunkOverride => {
     return (
@@ -826,105 +948,66 @@ export function buildOpenWorldTerrain(
     );
   };
 
-  const buildOrRebuildChunk = (cx: number, cz: number, lod: 0 | 1 | 2): ActiveChunk => {
+  const buildChunkEntry = (cx: number, cz: number, lod: 0 | 1): ActiveChunk => {
     const key = chunkKey(cx, cz);
-    const existing = activeChunks.get(key);
     const ov = getOverrideOrDefault(cx, cz);
-    const segs = segsForLod(lod);
-
-    if (
-      existing &&
-      existing.lod === lod &&
-      existing.elevationOffset === ov.elevationOffset &&
-      existing.materialMode === ov.materialMode
-    ) {
-      return existing;
-    }
-
-    const { geometry, heights } = buildChunkGeometry(
-      cx,
-      cz,
-      segs,
-      ov.elevationOffset,
-      ov.materialMode,
-    );
-
-    if (existing) {
-      existing.mesh.geometry.dispose();
-      existing.mesh.geometry = geometry;
-      existing.lod = lod;
-      existing.segs = segs;
-      existing.heights = heights;
-      existing.elevationOffset = ov.elevationOffset;
-      existing.materialMode = ov.materialMode;
-      return existing;
-    }
-
-    const mesh = new THREE.Mesh(geometry, groundMaterial);
-    mesh.receiveShadow = true;
-    mesh.castShadow = ov.elevationOffset !== 0;
-    mesh.matrixAutoUpdate = false;
-    mesh.updateMatrix();
-    mesh.name = `terrain_chunk_${cx}_${cz}`;
-    worldGroup.add(mesh);
-
-    const created: ActiveChunk = {
+    const segs = lod === 0 ? LOD0_SEGS : LOD1_SEGS;
+    const data = buildRawChunkData(cx, cz, segs, ov.elevationOffset, ov.materialMode);
+    const entry: ActiveChunk = {
       key,
       cx,
       cz,
       lod,
       segs,
-      mesh,
-      heights,
+      data,
       elevationOffset: ov.elevationOffset,
       materialMode: ov.materialMode,
     };
-    activeChunks.set(key, created);
-    return created;
+    activeChunks.set(key, entry);
+    mergeDirty = true;
+    return entry;
   };
 
-  const recountLodStats = () => {
+  const flushMergedMesh = () => {
+    if (!mergeDirty) return;
+    mergeDirty = false;
+    const nextGeo = buildMergedChunksGeometry(activeChunks.values());
+    nearTerrainMesh.geometry.dispose();
+    nearTerrainMesh.geometry = nextGeo;
+
     let l0 = 0;
     let l1 = 0;
-    let l2 = 0;
     for (const c of activeChunks.values()) {
       if (c.lod === 0) l0++;
-      else if (c.lod === 1) l1++;
-      else l2++;
+      else l1++;
     }
     lod0Count = l0;
     lod1Count = l1;
-    lod2Count = l2;
   };
 
-  const streamChunksAround = (centerX: number, centerZ: number, budget: number) => {
-    const ccx = worldToChunkCoord(centerX);
-    const ccz = worldToChunkCoord(centerZ);
+  const queueChunksAround = (ccx: number, ccz: number, immediateBudget: number) => {
     lastCenterCx = ccx;
     lastCenterCz = ccz;
+    pendingQueue.length = 0;
 
-    // 1. Unload distant chunks
+    // 1. Unload anything strictly outside the 3×3 active ring immediately (RAM budget enforced!)
     for (const [key, chunk] of activeChunks) {
-      const dist = Math.hypot(chunk.cx - ccx, chunk.cz - ccz);
-      if (dist > UNLOAD_RADIUS_CHUNKS + 0.5) {
-        worldGroup.remove(chunk.mesh);
-        chunk.mesh.geometry.dispose();
+      if (
+        Math.abs(chunk.cx - ccx) > ACTIVE_NEAR_RADIUS_CHUNKS ||
+        Math.abs(chunk.cz - ccz) > ACTIVE_NEAR_RADIUS_CHUNKS
+      ) {
         activeChunks.delete(key);
+        mergeDirty = true;
       }
     }
 
-    // 2. Collect missing or LOD-mismatched chunks sorted closest-first
-    const pending: Array<{ cx: number; cz: number; lod: 0 | 1 | 2; d: number }> = [];
-    for (let dz = -LOAD_RADIUS_CHUNKS; dz <= LOAD_RADIUS_CHUNKS; dz++) {
-      for (let dx = -LOAD_RADIUS_CHUNKS; dx <= LOAD_RADIUS_CHUNKS; dx++) {
-        const radialDist = Math.hypot(dx, dz);
-        if (radialDist > LOAD_RADIUS_CHUNKS + 0.5) continue;
+    // 2. Gather missing / stale chunks in the 3×3 window (center chunk LOD0, 8 neighbors LOD1)
+    for (let dz = -ACTIVE_NEAR_RADIUS_CHUNKS; dz <= ACTIVE_NEAR_RADIUS_CHUNKS; dz++) {
+      for (let dx = -ACTIVE_NEAR_RADIUS_CHUNKS; dx <= ACTIVE_NEAR_RADIUS_CHUNKS; dx++) {
         const cx = ccx + dx;
         const cz = ccz + dz;
-        const chebDist = Math.max(Math.abs(dx), Math.abs(dz));
-        const targetLod = getLodForChebyshevDist(chebDist);
-        const key = chunkKey(cx, cz);
-        const existing = activeChunks.get(key);
+        const targetLod: 0 | 1 = dx === 0 && dz === 0 ? 0 : 1;
+        const existing = activeChunks.get(chunkKey(cx, cz));
         const ov = getOverrideOrDefault(cx, cz);
 
         if (
@@ -933,32 +1016,36 @@ export function buildOpenWorldTerrain(
           existing.elevationOffset !== ov.elevationOffset ||
           existing.materialMode !== ov.materialMode
         ) {
-          pending.push({ cx, cz, lod: targetLod, d: radialDist });
+          pendingQueue.push({ cx, cz, lod: targetLod });
         }
       }
     }
 
-    if (pending.length > 0) {
-      pending.sort((a, b) => a.d - b.d);
-      const count = Math.min(budget, pending.length);
-      for (let i = 0; i < count; i++) {
-        const item = pending[i];
-        buildOrRebuildChunk(item.cx, item.cz, item.lod);
-      }
+    // Build center chunk first
+    pendingQueue.sort(
+      (a, b) =>
+        Math.abs(a.cx - ccx) + Math.abs(a.cz - ccz) - (Math.abs(b.cx - ccx) + Math.abs(b.cz - ccz)),
+    );
+
+    const buildNow = Math.min(immediateBudget, pendingQueue.length);
+    for (let i = 0; i < buildNow; i++) {
+      const item = pendingQueue.shift();
+      if (item) buildChunkEntry(item.cx, item.cz, item.lod);
     }
 
-    recountLodStats();
+    if (buildNow > 0 || mergeDirty) {
+      flushMergedMesh();
+    }
   };
 
-  // Synchronous initial build around spawn (0, 0) so first rendered frame is 100% populated
-  streamChunksAround(0, 0, 999);
+  // Initial synchronous build of 3×3 chunks (only 9 small chunks total — very fast!)
+  queueChunksAround(0, 0, 9);
+  citySystem.updateForPlayer(0, 0, ACTIVE_NEAR_RADIUS_CHUNKS);
 
   const getGroundHeight = (x: number, z: number): number => {
     const cx = worldToChunkCoord(x);
     const cz = worldToChunkCoord(z);
-    const key = chunkKey(cx, cz);
-    const chunk = activeChunks.get(key);
-    const ov = getOverrideOrDefault(cx, cz);
+    const chunk = activeChunks.get(chunkKey(cx, cz));
 
     if (chunk) {
       const minX = cx * OPEN_WORLD_CHUNK_SIZE - OPEN_WORLD_CHUNK_SIZE * 0.5;
@@ -970,63 +1057,42 @@ export function buildOpenWorldTerrain(
       const tx = fx - ix0;
       const tz = fz - iz0;
       const n = chunk.segs + 1;
-      const h00 = chunk.heights[iz0 * n + ix0];
-      const h10 = chunk.heights[iz0 * n + ix0 + 1];
-      const h01 = chunk.heights[(iz0 + 1) * n + ix0];
-      const h11 = chunk.heights[(iz0 + 1) * n + ix0 + 1];
+      const hs = chunk.data.heights;
+      const h00 = hs[iz0 * n + ix0];
+      const h10 = hs[iz0 * n + ix0 + 1];
+      const h01 = hs[(iz0 + 1) * n + ix0];
+      const h11 = hs[(iz0 + 1) * n + ix0 + 1];
 
-      // Exact triangle interpolation matching geometry indices (a-c-b & b-c-d)
       if (tx + tz <= 1) {
         return h00 + tx * (h10 - h00) + tz * (h01 - h00);
-      } else {
-        return h11 + (1 - tx) * (h01 - h11) + (1 - tz) * (h10 - h11);
       }
+      return h11 + (1 - tx) * (h01 - h11) + (1 - tz) * (h10 - h11);
     }
 
+    const ov = getOverrideOrDefault(cx, cz);
     return sampleContinuousBaseHeight(x, z) + ov.elevationOffset;
   };
 
-  /**
-   * Prevents walking instantaneously through steep per-chunk vertical ledges (> 0.55m height step)
-   * when an adjacent chunk was manually raised significantly higher than the player.
-   */
   const resolveHorizontalCollision = (pos: THREE.Vector3, radius: number): void => {
     const cx = worldToChunkCoord(pos.x);
     const cz = worldToChunkCoord(pos.z);
     const maxStepUp = 0.55;
-
     const minX = cx * OPEN_WORLD_CHUNK_SIZE - OPEN_WORLD_CHUNK_SIZE * 0.5;
     const maxX = minX + OPEN_WORLD_CHUNK_SIZE;
     const minZ = cz * OPEN_WORLD_CHUNK_SIZE - OPEN_WORLD_CHUNK_SIZE * 0.5;
     const maxZ = minZ + OPEN_WORLD_CHUNK_SIZE;
 
-    // Check east border (+X)
-    if (pos.x + radius > maxX) {
-      const hNeighbor = getGroundHeight(maxX + 0.08, pos.z);
-      if (hNeighbor - pos.y > maxStepUp) {
-        pos.x = maxX - radius;
-      }
+    if (pos.x + radius > maxX && getGroundHeight(maxX + 0.08, pos.z) - pos.y > maxStepUp) {
+      pos.x = maxX - radius;
     }
-    // Check west border (-X)
-    if (pos.x - radius < minX) {
-      const hNeighbor = getGroundHeight(minX - 0.08, pos.z);
-      if (hNeighbor - pos.y > maxStepUp) {
-        pos.x = minX + radius;
-      }
+    if (pos.x - radius < minX && getGroundHeight(minX - 0.08, pos.z) - pos.y > maxStepUp) {
+      pos.x = minX + radius;
     }
-    // Check south border (+Z)
-    if (pos.z + radius > maxZ) {
-      const hNeighbor = getGroundHeight(pos.x, maxZ + 0.08);
-      if (hNeighbor - pos.y > maxStepUp) {
-        pos.z = maxZ - radius;
-      }
+    if (pos.z + radius > maxZ && getGroundHeight(pos.x, maxZ + 0.08) - pos.y > maxStepUp) {
+      pos.z = maxZ - radius;
     }
-    // Check north border (-Z)
-    if (pos.z - radius < minZ) {
-      const hNeighbor = getGroundHeight(pos.x, minZ - 0.08);
-      if (hNeighbor - pos.y > maxStepUp) {
-        pos.z = minZ + radius;
-      }
+    if (pos.z - radius < minZ && getGroundHeight(pos.x, minZ - 0.08) - pos.y > maxStepUp) {
+      pos.z = minZ + radius;
     }
   };
 
@@ -1048,13 +1114,10 @@ export function buildOpenWorldTerrain(
   };
 
   const getChunkState = (cx: number, cz: number): ChunkInfo => {
-    const key = chunkKey(cx, cz);
-    const active = activeChunks.get(key);
+    const active = activeChunks.get(chunkKey(cx, cz));
     const ov = getOverrideOrDefault(cx, cz);
     const minX = cx * OPEN_WORLD_CHUNK_SIZE - OPEN_WORLD_CHUNK_SIZE * 0.5;
     const minZ = cz * OPEN_WORLD_CHUNK_SIZE - OPEN_WORLD_CHUNK_SIZE * 0.5;
-    const centerX = cx * OPEN_WORLD_CHUNK_SIZE;
-    const centerZ = cz * OPEN_WORLD_CHUNK_SIZE;
     return {
       cx,
       cz,
@@ -1066,7 +1129,9 @@ export function buildOpenWorldTerrain(
       maxX: minX + OPEN_WORLD_CHUNK_SIZE,
       minZ,
       maxZ: minZ + OPEN_WORLD_CHUNK_SIZE,
-      centerHeight: sampleContinuousBaseHeight(centerX, centerZ) + ov.elevationOffset,
+      centerHeight:
+        sampleContinuousBaseHeight(cx * OPEN_WORLD_CHUNK_SIZE, cz * OPEN_WORLD_CHUNK_SIZE) +
+        ov.elevationOffset,
     };
   };
 
@@ -1084,17 +1149,16 @@ export function buildOpenWorldTerrain(
 
     const existing = activeChunks.get(key);
     if (existing) {
-      const rebuilt = buildOrRebuildChunk(cx, cz, existing.lod);
-      rebuilt.mesh.castShadow = clampedElev !== 0;
-    } else {
-      const dist = Math.hypot(cx - lastCenterCx, cz - lastCenterCz);
-      if (dist <= LOAD_RADIUS_CHUNKS + 0.5) {
-        const cheb = Math.max(Math.abs(cx - lastCenterCx), Math.abs(cz - lastCenterCz));
-        const built = buildOrRebuildChunk(cx, cz, getLodForChebyshevDist(cheb));
-        built.mesh.castShadow = clampedElev !== 0;
-      }
+      buildChunkEntry(cx, cz, existing.lod as 0 | 1);
+      flushMergedMesh();
+    } else if (
+      Math.abs(cx - lastCenterCx) <= ACTIVE_NEAR_RADIUS_CHUNKS &&
+      Math.abs(cz - lastCenterCz) <= ACTIVE_NEAR_RADIUS_CHUNKS
+    ) {
+      const lod: 0 | 1 = cx === lastCenterCx && cz === lastCenterCz ? 0 : 1;
+      buildChunkEntry(cx, cz, lod);
+      flushMergedMesh();
     }
-    recountLodStats();
     return getChunkState(cx, cz);
   };
 
@@ -1130,51 +1194,76 @@ export function buildOpenWorldTerrain(
     for (const key of keys) {
       const chunk = activeChunks.get(key);
       if (chunk) {
-        const rebuilt = buildOrRebuildChunk(chunk.cx, chunk.cz, chunk.lod);
-        rebuilt.mesh.castShadow = false;
+        buildChunkEntry(chunk.cx, chunk.cz, chunk.lod as 0 | 1);
       }
     }
-    recountLodStats();
+    flushMergedMesh();
   };
 
   const update = (playerPos: THREE.Vector3, _dt: number, _timeSec: number): void => {
-    // Dynamically stream nearby chunks in/out and update LOD tiers smoothly
-    streamChunksAround(playerPos.x, playerPos.z, isSoftwareGl ? 6 : 8);
+    const ccx = worldToChunkCoord(playerPos.x);
+    const ccz = worldToChunkCoord(playerPos.z);
 
-    // Anchor sky dome & horizon stars to player position so horizon feels truly infinite
+    // 1. O(1) fast-path: zero scanning when still inside same chunk
+    if (ccx !== lastCenterCx || ccz !== lastCenterCz) {
+      // Unload outside 3×3 immediately; queue new chunks with max 1 built synchronously per frame
+      queueChunksAround(ccx, ccz, 1);
+      // Update far horizon plane position snapped to chunk grid (zero jitter)
+      farHorizonMesh.position.x = ccx * OPEN_WORLD_CHUNK_SIZE;
+      farHorizonMesh.position.z = ccz * OPEN_WORLD_CHUNK_SIZE;
+      // Notify modular city system (loads/unloads 3×3 blueprint chunks in idle time)
+      citySystem.updateForPlayer(playerPos.x, playerPos.z, ACTIVE_NEAR_RADIUS_CHUNKS);
+    } else if (pendingQueue.length > 0) {
+      // 2. Non-blocking incremental background build: 1 chunk per frame -> zero camera freeze!
+      const next = pendingQueue.shift();
+      if (next) {
+        buildChunkEntry(next.cx, next.cz, next.lod);
+        flushMergedMesh();
+      }
+    }
+
+    // Anchor sky dome to player (zero cost)
     skyDome.position.set(playerPos.x, 0, playerPos.z);
-    stars.position.set(playerPos.x, 0, playerPos.z);
 
-    // Snap directional shadow frustum to texel grid around player to prevent shadow shimmer anywhere
-    const shadowTexel = (shadowSpan * 2) / 1024;
+    // Snap key shadow frustum ONLY when player moves past a texel step
+    const shadowTexel = (shadowSpan * 2) / shadowSize;
     const snapX = Math.round(playerPos.x / shadowTexel) * shadowTexel;
     const snapZ = Math.round(playerPos.z / shadowTexel) * shadowTexel;
-    const groundY = getGroundHeight(snapX, snapZ);
-    keyLight.target.position.set(snapX, groundY, snapZ);
-    keyLight.target.updateMatrixWorld();
-    keyLight.position.set(snapX + 18, groundY + 30, snapZ + 14);
+    if (snapX !== lastLightSnapX || snapZ !== lastLightSnapZ) {
+      lastLightSnapX = snapX;
+      lastLightSnapZ = snapZ;
+      const gy = getGroundHeight(snapX, snapZ);
+      keyLight.target.position.set(snapX, gy, snapZ);
+      keyLight.target.updateMatrixWorld();
+      keyLight.position.set(snapX + 16, gy + 28, snapZ + 12);
+    }
   };
 
   const snapToPlayer = (playerPos: THREE.Vector3): void => {
-    streamChunksAround(playerPos.x, playerPos.z, 999);
+    const ccx = worldToChunkCoord(playerPos.x);
+    const ccz = worldToChunkCoord(playerPos.z);
+    queueChunksAround(ccx, ccz, 9);
+    farHorizonMesh.position.x = ccx * OPEN_WORLD_CHUNK_SIZE;
+    farHorizonMesh.position.z = ccz * OPEN_WORLD_CHUNK_SIZE;
+    citySystem.updateForPlayer(playerPos.x, playerPos.z, ACTIVE_NEAR_RADIUS_CHUNKS);
+    lastLightSnapX = Number.NaN;
     update(playerPos, 0.016, 0);
   };
 
   const dispose = (): void => {
-    for (const chunk of activeChunks.values()) {
-      worldGroup.remove(chunk.mesh);
-      chunk.mesh.geometry.dispose();
-    }
+    pendingQueue.length = 0;
     activeChunks.clear();
-    groundMaterial.dispose();
+    citySystem.dispose();
+    nearTerrainMesh.geometry.dispose();
+    nearMaterial.dispose();
+    farGeo.dispose();
+    farMaterial.dispose();
     asphaltTex.dispose();
     concreteTex.dispose();
     stoneTex.dispose();
     skyTex.dispose();
     skyDome.geometry.dispose();
     (skyDome.material as THREE.Material).dispose();
-    starGeo.dispose();
-    (stars.material as THREE.Material).dispose();
     scene.remove(worldGroup);
   };
 
@@ -1182,12 +1271,14 @@ export function buildOpenWorldTerrain(
     worldGroup,
     keyLight,
     chunkSize: OPEN_WORLD_CHUNK_SIZE,
+    citySystem,
     worldToChunkCoord,
     getChunkAtWorld: (x, z) => ({
       cx: worldToChunkCoord(x),
       cz: worldToChunkCoord(z),
     }),
     getChunkState,
+    getActiveCity: getCityAtWorld,
     getGroundHeight,
     resolveHorizontalCollision,
     clampCameraRay,
@@ -1196,15 +1287,21 @@ export function buildOpenWorldTerrain(
     setChunkOverride,
     resetChunkOverride,
     clearAllOverrides,
-    getStats: () => ({
-      loadedChunks: activeChunks.size,
-      lod0Count,
-      lod1Count,
-      lod2Count,
-      overriddenChunks: overrides.size,
-      playerChunkX: lastCenterCx,
-      playerChunkZ: lastCenterCz,
-    }),
+    getStats: () => {
+      const cStats = citySystem.getStats();
+      return {
+        loadedChunks: activeChunks.size,
+        lod0Count,
+        lod1Count,
+        lod2Count: 0,
+        overriddenChunks: overrides.size,
+        playerChunkX: Number.isNaN(lastCenterCx) ? 0 : lastCenterCx,
+        playerChunkZ: Number.isNaN(lastCenterCz) ? 0 : lastCenterCz,
+        groundDrawCalls: 2, // 1 merged near 3×3 mesh + 1 far horizon backdrop
+        activeCityNameAr: cStats.activeCityNameAr,
+        cityStats: cStats,
+      };
+    },
     snapToPlayer,
     update,
     dispose,

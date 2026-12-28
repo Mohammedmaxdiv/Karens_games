@@ -256,6 +256,21 @@ function validateGlbMagicHeader(buffer: ArrayBuffer): boolean {
   return magic === 0x46546c67 && version === 2 && declaredLength <= buffer.byteLength;
 }
 
+function hasUnnormalizedNormals(geom: THREE.BufferGeometry): boolean {
+  const norm = geom.getAttribute('normal');
+  if (!norm) return false;
+  for (let i = 0; i < norm.count; i++) {
+    const x = norm.getX(i);
+    const y = norm.getY(i);
+    const z = norm.getZ(i);
+    const lenSq = x * x + y * y + z * z;
+    if (lenSq > 0 && Math.abs(lenSq - 1) > 1e-3) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function prepareSceneForGlbExport(
   root: THREE.Object3D,
   createdMaterials: THREE.Material[],
@@ -273,6 +288,12 @@ function prepareSceneForGlbExport(
     if (!geom || !pos || pos.count === 0) {
       obj.visible = false;
       return;
+    }
+
+    if (hasUnnormalizedNormals(geom)) {
+      const clonedGeom = geom.clone();
+      clonedGeom.normalizeNormals();
+      obj.geometry = clonedGeom;
     }
 
     // Strip non-standard attributes that GLTFExporter warns/fails on

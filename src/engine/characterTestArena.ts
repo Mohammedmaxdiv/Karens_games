@@ -201,23 +201,22 @@ export function buildOpenTestArena(
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
   const colliders: ArenaCollider[] = [];
 
-  const horizonHex = '#14223a';
+  const horizonHex = '#6da0d4';
   scene.background = new THREE.Color(horizonHex);
-  scene.fog = new THREE.FogExp2(horizonHex, 0.0072);
+  scene.fog = new THREE.FogExp2(horizonHex, 0.0044);
 
-  // Procedural twilight-dawn gradient sky dome matching horizon fog
+  // Bright clear sky gradient matching horizon fog
   const skyCanvas = document.createElement('canvas');
   skyCanvas.width = 4;
   skyCanvas.height = 256;
   const sCtx = skyCanvas.getContext('2d');
   if (sCtx) {
     const grad = sCtx.createLinearGradient(0, 0, 0, 256);
-    grad.addColorStop(0.0, '#070d1f');
-    grad.addColorStop(0.32, '#0d1b38');
-    grad.addColorStop(0.48, '#1a3254');
-    grad.addColorStop(0.54, '#2c3d59');
-    grad.addColorStop(0.59, '#18243c');
-    grad.addColorStop(1.0, '#0a101e');
+    grad.addColorStop(0.0, '#275ea3');
+    grad.addColorStop(0.32, '#4682c2');
+    grad.addColorStop(0.5, '#6da0d4');
+    grad.addColorStop(0.58, '#85b2de');
+    grad.addColorStop(1.0, '#4f6d8f');
     sCtx.fillStyle = grad;
     sCtx.fillRect(0, 0, 4, 256);
   }
@@ -229,29 +228,10 @@ export function buildOpenTestArena(
   );
   arenaGroup.add(skyDome);
 
-  // Distant decorative stars in upper hemisphere
-  const starCount = 120;
-  const starPos = new Float32Array(starCount * 3);
-  for (let i = 0; i < starCount; i++) {
-    const theta = (i * 2.39996) % (Math.PI * 2);
-    const phi = 0.08 + ((i * 0.618) % 0.42) * Math.PI * 0.85;
-    const r = 158;
-    starPos[i * 3] = Math.sin(phi) * Math.cos(theta) * r;
-    starPos[i * 3 + 1] = Math.cos(phi) * r + 6;
-    starPos[i * 3 + 2] = Math.sin(phi) * Math.sin(theta) * r;
-  }
-  const starGeo = new THREE.BufferGeometry();
-  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-  const stars = new THREE.Points(
-    starGeo,
-    new THREE.PointsMaterial({ color: '#e0f2fe', size: 0.75, sizeAttenuation: true, fog: false, transparent: true, opacity: 0.72 }),
-  );
-  arenaGroup.add(stars);
-
-  const hemi = new THREE.HemisphereLight('#a8c8ff', '#161c2b', 1.05);
+  const hemi = new THREE.HemisphereLight('#eef6ff', '#626d7f', 1.45);
   arenaGroup.add(hemi);
 
-  const keyLight = new THREE.DirectionalLight('#fff2d6', 2.05);
+  const keyLight = new THREE.DirectionalLight('#fff8eb', 2.55);
   keyLight.position.set(16, 26, 14);
   keyLight.castShadow = !isSoftwareGl;
   keyLight.shadow.mapSize.set(1024, 1024);
@@ -267,7 +247,7 @@ export function buildOpenTestArena(
   arenaGroup.add(keyLight);
   arenaGroup.add(keyLight.target);
 
-  const rimLight = new THREE.DirectionalLight('#60b4ff', 0.72);
+  const rimLight = new THREE.DirectionalLight('#b5dbff', 0.94);
   rimLight.position.set(-18, 14, -20);
   arenaGroup.add(rimLight);
 

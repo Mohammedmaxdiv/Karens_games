@@ -40,23 +40,28 @@ export interface StudioRendererHandle {
 export function createStudioRenderer(
   container: HTMLElement,
   scene: THREE.Scene,
-  options?: { alpha?: boolean; maxPixelRatio?: number },
+  options?: { alpha?: boolean; maxPixelRatio?: number; selectiveEnvMap?: boolean },
 ): StudioRendererHandle {
   const isSoftwareGl = detectSoftwareWebGL();
-  const maxDpr = options?.maxPixelRatio ?? 2;
+  const isMobile =
+    typeof navigator !== 'undefined' &&
+    /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  const requestedMaxDpr = options?.maxPixelRatio ?? (isMobile ? 1.5 : 2);
+  const maxDpr = isMobile ? Math.min(requestedMaxDpr, 1.5) : Math.min(requestedMaxDpr, 2);
 
   const renderer = new THREE.WebGLRenderer({
-    antialias: !isSoftwareGl,
+    // Disable heavy MSAA on software WebGL & mobile GPUs to protect 60 FPS
+    antialias: !isSoftwareGl && !isMobile,
     alpha: options?.alpha ?? false,
     powerPreference: 'high-performance',
   });
 
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.95;
+  renderer.toneMappingExposure = 1.14;
   renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, maxDpr));
   renderer.shadowMap.enabled = !isSoftwareGl;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = isMobile ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 
   const width = Math.max(container.clientWidth, 1);
   const height = Math.max(container.clientHeight, 1);
@@ -73,7 +78,9 @@ export function createStudioRenderer(
   const roomEnv = new RoomEnvironment();
   const envTarget = pmremGenerator.fromScene(roomEnv, 0.04);
   const envTexture = envTarget.texture;
-  scene.environment = envTexture;
+  if (!options?.selectiveEnvMap) {
+    scene.environment = envTexture;
+  }
   roomEnv.dispose();
   pmremGenerator.dispose();
 
@@ -89,6 +96,37 @@ export function createStudioRenderer(
       }
     },
   };
+}
+
+/**
+ * Attaches the PMREM environment map strictly to reflective/metallic/glossy materials
+ * so large matte surfaces (ground, walls, cotton/denim, skin) skip costly CubeUV IBL
+ * fragment fetches without sacrificing chrome, weapon, leather, glass, or car reflections.
+ */
+export function applySelectiveEnvMap(
+  root: THREE.Object3D,
+  envTexture: THREE.Texture,
+): void {
+  const seen = new Set<THREE.Material>();
+  const applyMat = (mat: THREE.Material) => {
+    if (seen.has(mat)) return;
+    seen.add(mat);
+    if (!(mat instanceof THREE.MeshStandardMaterial)) return;
+    const phys = mat as THREE.MeshPhysicalMaterial;
+    const isReflective =
+      mat.metalness >= 0.25 ||
+      (phys.isMeshPhysicalMaterial && (phys.clearcoat ?? 0) > 0.05) ||
+      (mat.roughness <= 0.45 && (mat.envMapIntensity ?? 1) >= 0.5);
+    if (isReflective && mat.envMap !== envTexture) {
+      mat.envMap = envTexture;
+      mat.needsUpdate = true;
+    }
+  };
+  root.traverse((obj) => {
+    if (!(obj instanceof THREE.Mesh)) return;
+    if (Array.isArray(obj.material)) obj.material.forEach(applyMat);
+    else if (obj.material) applyMat(obj.material);
+  });
 }
 
 /**

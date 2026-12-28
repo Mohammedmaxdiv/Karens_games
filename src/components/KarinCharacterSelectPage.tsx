@@ -1,9 +1,8 @@
-import { lazy, Suspense, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   ArrowRight,
   Check,
-  Loader2,
   Pencil,
   Play,
   Plus,
@@ -29,14 +28,17 @@ import {
 } from '../data/karinWardrobeCatalog';
 import type { EditorTab } from './CharacterStudioEditor';
 import { MiniStudioViewport } from './MiniStudioViewport';
+import { PageLoadingProgress } from './PageProgressBar';
 import { StudioErrorBoundary } from './StudioErrorBoundary';
 import { pushAppNotification } from '../services/notificationService';
+import { lazyWithRetry } from '../utils/lazyWithRetry';
 
-const CharacterStudioEditor = lazy(() =>
+const importCharacterStudioEditor = () =>
   import('./CharacterStudioEditor').then((m) => ({
     default: m.CharacterStudioEditor,
-  })),
-);
+  }));
+
+const CharacterStudioEditor = lazyWithRetry(importCharacterStudioEditor);
 
 interface KarinCharacterSelectPageProps {
   currentCharacterName?: string;
@@ -124,6 +126,14 @@ export function KarinCharacterSelectPage({
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameDraft, setRenameDraft] = useState('');
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void importCharacterStudioEditor().catch(() => {});
+      void import('./CharacterTestArenaView').catch(() => {});
+    }, 120);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const handleSelectCard = (character: KarinCharacterConfig) => {
     setSelectedCharacter(character);
@@ -254,10 +264,12 @@ export function KarinCharacterSelectPage({
       >
         <Suspense
           fallback={
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#050b0e] text-xs font-bold text-[#08eaa0]">
-              <Loader2 className="ml-2 h-4 w-4 animate-spin" aria-hidden="true" />
-              <span>جارٍ فتح الاستوديو...</span>
-            </div>
+            <PageLoadingProgress
+              fullScreen
+              variant="emerald"
+              title="KARINS"
+              subtitle="جارٍ فتح استوديو كارين..."
+            />
           }
         >
           <CharacterStudioEditor

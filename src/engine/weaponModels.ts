@@ -1,5 +1,9 @@
 import * as THREE from 'three';
 import type { LoadedCharacterAsset } from './characterBuilder';
+import {
+  registerCombatWeapon,
+  unregisterCombatGroup,
+} from './combatBvhRegistry';
 
 export type WeaponMode = 'none' | 'blue' | 'red' | 'dual';
 
@@ -918,6 +922,8 @@ function disposeObjectSubtree(obj: THREE.Object3D): void {
 }
 
 function detachExistingWeapons(asset: LoadedCharacterAsset): void {
+  unregisterCombatGroup('weapon:blue_sword');
+  unregisterCombatGroup('weapon:red_sword');
   const toRemove: THREE.Object3D[] = [];
   asset.root.traverse((obj) => {
     if (obj.userData.karinWeaponMount === true) {
@@ -1018,16 +1024,24 @@ export function attachWeaponToRig(
   if (mode === 'none') return;
 
   if (mode === 'blue') {
-    mountSwordInHand(asset, 'right', buildBlueSword());
+    const blueSword = buildBlueSword();
+    mountSwordInHand(asset, 'right', blueSword);
+    registerCombatWeapon(blueSword, 'blue_sword', 'السيف الأزرق', ['melee', 'sword', 'ice']);
     return;
   }
   if (mode === 'red') {
-    mountSwordInHand(asset, 'right', buildRedSword());
+    const redSword = buildRedSword();
+    mountSwordInHand(asset, 'right', redSword);
+    registerCombatWeapon(redSword, 'red_sword', 'السيف الأحمر', ['melee', 'sword', 'fire']);
     return;
   }
   // Dual wield: Azure Frost (Right) + Crimson Inferno (Left)
-  mountSwordInHand(asset, 'right', buildBlueSword());
-  mountSwordInHand(asset, 'left', buildRedSword());
+  const blueSword = buildBlueSword();
+  const redSword = buildRedSword();
+  mountSwordInHand(asset, 'right', blueSword);
+  mountSwordInHand(asset, 'left', redSword);
+  registerCombatWeapon(blueSword, 'blue_sword', 'السيف الأزرق', ['melee', 'sword', 'ice']);
+  registerCombatWeapon(redSword, 'red_sword', 'السيف الأحمر', ['melee', 'sword', 'fire']);
 }
 
 export function disposeWeaponCache(): void {

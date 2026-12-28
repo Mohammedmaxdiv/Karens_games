@@ -3,6 +3,8 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { VRMLoaderPlugin, VRMUtils, type VRM } from '@pixiv/three-vrm';
 import type { ResolvedCharacterConfig } from '../data/characterSystem';
 import type { GarmentCoverage } from './animeMeshSculptor';
+import { configureCompressedGltfLoader, waitForMeshoptReady } from './assetLoaders';
+import { loadDecodedVrmCache, saveDecodedVrmCache } from './characterAssetCache';
 
 export type KarinVrmVariant = 'fem' | 'masc';
 
@@ -68,35 +70,52 @@ const _headParentInvQuat = new THREE.Quaternion();
 
 const VRM_CACHE_NAME = 'karins-vrm-cache-v1';
 
-async function fetchAndCacheVrm(url: string): Promise<ArrayBuffer> {
+async function fetchAndCacheVrm(
+  variant: KarinVrmVariant,
+  url: string,
+): Promise<ArrayBuffer> {
+  // 1. Zero-permission IndexedDB cache via idb-keyval (fastest persistent path on mobile/Android WebView)
+  const idbHit = await loadDecodedVrmCache(variant);
+  if (idbHit && idbHit.byteLength > 1024) {
+    return idbHit;
+  }
+
+  // 2. Fallback check in Cache API (existing users who already cached via SW/Cache API)
   if (typeof window !== 'undefined' && 'caches' in window) {
     try {
       const cache = await window.caches.open(VRM_CACHE_NAME);
       const cached = await cache.match(url);
       if (cached && cached.ok) {
-        return cached.arrayBuffer();
+        const buf = await cached.arrayBuffer();
+        void saveDecodedVrmCache(variant, buf);
+        return buf;
       }
       const res = await fetch(url);
       if (!res.ok) {
         throw new Error(`Failed to fetch ${url} (${res.status})`);
       }
       const clone = res.clone();
+      const buf = await res.arrayBuffer();
+      void saveDecodedVrmCache(variant, buf);
       void cache.put(url, clone).catch(() => {});
-      return res.arrayBuffer();
+      return buf;
     } catch {
       // Fallback to direct fetch when Cache API is blocked/full
     }
   }
+
   const res = await fetch(url);
   if (!res.ok) {
     throw new Error(`Failed to fetch ${url} (${res.status})`);
   }
-  return res.arrayBuffer();
+  const buf = await res.arrayBuffer();
+  void saveDecodedVrmCache(variant, buf);
+  return buf;
 }
 
 function fetchVrmBuffer(variant: KarinVrmVariant): Promise<ArrayBuffer> {
   if (!cachedVrmBuffers[variant]) {
-    cachedVrmBuffers[variant] = fetchAndCacheVrm(VRM_PATHS[variant]).catch(
+    cachedVrmBuffers[variant] = fetchAndCacheVrm(variant, VRM_PATHS[variant]).catch(
       (err) => {
         delete cachedVrmBuffers[variant];
         throw err;
@@ -106,7 +125,11 @@ function fetchVrmBuffer(variant: KarinVrmVariant): Promise<ArrayBuffer> {
   return cachedVrmBuffers[variant]!;
 }
 
-export function preloadKarinVrmAvatars(): void {
+export function preloadKarinVrmAvatars(preferred?: KarinVrmVariant): void {
+  if (preferred) {
+    void fetchVrmBuffer(preferred).catch(() => {});
+    return;
+  }
   void fetchVrmBuffer('fem').catch(() => {});
   void fetchVrmBuffer('masc').catch(() => {});
 }
@@ -361,13 +384,16 @@ export async function buildVrmBaseAvatar(
   config: ResolvedCharacterConfig,
   coverage: GarmentCoverage,
   parentRoot: THREE.Group,
+  renderer?: THREE.WebGLRenderer,
 ): Promise<LoadedKarinVrmAvatar | null> {
   const variant: KarinVrmVariant =
     config.genderStyle === 'masculine' ? 'masc' : 'fem';
 
   try {
+    await waitForMeshoptReady();
     const buffer = await fetchVrmBuffer(variant);
     const loader = new GLTFLoader();
+    configureCompressedGltfLoader(loader, renderer);
     loader.register((parser) => new VRMLoaderPlugin(parser));
     const gltf = await loader.parseAsync(buffer.slice(0), '/models/');
     const vrm = gltf.userData.vrm as VRM | undefined;

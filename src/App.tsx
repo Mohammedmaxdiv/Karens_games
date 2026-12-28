@@ -1,31 +1,35 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { Loader2, Play, RotateCw } from 'lucide-react';
+import { Play, RotateCw } from 'lucide-react';
 import { WorldCard } from './components/WorldCard';
 import { StudioErrorBoundary } from './components/StudioErrorBoundary';
+import { PageLoadingProgress, TopRouteProgressBar } from './components/PageProgressBar';
+import { lazyWithRetry } from './utils/lazyWithRetry';
 
 import { NotificationHost } from './components/NotificationHost';
-import { PermissionsOnboardingModal } from './components/PermissionsOnboardingModal';
 import {
   initNotificationSystem,
   pushAppNotification,
   setNotificationRouteHandler,
 } from './services/notificationService';
-import {
-  hasPromptedPermissions,
-  type KarinsPermissionsRecord,
-} from './services/permissionsService';
 
-const KarinCharacterSelectPage = lazy(() =>
+const importKarinCharacterSelectPage = () =>
   import('./components/KarinCharacterSelectPage').then((m) => ({
     default: m.KarinCharacterSelectPage,
-  })),
-);
-const CharacterTestArenaView = lazy(() =>
+  }));
+
+const importCharacterTestArenaView = () =>
   import('./components/CharacterTestArenaView').then((m) => ({
     default: m.CharacterTestArenaView,
-  })),
-);
+  }));
+
+const importCharacterStudioEditor = () =>
+  import('./components/CharacterStudioEditor').then((m) => ({
+    default: m.CharacterStudioEditor,
+  }));
+
+const KarinCharacterSelectPage = lazyWithRetry(importKarinCharacterSelectPage);
+const CharacterTestArenaView = lazyWithRetry(importCharacterTestArenaView);
 import {
   COVER_BACKGROUND_IMAGE,
   WORLDS,
@@ -67,15 +71,27 @@ export default function App() {
   const [activeKarinCharacter, setActiveKarinCharacter] = useState<KarinCharacterConfig>(
     () => getActiveKarinCharacter(),
   );
-  const [showPermissionsModal, setShowPermissionsModal] = useState<boolean>(
-    () => (typeof window !== 'undefined' ? !hasPromptedPermissions() : false),
-  );
   const [bgError, setBgError] = useState(false);
   const [isTouchPortrait, setIsTouchPortrait] = useState(() =>
     typeof window !== 'undefined'
       ? window.matchMedia('(pointer: coarse) and (orientation: portrait)').matches
       : false,
   );
+
+  const [routeProgressActive, setRouteProgressActive] = useState(false);
+  const initialRouteRenderRef = useRef(true);
+
+  useEffect(() => {
+    if (initialRouteRenderRef.current) {
+      initialRouteRenderRef.current = false;
+      return;
+    }
+    setRouteProgressActive(true);
+    const id = window.setTimeout(() => {
+      setRouteProgressActive(false);
+    }, 260);
+    return () => window.clearTimeout(id);
+  }, [activeScreen]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -96,6 +112,34 @@ export default function App() {
     });
     return () => setNotificationRouteHandler(null);
   }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    let cancelled = false;
+    const preferredVariant = activeKarinCharacter.genderStyle === 'masculine' ? 'masc' : 'fem';
+    const timer = window.setTimeout(() => {
+      void (async () => {
+        try {
+          await importKarinCharacterSelectPage();
+          if (cancelled) return;
+          await importCharacterTestArenaView();
+          if (cancelled) return;
+          await importCharacterStudioEditor();
+          if (cancelled) return;
+          const { preloadKarinVrmAvatars } = await import('./engine/vrmBaseAvatar');
+          if (!cancelled) {
+            preloadKarinVrmAvatars(preferredVariant);
+          }
+        } catch {
+          // Safe fallback: lazyWithRetry loads on demand if background warm-up is aborted
+        }
+      })();
+    }, 150);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [activeKarinCharacter.genderStyle]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -120,34 +164,6 @@ export default function App() {
       window.removeEventListener('pointerdown', onFirstPointer);
     };
   }, []);
-
-  const handlePermissionsComplete = (record: KarinsPermissionsRecord) => {
-    setShowPermissionsModal(false);
-    const denied: string[] = [];
-    if (record.storage === 'denied') denied.push('التخزين (قد لا يُحفظ التصدير محلياً)');
-    if (record.microphone === 'denied') denied.push('الميكروفون (تم تعطيل المحادثة الصوتية)');
-    if (record.notifications === 'denied') denied.push('الإشعارات (ستظهر داخل التطبيق فقط)');
-
-    if (denied.length > 0) {
-      pushAppNotification({
-        kind: 'warning',
-        titleAr: 'بعض الأذونات غير مفعّلة',
-        titleEn: 'Some Permissions Disabled',
-        bodyAr: `تم الدخول بشكل طبيعي مع تعطيل: ${denied.join(' · ')}`,
-        bodyEn: 'You can continue playing; features needing denied permissions are disabled.',
-        route: 'worlds',
-      });
-    } else {
-      pushAppNotification({
-        kind: 'success',
-        titleAr: 'تم تفعيل جميع الأذونات بنجاح',
-        titleEn: 'All Permissions Granted',
-        bodyAr: 'يمكنك الآن حفظ الشخصيات، تنزيل GLB، واستقبال الإشعارات.',
-        bodyEn: 'Storage, audio/mic, and notifications are ready.',
-        route: 'worlds',
-      });
-    }
-  };
 
   const handleRequestFullscreenLandscape = async () => {
     try {
@@ -202,6 +218,7 @@ export default function App() {
     const isWorldMode = activeScreen === 'open_world';
     return (
       <>
+        <TopRouteProgressBar active={routeProgressActive} />
         <NotificationHost />
         <StudioErrorBoundary
           fallbackTitle={isWorldMode ? 'تعذّر تحميل عالم كارين' : 'تعذّر تحميل مساحة التجربة'}
@@ -212,12 +229,13 @@ export default function App() {
         >
           <Suspense
             fallback={
-              <div className="flex min-h-screen w-full items-center justify-center bg-[#050b0e] text-xs font-bold text-[#08eaa0]">
-                <Loader2 className="ml-2 h-4 w-4 animate-spin" aria-hidden="true" />
-                <span>
-                  {isWorldMode ? 'جارٍ تحميل عالم كارين المفتوح...' : 'جارٍ تحميل مساحة التجربة...'}
-                </span>
-              </div>
+              <PageLoadingProgress
+                fullScreen
+                title="KARINS"
+                subtitle={
+                  isWorldMode ? 'جارٍ فتح عالم كارين المفتوح...' : 'جارٍ فتح مساحة التجربة...'
+                }
+              />
             }
           >
             <CharacterTestArenaView
@@ -240,10 +258,8 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen w-full overflow-x-hidden bg-[#05070d] text-white">
+      <TopRouteProgressBar active={routeProgressActive} />
       <NotificationHost />
-      {showPermissionsModal && (
-        <PermissionsOnboardingModal onComplete={handlePermissionsComplete} />
-      )}
 
       {/* Cover background */}
       <div className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
@@ -259,8 +275,8 @@ export default function App() {
           <div className="h-full w-full bg-[radial-gradient(circle_at_70%_40%,#172a57_0%,#090e1d_45%,#05070d_100%)]" />
         )}
 
-        <div className="absolute inset-0 bg-[#05070d]/65" />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#05070d]/70 via-[#05070d]/35 to-[#05070d]/90" />
+        <div className="absolute inset-0 bg-[#05070d]/45" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#05070d]/55 via-[#05070d]/20 to-[#05070d]/75" />
       </div>
 
       {/* Main Content Layer with Safe Area */}
@@ -362,44 +378,43 @@ export default function App() {
             </div>
           </main>
         ) : (
-          <Suspense
-            fallback={
-              <div className="my-auto flex min-h-[220px] items-center justify-center text-xs font-bold text-[#08eaa0]">
-                <Loader2 className="ml-2 h-4 w-4 animate-spin" aria-hidden="true" />
-                <span>جارٍ تحميل شخصيات كارين...</span>
-              </div>
-            }
+          <StudioErrorBoundary
+            fallbackTitle="تعذّر تحميل صفحة شخصيات كارين"
+            onBack={() => {
+              setOpenEditorImmediately(false);
+              setActiveScreen('worlds');
+            }}
           >
-            <KarinCharacterSelectPage
-              currentCharacterName={profiles.karin}
-              initialOpenEditor={openEditorImmediately}
-              onConfirmCharacter={handleConfirmKarinCharacter}
-              onEnterWorld={handleEnterTestArena}
-              onPlayOpenWorld={handleEnterOpenWorld}
-              onBack={() => {
-                setOpenEditorImmediately(false);
-                setActiveScreen('worlds');
-              }}
-            />
-          </Suspense>
+            <Suspense
+              fallback={
+                <PageLoadingProgress
+                  title="KARINS"
+                  variant="emerald"
+                  subtitle="جارٍ تحميل شخصيات كارين..."
+                />
+              }
+            >
+              <KarinCharacterSelectPage
+                currentCharacterName={profiles.karin}
+                initialOpenEditor={openEditorImmediately}
+                onConfirmCharacter={handleConfirmKarinCharacter}
+                onEnterWorld={handleEnterTestArena}
+                onPlayOpenWorld={handleEnterOpenWorld}
+                onBack={() => {
+                  setOpenEditorImmediately(false);
+                  setActiveScreen('worlds');
+                }}
+              />
+            </Suspense>
+          </StudioErrorBoundary>
         )}
 
         {/* Compact Bottom Footer */}
         <footer className="mt-3 border-t border-[#d4af37]/25 pt-2.5 pb-0.5 sm:mt-4">
-          <div className="flex flex-wrap items-center justify-center gap-2 text-center text-xs sm:gap-4">
-            <span className="font-bold tracking-wide text-[#d4af37]">
-              قسم المصممين والمطورين
+          <div className="flex items-center justify-center text-center text-xs">
+            <span dir="ltr" className="font-bold tracking-wide text-[#d4af37]">
+              Novaxl Max | app
             </span>
-            <span className="text-white/35" aria-hidden="true">
-              ·
-            </span>
-            <div className="flex items-center gap-2.5 font-medium text-white/90">
-              <span>محمد عاصم</span>
-              <span className="text-[#d4af37]/70" aria-hidden="true">
-                ·
-              </span>
-              <span>عبدالرحمن محمد</span>
-            </div>
           </div>
         </footer>
       </div>

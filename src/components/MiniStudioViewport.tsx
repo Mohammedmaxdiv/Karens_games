@@ -5,7 +5,6 @@
  * glowing emerald pedestal ring, 3-point lighting, soft contact shadow).
  */
 import { useEffect, useRef, useState } from 'react';
-import { Loader2 } from 'lucide-react';
 import * as THREE from 'three';
 import type { KarinCharacterConfig } from '../data/characterSystem';
 import { CharacterAnimator } from '../engine/characterAnimator';
@@ -45,6 +44,7 @@ export function MiniStudioViewport({
   characterRef.current = character;
   const outerRingMatRef = useRef<THREE.MeshBasicMaterial | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadProgress, setLoadProgress] = useState(20);
 
   const characterFingerprint = JSON.stringify({
     id: character.id,
@@ -72,10 +72,22 @@ export function MiniStudioViewport({
   }, [active]);
 
   useEffect(() => {
+    if (!isLoading) {
+      setLoadProgress(100);
+      return;
+    }
+    setLoadProgress(22);
+    const id = window.setInterval(() => {
+      setLoadProgress((p) => (p >= 90 ? p : Math.min(90, p + (p < 55 ? 14 : 6))));
+    }, 90);
+    return () => window.clearInterval(id);
+  }, [isLoading]);
+
+  useEffect(() => {
     const container = mountRef.current;
     if (!container) return;
 
-    preloadKarinVrmAvatars();
+    preloadKarinVrmAvatars(characterRef.current.genderStyle === 'masculine' ? 'masc' : 'fem');
 
     let disposed = false;
     let rafId = 0;
@@ -93,22 +105,22 @@ export function MiniStudioViewport({
 
     const studio = createStudioRenderer(container, scene, { maxPixelRatio: 2 });
     const { renderer, isSoftwareGl } = studio;
-    renderer.toneMappingExposure = 0.96;
+    renderer.toneMappingExposure = 1.16;
 
-    scene.add(new THREE.HemisphereLight('#faf6f0', '#181412', 0.88));
+    scene.add(new THREE.HemisphereLight('#ffffff', '#4a5562', 1.25));
 
-    const key = new THREE.DirectionalLight('#fff8ee', 1.5);
+    const key = new THREE.DirectionalLight('#fff9f0', 1.98);
     key.position.set(2.2, 3.6, 2.8);
     key.castShadow = !isSoftwareGl;
     key.shadow.mapSize.set(512, 512);
     key.shadow.bias = -0.0005;
     scene.add(key);
 
-    const rim = new THREE.DirectionalLight('#08eaa0', 0.54);
+    const rim = new THREE.DirectionalLight('#3ef5b8', 0.72);
     rim.position.set(-2.2, 2.2, -3.6);
     scene.add(rim);
 
-    const fill = new THREE.DirectionalLight('#ffede2', 0.52);
+    const fill = new THREE.DirectionalLight('#fff2e8', 0.86);
     fill.position.set(-2.0, 1.2, 2.2);
     scene.add(fill);
 
@@ -177,10 +189,9 @@ export function MiniStudioViewport({
           anim.update(0.016);
         }
         animator = anim;
+        setLoadProgress(100);
         requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            if (!disposed) setIsLoading(false);
-          });
+          if (!disposed) setIsLoading(false);
         });
       })
       .catch(() => {
@@ -301,11 +312,26 @@ export function MiniStudioViewport({
         <div
           role="status"
           aria-live="polite"
-          className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center"
+          className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-[#04090c]/55 px-4"
         >
-          <div className="flex items-center gap-1.5 rounded-full border border-[#08eaa0]/40 bg-[#050b0e]/95 px-3 py-1 text-[11px] font-bold text-[#08eaa0]">
-            <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-            <span>تحميل...</span>
+          <div className="w-28 space-y-1.5 rounded-lg border border-[#08eaa0]/40 bg-[#050b0e]/95 px-2.5 py-2 text-center shadow-[0_8px_20px_rgba(0,0,0,0.65)]">
+            <div className="flex items-center justify-between text-[10px] font-bold text-[#08eaa0]">
+              <span>جارٍ التجهيز</span>
+              <span className="font-mono tabular-nums">{loadProgress}%</span>
+            </div>
+            <div
+              role="progressbar"
+              aria-label="جارٍ تجهيز معاينة الشخصية"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={loadProgress}
+              className="h-1.5 w-full overflow-hidden rounded-full bg-white/10"
+            >
+              <div
+                className="h-full rounded-full bg-[#08eaa0] transition-[width] duration-150 ease-out"
+                style={{ width: `${loadProgress}%` }}
+              />
+            </div>
           </div>
         </div>
       )}

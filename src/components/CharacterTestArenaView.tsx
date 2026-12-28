@@ -30,6 +30,7 @@ import {
 } from '../engine/openWorldTerrain';
 import { MovementVfxSystem } from '../engine/movementVfx';
 import {
+  applySelectiveEnvMap,
   createStudioRenderer,
   disposeObject3D,
   scheduleAfterDraw,
@@ -39,6 +40,18 @@ import {
   WEAPON_MODE_LABELS,
   type WeaponMode,
 } from '../engine/weaponModels';
+import {
+  computeWardrobeFingerprint,
+  optimizeCharacterForPlay,
+  type CharacterOptimizerStats,
+} from '../engine/characterOptimizer';
+import {
+  computeCharacterCacheKey,
+  saveBakedCharacterSummary,
+} from '../engine/characterAssetCache';
+import { getCombatBvhStats } from '../engine/combatBvhRegistry';
+import { createCannonSapWorld } from '../engine/physicsWorld';
+import { PageLoadingProgress } from './PageProgressBar';
 import {
   IconArrowLeft,
   IconArrowRight,
@@ -172,8 +185,15 @@ export function CharacterTestArenaView({
   const radarCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const [isLoading, setIsLoading] = useState(true);
+  const [loadProgress, setLoadProgress] = useState(18);
+  const [loadStageText, setLoadStageText] = useState(() =>
+    isOpenWorld
+      ? `جاري تجهيز عالم كارين المفتوح (${character.nameAr})...`
+      : `جاري تجهيز الساحة (${character.nameAr})...`,
+  );
   const [camPreset, setCamPreset] = useState<'near' | 'mid' | 'far'>('mid');
-  const [knobOffset, setKnobOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const joyKnobRef = useRef<HTMLDivElement | null>(null);
+  const envTextureRef = useRef<THREE.Texture | null>(null);
   const [animLabel, setAnimLabel] = useState<CharacterAnimState>('idle');
   const [hudContext, setHudContext] = useState<HudContext>('explore');
   const [interactPrompt, setInteractPrompt] = useState<InteractKind | null>(null);
@@ -194,6 +214,7 @@ export function CharacterTestArenaView({
   const [chunkPanelOpen, setChunkPanelOpen] = useState(false);
   const [currentChunkUi, setCurrentChunkUi] = useState<ChunkInfo | null>(null);
   const [loadedChunksCount, setLoadedChunksCount] = useState(0);
+  const [activeCityNameUi, setActiveCityNameUi] = useState('مدينة كارين المركزية');
   const openWorldRef = useRef<OpenWorldTerrain | null>(null);
 
   const joystickVecRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -291,6 +312,9 @@ export function CharacterTestArenaView({
     weaponModeRef.current = weaponMode;
     if (loadedAssetRef.current) {
       attachWeaponToRig(loadedAssetRef.current, weaponMode);
+      if (envTextureRef.current) {
+        applySelectiveEnvMap(loadedAssetRef.current.root, envTextureRef.current);
+      }
     }
   }, [weaponMode]);
 
@@ -424,6 +448,12 @@ export function CharacterTestArenaView({
 
     let disposed = false;
     setIsLoading(true);
+    setLoadProgress(18);
+    setLoadStageText(
+      isOpenWorld
+        ? `جاري تجهيز أرض عالم كارين (${character.nameAr})...`
+        : `جاري تجهيز الساحة (${character.nameAr})...`,
+    );
 
     const scene = new THREE.Scene();
     const width = Math.max(container.clientWidth, 1);
@@ -435,13 +465,19 @@ export function CharacterTestArenaView({
       isOpenWorld ? 520 : 260,
     );
 
-    const studio = createStudioRenderer(container, scene, { maxPixelRatio: 2 });
-    const { renderer, isSoftwareGl } = studio;
+    const studio = createStudioRenderer(container, scene, { selectiveEnvMap: true });
+    const { renderer, isSoftwareGl, envTexture } = studio;
+    envTextureRef.current = envTexture;
 
     const arena = isOpenWorld ? null : buildOpenTestArena(scene, renderer, isSoftwareGl);
+    if (arena) {
+      applySelectiveEnvMap(scene, envTexture);
+    }
     const openWorld = isOpenWorld ? buildOpenWorldTerrain(scene, renderer, isSoftwareGl) : null;
     openWorldRef.current = openWorld;
     const vfx = new MovementVfxSystem(scene);
+    setLoadProgress(36);
+    setLoadStageText(`جاري تجهيز شخصية ${character.nameAr}...`);
 
     const spawnGroundY = openWorld ? openWorld.getGroundHeight(0, 0) : 0;
     const playerHolder = new THREE.Group();
@@ -528,11 +564,12 @@ export function CharacterTestArenaView({
       const { cx, cz } = openWorld.getChunkAtWorld(playerPos.x, playerPos.z);
       const info = openWorld.getChunkState(cx, cz);
       const stats = openWorld.getStats();
-      const key = `${cx},${cz}:${info.elevationOffset}:${info.materialMode}:${stats.loadedChunks}`;
+      const key = `${cx},${cz}:${info.elevationOffset}:${info.materialMode}:${stats.loadedChunks}:${stats.activeCityNameAr}`;
       if (force || key !== lastChunkKeyUi) {
         lastChunkKeyUi = key;
         setCurrentChunkUi(info);
         setLoadedChunksCount(stats.loadedChunks);
+        setActiveCityNameUi(stats.activeCityNameAr);
       }
     };
     if (openWorld) {
@@ -671,16 +708,55 @@ export function CharacterTestArenaView({
       ctx.restore();
     };
 
-    void loadCharacterModel(character)
+    const physicsWorld = openWorld ? createCannonSapWorld() : null;
+    if (physicsWorld) {
+      physicsWorld.addStaticGround(0);
+    }
+    let optimizerStats: CharacterOptimizerStats | null = null;
+
+    void loadCharacterModel(character, renderer)
       .then((asset) => {
         if (disposed) {
           asset.clothSim?.dispose();
           disposeObject3D(asset.root);
           return;
         }
+        setLoadProgress(68);
+        setLoadStageText('جاري تجهيز الأسلحة والملابس...');
         loadedAsset = asset;
         loadedAssetRef.current = asset;
         attachWeaponToRig(asset, weaponModeRef.current);
+        applySelectiveEnvMap(asset.root, envTexture);
+        if (asset.clothWorldGroup) {
+          applySelectiveEnvMap(asset.clothWorldGroup, envTexture);
+        }
+        // Safe per-bone merging ONLY in Open World play mode (never during customization)
+        if (openWorld) {
+          const { stats } = optimizeCharacterForPlay(asset, character, {
+            collectBuffers: false,
+          });
+          optimizerStats = stats;
+          // Re-apply selective envMap cleanly so merged chrome/metal/leather retain reflections
+          applySelectiveEnvMap(asset.root, envTexture);
+          // Cache lightweight baked summary in zero-permission IndexedDB (no raw GLB saved)
+          const key =
+            stats.cacheKey ??
+            computeCharacterCacheKey(character.id, computeWardrobeFingerprint(character));
+          void saveBakedCharacterSummary({
+            key,
+            characterId: character.id,
+            savedAt: Date.now(),
+            originalDrawCalls: stats.originalDrawCalls,
+            mergedDrawCalls: stats.mergedDrawCalls,
+            originalTriangles: stats.originalTriangles,
+            mergedTriangles: stats.mergedTriangles,
+            hiddenMicroShadows: stats.hiddenMicroShadows,
+            mergedBoneGroups: stats.mergedBoneGroups,
+            mergedMeshes: [],
+          });
+        }
+        setLoadProgress(88);
+        setLoadStageText('جاري تهيئة المشهد النهائي...');
         playerHolder.add(asset.root);
         if (asset.clothWorldGroup) scene.add(asset.clothWorldGroup);
         playerHolder.rotation.y = playerYaw;
@@ -690,12 +766,14 @@ export function CharacterTestArenaView({
         camera.position.copy(smoothedCamPos);
         camera.lookAt(smoothedFocus);
         (arena ?? openWorld)?.update(playerPos, 0.016, 0);
+        if (!isSoftwareGl) {
+          renderer.compile(scene, camera);
+        }
         drawMiniRadar();
         renderer.render(scene, camera);
+        setLoadProgress(100);
         requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            if (!disposed) setIsLoading(false);
-          });
+          if (!disposed) setIsLoading(false);
         });
       })
       .catch(() => {
@@ -730,6 +808,8 @@ export function CharacterTestArenaView({
     let frameId = 0;
     let timerId = 0;
     let lastTimeMs = performance.now();
+    let lastRenderMs = 0;
+    let avgRenderMs = 0;
 
     const startOneShot = (
       state: CharacterAnimState,
@@ -820,7 +900,7 @@ export function CharacterTestArenaView({
         clearAllControlPointers();
         joystickVecRef.current = { x: 0, y: 0 };
         joystickActiveRef.current = false;
-        setKnobOffset({ x: 0, y: 0 });
+        if (joyKnobRef.current) joyKnobRef.current.style.transform = 'translate(0px, 0px)';
         keysRef.current = {};
         camYawRef.current = 0;
         camPitchRef.current = 0.32;
@@ -966,7 +1046,7 @@ export function CharacterTestArenaView({
           clearAllControlPointers();
           joystickVecRef.current = { x: 0, y: 0 };
           joystickActiveRef.current = false;
-          setKnobOffset({ x: 0, y: 0 });
+          if (joyKnobRef.current) joyKnobRef.current.style.transform = 'translate(0px, 0px)';
           keysRef.current = {};
           playerPos.set(
             arena.car.position.x + Math.cos(arena.car.yaw) * 1.9,
@@ -1894,7 +1974,14 @@ export function CharacterTestArenaView({
         drawMiniRadar();
       }
 
+      const renderStartMs = performance.now();
       renderer.render(scene, camera);
+      lastRenderMs = performance.now() - renderStartMs;
+      avgRenderMs = avgRenderMs === 0 ? lastRenderMs : avgRenderMs * 0.9 + lastRenderMs * 0.1;
+      if (openWorld) {
+        openWorld.citySystem.lodController.reportFrameMs(lastRenderMs);
+        openWorld.citySystem.visibilityCuller.updateCamera(camera);
+      }
 
       if (isSoftwareGl) {
         scheduleAfterDraw(renderer, tick, (id) => {
@@ -1951,6 +2038,21 @@ export function CharacterTestArenaView({
           isGrounded,
           speed: Number(currentSpeed.toFixed(2)),
         }),
+        getPerf: () => ({
+          drawCalls: renderer.info.render.calls,
+          triangles: renderer.info.render.triangles,
+          geometries: renderer.info.memory.geometries,
+          textures: renderer.info.memory.textures,
+          pixelRatio: renderer.getPixelRatio(),
+          lastRenderMs: Number(lastRenderMs.toFixed(2)),
+          avgRenderMs: Number(avgRenderMs.toFixed(2)),
+          isSoftwareGl,
+          loadedChunks: openWorld.getStats().loadedChunks,
+          cityStats: openWorld.citySystem.getStats(),
+          optimizerStats,
+          combatBvhStats: getCombatBvhStats(),
+          physicsStats: physicsWorld?.getStats() ?? null,
+        }),
       };
     }
 
@@ -1967,6 +2069,7 @@ export function CharacterTestArenaView({
       if (typeof window !== 'undefined') {
         delete (window as unknown as Record<string, unknown>).__karinsOpenWorld;
       }
+      physicsWorld?.dispose();
       openWorldRef.current = null;
       openWorld?.dispose();
       vfx.dispose();
@@ -2030,7 +2133,9 @@ export function CharacterTestArenaView({
     const angle = Math.atan2(dy, dx);
     const kx = Math.cos(angle) * clamped;
     const ky = Math.sin(angle) * clamped;
-    setKnobOffset({ x: kx, y: ky });
+    if (joyKnobRef.current) {
+      joyKnobRef.current.style.transform = `translate(${kx}px, ${ky}px)`;
+    }
     const nx = kx / maxR;
     const ny = -ky / maxR;
     joystickVecRef.current = { x: nx, y: ny };
@@ -2086,7 +2191,7 @@ export function CharacterTestArenaView({
     }
     joyPointerIdRef.current = null;
     joystickActiveRef.current = false;
-    setKnobOffset({ x: 0, y: 0 });
+    if (joyKnobRef.current) joyKnobRef.current.style.transform = 'translate(0px, 0px)';
     setJoyZone('idle');
     joystickVecRef.current = { x: 0, y: 0 };
     safeReleasePointerCapture(e.currentTarget, e.pointerId);
@@ -2143,18 +2248,14 @@ export function CharacterTestArenaView({
         <div ref={containerRef} className="h-full w-full" />
       </div>
 
-      {/* Loading Curtain */}
+      {/* Loading Curtain with Real Progress Bar */}
       {isLoading && (
-        <div className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-[#05070d]">
-          <div className="font-display-karins karins-title-glow text-4xl font-extrabold tracking-[0.2em]">
-            KARINS
-          </div>
-          <p className="text-sm font-medium text-[#f5d77f]">
-            {isOpenWorld
-              ? `جاري تجهيز عالم كارين المفتوح (${character.nameAr})...`
-              : `جاري تجهيز الساحة (${character.nameAr})...`}
-          </p>
-        </div>
+        <PageLoadingProgress
+          fullScreen
+          title="KARINS"
+          progress={loadProgress}
+          subtitle={loadStageText}
+        />
       )}
 
       {/* Top Smart HUD Bar + Functional Mini Radar (Safe Area Aware) */}
@@ -2186,8 +2287,8 @@ export function CharacterTestArenaView({
             <div className="text-[9px] text-white/60 sm:text-[10px]">
               {isOpenWorld
                 ? currentChunkUi
-                  ? `عالم كارين · مربع (${currentChunkUi.cx}, ${currentChunkUi.cz})`
-                  : 'عالم كارين المفتوح'
+                  ? `${activeCityNameUi} · مربع (${currentChunkUi.cx}, ${currentChunkUi.cz})`
+                  : activeCityNameUi
                 : hudContext === 'driving'
                   ? 'وضع القيادة'
                   : hudContext === 'swimming'
@@ -2326,8 +2427,11 @@ export function CharacterTestArenaView({
           </div>
 
           <div className="flex items-center justify-between text-[11px] text-white/75">
-            <span>المربعات المحمّلة: {loadedChunksCount}</span>
+            <span>المربعات المحمّلة: {loadedChunksCount} (3×3)</span>
             <span>مستوى التفصيل: LOD{currentChunkUi.lod}</span>
+          </div>
+          <div className="text-[10px] text-white/55">
+            المنطقة: {activeCityNameUi}
           </div>
 
           <div className="flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-[#0b1320] px-2.5 py-1.5">
@@ -2738,14 +2842,14 @@ export function CharacterTestArenaView({
                   )}
                   {/* Thumbstick Knob */}
                   <div
-                    className={`pointer-events-none absolute h-11 w-11 rounded-full border-2 border-white/90 shadow-[0_0_16px_rgba(212,175,55,0.5)] sm:h-12 sm:w-12 ${
+                    ref={joyKnobRef}
+                    className={`pointer-events-none absolute h-11 w-11 rounded-full border-2 border-white/90 shadow-[0_0_16px_rgba(212,175,55,0.5)] sm:h-12 sm:w-12 will-change-transform ${
                       effZone === 'sprint'
                         ? 'bg-gradient-to-b from-[#7dd3fc] to-[#0284c7]'
                         : effZone === 'walk'
                           ? 'bg-gradient-to-b from-[#6ee7b7] to-[#059669]'
                           : 'bg-gradient-to-b from-[#f5d77f] to-[#b58a24]'
                     }`}
-                    style={{ transform: `translate(${knobOffset.x}px, ${knobOffset.y}px)` }}
                   />
                 </div>
               );

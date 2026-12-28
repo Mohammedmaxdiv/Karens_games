@@ -63,7 +63,6 @@ interface Constraint {
 const _tmpV1 = new THREE.Vector3();
 const _tmpV2 = new THREE.Vector3();
 const _tmpMat = new THREE.Matrix4();
-const _tmpInvMat = new THREE.Matrix4();
 const _worldPos = new THREE.Vector3();
 const _worldEnd = new THREE.Vector3();
 const _prevAnchorWorld = new THREE.Vector3();
@@ -465,10 +464,6 @@ export class VerletClothMesh {
       .subVectors(this.lastAnchorWorld, _prevAnchorWorld)
       .divideScalar(safeDt)
       .clampLength(0, 12.0);
-
-    // Transform parent world matrix inverse so vertex buffer stays aligned if root moves/scales
-    this.mesh.parent.updateWorldMatrix(true, false);
-    _tmpInvMat.copy(this.mesh.parent.matrixWorld).invert();
 
     // Dynamic gust + gentle swirl wind vector (in world space)
     const gust = 0.55 + 0.45 * Math.sin(time * 1.9 + 0.4) + 0.28 * Math.sin(time * 3.7);

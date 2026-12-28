@@ -1343,7 +1343,12 @@ export class CharacterAnimator {
     }
 
     if (this.asset.clothSim) {
-      this.asset.root.updateMatrixWorld(true);
+      if (this.asset.vrmAvatar && this.asset.rig.hips) {
+        this.asset.root.updateWorldMatrix(true, false);
+        this.asset.rig.hips.updateMatrixWorld(true);
+      } else {
+        this.asset.root.updateMatrixWorld(true);
+      }
       this.asset.clothSim.update(safeDt);
     }
   }

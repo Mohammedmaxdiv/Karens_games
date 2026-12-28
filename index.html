@@ -23,7 +23,37 @@
     />
   </head>
   <body class="bg-[#05070d] text-white antialiased selection:bg-[#D4AF37]/30 selection:text-white">
-    <div id="root"></div>
+    <div id="root">
+      <div
+        dir="rtl"
+        role="progressbar"
+        aria-label="جارٍ تحميل KARINS"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="35"
+        style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#05070d;color:#fff;font-family:Tajawal,system-ui,sans-serif;padding:24px"
+      >
+        <div
+          dir="ltr"
+          style="font-family:Cinzel,serif;font-size:32px;font-weight:800;letter-spacing:0.2em;color:#f5d77f;text-shadow:0 0 24px rgba(212,175,55,0.45)"
+        >
+          KARINS
+        </div>
+        <div style="width:240px;max-width:80vw;height:6px;border-radius:999px;background:rgba(255,255,255,0.1);overflow:hidden">
+          <div
+            style="width:45%;height:100%;border-radius:999px;background:linear-gradient(90deg,#9c7a1c,#d4af37,#f5d77f);box-shadow:0 0 12px rgba(212,175,55,0.5);animation:karinsBootBar 1.2s ease-in-out infinite"
+          ></div>
+        </div>
+        <div style="font-size:12px;color:#f5d77f;font-weight:600">جارٍ فتح الصفحة...</div>
+        <style>
+          @keyframes karinsBootBar {
+            0% { transform: translateX(120%); width: 35%; }
+            50% { transform: translateX(15%); width: 65%; }
+            100% { transform: translateX(-110%); width: 35%; }
+          }
+        </style>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

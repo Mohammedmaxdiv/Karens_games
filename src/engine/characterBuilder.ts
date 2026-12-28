@@ -38,6 +38,10 @@ import {
   preloadKarinVrmAvatars,
   type LoadedKarinVrmAvatar,
 } from './vrmBaseAvatar';
+import {
+  configureCompressedGltfLoader,
+  waitForMeshoptReady,
+} from './assetLoaders';
 
 export { preloadKarinVrmAvatars };
 
@@ -329,6 +333,7 @@ export function buildStylizedAnimeCharacter(
 export async function buildStylizedAnimeCharacterWithVrm(
   rawConfig: KarinCharacterConfig,
   wardrobeOverride?: KarinWardrobeSelection,
+  renderer?: THREE.WebGLRenderer,
 ): Promise<LoadedCharacterAsset> {
   const config = resolveCharacterConfig(rawConfig);
   const wardrobe: KarinWardrobeSelection =
@@ -340,7 +345,7 @@ export async function buildStylizedAnimeCharacterWithVrm(
   const skRig = createHumanoidSkeleton(root, config);
   const coverage = computeGarmentCoverage(wardrobe);
 
-  const vrmAvatar = await buildVrmBaseAvatar(config, coverage, root);
+  const vrmAvatar = await buildVrmBaseAvatar(config, coverage, root, renderer);
 
   let headHolder: THREE.Group;
   let leftEyelid: THREE.Object3D | undefined;
@@ -446,13 +451,16 @@ function findBoneByAliases(
 
 export async function loadCharacterModel(
   config: KarinCharacterConfig,
+  renderer?: THREE.WebGLRenderer,
 ): Promise<LoadedCharacterAsset> {
   if (config.customModelId) {
     try {
       const binary = await loadOfflineModelBinary(config.customModelId);
       if (binary) {
+        await waitForMeshoptReady();
         const targetHeight = 1.72 * config.heightScale;
         const loader = new GLTFLoader();
+        configureCompressedGltfLoader(loader, renderer);
         const gltf = await loader.parseAsync(binary, '');
         const modelRoot = new THREE.Group();
         const importedScene = gltf.scene;
@@ -516,5 +524,5 @@ export async function loadCharacterModel(
     }
   }
 
-  return buildStylizedAnimeCharacterWithVrm(config);
+  return buildStylizedAnimeCharacterWithVrm(config, undefined, renderer);
 }

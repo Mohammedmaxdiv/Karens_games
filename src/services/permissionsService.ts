@@ -61,79 +61,82 @@ export function savePermissionsRecord(rec: KarinsPermissionsRecord): KarinsPermi
   return next;
 }
 
+function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return new Promise<T>((resolve) => {
+    const timer = globalThis.setTimeout(() => resolve(fallback), ms);
+    promise
+      .then((val) => {
+        globalThis.clearTimeout(timer);
+        resolve(val);
+      })
+      .catch(() => {
+        globalThis.clearTimeout(timer);
+        resolve(fallback);
+      });
+  });
+}
+
 export function hasPromptedPermissions(): boolean {
-  return loadPermissionsRecord().prompted;
+  // Zero-permission startup: game never blocks on an OS permission dialog
+  return true;
 }
 
 export function isPermissionGranted(key: PermissionKey): boolean {
+  // IndexedDB (idb-keyval) & THREE.Cache require zero OS permissions on Android, iOS, and Web
+  if (key === 'storage') return true;
   const rec = loadPermissionsRecord();
-  if (rec[key] === 'denied') return false;
   if (rec[key] === 'granted') return true;
-  // On web, storage is managed by the browser unless explicitly denied
-  if (key === 'storage' && !Capacitor.isNativePlatform()) return true;
   return false;
 }
 
 export async function requestStoragePermission(): Promise<PermissionState> {
-  if (!Capacitor.isNativePlatform()) {
-    try {
-      // Verify localStorage works as web storage capability check
-      const probeKey = '__karins_storage_probe__';
-      window.localStorage.setItem(probeKey, '1');
-      window.localStorage.removeItem(probeKey);
-      return 'granted';
-    } catch {
-      return 'denied';
-    }
-  }
-  // Capacitor Android 10+ uses app-scoped storage & MediaStore automatically without blocking
-  try {
-    const probeKey = '__karins_storage_probe__';
-    window.localStorage.setItem(probeKey, '1');
-    window.localStorage.removeItem(probeKey);
-    return 'granted';
-  } catch {
-    return 'denied';
-  }
+  // IndexedDB & app-scoped cache never require Android/iOS runtime permissions or GLB saving
+  return 'granted';
 }
 
 export async function requestMicrophonePermission(): Promise<PermissionState> {
   if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
     return 'denied';
   }
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    stream.getTracks().forEach((t) => t.stop());
-    return 'granted';
-  } catch {
-    return 'denied';
-  }
+  return withTimeout(
+    navigator.mediaDevices
+      .getUserMedia({ audio: true })
+      .then((stream) => {
+        stream.getTracks().forEach((t) => t.stop());
+        return 'granted' as const;
+      })
+      .catch(() => 'denied' as const),
+    3500,
+    'denied',
+  );
 }
 
 export async function requestNotificationPermission(): Promise<PermissionState> {
   if (Capacitor.isNativePlatform()) {
-    try {
-      const res = await LocalNotifications.requestPermissions();
-      return res.display === 'granted' ? 'granted' : 'denied';
-    } catch {
-      return 'denied';
-    }
+    return withTimeout(
+      LocalNotifications.requestPermissions()
+        .then((res) => (res.display === 'granted' ? ('granted' as const) : ('denied' as const)))
+        .catch(() => 'denied' as const),
+      3500,
+      'denied',
+    );
   }
   if (typeof window === 'undefined' || !('Notification' in window)) {
     return 'denied';
   }
   if (Notification.permission === 'granted') return 'granted';
   if (Notification.permission === 'denied') return 'denied';
-  try {
-    const res = await Notification.requestPermission();
-    return res === 'granted' ? 'granted' : 'denied';
-  } catch {
-    return 'denied';
-  }
+  return withTimeout(
+    Notification.requestPermission()
+      .then((res) => (res === 'granted' ? ('granted' as const) : ('denied' as const)))
+      .catch(() => 'denied' as const),
+    3500,
+    'denied',
+  );
 }
 
 export async function requestAllAppPermissions(): Promise<KarinsPermissionsRecord> {
-  const storage = await requestStoragePermission();
+  const storage: PermissionState = 'granted';
   const microphone = await requestMicrophonePermission();
   const notifications = await requestNotificationPermission();
 
@@ -147,11 +150,10 @@ export async function requestAllAppPermissions(): Promise<KarinsPermissionsRecor
 }
 
 export function markPermissionsSkipped(): KarinsPermissionsRecord {
-  const isNative = Capacitor.isNativePlatform();
   return savePermissionsRecord({
     prompted: true,
-    // Keep web storage available unless probe fails; mark audio/notifications denied until enabled
-    storage: isNative ? 'denied' : 'granted',
+    // Storage via IndexedDB/idb-keyval stays enabled with zero OS permissions
+    storage: 'granted',
     microphone: 'denied',
     notifications: 'denied',
     updatedAt: Date.now(),
