@@ -10,6 +10,10 @@ import {
   type WorldBuildingsStats,
   type WorldBuildingsSystem,
 } from './worldBuildingsSystem';
+import {
+  createOptionalWorldLightingRig,
+  type WorldLightingRigHandle,
+} from './worldLightingRig';
 
 export const OPEN_WORLD_CHUNK_SIZE = 50; // 50×50m hidden modular terrain tiles
 export const ACTIVE_NEAR_RADIUS_CHUNKS = 1; // Strictly 3×3 (9 chunks) loaded in RAM
@@ -72,8 +76,16 @@ export interface OpenWorldTerrain {
   resetChunkOverride: (cx: number, cz: number) => ChunkInfo;
   clearAllOverrides: () => void;
   getStats: () => OpenWorldStats;
+  attachCameraForCsm: (camera: THREE.PerspectiveCamera) => void;
+  setTimeOfDay: (hour: number) => void;
+  getTimeOfDay: () => number;
   snapToPlayer: (playerPos: THREE.Vector3) => void;
-  update: (playerPos: THREE.Vector3, dt: number, timeSec: number) => void;
+  update: (
+    playerPos: THREE.Vector3,
+    dt: number,
+    timeSec: number,
+    camera?: THREE.PerspectiveCamera,
+  ) => void;
   dispose: () => void;
 }
 
@@ -875,11 +887,11 @@ export function buildOpenWorldTerrain(
   skyDome.frustumCulled = false;
   worldGroup.add(skyDome);
 
-  // Bright, clear daylight rig for crisp architectural facades, glass reflections, and outfits
-  const hemi = new THREE.HemisphereLight('#f2f8ff', '#717a88', 1.55);
+  // Calibrated daylight rig so marble, outfits, and character faces retain crisp tonal depth
+  const hemi = new THREE.HemisphereLight('#f2f8ff', '#626d7d', 1.05);
   worldGroup.add(hemi);
 
-  const keyLight = new THREE.DirectionalLight('#fff8eb', 2.6);
+  const keyLight = new THREE.DirectionalLight('#fff6e8', 2.15);
   keyLight.position.set(28, 48, 22);
   keyLight.castShadow = !isSoftwareGl;
   const shadowSize = isMobile ? 1024 : 2048;
@@ -896,11 +908,39 @@ export function buildOpenWorldTerrain(
   worldGroup.add(keyLight);
   worldGroup.add(keyLight.target);
 
-  const rimLight = new THREE.DirectionalLight('#c8e2ff', 0.95);
+  const rimLight = new THREE.DirectionalLight('#c4dcff', 0.62);
   rimLight.position.set(-28, 22, -26);
   worldGroup.add(rimLight);
 
   scene.add(worldGroup);
+
+  let currentHour = 13.5;
+  let csmRig: WorldLightingRigHandle | null = null;
+  const _dayFog = new THREE.Color('#9ec4e6');
+  const _sunsetFog = new THREE.Color('#d99b72');
+  const _nightFog = new THREE.Color('#141d30');
+  const _mixFog = new THREE.Color();
+  const _dayZenith = new THREE.Color('#2e6eb5');
+  const _sunsetZenith = new THREE.Color('#473b66');
+  const _nightZenith = new THREE.Color('#090f1d');
+  const _dayMid = new THREE.Color('#5c9cd6');
+  const _sunsetMid = new THREE.Color('#c26e5a');
+  const _nightMid = new THREE.Color('#13213a');
+  const _tmpColA = new THREE.Color();
+  const _tmpColB = new THREE.Color();
+
+  const paintSkyGradient = (topHex: string, midHex: string, horizHex: string, lowHex: string) => {
+    if (!sCtx) return;
+    const g = sCtx.createLinearGradient(0, 0, 0, 128);
+    g.addColorStop(0.0, topHex);
+    g.addColorStop(0.32, midHex);
+    g.addColorStop(0.5, horizHex);
+    g.addColorStop(0.65, horizHex);
+    g.addColorStop(1.0, lowHex);
+    sCtx.fillStyle = g;
+    sCtx.fillRect(0, 0, 4, 128);
+    skyTex.needsUpdate = true;
+  };
 
   // Shared lightweight seamless textures & materials
   const asphaltTex = createAsphaltTexture(maxAniso);
@@ -1161,21 +1201,99 @@ export function buildOpenWorldTerrain(
     // Locked no-op: ground terrain cannot be modified.
   };
 
-  const update = (playerPos: THREE.Vector3, _dt: number, _timeSec: number): void => {
+  const setTimeOfDay = (hour: number): void => {
+    currentHour = ((hour % 24) + 24) % 24;
+    // Solar elevation curve: noon (12.0) highest, sunrise ~6, golden sunset ~17, night ~20-5
+    const sunPhase = ((currentHour - 6) / 12) * Math.PI;
+    const rawElev = Math.sin(sunPhase);
+    const dayFactor = THREE.MathUtils.clamp((rawElev + 0.25) / 0.58, 0, 1);
+    const sunsetWeight = Math.max(0, 1 - Math.abs(rawElev - 0.24) / 0.36);
+
+    const elevDeg = THREE.MathUtils.clamp(rawElev * 64, -8, 66);
+    const azimDeg = 18 + ((currentHour - 6) / 12) * 140;
+
+    if (dayFactor > 0.45) {
+      const t = Math.min(1, sunsetWeight * 0.88);
+      _mixFog.copy(_dayFog).lerp(_sunsetFog, t);
+      _tmpColA.copy(_dayZenith).lerp(_sunsetZenith, t);
+      _tmpColB.copy(_dayMid).lerp(_sunsetMid, t);
+    } else {
+      const t = THREE.MathUtils.clamp(dayFactor * 2, 0, 1);
+      _mixFog.copy(_nightFog).lerp(_sunsetFog, sunsetWeight * 0.72).lerp(_dayFog, t * 0.45);
+      _tmpColA.copy(_nightZenith).lerp(_sunsetZenith, sunsetWeight * 0.65);
+      _tmpColB.copy(_nightMid).lerp(_sunsetMid, sunsetWeight * 0.65);
+    }
+
+    (scene.background as THREE.Color).copy(_mixFog);
+    if (scene.fog instanceof THREE.FogExp2) {
+      scene.fog.color.copy(_mixFog);
+      scene.fog.density = THREE.MathUtils.lerp(
+        isSoftwareGl ? 0.0028 : 0.0024,
+        isSoftwareGl ? 0.0024 : 0.002,
+        dayFactor,
+      );
+    }
+    farMaterial.uniforms.uFogColor.value.copy(_mixFog);
+    paintSkyGradient(
+      `#${_tmpColA.getHexString()}`,
+      `#${_tmpColB.getHexString()}`,
+      `#${_mixFog.getHexString()}`,
+      dayFactor < 0.35 ? '#0a1220' : '#627c96',
+    );
+
+    // Update lighting rig (key sun + hemi + rim) smoothly without rebuilding any geometry
+    hemi.intensity = THREE.MathUtils.lerp(0.48, 1.05, dayFactor);
+    hemi.color.set(dayFactor < 0.35 ? '#6d8fd1' : sunsetWeight > 0.45 ? '#ffd4ad' : '#f2f8ff');
+    hemi.groundColor.set(dayFactor < 0.35 ? '#1b2233' : sunsetWeight > 0.45 ? '#7a5c4e' : '#626d7d');
+
+    keyLight.intensity = csmRig ? 0 : THREE.MathUtils.lerp(0.44, 2.15, dayFactor);
+    keyLight.color.set(dayFactor < 0.35 ? '#9ab6f2' : sunsetWeight > 0.45 ? '#ffae6e' : '#fff6e8');
+    rimLight.intensity = THREE.MathUtils.lerp(0.42, 0.62, dayFactor);
+    rimLight.color.set(dayFactor < 0.35 ? '#5680c7' : sunsetWeight > 0.45 ? '#c496d6' : '#c4dcff');
+
+    if (csmRig) {
+      csmRig.setSunAngles(elevDeg, azimDeg);
+      csmRig.update();
+    }
+
+    buildingsSystem.setDayFactor(dayFactor);
+    lastLightSnapX = Number.NaN;
+  };
+
+  const attachCameraForCsm = (camera: THREE.PerspectiveCamera): void => {
+    // Enable live Cascaded Shadow Maps on desktop GPUs; keep lightweight single shadow on mobile/SW GL
+    if (isSoftwareGl || isMobile || csmRig) return;
+    keyLight.castShadow = false;
+    keyLight.intensity = 0;
+    csmRig = createOptionalWorldLightingRig({
+      scene,
+      camera,
+      enableCsm: true,
+      enableSky: false,
+      csmCascades: 2,
+      csmShadowMapSize: 1024,
+      csmMaxFar: 135,
+      sunElevationDeg: 46,
+      sunAzimuthDeg: 32,
+    });
+    setTimeOfDay(currentHour);
+  };
+
+  const update = (
+    playerPos: THREE.Vector3,
+    dt: number,
+    _timeSec: number,
+    camera?: THREE.PerspectiveCamera,
+  ): void => {
     const ccx = worldToChunkCoord(playerPos.x);
     const ccz = worldToChunkCoord(playerPos.z);
 
-    // 1. O(1) fast-path: zero scanning when still inside same chunk
     if (ccx !== lastCenterCx || ccz !== lastCenterCz) {
-      // Unload outside 3×3 immediately; queue new chunks with max 1 built synchronously per frame
       queueChunksAround(ccx, ccz, 1);
-      // Update far horizon plane position snapped to chunk grid (zero jitter)
       farHorizonMesh.position.x = ccx * OPEN_WORLD_CHUNK_SIZE;
       farHorizonMesh.position.z = ccz * OPEN_WORLD_CHUNK_SIZE;
-      // Notify modular city system (loads/unloads 3×3 blueprint chunks in idle time)
       citySystem.updateForPlayer(playerPos.x, playerPos.z, ACTIVE_NEAR_RADIUS_CHUNKS);
     } else if (pendingQueue.length > 0) {
-      // 2. Non-blocking incremental background build: 1 chunk per frame -> zero camera freeze!
       const next = pendingQueue.shift();
       if (next) {
         buildChunkEntry(next.cx, next.cz, next.lod);
@@ -1183,20 +1301,29 @@ export function buildOpenWorldTerrain(
       }
     }
 
-    // Anchor sky dome to player (zero cost)
     skyDome.position.set(playerPos.x, 0, playerPos.z);
 
-    // Snap key shadow frustum ONLY when player moves past a texel step
-    const shadowTexel = (shadowSpan * 2) / shadowSize;
-    const snapX = Math.round(playerPos.x / shadowTexel) * shadowTexel;
-    const snapZ = Math.round(playerPos.z / shadowTexel) * shadowTexel;
-    if (snapX !== lastLightSnapX || snapZ !== lastLightSnapZ) {
-      lastLightSnapX = snapX;
-      lastLightSnapZ = snapZ;
-      const gy = getBaseTerrainHeight(snapX, snapZ);
-      keyLight.target.position.set(snapX, gy, snapZ);
-      keyLight.target.updateMatrixWorld();
-      keyLight.position.set(snapX + 28, gy + 48, snapZ + 22);
+    if (csmRig) {
+      csmRig.update();
+    } else {
+      const shadowTexel = (shadowSpan * 2) / shadowSize;
+      const snapX = Math.round(playerPos.x / shadowTexel) * shadowTexel;
+      const snapZ = Math.round(playerPos.z / shadowTexel) * shadowTexel;
+      if (snapX !== lastLightSnapX || snapZ !== lastLightSnapZ) {
+        lastLightSnapX = snapX;
+        lastLightSnapZ = snapZ;
+        const gy = getBaseTerrainHeight(snapX, snapZ);
+        const phase = ((currentHour - 6) / 12) * Math.PI;
+        const sunX = Math.cos(phase) * 34;
+        const sunY = Math.max(18, Math.abs(Math.sin(phase)) * 48);
+        keyLight.target.position.set(snapX, gy, snapZ);
+        keyLight.target.updateMatrixWorld();
+        keyLight.position.set(snapX + sunX, gy + sunY, snapZ + 22);
+      }
+    }
+
+    if (camera) {
+      buildingsSystem.updateVisibility(camera, playerPos, dt * 1000);
     }
   };
 
@@ -1214,6 +1341,8 @@ export function buildOpenWorldTerrain(
   const dispose = (): void => {
     pendingQueue.length = 0;
     activeChunks.clear();
+    csmRig?.dispose();
+    csmRig = null;
     buildingsSystem.dispose();
     citySystem.dispose();
     nearTerrainMesh.geometry.dispose();
@@ -1270,6 +1399,9 @@ export function buildOpenWorldTerrain(
         buildingsStats: bStats,
       };
     },
+    attachCameraForCsm,
+    setTimeOfDay,
+    getTimeOfDay: () => currentHour,
     snapToPlayer,
     update,
     dispose,

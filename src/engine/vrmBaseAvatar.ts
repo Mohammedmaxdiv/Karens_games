@@ -159,11 +159,42 @@ function computeRelativeTint(
   return new THREE.Color(r, g, b);
 }
 
-function tintVrmMaterials(vrm: VRM, config: ResolvedCharacterConfig): void {
+function upgradeFaceTextureSharpness(
+  mat: THREE.Material,
+  maxAniso: number,
+): void {
+  const rec = mat as unknown as Record<string, unknown>;
+  const texKeys = ['map', 'shadeMultiplyTexture', 'emissiveMap', 'normalMap'];
+  for (const k of texKeys) {
+    const tex = rec[k];
+    if (tex && tex instanceof THREE.Texture) {
+      if (tex.anisotropy < maxAniso) {
+        tex.anisotropy = maxAniso;
+        tex.needsUpdate = true;
+      }
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+    }
+  }
+}
+
+function tintVrmMaterials(
+  vrm: VRM,
+  config: ResolvedCharacterConfig,
+  maxAniso = 4,
+): void {
   const skinMul = computeRelativeTint(config.skinColor, '#edd6c9', 0.82);
-  const warmShade = new THREE.Color('#db9b89').multiply(skinMul);
+  const warmShade = new THREE.Color('#c98170').multiply(skinMul);
   const irisTint = new THREE.Color(config.eyeColor);
-  const browMul = computeRelativeTint(config.hairColor, '#2e2420', 0.6);
+  const irisHsl = { h: 0, s: 0, l: 0 };
+  irisTint.getHSL(irisHsl);
+  const vividIris = new THREE.Color().setHSL(
+    irisHsl.h,
+    Math.min(1, Math.max(0.45, irisHsl.s * 1.12)),
+    THREE.MathUtils.clamp(Math.max(irisHsl.l, 0.56), 0.5, 0.78),
+  );
+  const browBase = new THREE.Color(config.hairColor);
+  const browDark = browBase.clone().lerp(new THREE.Color('#1d1517'), 0.48);
 
   vrm.scene.traverse((obj) => {
     const objName = obj.name.toLowerCase();
@@ -186,62 +217,140 @@ function tintVrmMaterials(vrm: VRM, config: ResolvedCharacterConfig): void {
         return;
       }
 
+      const isFaceMat =
+        matName.includes('face') ||
+        matName.includes('eye') ||
+        matName.includes('brow') ||
+        matName.includes('mouth');
+      if (isFaceMat) {
+        upgradeFaceTextureSharpness(mat, maxAniso);
+      }
+
       const m = mat as THREE.MeshStandardMaterial & Partial<MToonMaterial>;
 
       if (matName.includes('skin') && m.color) {
-        // Prevent bright lighting from blowing out facial features to flat white
-        m.color.multiplyScalar(0.84).multiply(skinMul);
+        const isFaceSkin = matName.includes('face');
+        m.color.multiplyScalar(isFaceSkin ? 0.88 : 0.86).multiply(skinMul);
         if (m.shadeColorFactor) {
           m.shadeColorFactor.copy(warmShade);
         }
         if (typeof m.shadingShiftFactor === 'number') {
-          m.shadingShiftFactor = -0.18;
+          m.shadingShiftFactor = isFaceSkin ? -0.06 : -0.14;
         }
         if (typeof m.shadingToonyFactor === 'number') {
-          m.shadingToonyFactor = 0.62;
+          m.shadingToonyFactor = isFaceSkin ? 0.44 : 0.58;
         }
-        if (matName.includes('face') && m.parametricRimColorFactor) {
-          m.parametricRimColorFactor.setRGB(0, 0, 0);
+        if (typeof m.giEqualizationFactor === 'number') {
+          m.giEqualizationFactor = isFaceSkin ? 0.24 : 0.42;
+        }
+        if (isFaceSkin) {
+          if (m.parametricRimColorFactor) {
+            m.parametricRimColorFactor.setRGB(0, 0, 0);
+          }
+          if (typeof m.outlineWidthFactor === 'number') {
+            m.outlineWidthFactor = Math.min(m.outlineWidthFactor, 0.0015);
+          }
         }
       } else if (matName.includes('facemouth') && m.color) {
-        m.color.lerp(new THREE.Color('#d66c76'), 0.54);
+        m.color.lerp(new THREE.Color('#de6876'), 0.68);
         if (m.shadeColorFactor) {
-          m.shadeColorFactor.lerp(new THREE.Color('#a4404b'), 0.66);
+          m.shadeColorFactor.lerp(new THREE.Color('#962d3c'), 0.78);
         }
         if (typeof m.shadingShiftFactor === 'number') {
-          m.shadingShiftFactor = -0.22;
+          m.shadingShiftFactor = -0.35;
+        }
+        if (typeof m.giEqualizationFactor === 'number') {
+          m.giEqualizationFactor = 0.2;
         }
       } else if (matName.includes('faceeyeline') && m.color) {
-        m.color.set('#14101a');
+        m.color.set('#120c18');
         if (m.shadeColorFactor) {
-          m.shadeColorFactor.set('#0a070f');
-        }
-      } else if (matName.includes('facebrow') && m.color) {
-        m.color.multiply(browMul).multiplyScalar(0.64);
-        if (m.shadeColorFactor) {
-          m.shadeColorFactor.multiply(browMul).multiplyScalar(0.56);
-        }
-      } else if (matName.includes('eyeiris') && m.color) {
-        m.color.lerp(irisTint, 0.84);
-        if (m.shadeColorFactor) {
-          m.shadeColorFactor.lerp(irisTint, 0.68);
-        }
-      } else if (matName.includes('eyewhite') && m.color) {
-        m.color.set('#f2f5fa');
-        if (m.shadeColorFactor) {
-          m.shadeColorFactor.set('#c4cfe3');
+          m.shadeColorFactor.set('#08050d');
         }
         if (typeof m.shadingShiftFactor === 'number') {
-          m.shadingShiftFactor = -0.45;
+          m.shadingShiftFactor = -0.7;
+        }
+      } else if (matName.includes('facebrow') && m.color) {
+        m.color.copy(browDark);
+        if (m.shadeColorFactor) {
+          m.shadeColorFactor.copy(browDark).multiplyScalar(0.72);
+        }
+        if (typeof m.shadingShiftFactor === 'number') {
+          m.shadingShiftFactor = -0.5;
+        }
+      } else if (matName.includes('eyeiris') && m.color) {
+        // Avoid double-multiplying dark iris textures into muddy black: lift luminance & add gentle emissive clarity
+        m.color.set('#ffffff').lerp(vividIris, 0.42);
+        if (m.shadeColorFactor) {
+          m.shadeColorFactor.copy(vividIris).lerp(new THREE.Color('#ffffff'), 0.22);
+        }
+        if (m.emissive) {
+          m.emissive.copy(vividIris).multiplyScalar(0.42);
+          m.emissiveIntensity = 0.72;
+          if (m.map && !m.emissiveMap) {
+            m.emissiveMap = m.map;
+          }
+        }
+        if (typeof m.shadingShiftFactor === 'number') {
+          m.shadingShiftFactor = -0.65;
+        }
+        if (typeof m.giEqualizationFactor === 'number') {
+          m.giEqualizationFactor = 0.75;
+        }
+      } else if (matName.includes('eyewhite') && m.color) {
+        m.color.set('#f8faff');
+        if (m.shadeColorFactor) {
+          m.shadeColorFactor.set('#d2dced');
+        }
+        if (m.emissive) {
+          m.emissive.set('#e8eef7');
+          m.emissiveIntensity = 0.22;
+        }
+        if (typeof m.shadingShiftFactor === 'number') {
+          m.shadingShiftFactor = -0.65;
         }
       } else if (matName.includes('eyehighlight') && m.color) {
         m.color.set('#ffffff');
         if (m.shadeColorFactor) {
           m.shadeColorFactor.set('#ffffff');
         }
+        if (m.emissive) {
+          m.emissive.set('#ffffff');
+          m.emissiveIntensity = 0.85;
+        }
       }
     }
   });
+}
+
+let cachedSoftBlushTex: THREE.CanvasTexture | null = null;
+function getSoftBlushTexture(): THREE.CanvasTexture {
+  if (cachedSoftBlushTex) return cachedSoftBlushTex;
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const grad = ctx.createRadialGradient(
+      size * 0.5,
+      size * 0.5,
+      2,
+      size * 0.5,
+      size * 0.5,
+      size * 0.48,
+    );
+    grad.addColorStop(0, 'rgba(255,255,255,0.95)');
+    grad.addColorStop(0.45, 'rgba(255,255,255,0.45)');
+    grad.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.needsUpdate = true;
+  tex.userData.shared = true;
+  cachedSoftBlushTex = tex;
+  return tex;
 }
 
 function attachVrmFacialDetails(
@@ -271,63 +380,71 @@ function attachVrmFacialDetails(
           ? 0.85
           : 0.78;
 
-  // Soft warm contour shade matched to character's skin color for crisp nose & under-lip depth
+  // Warm sculpted contour shade matched to character skin tone for crisp nose & under-lip depth
   const skinBase = new THREE.Color(config.skinColor);
-  const noseBridgeColor = skinBase.clone().lerp(new THREE.Color('#b46b5c'), 0.28);
-  const noseShadowColor = skinBase.clone().lerp(new THREE.Color('#8e4a3d'), 0.44);
+  const noseBridgeColor = skinBase.clone().lerp(new THREE.Color('#8c4538'), 0.48);
+  const noseShadowColor = skinBase.clone().lerp(new THREE.Color('#6b2d24'), 0.66);
 
   const bridgeMat = new THREE.MeshBasicMaterial({
     color: noseBridgeColor,
     transparent: true,
-    opacity: 0.48,
+    opacity: 0.62,
     depthWrite: false,
   });
   const shadowMat = new THREE.MeshBasicMaterial({
     color: noseShadowColor,
     transparent: true,
-    opacity: 0.56,
+    opacity: 0.72,
     depthWrite: false,
   });
 
-  // Crisp subtle anime nose bridge line + under-tip shadow
-  const bridgeGeo = new THREE.CapsuleGeometry(0.0016 * noseWidthMul, 0.016, 4, 8);
+  // Crisp anime nose bridge contour + defined under-tip shadow pushed slightly forward
+  const bridgeGeo = new THREE.CapsuleGeometry(0.0017 * noseWidthMul, 0.017, 4, 8);
   const bridgeMesh = new THREE.Mesh(bridgeGeo, bridgeMat);
-  bridgeMesh.position.set(0, noseY + 0.009, noseZ - 0.0065);
-  bridgeMesh.rotation.x = -0.22;
+  bridgeMesh.position.set(0, noseY + 0.0095, noseZ - 0.004);
+  bridgeMesh.rotation.x = -0.2;
   bridgeMesh.userData.noMerge = true;
   group.add(bridgeMesh);
 
-  const tipShadowGeo = new THREE.SphereGeometry(0.0038 * noseWidthMul, 10, 8);
-  tipShadowGeo.scale(1.15, 0.55, 0.65);
+  const tipShadowGeo = new THREE.SphereGeometry(0.004 * noseWidthMul, 10, 8);
+  tipShadowGeo.scale(1.18, 0.56, 0.7);
   const tipShadowMesh = new THREE.Mesh(tipShadowGeo, shadowMat);
-  tipShadowMesh.position.set(0, noseY - 0.0032, noseZ - 0.0028);
+  tipShadowMesh.position.set(0, noseY - 0.0028, noseZ - 0.0005);
   tipShadowMesh.userData.noMerge = true;
   group.add(tipShadowMesh);
 
-  // Soft natural cheek warmth (gives anime face life and keeps cheeks distinct from flat white)
+  // Feathered radial cheek blush (zero hard circular edge!)
   const cheekMat = new THREE.MeshBasicMaterial({
-    color: skinBase.clone().lerp(new THREE.Color('#ea7f7b'), 0.46),
+    color: skinBase.clone().lerp(new THREE.Color('#ef6f73'), 0.62),
+    map: getSoftBlushTexture(),
     transparent: true,
-    opacity: isMasc ? 0.1 : 0.18,
+    opacity: isMasc ? 0.14 : 0.28,
     depthWrite: false,
   });
-  const cheekGeo = new THREE.CircleGeometry(0.0125, 16);
-  cheekGeo.scale(1.35, 0.72, 1);
+  const cheekGeo = new THREE.PlaneGeometry(0.036, 0.02);
   for (const side of [-1, 1] as const) {
     const cheek = new THREE.Mesh(cheekGeo, cheekMat);
-    cheek.position.set(side * 0.036, noseY + 0.004, 0.089);
-    cheek.rotation.y = side * 0.38;
+    cheek.position.set(side * 0.034, noseY + 0.0045, 0.092);
+    cheek.rotation.y = side * 0.36;
     cheek.userData.noMerge = true;
     group.add(cheek);
   }
 
-  // Subtle under-lip chin crease shadow so mouth stays clearly defined at any angle
-  const lipCreaseGeo = new THREE.CapsuleGeometry(0.0014, 0.014, 4, 8);
+  // Crisp under-lip shadow & delicate corner ticks so mouth reads clearly from gameplay distance
+  const lipCreaseGeo = new THREE.CapsuleGeometry(0.00145, 0.0155, 4, 8);
   lipCreaseGeo.rotateZ(Math.PI / 2);
   const lipCrease = new THREE.Mesh(lipCreaseGeo, shadowMat);
-  lipCrease.position.set(0, mouthY - 0.007, mouthZ - 0.0015);
+  lipCrease.position.set(0, mouthY - 0.0068, mouthZ + 0.0005);
   lipCrease.userData.noMerge = true;
   group.add(lipCrease);
+
+  const cornerGeo = new THREE.SphereGeometry(0.0014, 6, 6);
+  for (const side of [-1, 1] as const) {
+    const corner = new THREE.Mesh(cornerGeo, shadowMat);
+    corner.position.set(side * 0.0125, mouthY + 0.0008, mouthZ - 0.001);
+    corner.userData.noMerge = true;
+    group.add(corner);
+  }
 
   // Facial hair support for VRM heads
   const fh = config.facialHair;
@@ -573,7 +690,10 @@ export async function buildVrmBaseAvatar(
     vrm.scene.position.set(0, -box.min.y * baseScale, 0);
     vrm.scene.updateMatrixWorld(true);
 
-    tintVrmMaterials(vrm, config);
+    const maxAniso = renderer
+      ? Math.min(8, Math.max(1, renderer.capabilities.getMaxAnisotropy()))
+      : 4;
+    tintVrmMaterials(vrm, config, maxAniso);
     attachVrmFacialDetails(vrm, config, variant);
     hideCoveredVrmBodyTriangles(vrm, coverage);
 

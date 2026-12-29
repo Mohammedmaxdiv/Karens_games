@@ -79,6 +79,7 @@ import {
   type CharacterNameplateHandle,
 } from '../engine/characterNameplate';
 import {
+  applySelectiveEnvMap,
   createStudioRenderer,
   disposeObject3D,
   scheduleAfterDraw,
@@ -262,6 +263,8 @@ export function CharacterStudioEditor({
 
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
+  const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
+  const envTextureRef = useRef<THREE.Texture | null>(null);
   const stageGroupRef = useRef<THREE.Group | null>(null);
   const studioChairRef = useRef<THREE.Group | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
@@ -474,9 +477,14 @@ export function CharacterStudioEditor({
     camera.position.set(0, initTargetY + 0.16, initDist);
     cameraRef.current = camera;
 
-    const studio = createStudioRenderer(container, scene, { maxPixelRatio: 2 });
-    const { renderer, isSoftwareGl } = studio;
-    renderer.toneMappingExposure = 1.16;
+    const studio = createStudioRenderer(container, scene, {
+      maxPixelRatio: 2,
+      selectiveEnvMap: true,
+    });
+    const { renderer, isSoftwareGl, envTexture } = studio;
+    rendererRef.current = renderer;
+    envTextureRef.current = envTexture;
+    renderer.toneMappingExposure = 1.02;
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
@@ -490,21 +498,21 @@ export function CharacterStudioEditor({
 
     preloadKarinVrmAvatars();
 
-    // Bright 3-point CharacterStudio lighting with warm neutral fill + crisp emerald rim
-    scene.add(new THREE.HemisphereLight('#ffffff', '#4a5562', 1.25));
+    // Balanced 3-point studio lighting so skin contours, eyes, nose & lips stay crisp
+    scene.add(new THREE.HemisphereLight('#f5f7fc', '#3d4756', 0.84));
 
-    const key = new THREE.DirectionalLight('#fff9f0', 1.98);
+    const key = new THREE.DirectionalLight('#fff5ea', 1.52);
     key.position.set(2.5, 4.0, 3.2);
     key.castShadow = !isSoftwareGl;
     key.shadow.mapSize.set(1024, 1024);
     key.shadow.bias = -0.0005;
     scene.add(key);
 
-    const rim = new THREE.DirectionalLight('#3ef5b8', 0.74);
+    const rim = new THREE.DirectionalLight('#3ef5b8', 0.52);
     rim.position.set(-2.4, 2.5, -3.8);
     scene.add(rim);
 
-    const fill = new THREE.DirectionalLight('#fff2e8', 0.88);
+    const fill = new THREE.DirectionalLight('#ffeadd', 0.56);
     fill.position.set(-2.4, 1.4, 2.4);
     scene.add(fill);
 
@@ -699,6 +707,8 @@ export function CharacterStudioEditor({
       }
       controls.dispose();
       studio.dispose();
+      rendererRef.current = null;
+      envTextureRef.current = null;
       sceneRef.current = null;
     };
   }, []);
@@ -783,7 +793,11 @@ export function CharacterStudioEditor({
       const charNow = latestCharacterForBuildRef.current;
       const wardNow = latestWardrobeRef.current;
 
-      void buildStylizedAnimeCharacterWithVrm(charNow, wardNow)
+      void buildStylizedAnimeCharacterWithVrm(
+        charNow,
+        wardNow,
+        rendererRef.current ?? undefined,
+      )
         .then((asset) => {
           if (cancelled) {
             asset.clothSim?.dispose();
@@ -819,6 +833,12 @@ export function CharacterStudioEditor({
           // Re-apply latest color swatches in case user clicked a color while VRM was building
           applyInstantWardrobeColors(asset.root, asset.clothWorldGroup, latestWardrobeRef.current);
 
+          if (envTextureRef.current) {
+            applySelectiveEnvMap(asset.root, envTextureRef.current);
+            if (asset.clothWorldGroup) {
+              applySelectiveEnvMap(asset.clothWorldGroup, envTextureRef.current);
+            }
+          }
           stage.add(asset.root);
           if (asset.clothWorldGroup) {
             sceneRef.current?.add(asset.clothWorldGroup);

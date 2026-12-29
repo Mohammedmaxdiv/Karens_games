@@ -14,6 +14,7 @@ import {
   type LoadedCharacterAsset,
 } from '../engine/characterBuilder';
 import {
+  applySelectiveEnvMap,
   createStudioRenderer,
   disposeObject3D,
   scheduleAfterDraw,
@@ -103,24 +104,27 @@ export function MiniStudioViewport({
     camera.position.set(0, 0.96, 3.05);
     camera.lookAt(0, 0.86, 0);
 
-    const studio = createStudioRenderer(container, scene, { maxPixelRatio: 2 });
-    const { renderer, isSoftwareGl } = studio;
-    renderer.toneMappingExposure = 1.16;
+    const studio = createStudioRenderer(container, scene, {
+      maxPixelRatio: 2,
+      selectiveEnvMap: true,
+    });
+    const { renderer, isSoftwareGl, envTexture } = studio;
+    renderer.toneMappingExposure = 1.02;
 
-    scene.add(new THREE.HemisphereLight('#ffffff', '#4a5562', 1.25));
+    scene.add(new THREE.HemisphereLight('#f5f7fc', '#3d4756', 0.84));
 
-    const key = new THREE.DirectionalLight('#fff9f0', 1.98);
+    const key = new THREE.DirectionalLight('#fff5ea', 1.5);
     key.position.set(2.2, 3.6, 2.8);
     key.castShadow = !isSoftwareGl;
     key.shadow.mapSize.set(512, 512);
     key.shadow.bias = -0.0005;
     scene.add(key);
 
-    const rim = new THREE.DirectionalLight('#3ef5b8', 0.72);
+    const rim = new THREE.DirectionalLight('#3ef5b8', 0.5);
     rim.position.set(-2.2, 2.2, -3.6);
     scene.add(rim);
 
-    const fill = new THREE.DirectionalLight('#fff2e8', 0.86);
+    const fill = new THREE.DirectionalLight('#ffeadd', 0.56);
     fill.position.set(-2.0, 1.2, 2.2);
     scene.add(fill);
 
@@ -167,7 +171,11 @@ export function MiniStudioViewport({
     let animator: CharacterAnimator | null = null;
 
     setIsLoading(true);
-    void buildStylizedAnimeCharacterWithVrm(characterRef.current)
+    void buildStylizedAnimeCharacterWithVrm(
+      characterRef.current,
+      undefined,
+      renderer,
+    )
       .then((built) => {
         if (disposed) {
           built.clothSim?.dispose();
@@ -175,8 +183,10 @@ export function MiniStudioViewport({
           return;
         }
         asset = built;
+        applySelectiveEnvMap(built.root, envTexture);
         stageGroup.add(built.root);
         if (built.clothWorldGroup) {
+          applySelectiveEnvMap(built.clothWorldGroup, envTexture);
           scene.add(built.clothWorldGroup);
         }
         if (built.clothSim) {

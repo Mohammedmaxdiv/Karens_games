@@ -8,7 +8,10 @@ import * as THREE from 'three';
 import {
   ArrowRight,
   Eye,
+  Moon,
   RotateCcw,
+  Sun,
+  Sunset,
   UserCog,
 } from 'lucide-react';
 import type { KarinCharacterConfig } from '../data/characterSystem';
@@ -213,6 +216,7 @@ export function CharacterTestArenaView({
   const [isAirborneUi, setIsAirborneUi] = useState(false);
   const [currentChunkUi, setCurrentChunkUi] = useState<ChunkInfo | null>(null);
   const [activeCityNameUi, setActiveCityNameUi] = useState('مدينة كارين المركزية');
+  const [timeMode, setTimeMode] = useState<'day' | 'sunset' | 'night'>('day');
   const openWorldRef = useRef<OpenWorldTerrain | null>(null);
 
   const joystickVecRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -263,6 +267,15 @@ export function CharacterTestArenaView({
     carThrottleRef.current =
       (gasPtrsRef.current.size > 0 ? 1 : 0) -
       (brakePtrsRef.current.size > 0 ? 1 : 0);
+  };
+  const cycleTimeOfDay = () => {
+    setTimeMode((prev) => {
+      const next: 'day' | 'sunset' | 'night' =
+        prev === 'day' ? 'sunset' : prev === 'sunset' ? 'night' : 'day';
+      const hour = next === 'day' ? 13.5 : next === 'sunset' ? 16.9 : 23.0;
+      openWorldRef.current?.setTimeOfDay(hour);
+      return next;
+    });
   };
   const clearAllControlPointers = () => {
     steerLeftPtrsRef.current.clear();
@@ -473,7 +486,9 @@ export function CharacterTestArenaView({
     }
     const openWorld = isOpenWorld ? buildOpenWorldTerrain(scene, renderer, isSoftwareGl) : null;
     if (openWorld) {
+      renderer.toneMappingExposure = 1.04;
       applySelectiveEnvMap(openWorld.buildingsSystem.group, envTexture);
+      openWorld.attachCameraForCsm(camera);
     }
     openWorldRef.current = openWorld;
     const vfx = new MovementVfxSystem(scene);
@@ -698,9 +713,15 @@ export function CharacterTestArenaView({
           ctx.save();
           ctx.translate(bx, bz);
           ctx.rotate(-b.rotY + cYaw);
-          ctx.fillStyle = 'rgba(212, 175, 55, 0.34)';
-          ctx.strokeStyle = 'rgba(245, 215, 127, 0.72)';
-          ctx.lineWidth = 0.8;
+          if (b.isUniqueLandmark) {
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.58)';
+            ctx.strokeStyle = '#bae6fd';
+            ctx.lineWidth = 1.4;
+          } else {
+            ctx.fillStyle = 'rgba(212, 175, 55, 0.34)';
+            ctx.strokeStyle = 'rgba(245, 215, 127, 0.72)';
+            ctx.lineWidth = 0.8;
+          }
           ctx.fillRect(-bw * 0.5, -bd * 0.5, bw, bd);
           ctx.strokeRect(-bw * 0.5, -bd * 0.5, bw, bd);
           ctx.restore();
@@ -1986,7 +2007,7 @@ export function CharacterTestArenaView({
           arena.car.headlightGlow.color.set('#f5d77f');
         }
       } else if (openWorld) {
-        openWorld.update(_tmpVec.copy(playerPos), dt, timeSec);
+        openWorld.update(_tmpVec.copy(playerPos), dt, timeSec, camera);
       }
       nameplate.updatePosition(loadedAsset, playerHolder, isCrouching || isProne ? 0.08 : 0);
 
@@ -2036,12 +2057,51 @@ export function CharacterTestArenaView({
             Math.max(gy + 0.55, smoothedFocus.y + Math.sin(pitch) * dist),
             z + Math.cos(cYaw) * Math.cos(pitch) * dist,
           );
+          camera.position.copy(smoothedCamPos);
+          camera.lookAt(smoothedFocus);
+          openWorld.buildingsSystem.updateVisibility(camera, playerPos, 16, true);
           syncCurrentChunkInfo(true);
         },
         setCamera: (yaw: number, pitch?: number, dist?: number) => {
           camYawRef.current = yaw;
           if (typeof pitch === 'number') camPitchRef.current = pitch;
           if (typeof dist === 'number') camDistanceRef.current = dist;
+          const d = camDistanceRef.current;
+          const p = camPitchRef.current;
+          smoothedFocus.set(playerPos.x, playerPos.y + 1.38, playerPos.z);
+          smoothedCamPos.set(
+            playerPos.x + Math.sin(yaw) * Math.cos(p) * d,
+            Math.max(playerPos.y + 0.55, smoothedFocus.y + Math.sin(p) * d),
+            playerPos.z + Math.cos(yaw) * Math.cos(p) * d,
+          );
+          camera.position.copy(smoothedCamPos);
+          camera.lookAt(smoothedFocus);
+          openWorld.buildingsSystem.updateVisibility(camera, playerPos, 16, true);
+        },
+        setTimeOfDay: (hour: number) => {
+          openWorld.setTimeOfDay(hour);
+          setTimeMode(hour >= 20 || hour < 5.5 ? 'night' : hour >= 16.8 || hour < 7.5 ? 'sunset' : 'day');
+        },
+        teleportToHuntersGuild: () => {
+          const hg = openWorld.buildingsSystem.getStats().huntersGuildLocation;
+          const tx = hg.x;
+          const tz = hg.z - 36;
+          const gy = openWorld.getGroundHeight(tx, tz);
+          playerPos.set(tx, gy, tz);
+          playerHolder.position.copy(playerPos);
+          playerYaw = 0;
+          verticalVel = 0;
+          isGrounded = true;
+          openWorld.snapToPlayer(playerPos);
+          camYawRef.current = Math.PI;
+          camPitchRef.current = 0.14;
+          camDistanceRef.current = 30;
+          smoothedFocus.set(tx, gy + 3.2, tz + 14);
+          smoothedCamPos.set(tx, gy + 9.2, tz - 26);
+          camera.position.copy(smoothedCamPos);
+          camera.lookAt(smoothedFocus);
+          openWorld.buildingsSystem.updateVisibility(camera, playerPos, 16, true);
+          syncCurrentChunkInfo(true);
         },
         getBuildings: () => openWorld.buildingsSystem.getStats(),
         getPlayerState: () => ({
@@ -2358,6 +2418,26 @@ export function CharacterTestArenaView({
               )}
             </button>
           ) : null}
+
+          {isOpenWorld && (
+            <button
+              type="button"
+              onClick={cycleTimeOfDay}
+              aria-label="تغيير الوقت"
+              className="inline-flex h-9 items-center gap-1 rounded-full border border-[#d4af37]/60 bg-[#05070d]/88 px-2.5 text-[11px] font-bold text-white transition-colors hover:border-[#f5d77f] hover:text-[#f5d77f] sm:h-10 sm:px-3"
+            >
+              {timeMode === 'day' ? (
+                <Sun className="h-3.5 w-3.5 text-[#f5d77f]" aria-hidden="true" />
+              ) : timeMode === 'sunset' ? (
+                <Sunset className="h-3.5 w-3.5 text-[#fb923c]" aria-hidden="true" />
+              ) : (
+                <Moon className="h-3.5 w-3.5 text-[#7dd3fc]" aria-hidden="true" />
+              )}
+              <span className="hidden md:inline">
+                {timeMode === 'day' ? 'نهار' : timeMode === 'sunset' ? 'غروب' : 'ليل'}
+              </span>
+            </button>
+          )}
 
           <button
             type="button"

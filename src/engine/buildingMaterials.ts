@@ -41,6 +41,7 @@ export type BuildingMaterialKey =
 export interface BuildingMaterialLibrary {
   materials: Record<BuildingMaterialKey, THREE.Material>;
   textures: THREE.Texture[];
+  setDayFactor: (dayFactor: number) => void;
   dispose: () => void;
 }
 
@@ -605,19 +606,19 @@ export function createBuildingMaterialLibrary(
   const materials: Record<BuildingMaterialKey, THREE.Material> = {
     marble_white: new THREE.MeshPhysicalMaterial({
       map: marbleWhiteTex,
-      roughness: 0.24,
-      metalness: 0.04,
-      clearcoat: 0.45,
-      clearcoatRoughness: 0.18,
-      envMapIntensity: 0.9,
+      roughness: 0.2,
+      metalness: 0.05,
+      clearcoat: 0.65,
+      clearcoatRoughness: 0.14,
+      envMapIntensity: 0.95,
     }),
     marble_dark: new THREE.MeshPhysicalMaterial({
       map: marbleDarkTex,
-      roughness: 0.2,
-      metalness: 0.08,
-      clearcoat: 0.55,
-      clearcoatRoughness: 0.15,
-      envMapIntensity: 1.0,
+      roughness: 0.17,
+      metalness: 0.09,
+      clearcoat: 0.72,
+      clearcoatRoughness: 0.12,
+      envMapIntensity: 1.05,
     }),
     concrete_light: new THREE.MeshStandardMaterial({
       map: concLightCol,
@@ -722,12 +723,14 @@ export function createBuildingMaterialLibrary(
     glass_clear: new THREE.MeshPhysicalMaterial({
       map: glassClearTex,
       color: '#d8eeff',
+      emissive: '#ffe9c2',
+      emissiveIntensity: 0.05,
       roughness: 0.08,
       metalness: 0.16,
       clearcoat: 1.0,
       clearcoatRoughness: 0.06,
       transparent: true,
-      opacity: 0.42,
+      opacity: 0.44,
       depthWrite: false,
       side: THREE.DoubleSide,
       envMapIntensity: 1.5,
@@ -735,12 +738,14 @@ export function createBuildingMaterialLibrary(
     glass_blue: new THREE.MeshPhysicalMaterial({
       map: glassBlueTex,
       color: '#80c4ff',
+      emissive: '#38bdf8',
+      emissiveIntensity: 0.08,
       roughness: 0.07,
       metalness: 0.22,
       clearcoat: 1.0,
       clearcoatRoughness: 0.05,
       transparent: true,
-      opacity: 0.54,
+      opacity: 0.56,
       depthWrite: false,
       side: THREE.DoubleSide,
       envMapIntensity: 1.65,
@@ -748,12 +753,14 @@ export function createBuildingMaterialLibrary(
     glass_gold: new THREE.MeshPhysicalMaterial({
       map: glassGoldTex,
       color: '#ffe0a3',
+      emissive: '#f5b841',
+      emissiveIntensity: 0.08,
       roughness: 0.08,
       metalness: 0.28,
       clearcoat: 1.0,
       clearcoatRoughness: 0.05,
       transparent: true,
-      opacity: 0.56,
+      opacity: 0.58,
       depthWrite: false,
       side: THREE.DoubleSide,
       envMapIntensity: 1.75,
@@ -761,12 +768,14 @@ export function createBuildingMaterialLibrary(
     glass_dark: new THREE.MeshPhysicalMaterial({
       map: glassDarkTex,
       color: '#6b88a8',
+      emissive: '#7ba4d9',
+      emissiveIntensity: 0.06,
       roughness: 0.08,
       metalness: 0.3,
       clearcoat: 1.0,
       clearcoatRoughness: 0.06,
       transparent: true,
-      opacity: 0.58,
+      opacity: 0.6,
       depthWrite: false,
       side: THREE.DoubleSide,
       envMapIntensity: 1.55,
@@ -774,14 +783,14 @@ export function createBuildingMaterialLibrary(
     led_warm: new THREE.MeshStandardMaterial({
       color: '#fff1d1',
       emissive: '#ffcf7d',
-      emissiveIntensity: 1.7,
+      emissiveIntensity: 1.45,
       roughness: 0.2,
       metalness: 0.1,
     }),
     led_cyan: new THREE.MeshStandardMaterial({
       color: '#38bdf8',
       emissive: '#0ea5e9',
-      emissiveIntensity: 1.9,
+      emissiveIntensity: 1.65,
       roughness: 0.25,
       metalness: 0.1,
     }),
@@ -806,9 +815,21 @@ export function createBuildingMaterialLibrary(
     }),
   };
 
+  const setDayFactor = (dayFactor: number) => {
+    const d = THREE.MathUtils.clamp(dayFactor, 0, 1);
+    const night = 1 - d;
+    (materials.led_warm as THREE.MeshStandardMaterial).emissiveIntensity = THREE.MathUtils.lerp(1.4, 2.8, night);
+    (materials.led_cyan as THREE.MeshStandardMaterial).emissiveIntensity = THREE.MathUtils.lerp(1.6, 3.1, night);
+    (materials.glass_clear as THREE.MeshPhysicalMaterial).emissiveIntensity = THREE.MathUtils.lerp(0.04, 0.42, night);
+    (materials.glass_blue as THREE.MeshPhysicalMaterial).emissiveIntensity = THREE.MathUtils.lerp(0.06, 0.48, night);
+    (materials.glass_gold as THREE.MeshPhysicalMaterial).emissiveIntensity = THREE.MathUtils.lerp(0.06, 0.52, night);
+    (materials.glass_dark as THREE.MeshPhysicalMaterial).emissiveIntensity = THREE.MathUtils.lerp(0.05, 0.36, night);
+  };
+
   return {
     materials,
     textures,
+    setDayFactor,
     dispose: () => {
       Object.values(materials).forEach((m) => m.dispose());
       textures.forEach((t) => t.dispose());

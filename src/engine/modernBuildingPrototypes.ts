@@ -1629,3 +1629,150 @@ export const ALL_BUILDING_TYPE_IDS: readonly ModernBuildingTypeId[] = [
   'iron_oak_workshop',
   'nova_glass_tower',
 ];
+
+/**
+ * 9th SPECIAL UNIQUE LANDMARK: نقابة الصيادين (Hunters' Guild)
+ * Placed ONCE near Iron Harbor (ميناء الحديد الحديث) as unique direct meshes — NEVER instanced or cloned!
+ * Hollow multi-story interior with exterior flank stairs and interior scissor staircase to the observatory roof.
+ */
+export function buildHuntersGuildLandmark(): ModernBuildingPrototype {
+  const c = new BuildingCollector();
+  const W = 34;
+  const D = 26;
+  const f1 = 1.05;
+  const f2 = 7.4;
+  const f3 = 13.6;
+  const roof = 19.8;
+
+  // Monumental stepped dark granite & gold-veined dark marble plinth (buried -0.7m into ground)
+  c.addBox('granite_dark', W + 8.0, f1 + 0.7, D + 7.2, 0, (f1 - 0.7) * 0.5, 0.8, {
+    walkableTop: true,
+    uvScale: 0.14,
+  });
+  c.addBox('marble_dark', W + 2.8, 0.24, D + 2.4, 0, f1 - 0.08, 0, {
+    walkableTop: true,
+    uvScale: 0.14,
+  });
+  // Wide 14m ceremonial entry steps on +Z front
+  c.addEntrySteps('marble_dark', 'metal_gold', 0, D * 0.5 + 2.4, D * 0.5 + 6.2, 0, f1, 14.0, 6);
+  // Glowing cyan welcome runner strips along the entry plaza
+  for (const sx of [-7.4, 7.4]) {
+    c.addBox('led_cyan', 0.24, 0.12, 4.2, sx, f1 - 0.04, D * 0.5 + 4.0);
+  }
+
+  // Hollow bare interior floor slabs (zero furniture — ready for future interior phase)
+  c.addBox('marble_dark', W - 0.8, 0.26, D - 0.8, 0, f1 - 0.13, 0, { walkableTop: true });
+  c.addBox('concrete_raw', W - 1.2, 0.44, D - 6.0, 0, f2 - 0.22, -3.0, { walkableTop: true });
+  c.addBox('concrete_raw', W - 4.4, 0.44, D - 8.4, 0, f3 - 0.22, -4.2, { walkableTop: true });
+  c.addBox('granite_dark', W - 4.0, 0.48, D - 8.0, 0, roof - 0.24, -4.0, { walkableTop: true });
+
+  // Monumental ground-floor enclosure with 10m open grand portal doorway
+  c.addWallWithDoor('marble_dark', 'metal_gold', W, f2 - f1, 0.72, 0, f1, D * 0.5 - 0.36, 'x', 10.0, 5.2);
+  c.addBox('marble_dark', W, f2 - f1, 0.72, 0, (f1 + f2) * 0.5, -D * 0.5 + 0.36, { solid: true });
+  c.addBox('granite_dark', 0.72, f2 - f1, D, -W * 0.5 + 0.36, (f1 + f2) * 0.5, 0, { solid: true });
+  c.addBox('granite_dark', 0.72, f2 - f1, D, W * 0.5 - 0.36, (f1 + f2) * 0.5, 0, { solid: true });
+
+  // Signature brushed-gold vaulted entrance arch + sapphire glass + cyan LED rim
+  c.addVaultArch('metal_gold', 0, f1, D * 0.5 + 1.9, 6.8, 7.55, 4.6, 26, 0.18);
+  c.addVaultArch('glass_blue', 0, f1, D * 0.5 + 1.75, 6.4, 6.78, 4.0, 24, 0.18);
+  c.addVaultArch('led_cyan', 0, f1 + 0.06, D * 0.5 + 4.12, 6.56, 6.76, 0.22, 24, 0.2);
+  for (const sx of [-1, 1] as const) {
+    c.addBox('marble_dark', 1.4, 2.2, 5.0, sx * 7.2, f1 + 1.1, D * 0.5 + 1.9, { solid: true });
+    c.addBox('metal_gold', 1.56, 0.24, 5.2, sx * 7.2, f1 + 2.25, D * 0.5 + 1.9);
+  }
+
+  // Glowing Hunter Emblem halo crest floating above the grand arch
+  c.addCyl('metal_gold', 2.25, 2.25, 0.24, 0, f2 + 3.4, D * 0.5 + 0.65, 28, {
+    rx: Math.PI * 0.5,
+  });
+  c.addCyl('glass_blue', 1.95, 1.95, 0.3, 0, f2 + 3.4, D * 0.5 + 0.66, 24, {
+    rx: Math.PI * 0.5,
+  });
+  c.addCyl('led_cyan', 1.52, 1.52, 0.34, 0, f2 + 3.4, D * 0.5 + 0.67, 6, {
+    rx: Math.PI * 0.5,
+  });
+
+  // Flanking sapphire curtain-wall wing towers rising past the roof cornice
+  for (const sx of [-1, 1] as const) {
+    const tx = sx * (W * 0.5 - 3.6);
+    c.addBox('marble_dark', 7.2, roof + 2.8 - f1, 8.8, tx, (f1 + roof + 2.8) * 0.5, D * 0.5 - 4.4, {
+      solid: true,
+    });
+    c.addBox('glass_blue', 5.2, roof - f1 - 1.4, 0.32, tx, (f1 + roof) * 0.5, D * 0.5 + 0.12);
+    c.addBox('metal_gold', 0.34, roof + 4.2 - f1, 0.42, tx - sx * 2.55, (f1 + roof + 4.2) * 0.5, D * 0.5 + 0.26);
+    c.addBox('metal_gold', 0.34, roof + 4.2 - f1, 0.42, tx + sx * 2.55, (f1 + roof + 4.2) * 0.5, D * 0.5 + 0.26);
+    c.addBox('led_cyan', 0.18, roof + 1.8 - f1, 0.22, tx, (f1 + roof + 1.8) * 0.5, D * 0.5 + 0.34);
+    c.addBox('metal_gold', 7.8, 0.65, 9.4, tx, roof + 2.8, D * 0.5 - 4.4);
+  }
+
+  // Upper cantilevered marble & gold cornice slabs
+  c.addRoundedSlab('marble_dark', W + 3.2, D + 2.2, 3.0, 1.05, f2 - 0.5, 0, 0.2, 0.14);
+  c.addRoundedSlab('metal_gold', W + 3.5, D + 2.5, 3.1, 0.16, f2 - 0.62, 0, 0.2, 0.24);
+  c.addRoundedSlab('led_cyan', W + 2.4, D + 1.4, 2.6, 0.1, f2 - 0.72, 0, 0.2, 0.2);
+
+  c.addRoundedSlab('marble_dark', W - 1.4, D - 1.4, 3.0, 0.95, f3 - 0.45, 0, -0.6, 0.14);
+  c.addRoundedSlab('metal_gold', W - 1.1, D - 1.1, 3.1, 0.16, f3 - 0.58, 0, -0.6, 0.24);
+  c.addRoundedSlab('led_warm', W - 2.0, D - 2.0, 2.6, 0.1, f3 - 0.66, 0, -0.6, 0.2);
+
+  // Upper hollow hall sapphire glass walls
+  c.addBox('glass_blue', W - 15.0, f3 - f2, 0.28, 0, (f2 + f3) * 0.5, D * 0.5 - 1.4);
+  c.addBox('glass_blue', W - 14.0, roof - f3, 0.28, 0, (f3 + roof) * 0.5, D * 0.5 - 2.4);
+  c.addBox('marble_dark', W - 2.0, roof - f2, 0.6, 0, (f2 + roof) * 0.5, -D * 0.5 + 0.5, { solid: true });
+  c.addBox('glass_dark', 0.28, roof - f2, D - 6.0, -W * 0.5 + 0.8, (f2 + roof) * 0.5, -1.5);
+  c.addBox('glass_dark', 0.28, roof - f2, D - 6.0, W * 0.5 - 0.8, (f2 + roof) * 0.5, -1.5);
+
+  // Rooftop sky parapet, glowing beacon observatory spire & gold halo rings
+  c.addRailingRun('metal_gold', 'glass_blue', -W * 0.5 + 2.4, D * 0.5 - 4.2, W * 0.5 - 2.4, D * 0.5 - 4.2, roof, 1.25, true);
+  c.addRailingRun('metal_gold', 'glass_blue', -W * 0.5 + 2.4, -D * 0.5 + 1.2, W * 0.5 - 2.4, -D * 0.5 + 1.2, roof, 1.25, true);
+  c.addCyl('marble_dark', 4.6, 5.4, 2.8, 0, roof + 1.4, -4.0, 20);
+  c.addCyl('glass_blue', 4.2, 4.2, 3.6, 0, roof + 4.4, -4.0, 20);
+  c.addCyl('metal_gold', 4.9, 4.9, 0.48, 0, roof + 6.4, -4.0, 20);
+  c.addCyl('led_cyan', 4.5, 4.5, 0.24, 0, roof + 6.1, -4.0, 20);
+  c.addCyl('metal_gold', 0.22, 0.85, 11.5, 0, roof + 12.1, -4.0, 12);
+  c.addCyl('led_cyan', 0.42, 0.42, 1.2, 0, roof + 18.2, -4.0, 12);
+
+  // Twin exterior monumental flank stairs climbing from podium to Floor 2 terrace
+  for (const sx of [-1, 1] as const) {
+    c.addStairFlight({
+      treadMat: 'marble_dark',
+      stringerMat: 'metal_gold',
+      railMat: 'metal_gold',
+      glassRailMat: 'glass_blue',
+      axis: 'z',
+      centerCross: sx * (W * 0.5 + 2.1),
+      startAlong: 10.6,
+      endAlong: -2.6,
+      yStart: f1,
+      yEnd: f2,
+      width: 2.8,
+    });
+  }
+
+  // Interior scissor staircase climbing all 3 empty floors up to the rooftop observatory deck
+  for (let fl = 0; fl < 3; fl++) {
+    const y0 = [f1, f2, f3][fl];
+    const y1 = [f2, f3, roof][fl];
+    c.addStairFlight({
+      treadMat: 'marble_dark',
+      stringerMat: 'metal_gold',
+      railMat: 'metal_gold',
+      glassRailMat: 'glass_blue',
+      axis: 'x',
+      centerCross: -5.8,
+      startAlong: fl % 2 === 0 ? -8.4 : 6.4,
+      endAlong: fl % 2 === 0 ? 6.4 : -8.4,
+      yStart: y0,
+      yEnd: y1,
+      width: 2.8,
+    });
+  }
+
+  return c.build({
+    id: 'hunters_guild_landmark' as ModernBuildingTypeId,
+    nameAr: 'نقابة الصيادين',
+    materialTagAr: 'رخام أسود مذهب وزجاج ياقوتي ونبض نيون سماوي',
+    footprintW: W + 8,
+    footprintD: D + 9,
+    height: roof + 18.8,
+  });
+}
