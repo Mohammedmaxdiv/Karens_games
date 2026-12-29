@@ -5,6 +5,11 @@ import {
   type CityDefinition,
   type CitySystemStats,
 } from './worldCitySystem';
+import {
+  buildWorldBuildingsSystem,
+  type WorldBuildingsStats,
+  type WorldBuildingsSystem,
+} from './worldBuildingsSystem';
 
 export const OPEN_WORLD_CHUNK_SIZE = 50; // 50×50m hidden modular terrain tiles
 export const ACTIVE_NEAR_RADIUS_CHUNKS = 1; // Strictly 3×3 (9 chunks) loaded in RAM
@@ -41,6 +46,7 @@ export interface OpenWorldStats {
   groundDrawCalls: number;
   activeCityNameAr: string;
   cityStats: CitySystemStats;
+  buildingsStats: WorldBuildingsStats;
 }
 
 export interface OpenWorldTerrain {
@@ -48,11 +54,12 @@ export interface OpenWorldTerrain {
   keyLight: THREE.DirectionalLight;
   chunkSize: number;
   citySystem: WorldCitySystem;
+  buildingsSystem: WorldBuildingsSystem;
   worldToChunkCoord: (val: number) => number;
   getChunkAtWorld: (x: number, z: number) => { cx: number; cz: number };
   getChunkState: (cx: number, cz: number) => ChunkInfo;
   getActiveCity: (x: number, z: number) => CityDefinition | null;
-  getGroundHeight: (x: number, z: number) => number;
+  getGroundHeight: (x: number, z: number, currentY?: number) => number;
   resolveHorizontalCollision: (pos: THREE.Vector3, radius: number) => void;
   clampCameraRay: (origin: THREE.Vector3, desired: THREE.Vector3, pad?: number) => void;
   setChunkElevation: (cx: number, cz: number, elevationOffset: number) => ChunkInfo;
@@ -834,9 +841,9 @@ export function buildOpenWorldTerrain(
 
   const citySystem = new WorldCitySystem();
 
-  // Bright, clear daytime urban sky blending smoothly into farHorizonMesh
-  const horizonHex = '#8cb8e0';
-  const fogDensity = isSoftwareGl ? 0.0042 : 0.0036;
+  // Bright, clear daytime urban sky blending smoothly into distant city blocks
+  const horizonHex = '#9ec4e6';
+  const fogDensity = isSoftwareGl ? 0.0024 : 0.0020;
   scene.background = new THREE.Color(horizonHex);
   scene.fog = new THREE.FogExp2(horizonHex, fogDensity);
 
@@ -847,17 +854,17 @@ export function buildOpenWorldTerrain(
   if (sCtx) {
     const grad = sCtx.createLinearGradient(0, 0, 0, 128);
     grad.addColorStop(0.0, '#2e6eb5');
-    grad.addColorStop(0.32, '#5796d4');
-    grad.addColorStop(0.5, '#8cb8e0');
-    grad.addColorStop(0.65, '#9ec3e6');
-    grad.addColorStop(1.0, '#5a7896');
+    grad.addColorStop(0.32, '#5c9cd6');
+    grad.addColorStop(0.5, '#9ec4e6');
+    grad.addColorStop(0.65, '#b1d0eb');
+    grad.addColorStop(1.0, '#627c96');
     sCtx.fillStyle = grad;
     sCtx.fillRect(0, 0, 4, 128);
   }
   const skyTex = new THREE.CanvasTexture(skyCanvas);
   skyTex.colorSpace = THREE.SRGBColorSpace;
   const skyDome = new THREE.Mesh(
-    new THREE.SphereGeometry(520, 20, 12),
+    new THREE.SphereGeometry(720, 20, 12),
     new THREE.MeshBasicMaterial({
       map: skyTex,
       side: THREE.BackSide,
@@ -868,28 +875,29 @@ export function buildOpenWorldTerrain(
   skyDome.frustumCulled = false;
   worldGroup.add(skyDome);
 
-  // Bright, clear daylight rig for crisp visibility across terrain and character outfits
-  const hemi = new THREE.HemisphereLight('#eef6ff', '#6d7788', 1.45);
+  // Bright, clear daylight rig for crisp architectural facades, glass reflections, and outfits
+  const hemi = new THREE.HemisphereLight('#f2f8ff', '#717a88', 1.55);
   worldGroup.add(hemi);
 
-  const keyLight = new THREE.DirectionalLight('#fff9ed', 2.45);
-  keyLight.position.set(16, 28, 12);
+  const keyLight = new THREE.DirectionalLight('#fff8eb', 2.6);
+  keyLight.position.set(28, 48, 22);
   keyLight.castShadow = !isSoftwareGl;
-  const shadowSize = isMobile ? 512 : 1024;
+  const shadowSize = isMobile ? 1024 : 2048;
   keyLight.shadow.mapSize.set(shadowSize, shadowSize);
-  const shadowSpan = 18;
+  const shadowSpan = 48;
   keyLight.shadow.camera.left = -shadowSpan;
   keyLight.shadow.camera.right = shadowSpan;
   keyLight.shadow.camera.top = shadowSpan;
   keyLight.shadow.camera.bottom = -shadowSpan;
   keyLight.shadow.camera.near = 2;
-  keyLight.shadow.camera.far = 84;
-  keyLight.shadow.bias = -0.0006;
+  keyLight.shadow.camera.far = 140;
+  keyLight.shadow.bias = -0.0005;
+  keyLight.shadow.normalBias = 0.03;
   worldGroup.add(keyLight);
   worldGroup.add(keyLight.target);
 
-  const rimLight = new THREE.DirectionalLight('#c4e0ff', 0.88);
-  rimLight.position.set(-18, 12, -18);
+  const rimLight = new THREE.DirectionalLight('#c8e2ff', 0.95);
+  rimLight.position.set(-28, 22, -26);
   worldGroup.add(rimLight);
 
   scene.add(worldGroup);
@@ -900,6 +908,7 @@ export function buildOpenWorldTerrain(
   const stoneTex = createStoneTileTexture(maxAniso);
   const nearMaterial = createNearUrbanMaterial(asphaltTex, concreteTex, stoneTex);
   const farMaterial = createFarHorizonMaterial();
+  farMaterial.uniforms.uFogColor.value.set(horizonHex);
   farMaterial.uniforms.uFogDensity.value = fogDensity;
 
   // 1 single ultra-low-poly hollow horizon frame surrounding the 3×3 active area (0 overlap, 0 textures, 1 draw call!)
@@ -1042,7 +1051,16 @@ export function buildOpenWorldTerrain(
   queueChunksAround(0, 0, 9);
   citySystem.updateForPlayer(0, 0, ACTIVE_NEAR_RADIUS_CHUNKS);
 
-  const getGroundHeight = (x: number, z: number): number => {
+  // Mount the 8 modern detailed hollow buildings across all 3 cities via InstancedMesh
+  // Ground remains permanently locked and merged underneath; buildings sit strictly above.
+  const buildingsSystem = buildWorldBuildingsSystem(
+    scene,
+    renderer,
+    isSoftwareGl,
+    (bx, bz) => sampleContinuousBaseHeight(bx, bz),
+  );
+
+  const getBaseTerrainHeight = (x: number, z: number): number => {
     const cx = worldToChunkCoord(x);
     const cz = worldToChunkCoord(z);
     const chunk = activeChunks.get(chunkKey(cx, cz));
@@ -1069,31 +1087,19 @@ export function buildOpenWorldTerrain(
       return h11 + (1 - tx) * (h01 - h11) + (1 - tz) * (h10 - h11);
     }
 
-    const ov = getOverrideOrDefault(cx, cz);
-    return sampleContinuousBaseHeight(x, z) + ov.elevationOffset;
+    return sampleContinuousBaseHeight(x, z);
+  };
+
+  const getGroundHeight = (x: number, z: number, currentY?: number): number => {
+    const baseY = getBaseTerrainHeight(x, z);
+    if (typeof currentY === 'number') {
+      return buildingsSystem.getWalkableHeight(x, z, currentY, baseY);
+    }
+    return baseY;
   };
 
   const resolveHorizontalCollision = (pos: THREE.Vector3, radius: number): void => {
-    const cx = worldToChunkCoord(pos.x);
-    const cz = worldToChunkCoord(pos.z);
-    const maxStepUp = 0.55;
-    const minX = cx * OPEN_WORLD_CHUNK_SIZE - OPEN_WORLD_CHUNK_SIZE * 0.5;
-    const maxX = minX + OPEN_WORLD_CHUNK_SIZE;
-    const minZ = cz * OPEN_WORLD_CHUNK_SIZE - OPEN_WORLD_CHUNK_SIZE * 0.5;
-    const maxZ = minZ + OPEN_WORLD_CHUNK_SIZE;
-
-    if (pos.x + radius > maxX && getGroundHeight(maxX + 0.08, pos.z) - pos.y > maxStepUp) {
-      pos.x = maxX - radius;
-    }
-    if (pos.x - radius < minX && getGroundHeight(minX - 0.08, pos.z) - pos.y > maxStepUp) {
-      pos.x = minX + radius;
-    }
-    if (pos.z + radius > maxZ && getGroundHeight(pos.x, maxZ + 0.08) - pos.y > maxStepUp) {
-      pos.z = maxZ - radius;
-    }
-    if (pos.z - radius < minZ && getGroundHeight(pos.x, minZ - 0.08) - pos.y > maxStepUp) {
-      pos.z = minZ + radius;
-    }
+    buildingsSystem.resolveHorizontalCollision(pos, radius);
   };
 
   const clampCameraRay = (
@@ -1101,16 +1107,17 @@ export function buildOpenWorldTerrain(
     desired: THREE.Vector3,
     pad = 0.35,
   ): void => {
-    const groundAtCam = getGroundHeight(desired.x, desired.z);
+    const groundAtCam = getBaseTerrainHeight(desired.x, desired.z);
     if (desired.y < groundAtCam + pad) {
       desired.y = groundAtCam + pad;
     }
     const midX = (origin.x + desired.x) * 0.5;
     const midZ = (origin.z + desired.z) * 0.5;
-    const groundMid = getGroundHeight(midX, midZ);
+    const groundMid = getBaseTerrainHeight(midX, midZ);
     if (desired.y < groundMid + pad * 0.7) {
       desired.y = Math.max(desired.y, groundMid + pad * 0.7);
     }
+    buildingsSystem.clampCameraRay(origin, desired, pad);
   };
 
   const getChunkState = (cx: number, cz: number): ChunkInfo => {
@@ -1135,69 +1142,23 @@ export function buildOpenWorldTerrain(
     };
   };
 
-  const applyChunkOverride = (cx: number, cz: number, next: ChunkOverride): ChunkInfo => {
-    const key = chunkKey(cx, cz);
-    const clampedElev = Number(THREE.MathUtils.clamp(next.elevationOffset, -12, 24).toFixed(2));
-    if (clampedElev === 0 && next.materialMode === 'auto') {
-      overrides.delete(key);
-    } else {
-      overrides.set(key, {
-        elevationOffset: clampedElev,
-        materialMode: next.materialMode,
-      });
-    }
+  // Ground chunks are strictly LOCKED & immutable (buildings only sit above the terrain).
+  const setChunkElevation = (cx: number, cz: number, _elevationOffset: number): ChunkInfo =>
+    getChunkState(cx, cz);
 
-    const existing = activeChunks.get(key);
-    if (existing) {
-      buildChunkEntry(cx, cz, existing.lod as 0 | 1);
-      flushMergedMesh();
-    } else if (
-      Math.abs(cx - lastCenterCx) <= ACTIVE_NEAR_RADIUS_CHUNKS &&
-      Math.abs(cz - lastCenterCz) <= ACTIVE_NEAR_RADIUS_CHUNKS
-    ) {
-      const lod: 0 | 1 = cx === lastCenterCx && cz === lastCenterCz ? 0 : 1;
-      buildChunkEntry(cx, cz, lod);
-      flushMergedMesh();
-    }
-    return getChunkState(cx, cz);
-  };
-
-  const setChunkElevation = (cx: number, cz: number, elevationOffset: number): ChunkInfo => {
-    const cur = getOverrideOrDefault(cx, cz);
-    return applyChunkOverride(cx, cz, { ...cur, elevationOffset });
-  };
-
-  const setChunkMaterial = (cx: number, cz: number, materialMode: ChunkMaterialMode): ChunkInfo => {
-    const cur = getOverrideOrDefault(cx, cz);
-    return applyChunkOverride(cx, cz, { ...cur, materialMode });
-  };
+  const setChunkMaterial = (cx: number, cz: number, _materialMode: ChunkMaterialMode): ChunkInfo =>
+    getChunkState(cx, cz);
 
   const setChunkOverride = (
     cx: number,
     cz: number,
-    patch: Partial<ChunkOverride>,
-  ): ChunkInfo => {
-    const cur = getOverrideOrDefault(cx, cz);
-    return applyChunkOverride(cx, cz, {
-      elevationOffset: patch.elevationOffset ?? cur.elevationOffset,
-      materialMode: patch.materialMode ?? cur.materialMode,
-    });
-  };
+    _patch: Partial<ChunkOverride>,
+  ): ChunkInfo => getChunkState(cx, cz);
 
-  const resetChunkOverride = (cx: number, cz: number): ChunkInfo => {
-    return applyChunkOverride(cx, cz, { elevationOffset: 0, materialMode: 'auto' });
-  };
+  const resetChunkOverride = (cx: number, cz: number): ChunkInfo => getChunkState(cx, cz);
 
   const clearAllOverrides = (): void => {
-    const keys = Array.from(overrides.keys());
-    overrides.clear();
-    for (const key of keys) {
-      const chunk = activeChunks.get(key);
-      if (chunk) {
-        buildChunkEntry(chunk.cx, chunk.cz, chunk.lod as 0 | 1);
-      }
-    }
-    flushMergedMesh();
+    // Locked no-op: ground terrain cannot be modified.
   };
 
   const update = (playerPos: THREE.Vector3, _dt: number, _timeSec: number): void => {
@@ -1232,10 +1193,10 @@ export function buildOpenWorldTerrain(
     if (snapX !== lastLightSnapX || snapZ !== lastLightSnapZ) {
       lastLightSnapX = snapX;
       lastLightSnapZ = snapZ;
-      const gy = getGroundHeight(snapX, snapZ);
+      const gy = getBaseTerrainHeight(snapX, snapZ);
       keyLight.target.position.set(snapX, gy, snapZ);
       keyLight.target.updateMatrixWorld();
-      keyLight.position.set(snapX + 16, gy + 28, snapZ + 12);
+      keyLight.position.set(snapX + 28, gy + 48, snapZ + 22);
     }
   };
 
@@ -1253,6 +1214,7 @@ export function buildOpenWorldTerrain(
   const dispose = (): void => {
     pendingQueue.length = 0;
     activeChunks.clear();
+    buildingsSystem.dispose();
     citySystem.dispose();
     nearTerrainMesh.geometry.dispose();
     nearMaterial.dispose();
@@ -1272,6 +1234,7 @@ export function buildOpenWorldTerrain(
     keyLight,
     chunkSize: OPEN_WORLD_CHUNK_SIZE,
     citySystem,
+    buildingsSystem,
     worldToChunkCoord,
     getChunkAtWorld: (x, z) => ({
       cx: worldToChunkCoord(x),
@@ -1289,17 +1252,22 @@ export function buildOpenWorldTerrain(
     clearAllOverrides,
     getStats: () => {
       const cStats = citySystem.getStats();
+      const bStats = buildingsSystem.getStats();
       return {
         loadedChunks: activeChunks.size,
         lod0Count,
         lod1Count,
         lod2Count: 0,
-        overriddenChunks: overrides.size,
+        overriddenChunks: 0,
         playerChunkX: Number.isNaN(lastCenterCx) ? 0 : lastCenterCx,
         playerChunkZ: Number.isNaN(lastCenterCz) ? 0 : lastCenterCz,
         groundDrawCalls: 2, // 1 merged near 3×3 mesh + 1 far horizon backdrop
         activeCityNameAr: cStats.activeCityNameAr,
-        cityStats: cStats,
+        cityStats: {
+          ...cStats,
+          spawnedBuildingMeshes: bStats.totalBuildings,
+        },
+        buildingsStats: bStats,
       };
     },
     snapToPlayer,

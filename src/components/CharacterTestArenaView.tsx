@@ -25,7 +25,6 @@ import { buildOpenTestArena, type ArenaLootItem } from '../engine/characterTestA
 import {
   buildOpenWorldTerrain,
   type ChunkInfo,
-  type ChunkMaterialMode,
   type OpenWorldTerrain,
 } from '../engine/openWorldTerrain';
 import { MovementVfxSystem } from '../engine/movementVfx';
@@ -212,9 +211,7 @@ export function CharacterTestArenaView({
   const [speedMode, setSpeedMode] = useState<SpeedControlMode>('integrated');
   const [joyZone, setJoyZone] = useState<SpeedZone>('idle');
   const [isAirborneUi, setIsAirborneUi] = useState(false);
-  const [chunkPanelOpen, setChunkPanelOpen] = useState(false);
   const [currentChunkUi, setCurrentChunkUi] = useState<ChunkInfo | null>(null);
-  const [loadedChunksCount, setLoadedChunksCount] = useState(0);
   const [activeCityNameUi, setActiveCityNameUi] = useState('مدينة كارين المركزية');
   const openWorldRef = useRef<OpenWorldTerrain | null>(null);
 
@@ -225,7 +222,7 @@ export function CharacterTestArenaView({
   const loadedAssetRef = useRef<LoadedCharacterAsset | null>(null);
   const camDistanceRef = useRef(5.6);
   const camYawRef = useRef(0);
-  const camPitchRef = useRef(0.32);
+  const camPitchRef = useRef(isOpenWorld ? 0.16 : 0.32);
   const keysRef = useRef<Record<string, boolean>>({});
 
   // Gesture double-tap tracking for Dodge (no dodge button!)
@@ -463,7 +460,7 @@ export function CharacterTestArenaView({
       width < height ? 56 : 50,
       width / height,
       0.15,
-      isOpenWorld ? 520 : 260,
+      isOpenWorld ? 760 : 260,
     );
 
     const studio = createStudioRenderer(container, scene, { selectiveEnvMap: true });
@@ -475,6 +472,9 @@ export function CharacterTestArenaView({
       applySelectiveEnvMap(scene, envTexture);
     }
     const openWorld = isOpenWorld ? buildOpenWorldTerrain(scene, renderer, isSoftwareGl) : null;
+    if (openWorld) {
+      applySelectiveEnvMap(openWorld.buildingsSystem.group, envTexture);
+    }
     openWorldRef.current = openWorld;
     const vfx = new MovementVfxSystem(scene);
     setLoadProgress(36);
@@ -569,11 +569,10 @@ export function CharacterTestArenaView({
       const { cx, cz } = openWorld.getChunkAtWorld(playerPos.x, playerPos.z);
       const info = openWorld.getChunkState(cx, cz);
       const stats = openWorld.getStats();
-      const key = `${cx},${cz}:${info.elevationOffset}:${info.materialMode}:${stats.loadedChunks}:${stats.activeCityNameAr}`;
+      const key = `${cx},${cz}:${stats.activeCityNameAr}`;
       if (force || key !== lastChunkKeyUi) {
         lastChunkKeyUi = key;
         setCurrentChunkUi(info);
-        setLoadedChunksCount(stats.loadedChunks);
         setActiveCityNameUi(stats.activeCityNameAr);
       }
     };
@@ -667,7 +666,7 @@ export function CharacterTestArenaView({
           ctx.fill();
         }
       } else if (openWorld) {
-        // Subtle 50m urban block grid lines + origin beacon on compass radar
+        // Subtle 50m urban block grid lines + modern building footprints on compass radar
         const baseCx = openWorld.worldToChunkCoord(playerPos.x);
         const baseCz = openWorld.worldToChunkCoord(playerPos.z);
         ctx.strokeStyle = 'rgba(56, 189, 248, 0.2)';
@@ -688,6 +687,23 @@ export function CharacterTestArenaView({
           ctx.moveTo(cx1, cz1);
           ctx.lineTo(cx2, cz2);
           ctx.stroke();
+        }
+        // Organized modern building footprints around player
+        const nearBldgs = openWorld.buildingsSystem.getNearbyInstances(playerPos.x, playerPos.z, 130);
+        for (let i = 0; i < nearBldgs.length; i++) {
+          const b = nearBldgs[i];
+          const [bx, bz] = toRadar(b.x, b.z);
+          const bw = Math.max(4, b.footprintW * 0.36);
+          const bd = Math.max(4, b.footprintD * 0.36);
+          ctx.save();
+          ctx.translate(bx, bz);
+          ctx.rotate(-b.rotY + cYaw);
+          ctx.fillStyle = 'rgba(212, 175, 55, 0.34)';
+          ctx.strokeStyle = 'rgba(245, 215, 127, 0.72)';
+          ctx.lineWidth = 0.8;
+          ctx.fillRect(-bw * 0.5, -bd * 0.5, bw, bd);
+          ctx.strokeRect(-bw * 0.5, -bd * 0.5, bw, bd);
+          ctx.restore();
         }
         // Origin landmark diamond
         const [ox, oz] = toRadar(0, 0);
@@ -1305,7 +1321,7 @@ export function CharacterTestArenaView({
           attackQueuedRef.current = false;
           const curGroundH = arena
             ? arena.getGroundHeight(playerPos.x, playerPos.z, playerPos.y)
-            : openWorld!.getGroundHeight(playerPos.x, playerPos.z);
+            : openWorld!.getGroundHeight(playerPos.x, playerPos.z, playerPos.y);
 
           // Aerial Plunge / Dive Attack when airborne!
           if (!isGrounded && !isPlunging && playerPos.y - curGroundH > 0.35) {
@@ -1766,7 +1782,7 @@ export function CharacterTestArenaView({
           const wasGrounded = isGrounded;
           const groundY = arena
             ? arena.getGroundHeight(playerPos.x, playerPos.z, playerPos.y)
-            : openWorld!.getGroundHeight(playerPos.x, playerPos.z);
+            : openWorld!.getGroundHeight(playerPos.x, playerPos.z, playerPos.y);
           verticalVel -= (isPlunging ? plungeGravity : 39.5) * dt;
           playerPos.y += verticalVel * dt;
 
@@ -1871,7 +1887,7 @@ export function CharacterTestArenaView({
         playerHolder.position.copy(playerPos);
         const groundBelow = arena
           ? arena.getGroundHeight(playerPos.x, playerPos.z, playerPos.y)
-          : openWorld!.getGroundHeight(playerPos.x, playerPos.z);
+          : openWorld!.getGroundHeight(playerPos.x, playerPos.z, playerPos.y);
         const hAbove = Math.max(0, playerPos.y - groundBelow);
         contactShadow.position.set(playerPos.x, groundBelow + 0.02, playerPos.z);
         contactShadow.scale.setScalar(THREE.MathUtils.clamp(1 - hAbove * 0.16, 0.42, 1));
@@ -2004,23 +2020,8 @@ export function CharacterTestArenaView({
         getStats: openWorld.getStats,
         getChunkAtWorld: openWorld.getChunkAtWorld,
         getChunkState: openWorld.getChunkState,
-        setChunkElevation: (cx: number, cz: number, elev: number) => {
-          const info = openWorld.setChunkElevation(cx, cz, elev);
-          syncCurrentChunkInfo(true);
-          return info;
-        },
-        setChunkMaterial: (cx: number, cz: number, mat: ChunkMaterialMode) => {
-          const info = openWorld.setChunkMaterial(cx, cz, mat);
-          syncCurrentChunkInfo(true);
-          return info;
-        },
-        resetChunkOverride: (cx: number, cz: number) => {
-          const info = openWorld.resetChunkOverride(cx, cz);
-          syncCurrentChunkInfo(true);
-          return info;
-        },
-        teleportTo: (x: number, z: number) => {
-          const gy = openWorld.getGroundHeight(x, z);
+        teleportTo: (x: number, z: number, y?: number) => {
+          const gy = typeof y === 'number' ? y : openWorld.getGroundHeight(x, z);
           playerPos.set(x, gy, z);
           playerHolder.position.copy(playerPos);
           verticalVel = 0;
@@ -2037,11 +2038,17 @@ export function CharacterTestArenaView({
           );
           syncCurrentChunkInfo(true);
         },
+        setCamera: (yaw: number, pitch?: number, dist?: number) => {
+          camYawRef.current = yaw;
+          if (typeof pitch === 'number') camPitchRef.current = pitch;
+          if (typeof dist === 'number') camDistanceRef.current = dist;
+        },
+        getBuildings: () => openWorld.buildingsSystem.getStats(),
         getPlayerState: () => ({
           x: Number(playerPos.x.toFixed(3)),
           y: Number(playerPos.y.toFixed(3)),
           z: Number(playerPos.z.toFixed(3)),
-          groundY: Number(openWorld.getGroundHeight(playerPos.x, playerPos.z).toFixed(3)),
+          groundY: Number(openWorld.getGroundHeight(playerPos.x, playerPos.z, playerPos.y).toFixed(3)),
           isGrounded,
           speed: Number(currentSpeed.toFixed(2)),
         }),
@@ -2350,21 +2357,7 @@ export function CharacterTestArenaView({
                 </span>
               )}
             </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setChunkPanelOpen((v) => !v)}
-              aria-label="تحكم المربع"
-              className={`inline-flex h-9 items-center gap-1 rounded-full border px-2.5 text-[11px] font-bold transition-colors sm:h-10 sm:px-3 ${
-                chunkPanelOpen
-                  ? 'border-[#08eaa0] bg-[#052920] text-[#08eaa0]'
-                  : 'border-[#d4af37]/60 bg-[#05070d]/88 text-[#08eaa0] hover:border-[#08eaa0]'
-              }`}
-            >
-              <span className="text-[10px] font-extrabold">50×50</span>
-              <span className="hidden sm:inline">مربع الأرض</span>
-            </button>
-          )}
+          ) : null}
 
           <button
             type="button"
@@ -2411,121 +2404,6 @@ export function CharacterTestArenaView({
           </button>
         </div>
       </header>
-
-      {/* Collapsible Per-Chunk Elevation & Material Panel (Open World Only) */}
-      {isOpenWorld && chunkPanelOpen && currentChunkUi && (
-        <div
-          dir="rtl"
-          role="dialog"
-          aria-label="تحكم مربع الأرض الحالي"
-          onPointerDown={(e) => e.stopPropagation()}
-          className="pointer-events-auto absolute top-16 left-3 z-30 flex w-64 flex-col gap-2 rounded-2xl border border-[#08eaa0]/65 bg-[#05070d]/96 p-3 shadow-2xl sm:left-5 sm:w-72"
-        >
-          <div className="flex items-center justify-between border-b border-white/10 pb-1.5">
-            <div className="text-xs font-extrabold text-[#08eaa0]">
-              مربع ({currentChunkUi.cx}, {currentChunkUi.cz}) · 50×50م
-            </div>
-            <button
-              type="button"
-              onClick={() => setChunkPanelOpen(false)}
-              aria-label="إغلاق لوحة المربع"
-              className="flex h-6 w-6 items-center justify-center rounded-full border border-white/20 text-white/80 hover:border-[#08eaa0]"
-            >
-              <IconClose className="h-3.5 w-3.5" />
-            </button>
-          </div>
-
-          <div className="flex items-center justify-between text-[11px] text-white/75">
-            <span>المربعات المحمّلة: {loadedChunksCount} (3×3)</span>
-            <span>مستوى التفصيل: LOD{currentChunkUi.lod}</span>
-          </div>
-          <div className="text-[10px] text-white/55">
-            المنطقة: {activeCityNameUi}
-          </div>
-
-          <div className="flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-[#0b1320] px-2.5 py-1.5">
-            <span className="text-[11px] font-bold text-white/90">
-              الارتفاع: {currentChunkUi.elevationOffset >= 0 ? `+${currentChunkUi.elevationOffset}` : currentChunkUi.elevationOffset}م
-            </span>
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => {
-                  const ow = openWorldRef.current;
-                  if (!ow) return;
-                  const next = ow.setChunkElevation(
-                    currentChunkUi.cx,
-                    currentChunkUi.cz,
-                    currentChunkUi.elevationOffset - 0.5,
-                  );
-                  setCurrentChunkUi(next);
-                }}
-                className="rounded border border-white/20 bg-[#152033] px-2 py-0.5 text-xs font-extrabold text-white hover:border-[#f5d77f]"
-              >
-                -0.5
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  const ow = openWorldRef.current;
-                  if (!ow) return;
-                  const next = ow.setChunkElevation(
-                    currentChunkUi.cx,
-                    currentChunkUi.cz,
-                    currentChunkUi.elevationOffset + 0.5,
-                  );
-                  setCurrentChunkUi(next);
-                }}
-                className="rounded border border-[#08eaa0]/60 bg-[#082c23] px-2 py-0.5 text-xs font-extrabold text-[#08eaa0] hover:brightness-110"
-              >
-                +0.5
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-1.5 text-[11px] font-bold">
-            {(
-              [
-                ['auto', 'تلقائي'],
-                ['asphalt', 'أسفلت'],
-                ['concrete', 'خرسانة'],
-                ['stone_tile', 'بلاط حجري'],
-              ] as Array<[ChunkMaterialMode, string]>
-            ).map(([matKey, label]) => (
-              <button
-                key={matKey}
-                type="button"
-                onClick={() => {
-                  const ow = openWorldRef.current;
-                  if (!ow) return;
-                  const next = ow.setChunkMaterial(currentChunkUi.cx, currentChunkUi.cz, matKey);
-                  setCurrentChunkUi(next);
-                }}
-                className={`rounded-lg border px-2 py-1.5 transition-colors ${
-                  currentChunkUi.materialMode === matKey
-                    ? 'border-[#08eaa0] bg-[#08eaa0]/20 text-[#08eaa0]'
-                    : 'border-white/15 bg-[#0b1320] text-white/80 hover:border-white/35'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              const ow = openWorldRef.current;
-              if (!ow) return;
-              const next = ow.resetChunkOverride(currentChunkUi.cx, currentChunkUi.cz);
-              setCurrentChunkUi(next);
-            }}
-            className="rounded-lg border border-white/20 bg-[#111928] py-1 text-[11px] font-bold text-white/85 hover:border-[#f5d77f]"
-          >
-            إعادة هذا المربع للافتراضي
-          </button>
-        </div>
-      )}
 
       {/* Side-Screen Nearby Loot Strip (appears automatically ONLY beside dropped loot/chest items) */}
       {nearbyLootUi.length > 0 && hudContext !== 'driving' && (
