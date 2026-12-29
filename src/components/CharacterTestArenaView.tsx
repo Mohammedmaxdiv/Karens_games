@@ -8,10 +8,7 @@ import * as THREE from 'three';
 import {
   ArrowRight,
   Eye,
-  Moon,
   RotateCcw,
-  Sun,
-  Sunset,
   UserCog,
 } from 'lucide-react';
 import type { KarinCharacterConfig } from '../data/characterSystem';
@@ -216,7 +213,7 @@ export function CharacterTestArenaView({
   const [isAirborneUi, setIsAirborneUi] = useState(false);
   const [currentChunkUi, setCurrentChunkUi] = useState<ChunkInfo | null>(null);
   const [activeCityNameUi, setActiveCityNameUi] = useState('مدينة كارين المركزية');
-  const [timeMode, setTimeMode] = useState<'day' | 'sunset' | 'night'>('day');
+  const [autoDayPhaseUi, setAutoDayPhaseUi] = useState<'شروق' | 'نهار' | 'غروب' | 'ليل'>('شروق');
   const openWorldRef = useRef<OpenWorldTerrain | null>(null);
 
   const joystickVecRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -267,15 +264,6 @@ export function CharacterTestArenaView({
     carThrottleRef.current =
       (gasPtrsRef.current.size > 0 ? 1 : 0) -
       (brakePtrsRef.current.size > 0 ? 1 : 0);
-  };
-  const cycleTimeOfDay = () => {
-    setTimeMode((prev) => {
-      const next: 'day' | 'sunset' | 'night' =
-        prev === 'day' ? 'sunset' : prev === 'sunset' ? 'night' : 'day';
-      const hour = next === 'day' ? 13.5 : next === 'sunset' ? 16.9 : 23.0;
-      openWorldRef.current?.setTimeOfDay(hour);
-      return next;
-    });
   };
   const clearAllControlPointers = () => {
     steerLeftPtrsRef.current.clear();
@@ -584,11 +572,21 @@ export function CharacterTestArenaView({
       const { cx, cz } = openWorld.getChunkAtWorld(playerPos.x, playerPos.z);
       const info = openWorld.getChunkState(cx, cz);
       const stats = openWorld.getStats();
-      const key = `${cx},${cz}:${stats.activeCityNameAr}`;
+      const hr = openWorld.getTimeOfDay();
+      const phaseLabel: 'شروق' | 'نهار' | 'غروب' | 'ليل' =
+        hr >= 5.5 && hr < 8.5
+          ? 'شروق'
+          : hr >= 8.5 && hr < 16.2
+            ? 'نهار'
+            : hr >= 16.2 && hr < 19.2
+              ? 'غروب'
+              : 'ليل';
+      const key = `${cx},${cz}:${stats.activeCityNameAr}:${phaseLabel}`;
       if (force || key !== lastChunkKeyUi) {
         lastChunkKeyUi = key;
         setCurrentChunkUi(info);
         setActiveCityNameUi(stats.activeCityNameAr);
+        setAutoDayPhaseUi(phaseLabel);
       }
     };
     if (openWorld) {
@@ -2078,9 +2076,10 @@ export function CharacterTestArenaView({
           camera.lookAt(smoothedFocus);
           openWorld.buildingsSystem.updateVisibility(camera, playerPos, 16, true);
         },
+        getTimeOfDay: () => openWorld.getTimeOfDay(),
         setTimeOfDay: (hour: number) => {
           openWorld.setTimeOfDay(hour);
-          setTimeMode(hour >= 20 || hour < 5.5 ? 'night' : hour >= 16.8 || hour < 7.5 ? 'sunset' : 'day');
+          syncCurrentChunkInfo(true);
         },
         teleportToHuntersGuild: () => {
           const hg = openWorld.buildingsSystem.getStats().huntersGuildLocation;
@@ -2363,8 +2362,8 @@ export function CharacterTestArenaView({
             <div className="text-[9px] text-white/60 sm:text-[10px]">
               {isOpenWorld
                 ? currentChunkUi
-                  ? `${activeCityNameUi} · مربع (${currentChunkUi.cx}, ${currentChunkUi.cz})`
-                  : activeCityNameUi
+                  ? `${activeCityNameUi} · ${autoDayPhaseUi} · (${currentChunkUi.cx}, ${currentChunkUi.cz})`
+                  : `${activeCityNameUi} · ${autoDayPhaseUi}`
                 : hudContext === 'driving'
                   ? 'وضع القيادة'
                   : hudContext === 'swimming'
@@ -2418,26 +2417,6 @@ export function CharacterTestArenaView({
               )}
             </button>
           ) : null}
-
-          {isOpenWorld && (
-            <button
-              type="button"
-              onClick={cycleTimeOfDay}
-              aria-label="تغيير الوقت"
-              className="inline-flex h-9 items-center gap-1 rounded-full border border-[#d4af37]/60 bg-[#05070d]/88 px-2.5 text-[11px] font-bold text-white transition-colors hover:border-[#f5d77f] hover:text-[#f5d77f] sm:h-10 sm:px-3"
-            >
-              {timeMode === 'day' ? (
-                <Sun className="h-3.5 w-3.5 text-[#f5d77f]" aria-hidden="true" />
-              ) : timeMode === 'sunset' ? (
-                <Sunset className="h-3.5 w-3.5 text-[#fb923c]" aria-hidden="true" />
-              ) : (
-                <Moon className="h-3.5 w-3.5 text-[#7dd3fc]" aria-hidden="true" />
-              )}
-              <span className="hidden md:inline">
-                {timeMode === 'day' ? 'نهار' : timeMode === 'sunset' ? 'غروب' : 'ليل'}
-              </span>
-            </button>
-          )}
 
           <button
             type="button"

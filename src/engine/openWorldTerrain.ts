@@ -914,7 +914,10 @@ export function buildOpenWorldTerrain(
 
   scene.add(worldGroup);
 
-  let currentHour = 13.5;
+  let currentHour = 8.0;
+  let lastPaintedHour = -999;
+  let lastLightHour = -999;
+  const AUTO_HOURS_PER_SECOND = 24 / 1800; // Full 24h cycle every 30 minutes (1800s)
   let csmRig: WorldLightingRigHandle | null = null;
   const _dayFog = new THREE.Color('#9ec4e6');
   const _sunsetFog = new THREE.Color('#d99b72');
@@ -1234,12 +1237,15 @@ export function buildOpenWorldTerrain(
       );
     }
     farMaterial.uniforms.uFogColor.value.copy(_mixFog);
-    paintSkyGradient(
-      `#${_tmpColA.getHexString()}`,
-      `#${_tmpColB.getHexString()}`,
-      `#${_mixFog.getHexString()}`,
-      dayFactor < 0.35 ? '#0a1220' : '#627c96',
-    );
+    if (Math.abs(currentHour - lastPaintedHour) >= 0.04 || Math.abs(currentHour - lastPaintedHour) > 12) {
+      lastPaintedHour = currentHour;
+      paintSkyGradient(
+        `#${_tmpColA.getHexString()}`,
+        `#${_tmpColB.getHexString()}`,
+        `#${_mixFog.getHexString()}`,
+        dayFactor < 0.35 ? '#0a1220' : '#627c96',
+      );
+    }
 
     // Update lighting rig (key sun + hemi + rim) smoothly without rebuilding any geometry
     hemi.intensity = THREE.MathUtils.lerp(0.48, 1.05, dayFactor);
@@ -1257,7 +1263,6 @@ export function buildOpenWorldTerrain(
     }
 
     buildingsSystem.setDayFactor(dayFactor);
-    lastLightSnapX = Number.NaN;
   };
 
   const attachCameraForCsm = (camera: THREE.PerspectiveCamera): void => {
@@ -1276,6 +1281,7 @@ export function buildOpenWorldTerrain(
       sunElevationDeg: 46,
       sunAzimuthDeg: 32,
     });
+    lastPaintedHour = -999;
     setTimeOfDay(currentHour);
   };
 
@@ -1285,6 +1291,11 @@ export function buildOpenWorldTerrain(
     _timeSec: number,
     camera?: THREE.PerspectiveCamera,
   ): void => {
+    // Automatic continuous day/night cycle (sunrise -> noon -> sunset -> night)
+    if (dt > 0) {
+      setTimeOfDay(currentHour + dt * AUTO_HOURS_PER_SECOND);
+    }
+
     const ccx = worldToChunkCoord(playerPos.x);
     const ccz = worldToChunkCoord(playerPos.z);
 
@@ -1309,13 +1320,17 @@ export function buildOpenWorldTerrain(
       const shadowTexel = (shadowSpan * 2) / shadowSize;
       const snapX = Math.round(playerPos.x / shadowTexel) * shadowTexel;
       const snapZ = Math.round(playerPos.z / shadowTexel) * shadowTexel;
-      if (snapX !== lastLightSnapX || snapZ !== lastLightSnapZ) {
+      const sunMoved =
+        Math.abs(currentHour - lastLightHour) >= 0.02 ||
+        Math.abs(currentHour - lastLightHour) > 12;
+      if (snapX !== lastLightSnapX || snapZ !== lastLightSnapZ || sunMoved) {
         lastLightSnapX = snapX;
         lastLightSnapZ = snapZ;
+        lastLightHour = currentHour;
         const gy = getBaseTerrainHeight(snapX, snapZ);
         const phase = ((currentHour - 6) / 12) * Math.PI;
-        const sunX = Math.cos(phase) * 34;
-        const sunY = Math.max(18, Math.abs(Math.sin(phase)) * 48);
+        const sunX = Math.cos(phase) * 38;
+        const sunY = Math.max(16, Math.abs(Math.sin(phase)) * 52);
         keyLight.target.position.set(snapX, gy, snapZ);
         keyLight.target.updateMatrixWorld();
         keyLight.position.set(snapX + sunX, gy + sunY, snapZ + 22);
