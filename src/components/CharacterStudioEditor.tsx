@@ -75,6 +75,10 @@ import {
   type LoadedCharacterAsset,
 } from '../engine/characterBuilder';
 import {
+  createCharacterNameplate,
+  type CharacterNameplateHandle,
+} from '../engine/characterNameplate';
+import {
   createStudioRenderer,
   disposeObject3D,
   scheduleAfterDraw,
@@ -263,6 +267,7 @@ export function CharacterStudioEditor({
   const controlsRef = useRef<OrbitControls | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const assetRef = useRef<LoadedCharacterAsset | null>(null);
+  const nameplateRef = useRef<CharacterNameplateHandle | null>(null);
   const loadedGenderRef = useRef<string | null>(null);
   const loadedStructuralKeyRef = useRef<string | null>(null);
   const latestWardrobeRef = useRef<KarinWardrobeSelection>(wardrobe);
@@ -318,6 +323,12 @@ export function CharacterStudioEditor({
     }, 90);
     return () => window.clearInterval(id);
   }, [isModelLoading]);
+
+  useEffect(() => {
+    nameplateRef.current?.setName(
+      normalizeCharacterName(character.nameAr),
+    );
+  }, [character.nameAr]);
 
   // Close active floating popup on Escape key
   useEffect(() => {
@@ -543,6 +554,12 @@ export function CharacterStudioEditor({
     scene.add(stageGroup);
     stageGroupRef.current = stageGroup;
 
+    const nameplate = createCharacterNameplate(
+      normalizeCharacterName(latestCharacterRef.current.nameAr),
+    );
+    scene.add(nameplate.sprite);
+    nameplateRef.current = nameplate;
+
     // Composite Studio Chair (visible only during the 'sit' preview animation)
     const studioChair = new THREE.Group();
     const chairWoodMat = new THREE.MeshStandardMaterial({
@@ -639,6 +656,14 @@ export function CharacterStudioEditor({
         animator.update(dt);
       }
 
+      if (nameplateRef.current) {
+        const camDist = camera.position.distanceTo(controls.target);
+        nameplateRef.current.sprite.visible = Boolean(asset) && camDist >= 1.85;
+        if (nameplateRef.current.sprite.visible) {
+          nameplateRef.current.updatePosition(asset, stageGroup);
+        }
+      }
+
       renderer.render(scene, camera);
 
       if (isSoftwareGl) {
@@ -667,6 +692,11 @@ export function CharacterStudioEditor({
       }
       floorGeo.dispose();
       floorMat.dispose();
+      if (nameplateRef.current) {
+        scene.remove(nameplateRef.current.sprite);
+        nameplateRef.current.dispose();
+        nameplateRef.current = null;
+      }
       controls.dispose();
       studio.dispose();
       sceneRef.current = null;

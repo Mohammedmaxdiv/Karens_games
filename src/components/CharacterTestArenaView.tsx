@@ -51,6 +51,7 @@ import {
 } from '../engine/characterAssetCache';
 import { getCombatBvhStats } from '../engine/combatBvhRegistry';
 import { createCannonSapWorld } from '../engine/physicsWorld';
+import { createCharacterNameplate } from '../engine/characterNameplate';
 import { PageLoadingProgress } from './PageProgressBar';
 import {
   IconArrowLeft,
@@ -485,6 +486,10 @@ export function CharacterTestArenaView({
     playerHolder.position.copy(playerPos);
     scene.add(playerHolder);
 
+    const nameplate = createCharacterNameplate(character.nameAr);
+    nameplate.updatePosition(null, playerHolder);
+    scene.add(nameplate.sprite);
+
     const contactShadow = new THREE.Mesh(
       new THREE.CircleGeometry(0.46, 20),
       new THREE.MeshBasicMaterial({
@@ -763,6 +768,7 @@ export function CharacterTestArenaView({
         animator = new CharacterAnimator(asset);
         animator.setState('idle');
         animator.update(0.016, 0, 0);
+        nameplate.updatePosition(asset, playerHolder);
         camera.position.copy(smoothedCamPos);
         camera.lookAt(smoothedFocus);
         (arena ?? openWorld)?.update(playerPos, 0.016, 0);
@@ -1966,6 +1972,7 @@ export function CharacterTestArenaView({
       } else if (openWorld) {
         openWorld.update(_tmpVec.copy(playerPos), dt, timeSec);
       }
+      nameplate.updatePosition(loadedAsset, playerHolder, isCrouching || isProne ? 0.08 : 0);
 
       radarAccum += dt;
       if (radarAccum >= 0.08) {
@@ -2073,6 +2080,8 @@ export function CharacterTestArenaView({
       openWorldRef.current = null;
       openWorld?.dispose();
       vfx.dispose();
+      scene.remove(nameplate.sprite);
+      nameplate.dispose();
       loadedAsset?.clothSim?.dispose();
       if (loadedAsset?.clothWorldGroup) scene.remove(loadedAsset.clothWorldGroup);
       disposeObject3D(scene);
