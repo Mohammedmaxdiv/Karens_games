@@ -1652,6 +1652,8 @@ export function CharacterTestArenaView({
           playerHolder.rotation.y = playerYaw;
           animator?.update(dt, inputLen * swimSpeed, 0);
         } else if (!isSitting) {
+          const prevPlayerX = playerPos.x;
+          const prevPlayerZ = playerPos.z;
           // === NORMAL / ACTION / PLUNGE / AIR MOVEMENT ===
           if (isPlunging) {
             playerPos.x += plungeHorizVel.x * dt;
@@ -1750,7 +1752,23 @@ export function CharacterTestArenaView({
               playerPos.z *= s;
             }
           } else if (openWorld) {
-            openWorld.resolveHorizontalCollision(playerPos, 0.38);
+            const moveDx = playerPos.x - prevPlayerX;
+            const moveDz = playerPos.z - prevPlayerZ;
+            const moveDist = Math.hypot(moveDx, moveDz);
+            if (moveDist > 0.20) {
+              const steps = Math.min(6, Math.ceil(moveDist / 0.20));
+              const stepX = moveDx / steps;
+              const stepZ = moveDz / steps;
+              playerPos.x = prevPlayerX;
+              playerPos.z = prevPlayerZ;
+              for (let si = 0; si < steps; si++) {
+                playerPos.x += stepX;
+                playerPos.z += stepZ;
+                openWorld.resolveHorizontalCollision(playerPos, 0.38);
+              }
+            } else {
+              openWorld.resolveHorizontalCollision(playerPos, 0.38);
+            }
           }
 
           if (isGrounded) {
@@ -1998,6 +2016,7 @@ export function CharacterTestArenaView({
         camera.position.y += (Math.random() - 0.5) * amp;
       }
       camera.lookAt(smoothedFocus);
+      camera.updateMatrixWorld();
 
       if (arena) {
         arena.update(_tmpVec.copy(playerPos), dt, timeSec);

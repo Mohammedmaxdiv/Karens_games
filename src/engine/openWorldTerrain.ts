@@ -148,12 +148,12 @@ function sampleUrbanZone(x: number, z: number): {
   // Clean 100m avenue grid centered on x = 0, ±100... and z = 0, ±100...
   const bx = Math.abs(positiveMod(x + 50, 100) - 50);
   const bz = Math.abs(positiveMod(z + 50, 100) - 50);
-  const streetHalfW = 9.0;
+  const streetHalfW = 6.5;
   const distToStreet = Math.min(bx, bz);
 
-  // Circular civic plaza mask (23m concrete/stone ring around each city center)
+  // Circular civic plaza mask (20m concrete/stone ring around each city center)
   // Streets cleanly stop at the outer edge of the concrete roundabout apron (no triangular pinch!)
-  const plazaCut = 1 - smoothstep(19.5, 22.8, localOriginDist);
+  const plazaCut = 1 - smoothstep(17.5, 20.5, localOriginDist);
   const rawStreetMask = 1 - smoothstep(streetHalfW - 0.35, streetHalfW + 0.35, distToStreet);
   const streetMask = rawStreetMask * (1 - plazaCut);
 
@@ -161,13 +161,13 @@ function sampleUrbanZone(x: number, z: number): {
   const roadProfile = 1 - Math.min(1, distToStreet / streetHalfW);
   const roadCrown = streetMask * 0.055 * (roadProfile * roadProfile);
 
-  // Raised sidewalk / block curb height (+0.085m smooth ramp)
+  // Raised sidewalk / block curb height (+0.08m smooth ramp)
   const sidewalkClimb = smoothstep(streetHalfW - 0.25, streetHalfW + 0.85, distToStreet);
-  const curbMask = Math.max(sidewalkClimb, 1 - smoothstep(18.5, 22.0, localOriginDist));
+  const curbMask = Math.max(sidewalkClimb, 1 - smoothstep(16.5, 20.0, localOriginDist));
 
-  // Stone-tile building foundation pads inside each city block quadrant + center medallion
-  const padEdgeX = smoothstep(17.5, 18.6, bx);
-  const padEdgeZ = smoothstep(17.5, 18.6, bz);
+  // Stone-tile building foundation pads inside each dense city block (2×2 lots at ±29, ±71) + center medallion
+  const padEdgeX = smoothstep(10.6, 11.6, bx);
+  const padEdgeZ = smoothstep(10.6, 11.6, bz);
   const blockPadMask = padEdgeX * padEdgeZ;
   const plazaMedallion = 1 - smoothstep(8.2, 9.2, localOriginDist);
   const stoneMask = Math.max(blockPadMask, plazaMedallion) * (1 - streetMask);
@@ -497,45 +497,90 @@ function createNearUrbanMaterial(
 
 /**
  * Ultra-lightweight Far Horizon Backdrop Material (1 draw call, ZERO textures, ZERO normal maps!).
- * Matches the exact analytical zoning colors of the near 3×3 chunks so the transition
- * into horizon fog is completely invisible while using virtually zero GPU/RAM.
+ * Uses MeshLambertMaterial with the exact same Three.js sun/hemi/fog/ACES pipeline as the near
+ * 3×3 chunks, analytical height sync, and calibrated linear albedos so the ±75m boundary
+ * disappears completely and distant buildings NEVER sink into or clip the horizon plane.
  */
-function createFarHorizonMaterial(): THREE.ShaderMaterial {
-  return new THREE.ShaderMaterial({
-    uniforms: {
-      uFogColor: { value: new THREE.Color('#8cb8e0') },
-      uFogDensity: { value: 0.0036 },
-      uAsphaltColor: { value: new THREE.Color('#2b3340') },
-      uConcreteColor: { value: new THREE.Color('#b6c0cc') },
-      uStoneColor: { value: new THREE.Color('#8e97a8') },
-    },
-    vertexShader: `
-      varying vec3 vWorldPos;
-      varying float vFogDepth;
-      void main() {
-        vec4 wp = modelMatrix * vec4(position, 1.0);
-        // Subtle macro height match on the horizon frame vertices (zero overlap with 3x3)
-        float macro =
-          0.13 * sin(wp.x * 0.019 + 0.45) * cos(wp.z * 0.017 - 0.3) +
-          0.09 * sin((wp.x + wp.z) * 0.012 - 0.2) +
-          0.04 * cos(wp.x * 0.034 - wp.z * 0.028);
-        wp.y += macro + 0.04;
-        vWorldPos = wp.xyz;
-        vec4 mvPos = viewMatrix * wp;
-        vFogDepth = -mvPos.z;
-        gl_Position = projectionMatrix * mvPos;
-      }
-    `,
-    fragmentShader: `
-      uniform vec3 uFogColor;
-      uniform float uFogDensity;
-      uniform vec3 uAsphaltColor;
-      uniform vec3 uConcreteColor;
-      uniform vec3 uStoneColor;
-      varying vec3 vWorldPos;
-      varying float vFogDepth;
+function createFarHorizonMaterial(): THREE.MeshLambertMaterial {
+  const mat = new THREE.MeshLambertMaterial({
+    color: '#ffffff',
+  });
 
-      void main() {
+  mat.customProgramCacheKey = () => 'karins-far-horizon-lambert-v7';
+  mat.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        varying vec3 vWorldPos;
+        varying float vCamDist;
+
+        float kwEvalHorizonHeight(vec2 wp) {
+          float dKarin = length(wp);
+          float dIron = length(wp - vec2(1200.0, 0.0));
+          float dNova = length(wp + vec2(1200.0, 0.0));
+          float localR = min(dKarin, min(dIron, dNova));
+
+          float bx = abs(mod(wp.x + 50.0, 100.0) - 50.0);
+          float bz = abs(mod(wp.y + 50.0, 100.0) - 50.0);
+          float distToStreet = min(bx, bz);
+
+          float plazaCut = 1.0 - smoothstep(17.5, 20.5, localR);
+          float streetMask = (1.0 - smoothstep(6.15, 6.85, distToStreet)) * (1.0 - plazaCut);
+          float sidewalkClimb = smoothstep(6.25, 7.35, distToStreet);
+          float curbMask = max(sidewalkClimb, 1.0 - smoothstep(16.5, 20.0, localR));
+          float stoneMask = max(
+            smoothstep(10.6, 11.6, bx) * smoothstep(10.6, 11.6, bz),
+            1.0 - smoothstep(8.2, 9.2, localR)
+          ) * (1.0 - streetMask);
+
+          float rawMacro =
+            0.13 * sin(wp.x * 0.019 + 0.45) * cos(wp.y * 0.017 - 0.3) +
+            0.09 * sin((wp.x + wp.y) * 0.012 - 0.2) +
+            0.04 * cos(wp.x * 0.034 - wp.y * 0.028);
+          float macro = rawMacro * (1.0 - stoneMask * 0.96);
+          float curbHeight = curbMask * 0.08 + stoneMask * 0.035;
+          // Sit 2.5cm below near terrain & stone pads so far horizon NEVER pokes into roads or buildings
+          return macro + curbHeight - 0.025;
+        }`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        vec4 kwHorizonWp = modelMatrix * vec4(transformed, 1.0);
+        transformed.y = kwEvalHorizonHeight(kwHorizonWp.xz);
+        kwHorizonWp.y = transformed.y;
+        vWorldPos = kwHorizonWp.xyz;
+        vCamDist = length(kwHorizonWp.xz - cameraPosition.xz);`,
+      );
+
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        varying vec3 vWorldPos;
+        varying float vCamDist;
+
+        float kwFarHash(vec2 p) {
+          p = fract(p * vec2(123.34, 456.21));
+          p += dot(p, p + 45.32);
+          return fract(p.x * p.y);
+        }
+
+        float kwFarNoise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(kwFarHash(i), kwFarHash(i + vec2(1.0, 0.0)), u.x),
+            mix(kwFarHash(i + vec2(0.0, 1.0)), kwFarHash(i + vec2(1.0, 1.0)), u.x),
+            u.y
+          );
+        }`,
+      )
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
         vec2 wp = vWorldPos.xz;
         float dKarin = length(wp);
         float dIron = length(wp - vec2(1200.0, 0.0));
@@ -546,43 +591,66 @@ function createFarHorizonMaterial(): THREE.ShaderMaterial {
         float bz = abs(mod(wp.y + 50.0, 100.0) - 50.0);
         float distToStreet = min(bx, bz);
 
-        float plazaCut = 1.0 - smoothstep(19.5, 22.8, localR);
-        float streetMask = (1.0 - smoothstep(8.7, 9.3, distToStreet)) * (1.0 - plazaCut);
+        float plazaCut = 1.0 - smoothstep(17.5, 20.5, localR);
+        float streetMask = (1.0 - smoothstep(6.2, 6.8, distToStreet)) * (1.0 - plazaCut);
         float stoneMask = max(
-          smoothstep(17.7, 18.4, bx) * smoothstep(17.7, 18.4, bz),
+          smoothstep(10.7, 11.5, bx) * smoothstep(10.7, 11.5, bz),
           1.0 - smoothstep(8.2, 9.0, localR)
         ) * (1.0 - streetMask);
         float concreteMask = max(0.0, 1.0 - streetMask - stoneMask);
 
-        vec3 col = uAsphaltColor * streetMask + uConcreteColor * concreteMask + uStoneColor * stoneMask;
-        float fogFactor = 1.0 - exp(-uFogDensity * uFogDensity * vFogDepth * vFogDepth);
-        gl_FragColor = vec4(mix(col, uFogColor, clamp(fogFactor, 0.0, 1.0)), 1.0);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }
-    `,
-    depthWrite: true,
-    toneMapped: true,
-  });
+        // Exact mean linear albedos matching near asphalt/concrete/stone textures
+        vec3 colAsphalt = vec3(0.038, 0.045, 0.059);
+        vec3 colConcrete = vec3(0.168, 0.188, 0.220);
+        vec3 colStone = vec3(0.095, 0.107, 0.128);
+        vec3 urbanAlbedo = colAsphalt * streetMask + colConcrete * concreteMask + colStone * stoneMask;
+
+        // Smooth distance anti-aliasing past 260m so roads never shimmer or zebra-stripe on the horizon
+        float aaMix = smoothstep(260.0, 620.0, vCamDist);
+        vec3 meanUrban = vec3(0.108, 0.121, 0.145);
+        float macroMod = 0.92 + 0.16 * kwFarNoise(vWorldPos.xz * 0.042);
+
+        diffuseColor.rgb *= mix(urbanAlbedo * macroMod, meanUrban, aaMix * 0.65);`,
+      );
+  };
+
+  return mat;
 }
 
 /**
  * Builds a single hollow horizon frame surrounding the exact 3×3 active area (±innerHalf)
- * out to ±outerHalf so zero overdraw or z-fighting ever happens under loaded chunks.
+ * out to ±outerHalf with non-linear progressive radial density near buildings so terrain
+ * elevation stays accurate under all distant structures (zero overdraw, 1 draw call).
  */
-function buildHorizonFrameGeometry(innerHalf = 74.8, outerHalf = 900): THREE.BufferGeometry {
+function buildHorizonFrameGeometry(innerHalf = 75.02, outerHalf = 740): THREE.BufferGeometry {
   const pos: number[] = [];
+  const norm: number[] = [];
   const idx: number[] = [];
-  const pushStrip = (x0: number, z0: number, x1: number, z1: number, segX: number, segZ: number) => {
+
+  const pushStrip = (
+    x0: number,
+    z0: number,
+    x1: number,
+    z1: number,
+    segX: number,
+    segZ: number,
+    biasAxis: 'x' | 'z',
+    biasDir: 1 | -1,
+  ) => {
     const base = pos.length / 3;
     const nx = segX + 1;
+    const warp = (t: number, dir: 1 | -1) => (dir > 0 ? t * t : 1 - (1 - t) * (1 - t));
+
     for (let iz = 0; iz <= segZ; iz++) {
-      const tz = iz / segZ;
+      const rawTz = iz / segZ;
+      const tz = biasAxis === 'z' ? warp(rawTz, biasDir) : rawTz;
       const z = z0 + (z1 - z0) * tz;
       for (let ix = 0; ix <= segX; ix++) {
-        const tx = ix / segX;
+        const rawTx = ix / segX;
+        const tx = biasAxis === 'x' ? warp(rawTx, biasDir) : rawTx;
         const x = x0 + (x1 - x0) * tx;
         pos.push(x, 0, z);
+        norm.push(0, 1, 0);
       }
     }
     for (let iz = 0; iz < segZ; iz++) {
@@ -596,14 +664,15 @@ function buildHorizonFrameGeometry(innerHalf = 74.8, outerHalf = 900): THREE.Buf
     }
   };
 
-  // North, South, West, East strips around the 3×3 cutout (subtle segments for macro curve match)
-  pushStrip(-outerHalf, -outerHalf, outerHalf, -innerHalf, 12, 2);
-  pushStrip(-outerHalf, innerHalf, outerHalf, outerHalf, 12, 2);
-  pushStrip(-outerHalf, -innerHalf, -innerHalf, innerHalf, 2, 4);
-  pushStrip(innerHalf, -innerHalf, outerHalf, innerHalf, 2, 4);
+  // North, South, West, East strips around the 3×3 cutout (dense near 75..320m, stretched to 740m)
+  pushStrip(-outerHalf, -outerHalf, outerHalf, -innerHalf, 24, 12, 'z', -1);
+  pushStrip(-outerHalf, innerHalf, outerHalf, outerHalf, 24, 12, 'z', 1);
+  pushStrip(-outerHalf, -innerHalf, -innerHalf, innerHalf, 12, 8, 'x', -1);
+  pushStrip(innerHalf, -innerHalf, outerHalf, innerHalf, 12, 8, 'x', 1);
 
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(norm, 3));
   geo.setIndex(idx);
   geo.computeBoundingSphere();
   return geo;
@@ -917,6 +986,7 @@ export function buildOpenWorldTerrain(
   let currentHour = 8.0;
   let lastPaintedHour = -999;
   let lastLightHour = -999;
+  let lastAppliedSunHour = -999;
   const AUTO_HOURS_PER_SECOND = 24 / 1800; // Full 24h cycle every 30 minutes (1800s)
   let csmRig: WorldLightingRigHandle | null = null;
   const _dayFog = new THREE.Color('#9ec4e6');
@@ -951,11 +1021,9 @@ export function buildOpenWorldTerrain(
   const stoneTex = createStoneTileTexture(maxAniso);
   const nearMaterial = createNearUrbanMaterial(asphaltTex, concreteTex, stoneTex);
   const farMaterial = createFarHorizonMaterial();
-  farMaterial.uniforms.uFogColor.value.set(horizonHex);
-  farMaterial.uniforms.uFogDensity.value = fogDensity;
 
   // 1 single ultra-low-poly hollow horizon frame surrounding the 3×3 active area (0 overlap, 0 textures, 1 draw call!)
-  const farGeo = buildHorizonFrameGeometry(74.8, 900);
+  const farGeo = buildHorizonFrameGeometry(75.02, 740);
   const farHorizonMesh = new THREE.Mesh(farGeo, farMaterial);
   farHorizonMesh.position.y = 0;
   farHorizonMesh.receiveShadow = false;
@@ -1204,8 +1272,16 @@ export function buildOpenWorldTerrain(
     // Locked no-op: ground terrain cannot be modified.
   };
 
-  const setTimeOfDay = (hour: number): void => {
+  const applyTimeOfDay = (hour: number, forceApply = true): void => {
     currentHour = ((hour % 24) + 24) % 24;
+    if (
+      !forceApply &&
+      Math.abs(currentHour - lastAppliedSunHour) < 0.004 &&
+      Math.abs(currentHour - lastAppliedSunHour) < 12
+    ) {
+      return;
+    }
+    lastAppliedSunHour = currentHour;
     // Solar elevation curve: noon (12.0) highest, sunrise ~6, golden sunset ~17, night ~20-5
     const sunPhase = ((currentHour - 6) / 12) * Math.PI;
     const rawElev = Math.sin(sunPhase);
@@ -1236,7 +1312,6 @@ export function buildOpenWorldTerrain(
         dayFactor,
       );
     }
-    farMaterial.uniforms.uFogColor.value.copy(_mixFog);
     if (Math.abs(currentHour - lastPaintedHour) >= 0.04 || Math.abs(currentHour - lastPaintedHour) > 12) {
       lastPaintedHour = currentHour;
       paintSkyGradient(
@@ -1265,6 +1340,10 @@ export function buildOpenWorldTerrain(
     buildingsSystem.setDayFactor(dayFactor);
   };
 
+  const setTimeOfDay = (hour: number): void => {
+    applyTimeOfDay(hour, true);
+  };
+
   const attachCameraForCsm = (camera: THREE.PerspectiveCamera): void => {
     // Enable live Cascaded Shadow Maps on desktop GPUs; keep lightweight single shadow on mobile/SW GL
     if (isSoftwareGl || isMobile || csmRig) return;
@@ -1282,7 +1361,7 @@ export function buildOpenWorldTerrain(
       sunAzimuthDeg: 32,
     });
     lastPaintedHour = -999;
-    setTimeOfDay(currentHour);
+    applyTimeOfDay(currentHour, true);
   };
 
   const update = (
@@ -1293,14 +1372,14 @@ export function buildOpenWorldTerrain(
   ): void => {
     // Automatic continuous day/night cycle (sunrise -> noon -> sunset -> night)
     if (dt > 0) {
-      setTimeOfDay(currentHour + dt * AUTO_HOURS_PER_SECOND);
+      applyTimeOfDay(currentHour + dt * AUTO_HOURS_PER_SECOND, false);
     }
 
     const ccx = worldToChunkCoord(playerPos.x);
     const ccz = worldToChunkCoord(playerPos.z);
 
     if (ccx !== lastCenterCx || ccz !== lastCenterCz) {
-      queueChunksAround(ccx, ccz, 1);
+      queueChunksAround(ccx, ccz, 9);
       farHorizonMesh.position.x = ccx * OPEN_WORLD_CHUNK_SIZE;
       farHorizonMesh.position.z = ccz * OPEN_WORLD_CHUNK_SIZE;
       citySystem.updateForPlayer(playerPos.x, playerPos.z, ACTIVE_NEAR_RADIUS_CHUNKS);

@@ -347,6 +347,8 @@ export class VisibilityCuller {
   private readonly occluders: THREE.Box3[] = [];
 
   updateCamera(camera: THREE.PerspectiveCamera): void {
+    camera.updateMatrixWorld();
+    camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
     this.projScreenMatrix.multiplyMatrices(
       camera.projectionMatrix,
       camera.matrixWorldInverse,
@@ -380,25 +382,6 @@ export class VisibilityCuller {
     this.tmpSphere.radius = radius;
     if (!this.frustum.intersectsSphere(this.tmpSphere)) return false;
 
-    // Conservative angular occlusion check against large closer occluders
-    if (this.occluders.length > 0 && distSq > 900) {
-      const targetDist = Math.sqrt(distSq);
-      for (let i = 0; i < this.occluders.length; i++) {
-        const occ = this.occluders[i];
-        const ox = (occ.min.x + occ.max.x) * 0.5 - cameraPos.x;
-        const oz = (occ.min.z + occ.max.z) * 0.5 - cameraPos.z;
-        const occDist = Math.hypot(ox, oz);
-        if (occDist < 6 || occDist >= targetDist - radius) continue;
-        // Dot product check: roughly aligned behind occluder from camera view
-        const dirDot = (ox * dx + oz * dz) / (occDist * targetDist);
-        const occHalfSpan = Math.max(occ.max.x - occ.min.x, occ.max.z - occ.min.z) * 0.42;
-        const occTopY = occ.max.y;
-        if (dirDot > 0.96 && centerY + radius < occTopY && occHalfSpan > radius * 0.85) {
-          return false;
-        }
-      }
-    }
-
     return true;
   }
 }
@@ -411,11 +394,12 @@ export class BuildingLodController {
   private emaFrameMs = 16.0;
 
   reportFrameMs(frameMs: number): void {
-    this.emaFrameMs = this.emaFrameMs * 0.9 + frameMs * 0.1;
-    if (this.emaFrameMs > 22) {
-      this.lodScale = Math.max(0.55, this.lodScale - 0.04);
-    } else if (this.emaFrameMs < 14.5) {
-      this.lodScale = Math.min(1.0, this.lodScale + 0.015);
+    const clamped = Math.min(45, Math.max(4, frameMs));
+    this.emaFrameMs = this.emaFrameMs * 0.92 + clamped * 0.08;
+    if (this.emaFrameMs > 26) {
+      this.lodScale = Math.max(0.75, this.lodScale - 0.02);
+    } else if (this.emaFrameMs < 15.5) {
+      this.lodScale = Math.min(1.0, this.lodScale + 0.02);
     }
   }
 
@@ -425,9 +409,9 @@ export class BuildingLodController {
 
   selectTier(distanceMeters: number): BuildingLodTier {
     const s = this.lodScale;
-    if (distanceMeters <= 75 * s) return 'high';
-    if (distanceMeters <= 165 * s) return 'medium';
-    if (distanceMeters <= 320 * s) return 'impostor';
+    if (distanceMeters <= 105 * s) return 'high';
+    if (distanceMeters <= 220 * s) return 'medium';
+    if (distanceMeters <= 390) return 'impostor';
     return 'culled';
   }
 }

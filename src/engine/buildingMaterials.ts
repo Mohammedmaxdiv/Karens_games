@@ -405,32 +405,56 @@ function makeCurtainGlassTexture(
   tintHex: string,
   frameHex: string,
   highlightHex: string,
+  seed = 8101,
 ): THREE.CanvasTexture {
   const size = 512;
   const [canvas, ctx] = createCanvas(size);
+  const rand = makeRand(seed);
   const grad = ctx.createLinearGradient(0, 0, size, size);
   grad.addColorStop(0, highlightHex);
-  grad.addColorStop(0.42, tintHex);
-  grad.addColorStop(0.76, highlightHex);
+  grad.addColorStop(0.38, tintHex);
+  grad.addColorStop(0.72, highlightHex);
   grad.addColorStop(1, tintHex);
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
 
-  // Subtle horizontal sky reflection band
-  const band = ctx.createLinearGradient(0, size * 0.12, 0, size * 0.58);
-  band.addColorStop(0, 'rgba(255,255,255,0)');
-  band.addColorStop(0.5, 'rgba(255,255,255,0.22)');
-  band.addColorStop(1, 'rgba(255,255,255,0)');
+  // Frosted etched haze clouding & matte micro-grain so glass looks smoked & hazy
+  for (let i = 0; i < 36; i++) {
+    const gx = rand() * size;
+    const gy = rand() * size;
+    const gr = 38 + rand() * 88;
+    const fogGrad = ctx.createRadialGradient(gx, gy, 4, gx, gy, gr);
+    fogGrad.addColorStop(0, `rgba(195, 212, 228, ${0.06 + rand() * 0.08})`);
+    fogGrad.addColorStop(1, 'rgba(195, 212, 228, 0)');
+    ctx.fillStyle = fogGrad;
+    ctx.fillRect(0, 0, size, size);
+  }
+
+  const img = ctx.getImageData(0, 0, size, size);
+  const d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const frost = (rand() - 0.5) * 16;
+    d[i] = Math.max(8, Math.min(240, d[i] + frost));
+    d[i + 1] = Math.max(8, Math.min(240, d[i + 1] + frost));
+    d[i + 2] = Math.max(10, Math.min(245, d[i + 2] + frost));
+  }
+  ctx.putImageData(img, 0, 0);
+
+  // Subtle diffused horizontal reflection band
+  const band = ctx.createLinearGradient(0, size * 0.14, 0, size * 0.56);
+  band.addColorStop(0, 'rgba(220,235,248,0)');
+  band.addColorStop(0.5, 'rgba(220,235,248,0.12)');
+  band.addColorStop(1, 'rgba(220,235,248,0)');
   ctx.fillStyle = band;
   ctx.fillRect(0, 0, size, size);
 
-  // Architectural curtain-wall mullions
+  // Architectural dark curtain-wall mullions
   ctx.fillStyle = frameHex;
   for (const x of [0, 128, 256, 384]) {
-    ctx.fillRect(x, 0, 7, size);
+    ctx.fillRect(x, 0, 8, size);
   }
   for (const y of [0, 256]) {
-    ctx.fillRect(0, y, size, 9);
+    ctx.fillRect(0, y, size, 10);
   }
   return finishTex(canvas, aniso, true, 1, 1);
 }
@@ -595,91 +619,98 @@ export function createBuildingMaterialLibrary(
   const whitePerfTex = track(makePerforatedScreenTexture(maxAniso, '#e2e6ed', '#596370'));
   const bronzePerfTex = track(makePerforatedScreenTexture(maxAniso, '#73573f', '#231c17'));
 
-  const glassClearTex = track(makeCurtainGlassTexture(maxAniso, '#92b6cf', '#252b36', '#c6deef'));
-  const glassBlueTex = track(makeCurtainGlassTexture(maxAniso, '#3675b8', '#1e2a3b', '#79b2e8'));
-  const glassGoldTex = track(makeCurtainGlassTexture(maxAniso, '#b99352', '#4f3a1c', '#f0d494'));
-  const glassDarkTex = track(makeCurtainGlassTexture(maxAniso, '#202b38', '#141820', '#50647d'));
+  const glassClearTex = track(makeCurtainGlassTexture(maxAniso, '#364657', '#161b24', '#50667a', 8101));
+  const glassBlueTex = track(makeCurtainGlassTexture(maxAniso, '#173452', '#101924', '#2c5680', 8102));
+  const glassGoldTex = track(makeCurtainGlassTexture(maxAniso, '#4b3a22', '#261c0f', '#755a33', 8103));
+  const glassDarkTex = track(makeCurtainGlassTexture(maxAniso, '#121922', '#0b0e14', '#233040', 8104));
   const helipadTex = track(makeHelipadTexture(maxAniso));
 
-  const bumpScale = isSoftwareGl ? 0 : 0.03;
+  const useBump = !isSoftwareGl;
+  const bumpScale = useBump ? 0.03 : 0;
+  const usePhysical = !isSoftwareGl && !isMobile;
 
   const materials: Record<BuildingMaterialKey, THREE.Material> = {
-    marble_white: new THREE.MeshPhysicalMaterial({
-      map: marbleWhiteTex,
-      roughness: 0.2,
-      metalness: 0.05,
-      clearcoat: 0.65,
-      clearcoatRoughness: 0.14,
-      envMapIntensity: 0.95,
-    }),
-    marble_dark: new THREE.MeshPhysicalMaterial({
-      map: marbleDarkTex,
-      roughness: 0.17,
-      metalness: 0.09,
-      clearcoat: 0.72,
-      clearcoatRoughness: 0.12,
-      envMapIntensity: 1.05,
-    }),
+    marble_white: usePhysical
+      ? new THREE.MeshPhysicalMaterial({
+          map: marbleWhiteTex,
+          roughness: 0.22,
+          metalness: 0.05,
+          clearcoat: 0.55,
+          clearcoatRoughness: 0.16,
+          envMapIntensity: 0.9,
+        })
+      : new THREE.MeshStandardMaterial({
+          map: marbleWhiteTex,
+          roughness: 0.26,
+          metalness: 0.08,
+          envMapIntensity: 0.85,
+        }),
+    marble_dark: usePhysical
+      ? new THREE.MeshPhysicalMaterial({
+          map: marbleDarkTex,
+          roughness: 0.19,
+          metalness: 0.09,
+          clearcoat: 0.62,
+          clearcoatRoughness: 0.14,
+          envMapIntensity: 1.0,
+        })
+      : new THREE.MeshStandardMaterial({
+          map: marbleDarkTex,
+          roughness: 0.24,
+          metalness: 0.12,
+          envMapIntensity: 0.95,
+        }),
     concrete_light: new THREE.MeshStandardMaterial({
       map: concLightCol,
-      bumpMap: concLightBump,
-      bumpScale,
+      ...(useBump ? { bumpMap: concLightBump, bumpScale } : {}),
       roughness: 0.84,
       metalness: 0.04,
     }),
     concrete_raw: new THREE.MeshStandardMaterial({
       map: concRawCol,
-      bumpMap: concRawBump,
-      bumpScale: bumpScale * 1.2,
+      ...(useBump ? { bumpMap: concRawBump, bumpScale: bumpScale * 1.2 } : {}),
       roughness: 0.9,
       metalness: 0.05,
     }),
     sandstone: new THREE.MeshStandardMaterial({
       map: sandCol,
-      bumpMap: sandBump,
-      bumpScale: bumpScale * 1.4,
+      ...(useBump ? { bumpMap: sandBump, bumpScale: bumpScale * 1.4 } : {}),
       roughness: 0.86,
       metalness: 0.02,
     }),
     granite_light: new THREE.MeshStandardMaterial({
       map: granLightCol,
-      bumpMap: granLightBump,
-      bumpScale: bumpScale * 1.3,
+      ...(useBump ? { bumpMap: granLightBump, bumpScale: bumpScale * 1.3 } : {}),
       roughness: 0.72,
       metalness: 0.08,
     }),
     granite_dark: new THREE.MeshStandardMaterial({
       map: granDarkCol,
-      bumpMap: granDarkBump,
-      bumpScale: bumpScale * 1.5,
+      ...(useBump ? { bumpMap: granDarkBump, bumpScale: bumpScale * 1.5 } : {}),
       roughness: 0.62,
       metalness: 0.14,
     }),
     brick_red: new THREE.MeshStandardMaterial({
       map: brickRedCol,
-      bumpMap: brickRedBump,
-      bumpScale: bumpScale * 1.5,
+      ...(useBump ? { bumpMap: brickRedBump, bumpScale: bumpScale * 1.5 } : {}),
       roughness: 0.88,
       metalness: 0.02,
     }),
     brick_dark: new THREE.MeshStandardMaterial({
       map: brickDarkCol,
-      bumpMap: brickDarkBump,
-      bumpScale: bumpScale * 1.4,
+      ...(useBump ? { bumpMap: brickDarkBump, bumpScale: bumpScale * 1.4 } : {}),
       roughness: 0.82,
       metalness: 0.06,
     }),
     wood_warm: new THREE.MeshStandardMaterial({
       map: woodWarmCol,
-      bumpMap: woodWarmBump,
-      bumpScale: bumpScale * 1.2,
+      ...(useBump ? { bumpMap: woodWarmBump, bumpScale: bumpScale * 1.2 } : {}),
       roughness: 0.64,
       metalness: 0.04,
     }),
     wood_weathered: new THREE.MeshStandardMaterial({
       map: woodWeathCol,
-      bumpMap: woodWeathBump,
-      bumpScale: bumpScale * 1.4,
+      ...(useBump ? { bumpMap: woodWeathBump, bumpScale: bumpScale * 1.4 } : {}),
       roughness: 0.82,
       metalness: 0.05,
     }),
@@ -687,20 +718,19 @@ export function createBuildingMaterialLibrary(
       map: gunmetalTex,
       roughness: 0.34,
       metalness: 0.82,
-      envMapIntensity: 1.05,
+      envMapIntensity: 1.0,
     }),
     metal_bronze: new THREE.MeshStandardMaterial({
       map: bronzeTex,
       roughness: 0.32,
       metalness: 0.84,
-      envMapIntensity: 1.15,
+      envMapIntensity: 1.1,
     }),
-    metal_gold: new THREE.MeshPhysicalMaterial({
+    metal_gold: new THREE.MeshStandardMaterial({
       map: goldTex,
-      roughness: 0.22,
-      metalness: 0.92,
-      clearcoat: 0.35,
-      envMapIntensity: 1.35,
+      roughness: 0.24,
+      metalness: 0.9,
+      envMapIntensity: 1.25,
     }),
     metal_steel: new THREE.MeshStandardMaterial({
       map: steelTex,
@@ -720,65 +750,52 @@ export function createBuildingMaterialLibrary(
       metalness: 0.72,
       envMapIntensity: 0.9,
     }),
-    glass_clear: new THREE.MeshPhysicalMaterial({
+    // Darker, frosted architectural smoked glass (faster Early-Z & hazy realism)
+    glass_clear: new THREE.MeshStandardMaterial({
       map: glassClearTex,
-      color: '#d8eeff',
-      emissive: '#ffe9c2',
-      emissiveIntensity: 0.05,
-      roughness: 0.08,
-      metalness: 0.16,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.06,
-      transparent: true,
-      opacity: 0.44,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-      envMapIntensity: 1.5,
-    }),
-    glass_blue: new THREE.MeshPhysicalMaterial({
-      map: glassBlueTex,
-      color: '#80c4ff',
-      emissive: '#38bdf8',
+      color: '#53687d',
+      emissive: '#384b61',
       emissiveIntensity: 0.08,
-      roughness: 0.07,
+      roughness: 0.42,
       metalness: 0.22,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.05,
       transparent: true,
-      opacity: 0.56,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-      envMapIntensity: 1.65,
+      opacity: 0.78,
+      depthWrite: true,
+      side: THREE.FrontSide,
+      envMapIntensity: 0.85,
     }),
-    glass_gold: new THREE.MeshPhysicalMaterial({
-      map: glassGoldTex,
-      color: '#ffe0a3',
-      emissive: '#f5b841',
-      emissiveIntensity: 0.08,
-      roughness: 0.08,
+    glass_blue: new THREE.MeshStandardMaterial({
+      map: glassBlueTex,
+      color: '#2e577e',
+      emissive: '#14385c',
+      emissiveIntensity: 0.14,
+      roughness: 0.46,
       metalness: 0.28,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.05,
-      transparent: true,
-      opacity: 0.58,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-      envMapIntensity: 1.75,
+      transparent: false,
+      side: THREE.FrontSide,
+      envMapIntensity: 0.9,
     }),
-    glass_dark: new THREE.MeshPhysicalMaterial({
-      map: glassDarkTex,
-      color: '#6b88a8',
-      emissive: '#7ba4d9',
-      emissiveIntensity: 0.06,
-      roughness: 0.08,
+    glass_gold: new THREE.MeshStandardMaterial({
+      map: glassGoldTex,
+      color: '#735a38',
+      emissive: '#4d3817',
+      emissiveIntensity: 0.14,
+      roughness: 0.45,
       metalness: 0.3,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.06,
-      transparent: true,
-      opacity: 0.6,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-      envMapIntensity: 1.55,
+      transparent: false,
+      side: THREE.FrontSide,
+      envMapIntensity: 0.95,
+    }),
+    glass_dark: new THREE.MeshStandardMaterial({
+      map: glassDarkTex,
+      color: '#263445',
+      emissive: '#1a2a3d',
+      emissiveIntensity: 0.1,
+      roughness: 0.48,
+      metalness: 0.28,
+      transparent: false,
+      side: THREE.FrontSide,
+      envMapIntensity: 0.82,
     }),
     led_warm: new THREE.MeshStandardMaterial({
       color: '#fff1d1',
@@ -820,10 +837,10 @@ export function createBuildingMaterialLibrary(
     const night = 1 - d;
     (materials.led_warm as THREE.MeshStandardMaterial).emissiveIntensity = THREE.MathUtils.lerp(1.4, 2.8, night);
     (materials.led_cyan as THREE.MeshStandardMaterial).emissiveIntensity = THREE.MathUtils.lerp(1.6, 3.1, night);
-    (materials.glass_clear as THREE.MeshPhysicalMaterial).emissiveIntensity = THREE.MathUtils.lerp(0.04, 0.42, night);
-    (materials.glass_blue as THREE.MeshPhysicalMaterial).emissiveIntensity = THREE.MathUtils.lerp(0.06, 0.48, night);
-    (materials.glass_gold as THREE.MeshPhysicalMaterial).emissiveIntensity = THREE.MathUtils.lerp(0.06, 0.52, night);
-    (materials.glass_dark as THREE.MeshPhysicalMaterial).emissiveIntensity = THREE.MathUtils.lerp(0.05, 0.36, night);
+    (materials.glass_clear as THREE.MeshStandardMaterial).emissiveIntensity = THREE.MathUtils.lerp(0.06, 0.34, night);
+    (materials.glass_blue as THREE.MeshStandardMaterial).emissiveIntensity = THREE.MathUtils.lerp(0.12, 0.42, night);
+    (materials.glass_gold as THREE.MeshStandardMaterial).emissiveIntensity = THREE.MathUtils.lerp(0.12, 0.46, night);
+    (materials.glass_dark as THREE.MeshStandardMaterial).emissiveIntensity = THREE.MathUtils.lerp(0.08, 0.32, night);
   };
 
   return {

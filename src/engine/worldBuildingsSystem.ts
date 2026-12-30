@@ -112,22 +112,22 @@ const _yAxis = new THREE.Vector3(0, 1, 0);
 const _camPos = new THREE.Vector3();
 const _camDir = new THREE.Vector3();
 
-// Clean 100m block center coordinates inside each city radius (6×6 grid)
-const BLOCK_OFFSETS = [-250, -150, -50, 50, 150, 250] as const;
+// Dense urban sub-block lot centers inside each 100m avenue block (4 buildings per block, ~13-17m alleys)
+const BLOCK_OFFSETS = [-229, -171, -129, -71, -29, 29, 71, 129, 171, 229] as const;
 
-// Showcase hero inner ring so ALL 8 distinct buildings surround the player right at spawn!
+// Showcase hero inner ring so ALL 8 distinct buildings frame the central city plaza & nearby streets!
 const HERO_RING_MAP = new Map<
   string,
   { typeId: ModernBuildingTypeId; sizeTier: BuildingSizeTier; scale: number; rotY: number }
 >([
-  ['-50,-50', { typeId: 'atelier_marble_pavilion', sizeTier: 'large', scale: 1.12, rotY: 0 }],
-  ['50,-50', { typeId: 'aurelian_gold_hotel', sizeTier: 'large', scale: 1.1, rotY: 0 }],
-  ['-50,50', { typeId: 'meridian_brick_mall', sizeTier: 'medium', scale: 1.0, rotY: Math.PI }],
-  ['50,50', { typeId: 'aurelia_sandstone_academy', sizeTier: 'medium', scale: 1.02, rotY: Math.PI }],
-  ['-150,-50', { typeId: 'city_concrete_hospital', sizeTier: 'large', scale: 1.12, rotY: Math.PI * 0.5 }],
-  ['150,-50', { typeId: 'nexus_basalt_office', sizeTier: 'large', scale: 1.15, rotY: -Math.PI * 0.5 }],
-  ['-50,-150', { typeId: 'nova_glass_tower', sizeTier: 'large', scale: 1.18, rotY: 0 }],
-  ['50,-150', { typeId: 'iron_oak_workshop', sizeTier: 'medium', scale: 1.05, rotY: 0 }],
+  ['-29,-29', { typeId: 'atelier_marble_pavilion', sizeTier: 'medium', scale: 0.9, rotY: 0 }],
+  ['29,-29', { typeId: 'aurelian_gold_hotel', sizeTier: 'medium', scale: 0.9, rotY: 0 }],
+  ['-29,29', { typeId: 'meridian_brick_mall', sizeTier: 'medium', scale: 0.88, rotY: Math.PI }],
+  ['29,29', { typeId: 'aurelia_sandstone_academy', sizeTier: 'medium', scale: 0.86, rotY: Math.PI }],
+  ['-71,-29', { typeId: 'city_concrete_hospital', sizeTier: 'medium', scale: 0.9, rotY: 0 }],
+  ['71,-29', { typeId: 'nexus_basalt_office', sizeTier: 'medium', scale: 0.92, rotY: 0 }],
+  ['-29,-71', { typeId: 'nova_glass_tower', sizeTier: 'large', scale: 0.94, rotY: Math.PI * 0.5 }],
+  ['29,-71', { typeId: 'iron_oak_workshop', sizeTier: 'medium', scale: 0.9, rotY: -Math.PI * 0.5 }],
 ]);
 
 // Curated luxury architectural per-instance tints (multiplies base PBR material cleanly)
@@ -154,10 +154,10 @@ function getBucketColorForInstance(
 }
 
 /**
- * Generates an organized street-aligned layout across all 3 cities:
- * - Every building sits centered on a flat stone block pad (bx = ±50, ±150, ±250),
- *   strictly clear of the 18m asphalt streets and the central circular gathering plaza.
- * - Reserves Iron Harbor plot (1250, 50) strictly for the unique Hunters' Guild landmark.
+ * Generates a dense street-aligned urban layout across all 3 cities:
+ * - Buildings sit tightly at ±29 / ±71 inside each 100m block (12-16m side alleys, 24-28m main avenues).
+ * - Wide open gathering plazas are reserved specifically at each City Center, 2 Neighborhood
+ *   Centers (x=±129, z=±29), and the Iron Harbor Guild Square around (1250, 50).
  */
 function buildCityPlacements(
   prototypes: Record<ModernBuildingTypeId, ModernBuildingPrototype>,
@@ -173,16 +173,24 @@ function buildCityPlacements(
         const wx = city.centerX + lx;
         const wz = city.centerZ + lz;
 
-        // Reserve plot for the unique non-instanced Hunters' Guild landmark near Iron Harbor
+        // Reserve open Harbor Guild Plaza block strictly for the unique Hunters' Guild landmark
         if (
-          Math.abs(wx - HUNTERS_GUILD_WORLD_POS.x) < 2 &&
-          Math.abs(wz - HUNTERS_GUILD_WORLD_POS.z) < 2
+          city.id === 'iron_harbor' &&
+          lx >= 20 &&
+          lx <= 80 &&
+          lz >= 20 &&
+          lz <= 80
         ) {
           continue;
         }
 
+        // Reserve 2 open Neighborhood Center squares per city (West & East district plazas)
+        if (Math.abs(lx) === 129 && Math.abs(lz) === 29) {
+          continue;
+        }
+
         const rDist = Math.hypot(lx, lz);
-        if (rDist > 335) continue;
+        if (rDist > 245) continue;
 
         let typeId: ModernBuildingTypeId;
         let sizeTier: BuildingSizeTier;
@@ -205,22 +213,26 @@ function buildCityPlacements(
           const hSize = hashCoords(wx, wz, 73 + cityIdx * 19);
           if (hSize < 0.3) {
             sizeTier = 'small';
-            scale = 0.8 + (hSize / 0.3) * 0.1;
-          } else if (hSize < 0.72) {
+            scale = 0.76 + (hSize / 0.3) * 0.06;
+          } else if (hSize < 0.74) {
             sizeTier = 'medium';
-            scale = 0.96 + ((hSize - 0.3) / 0.42) * 0.14;
+            scale = 0.83 + ((hSize - 0.3) / 0.44) * 0.06;
           } else {
             sizeTier = 'large';
-            scale = 1.12 + ((hSize - 0.72) / 0.28) * 0.18;
+            scale = 0.9 + ((hSize - 0.74) / 0.26) * 0.05;
           }
 
-          if (Math.abs(lx) >= Math.abs(lz)) {
-            rotY = lx > 0 ? -Math.PI * 0.5 : Math.PI * 0.5;
+          // Orient building main entrance toward nearest 100m avenue
+          const modX = Math.abs(((lx + 50) % 100 + 100) % 100 - 50);
+          const modZ = Math.abs(((lz + 50) % 100 + 100) % 100 - 50);
+          if (modZ <= modX) {
+            rotY = lz >= 0 ? (modZ < 35 ? Math.PI : 0) : (modZ < 35 ? 0 : Math.PI);
           } else {
-            rotY = lz > 0 ? Math.PI : 0;
+            rotY = lx >= 0 ? (modX < 35 ? -Math.PI * 0.5 : Math.PI * 0.5) : (modX < 35 ? Math.PI * 0.5 : -Math.PI * 0.5);
           }
-          if (hashCoords(wx, wz, 193) > 0.72) {
-            rotY += Math.PI * 0.5;
+          // Face inner plaza corners toward central plaza avenues cleanly
+          if (Math.abs(lx) === 29 && Math.abs(lz) === 29) {
+            rotY = lz > 0 ? Math.PI : 0;
           }
         }
 
@@ -402,15 +414,13 @@ export function buildWorldBuildingsSystem(
   for (const inst of instances) addToCell(inst);
   addToCell(huntersGuildRecord);
 
-  // Progressive Frustum + Occlusion + LOD visibility culler
+  // Progressive Frustum + Distance visibility culler
   const culler = new VisibilityCuller();
   const lodController = new BuildingLodController();
-  const occluderBoxes: THREE.Box3[] = [];
   let visibleBuildings = instances.length;
   let culledBuildings = 0;
   let lastCullCamPos = new THREE.Vector3(Number.NaN, 0, 0);
   let lastCullCamDir = new THREE.Vector3(0, 0, 1);
-  let cullFrameCounter = 0;
 
   const updateVisibility = (
     camera: THREE.PerspectiveCamera,
@@ -421,38 +431,21 @@ export function buildWorldBuildingsSystem(
     if (typeof frameMs === 'number' && frameMs > 0) {
       lodController.reportFrameMs(frameMs);
     }
-    cullFrameCounter++;
     camera.getWorldPosition(_camPos);
     camera.getWorldDirection(_camDir);
 
     const movedDist = _camPos.distanceToSquared(lastCullCamPos);
     const dirDot = _camDir.dot(lastCullCamDir);
-    if (!force && cullFrameCounter % 4 !== 0 && movedDist < 2.25 && dirDot > 0.996) {
+    if (!force && movedDist < 2.25 && dirDot > 0.996) {
       return;
     }
     lastCullCamPos.copy(_camPos);
     lastCullCamDir.copy(_camDir);
 
     culler.updateCamera(camera);
+    culler.setOccluders([]);
 
-    // Gather up to 4 nearest tall buildings as simple AABB occluders
-    occluderBoxes.length = 0;
-    const nearby = getNearbyInstances(playerPos.x, playerPos.z, 120);
-    for (let i = 0; i < nearby.length && occluderBoxes.length < 4; i++) {
-      const nb = nearby[i];
-      if (nb.height < 18) continue;
-      const distSq = (nb.x - playerPos.x) ** 2 + (nb.z - playerPos.z) ** 2;
-      if (distSq < 28 * 28) continue;
-      occluderBoxes.push(
-        new THREE.Box3(
-          new THREE.Vector3(nb.x - nb.footprintW * 0.38, nb.y, nb.z - nb.footprintD * 0.38),
-          new THREE.Vector3(nb.x + nb.footprintW * 0.38, nb.y + nb.height * 0.9, nb.z + nb.footprintD * 0.38),
-        ),
-      );
-    }
-    culler.setOccluders(occluderBoxes);
-
-    const maxDrawDist = (isSoftwareGl ? 320 : 420) * Math.max(0.7, lodController.getScale());
+    const maxDrawDist = isSoftwareGl ? 320 : 390;
     let visCount = 0;
     let culledCount = 0;
 
@@ -462,17 +455,22 @@ export function buildWorldBuildingsSystem(
 
       for (let i = 0; i < batch.list.length; i++) {
         const it = batch.list[i];
-        const tier = lodController.selectTier(Math.hypot(it.x - _camPos.x, it.z - _camPos.z));
+        const distXZ = Math.hypot(it.x - _camPos.x, it.z - _camPos.z);
+        const tier = lodController.selectTier(distXZ);
+        // Keep close surrounding buildings (<58m from player) active so directional shadows never snap off
+        const nearShadowKeep =
+          Math.hypot(it.x - playerPos.x, it.z - playerPos.z) <= 58;
         const show =
-          tier !== 'culled' &&
-          culler.isVisible(
-            it.x,
-            it.y + it.height * 0.45,
-            it.z,
-            it.boundingRadius + it.height * 0.25,
-            _camPos,
-            maxDrawDist,
-          );
+          nearShadowKeep ||
+          (tier !== 'culled' &&
+            culler.isVisible(
+              it.x,
+              it.y + it.height * 0.45,
+              it.z,
+              it.boundingRadius + it.height * 0.45 + 16,
+              _camPos,
+              maxDrawDist,
+            ));
         if (!show) {
           culledCount++;
           continue;
@@ -501,15 +499,22 @@ export function buildWorldBuildingsSystem(
       }
     }
 
-    // Cull the unique Hunters' Guild landmark when far away or behind the camera
-    huntersGuildGroup.visible = culler.isVisible(
-      huntersGuildRecord.x,
-      huntersGuildRecord.y + huntersGuildRecord.height * 0.45,
-      huntersGuildRecord.z,
-      huntersGuildRecord.boundingRadius + 16,
-      _camPos,
-      maxDrawDist + 120,
-    );
+    // Cull the unique Hunters' Guild landmark only when far away or completely out of view
+    const nearHgKeep =
+      Math.hypot(
+        huntersGuildRecord.x - playerPos.x,
+        huntersGuildRecord.z - playerPos.z,
+      ) <= 95;
+    huntersGuildGroup.visible =
+      nearHgKeep ||
+      culler.isVisible(
+        huntersGuildRecord.x,
+        huntersGuildRecord.y + huntersGuildRecord.height * 0.45,
+        huntersGuildRecord.z,
+        huntersGuildRecord.boundingRadius + 24,
+        _camPos,
+        maxDrawDist + 110,
+      );
 
     visibleBuildings = visCount;
     culledBuildings = culledCount;
@@ -544,7 +549,7 @@ export function buildWorldBuildingsSystem(
     let bestY = baseGroundY;
     const cx = Math.floor(x / 100);
     const cz = Math.floor(z / 100);
-    const maxStepUp = 1.25;
+    const maxStepUp = 0.36;
 
     for (let dz = -1; dz <= 1; dz++) {
       for (let dx = -1; dx <= 1; dx++) {
@@ -562,7 +567,7 @@ export function buildWorldBuildingsSystem(
 
           for (let s = 0; s < proto.slabs.length; s++) {
             const sl = proto.slabs[s];
-            if (lx >= sl.minX - 0.15 && lx <= sl.maxX + 0.15 && lz >= sl.minZ - 0.15 && lz <= sl.maxZ + 0.15) {
+            if (lx >= sl.minX - 0.12 && lx <= sl.maxX + 0.12 && lz >= sl.minZ - 0.12 && lz <= sl.maxZ + 0.12) {
               const topY = b.y + sl.topY * b.scale;
               if (topY <= currentY + maxStepUp && topY > bestY) {
                 bestY = topY;
@@ -572,13 +577,13 @@ export function buildWorldBuildingsSystem(
 
           for (let r = 0; r < proto.ramps.length; r++) {
             const rm = proto.ramps[r];
-            if (lx >= rm.minX - 0.2 && lx <= rm.maxX + 0.2 && lz >= rm.minZ - 0.2 && lz <= rm.maxZ + 0.2) {
+            if (lx >= rm.minX - 0.06 && lx <= rm.maxX + 0.06 && lz >= rm.minZ - 0.06 && lz <= rm.maxZ + 0.06) {
               const along = rm.axis === 'x' ? lx : lz;
               const minA = rm.axis === 'x' ? rm.minX : rm.minZ;
               const maxA = rm.axis === 'x' ? rm.maxX : rm.maxZ;
               const t = Math.max(0, Math.min(1, (along - minA) / Math.max(0.001, maxA - minA)));
               const rampY = b.y + (rm.yAtMin + (rm.yAtMax - rm.yAtMin) * t) * b.scale;
-              if (rampY <= currentY + maxStepUp + 0.45 && rampY > bestY) {
+              if (rampY <= currentY + 0.58 && rampY > bestY) {
                 bestY = rampY;
               }
             }
@@ -612,35 +617,41 @@ export function buildWorldBuildingsSystem(
           const proto = getProtoForRecord(b);
           let pushed = false;
 
-          for (let s = 0; s < proto.solids.length; s++) {
-            const box = proto.solids[s];
-            if (ly + 1.65 / b.scale < box.minY || ly + 0.28 / b.scale > box.maxY) continue;
+          // 2 solver passes prevent corner intersections from pushing into adjacent walls
+          for (let pass = 0; pass < 2; pass++) {
+            let passPushed = false;
+            for (let s = 0; s < proto.solids.length; s++) {
+              const box = proto.solids[s];
+              if (ly + 1.65 / b.scale < box.minY || ly + 0.24 / b.scale > box.maxY) continue;
 
-            const clampX = Math.max(box.minX, Math.min(box.maxX, lx));
-            const clampZ = Math.max(box.minZ, Math.min(box.maxZ, lz));
-            const ddx = lx - clampX;
-            const ddz = lz - clampZ;
-            const distSq = ddx * ddx + ddz * ddz;
+              const clampX = Math.max(box.minX, Math.min(box.maxX, lx));
+              const clampZ = Math.max(box.minZ, Math.min(box.maxZ, lz));
+              const ddx = lx - clampX;
+              const ddz = lz - clampZ;
+              const distSq = ddx * ddx + ddz * ddz;
 
-            if (distSq < lr * lr) {
-              if (distSq > 1e-6) {
-                const dist = Math.sqrt(distSq);
-                const push = lr - dist;
-                lx += (ddx / dist) * push;
-                lz += (ddz / dist) * push;
-              } else {
-                const penLeft = lx - box.minX + lr;
-                const penRight = box.maxX - lx + lr;
-                const penBack = lz - box.minZ + lr;
-                const penFront = box.maxZ - lz + lr;
-                const minPen = Math.min(penLeft, penRight, penBack, penFront);
-                if (minPen === penLeft) lx = box.minX - lr;
-                else if (minPen === penRight) lx = box.maxX + lr;
-                else if (minPen === penBack) lz = box.minZ - lr;
-                else lz = box.maxZ + lr;
+              if (distSq < lr * lr) {
+                if (distSq > 1e-6) {
+                  const dist = Math.sqrt(distSq);
+                  const push = lr - dist;
+                  lx += (ddx / dist) * push;
+                  lz += (ddz / dist) * push;
+                } else {
+                  const penLeft = lx - box.minX + lr;
+                  const penRight = box.maxX - lx + lr;
+                  const penBack = lz - box.minZ + lr;
+                  const penFront = box.maxZ - lz + lr;
+                  const minPen = Math.min(penLeft, penRight, penBack, penFront);
+                  if (minPen === penLeft) lx = box.minX - lr;
+                  else if (minPen === penRight) lx = box.maxX + lr;
+                  else if (minPen === penBack) lz = box.minZ - lr;
+                  else lz = box.maxZ + lr;
+                }
+                pushed = true;
+                passPushed = true;
               }
-              pushed = true;
             }
+            if (!passPushed) break;
           }
 
           if (pushed) {
