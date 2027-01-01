@@ -56,6 +56,19 @@ export interface LocalWalkRamp {
   yAtMax: number;
 }
 
+export type DoorStyle = 'glass_sliding' | 'wood_double' | 'metal_double' | 'bronze_grand';
+
+export interface LocalDoorSlot {
+  x: number;
+  yBottom: number;
+  z: number;
+  width: number;
+  height: number;
+  thickness: number;
+  axis: 'x' | 'z';
+  style: DoorStyle;
+}
+
 export interface ModernBuildingPrototype {
   id: ModernBuildingTypeId;
   nameAr: string;
@@ -72,6 +85,7 @@ export interface ModernBuildingPrototype {
   solids: LocalSolidBox[];
   slabs: LocalWalkSlab[];
   ramps: LocalWalkRamp[];
+  doors: LocalDoorSlot[];
   dispose: () => void;
 }
 
@@ -129,6 +143,7 @@ class BuildingCollector {
   readonly solids: LocalSolidBox[] = [];
   readonly slabs: LocalWalkSlab[] = [];
   readonly ramps: LocalWalkRamp[] = [];
+  readonly doors: LocalDoorSlot[] = [];
 
   private pushGeo(key: BuildingMaterialKey, g: THREE.BufferGeometry): void {
     let arr = this.rawBuckets.get(key);
@@ -245,6 +260,60 @@ class BuildingCollector {
     }
   }
 
+  /**
+   * Builds a walkable upper floor or roof slab WITH a real open rectangular stairwell
+   * cutout so interior staircases rise openly into the upper floor without any ceiling blocking them!
+   */
+  addSlabWithCutout(
+    key: BuildingMaterialKey,
+    w: number,
+    h: number,
+    d: number,
+    cx: number,
+    yCenter: number,
+    cz: number,
+    cutout: { minX: number; maxX: number; minZ: number; maxZ: number },
+    uvScale = 0.22,
+  ): void {
+    const sMinX = cx - w * 0.5;
+    const sMaxX = cx + w * 0.5;
+    const sMinZ = cz - d * 0.5;
+    const sMaxZ = cz + d * 0.5;
+
+    const cMinX = Math.max(sMinX, Math.min(sMaxX, cutout.minX));
+    const cMaxX = Math.max(sMinX, Math.min(sMaxX, cutout.maxX));
+    const cMinZ = Math.max(sMinZ, Math.min(sMaxZ, cutout.minZ));
+    const cMaxZ = Math.max(sMinZ, Math.min(sMaxZ, cutout.maxZ));
+
+    if (cMaxX <= cMinX + 0.1 || cMaxZ <= cMinZ + 0.1) {
+      this.addBox(key, w, h, d, cx, yCenter, cz, { walkableTop: true, uvScale });
+      return;
+    }
+
+    // Back strip (minZ .. cMinZ)
+    if (cMinZ > sMinZ + 0.12) {
+      const sd = cMinZ - sMinZ;
+      this.addBox(key, w, h, sd, cx, yCenter, sMinZ + sd * 0.5, { walkableTop: true, uvScale });
+    }
+    // Front strip (cMaxZ .. maxZ)
+    if (sMaxZ > cMaxZ + 0.12) {
+      const sd = sMaxZ - cMaxZ;
+      this.addBox(key, w, h, sd, cx, yCenter, cMaxZ + sd * 0.5, { walkableTop: true, uvScale });
+    }
+    // Left strip flanking opening (cMinZ .. cMaxZ, sMinX .. cMinX)
+    const midD = cMaxZ - cMinZ;
+    const midZ = (cMinZ + cMaxZ) * 0.5;
+    if (cMinX > sMinX + 0.12) {
+      const sw = cMinX - sMinX;
+      this.addBox(key, sw, h, midD, sMinX + sw * 0.5, yCenter, midZ, { walkableTop: true, uvScale });
+    }
+    // Right strip flanking opening (cMinZ .. cMaxZ, cMaxX .. sMaxX)
+    if (sMaxX > cMaxX + 0.12) {
+      const sw = sMaxX - cMaxX;
+      this.addBox(key, sw, h, midD, cMaxX + sw * 0.5, yCenter, midZ, { walkableTop: true, uvScale });
+    }
+  }
+
   /** Adds a cylinder/column with clean height-aligned UVs. */
   addCyl(
     key: BuildingMaterialKey,
@@ -301,7 +370,7 @@ class BuildingCollector {
     }
   }
 
-  /** Adds a custom rounded architectural slab (for Atelier marble & Aurelian Hotel overhangs). */
+  /** Adds a custom rounded architectural slab (with optional stairwell cutout hole in building-local XZ coords). */
   addRoundedSlab(
     key: BuildingMaterialKey,
     w: number,
@@ -312,6 +381,7 @@ class BuildingCollector {
     cx = 0,
     cz = 0,
     uvScale = 0.14,
+    hole?: { minX: number; maxX: number; minZ: number; maxZ: number },
   ): void {
     const hw = w * 0.5;
     const hd = d * 0.5;
@@ -326,6 +396,23 @@ class BuildingCollector {
     shape.quadraticCurveTo(-hw, hd, -hw, hd - r);
     shape.lineTo(-hw, -hd + r);
     shape.quadraticCurveTo(-hw, -hd, -hw + r, -hd);
+
+    if (hole) {
+      // ExtrudeGeometry rotated -90° around X maps shape (x, y) -> local (x, -z)
+      const hx0 = Math.max(-hw + 0.5, hole.minX - cx);
+      const hx1 = Math.min(hw - 0.5, hole.maxX - cx);
+      const hy0 = Math.max(-hd + 0.5, -(hole.maxZ - cz));
+      const hy1 = Math.min(hd - 0.5, -(hole.minZ - cz));
+      if (hx1 - hx0 > 0.4 && hy1 - hy0 > 0.4) {
+        const path = new THREE.Path();
+        path.moveTo(hx0, hy0);
+        path.lineTo(hx0, hy1);
+        path.lineTo(hx1, hy1);
+        path.lineTo(hx1, hy0);
+        path.closePath();
+        shape.holes.push(path);
+      }
+    }
 
     const g = new THREE.ExtrudeGeometry(shape, {
       depth: thickness,
@@ -621,12 +708,12 @@ class BuildingCollector {
         }
       }
 
-      // Side rail blockers (skip very start/end margin so entry/exit stays wide open)
-      if (i >= 0 && i < colSegs) {
+      // Side rail blockers (skip entry/exit ends so stepping onto/off landings is wide open)
+      if (i >= 1 && i < colSegs - 1) {
         for (const side of [-1, 1] as const) {
           const wantRail = side === -1 ? (opts.leftRail ?? true) : (opts.rightRail ?? true);
           if (!wantRail) continue;
-          const cross = opts.centerCross + side * (opts.width * 0.5 + 0.1);
+          const cross = opts.centerCross + side * (opts.width * 0.5 + 0.12);
           const railMinY = yLow + 0.15;
           const railMaxY = yHigh + 1.08;
           if (opts.axis === 'x') {
@@ -635,13 +722,13 @@ class BuildingCollector {
               maxX: segMaxA,
               minY: railMinY,
               maxY: railMaxY,
-              minZ: cross - 0.16,
-              maxZ: cross + 0.16,
+              minZ: cross - 0.14,
+              maxZ: cross + 0.14,
             });
           } else {
             this.solids.push({
-              minX: cross - 0.16,
-              maxX: cross + 0.16,
+              minX: cross - 0.14,
+              maxX: cross + 0.14,
               minY: railMinY,
               maxY: railMaxY,
               minZ: segMinA,
@@ -696,7 +783,7 @@ class BuildingCollector {
     });
   }
 
-  /** Helper: builds a wall segment split around a clean open doorway so player can walk inside. */
+  /** Helper: builds a wall segment split around a clean doorway AND registers an automatic proximity door! */
   addWallWithDoor(
     mat: BuildingMaterialKey,
     frameMat: BuildingMaterialKey,
@@ -709,9 +796,20 @@ class BuildingCollector {
     axis: 'x' | 'z',
     doorWidth = 3.8,
     doorHeight = 3.2,
+    doorStyle?: DoorStyle,
   ): void {
     const sideW = Math.max(0.2, (wallWidth - doorWidth) * 0.5);
     const transH = Math.max(0.2, wallHeight - doorHeight);
+
+    const resolvedStyle: DoorStyle =
+      doorStyle ??
+      (mat.startsWith('glass_')
+        ? 'glass_sliding'
+        : frameMat === 'metal_gold'
+          ? 'bronze_grand'
+          : mat.startsWith('wood_') || frameMat.startsWith('wood_')
+            ? 'wood_double'
+            : 'metal_double');
 
     if (axis === 'x') {
       // Wall spans along X
@@ -719,7 +817,7 @@ class BuildingCollector {
         this.addBox(mat, sideW, wallHeight, thickness, cx - (doorWidth + sideW) * 0.5, yBottom + wallHeight * 0.5, cz, { solid: true });
         this.addBox(mat, sideW, wallHeight, thickness, cx + (doorWidth + sideW) * 0.5, yBottom + wallHeight * 0.5, cz, { solid: true });
       }
-      this.addBox(mat, doorWidth + 0.2, transH, thickness, cx, yBottom + doorHeight + transH * 0.5, cz);
+      this.addBox(mat, doorWidth + 0.2, transH, thickness, cx, yBottom + doorHeight + transH * 0.5, cz, { solid: false });
       // Door jambs & header frame
       this.addBox(frameMat, 0.18, doorHeight, thickness + 0.18, cx - doorWidth * 0.5, yBottom + doorHeight * 0.5, cz);
       this.addBox(frameMat, 0.18, doorHeight, thickness + 0.18, cx + doorWidth * 0.5, yBottom + doorHeight * 0.5, cz);
@@ -730,11 +828,22 @@ class BuildingCollector {
         this.addBox(mat, thickness, wallHeight, sideW, cx, yBottom + wallHeight * 0.5, cz - (doorWidth + sideW) * 0.5, { solid: true });
         this.addBox(mat, thickness, wallHeight, sideW, cx, yBottom + wallHeight * 0.5, cz + (doorWidth + sideW) * 0.5, { solid: true });
       }
-      this.addBox(mat, thickness, transH, doorWidth + 0.2, cx, yBottom + doorHeight + transH * 0.5, cz);
+      this.addBox(mat, thickness, transH, doorWidth + 0.2, cx, yBottom + doorHeight + transH * 0.5, cz, { solid: false });
       this.addBox(frameMat, thickness + 0.18, doorHeight, 0.18, cx, yBottom + doorHeight * 0.5, cz - doorWidth * 0.5);
       this.addBox(frameMat, thickness + 0.18, doorHeight, 0.18, cx, yBottom + doorHeight * 0.5, cz + doorWidth * 0.5);
       this.addBox(frameMat, thickness + 0.24, 0.22, doorWidth + 0.36, cx, yBottom + doorHeight + 0.1, cz);
     }
+
+    this.doors.push({
+      x: cx,
+      yBottom,
+      z: cz,
+      width: doorWidth,
+      height: doorHeight,
+      thickness: Math.min(0.28, Math.max(0.14, thickness * 0.5)),
+      axis,
+      style: resolvedStyle,
+    });
   }
 
   /** Helper: adds vertical architectural louver screen slats along X or Z. */
@@ -786,6 +895,7 @@ class BuildingCollector {
       solids: this.solids,
       slabs: this.slabs,
       ramps: this.ramps,
+      doors: this.doors,
       dispose: () => {
         buckets.forEach((b) => b.geometry.dispose());
       },
@@ -825,9 +935,11 @@ function buildAtelierMarblePavilion(): ModernBuildingPrototype {
   c.addBox('concrete_light', W - 8.2, 0.42, 5.2, -3.9, f2 - 0.21, D * 0.5 - 2.6, { walkableTop: true });
 
   // Sculpted cantilevered white Carrara marble curved overhang ribbons (signature Ref IMG 1!)
-  c.addRoundedSlab('marble_white', W + 4.2, D + 3.8, 3.6, 2.2, f2 - 0.45, 0.8, 0.8, 0.12);
-  c.addRoundedSlab('wood_warm', W + 2.8, D + 2.4, 3.1, 0.18, f2 - 0.62, 0.8, 0.8, 0.24);
-  c.addRoundedSlab('led_warm', W + 2.1, D + 1.8, 2.8, 0.08, f2 - 0.69, 0.8, 0.8, 0.2);
+  // Punched open right over the interior stair bay (+X/+Z) so the staircase opens cleanly to Floor 2!
+  const atelierStairHole = { minX: 1.5, maxX: 11.4, minZ: D * 0.5 - 4.4, maxZ: D * 0.5 - 0.6 };
+  c.addRoundedSlab('marble_white', W + 4.2, D + 3.8, 3.6, 2.2, f2 - 0.45, 0.8, 0.8, 0.12, atelierStairHole);
+  c.addRoundedSlab('wood_warm', W + 2.8, D + 2.4, 3.1, 0.18, f2 - 0.62, 0.8, 0.8, 0.24, atelierStairHole);
+  c.addRoundedSlab('led_warm', W + 2.1, D + 1.8, 2.8, 0.08, f2 - 0.69, 0.8, 0.8, 0.2, atelierStairHole);
 
   // Sculpted upper setback volume ribbon
   c.addRoundedSlab('marble_white', W + 1.4, D + 1.2, 3.8, 2.4, roof - 0.5, -0.5, -0.4, 0.12);
@@ -850,9 +962,9 @@ function buildAtelierMarblePavilion(): ModernBuildingPrototype {
   // Signature veined marble corner feature column
   c.addBox('marble_dark', 2.2, f2 - f1, 2.2, W * 0.5 - 0.6, (f1 + f2) * 0.5, D * 0.5 - 0.6, { solid: true });
 
-  // Upper floor empty structural enclosure (Floor 2 -> Roof)
+  // Upper floor empty structural enclosure (Floor 2 -> Roof) with doorway aligned dead-center with -X stair landing!
   c.addBox('marble_white', W - 2.0, roof - f2, 0.5, 0, (f2 + roof) * 0.5, -D * 0.5 + 1.0, { solid: true });
-  c.addBox('wood_warm', 0.45, roof - f2, D - 2.0, -W * 0.5 + 1.0, (f2 + roof) * 0.5, 0, { solid: true });
+  c.addWallWithDoor('wood_warm', 'metal_gunmetal', D - 2.0, roof - f2, 0.45, -W * 0.5 + 1.0, f2, -2.0, 'z', 3.4, 3.3, 'wood_double');
   c.addBox('glass_clear', 0.22, roof - f2, D - 2.4, W * 0.5 - 1.0, (f2 + roof) * 0.5, 0);
   c.addWallWithDoor('glass_clear', 'metal_gunmetal', W - 2.2, roof - f2, 0.22, 0, f2, D * 0.5 - 1.0, 'x', 4.4, 3.4);
 
@@ -959,10 +1071,10 @@ function buildAureliaSandstoneAcademy(): ModernBuildingPrototype {
   );
   c.addEntrySteps('sandstone', 'granite_light', 0, D * 0.5 + 4.1, D * 0.5 + 6.9, 0, f1, 11.2, 6);
 
-  // Empty structural floor slabs
+  // Empty structural floor slabs with open stairwell cutouts so stairs lead openly to every upper floor!
   c.addBox('sandstone', W - 0.4, 0.28, D - 0.4, 0, f1 - 0.14, 0, { walkableTop: true });
-  c.addBox('concrete_raw', W - 0.8, 0.4, D - 4.4, 0, f2 - 0.2, -2.0, { walkableTop: true });
-  c.addBox('concrete_raw', W - 0.8, 0.4, D - 4.4, 0, f3 - 0.2, -2.0, { walkableTop: true });
+  c.addSlabWithCutout('concrete_raw', W - 0.8, 0.4, D - 4.4, 0, f2 - 0.2, -2.0, { minX: -9.0, maxX: 0.6, minZ: -9.2, maxZ: -6.0 });
+  c.addSlabWithCutout('concrete_raw', W - 0.8, 0.4, D - 4.4, 0, f3 - 0.2, -2.0, { minX: 0.8, maxX: 10.2, minZ: -9.2, maxZ: -6.0 });
 
   // Sandstone perimeter walls (hollow empty core, open wide front portal!)
   c.addWallWithDoor('sandstone', 'wood_warm', W, f2 - f1, 0.65, 0, f1, D * 0.5 - 0.32, 'x', 6.0, 4.1);
@@ -1091,10 +1203,10 @@ function buildMeridianBrickMall(): ModernBuildingPrototype {
   );
   c.addEntrySteps('stair_stone', 'brick_dark', 0, D * 0.5 + 2.2, D * 0.5 + 4.6, 0, f1, 12.0, 5);
 
-  // Empty structural floor slabs
+  // Empty structural floor slabs with open stairwell cutouts
   c.addBox('concrete_raw', W - 0.6, 0.28, D - 0.6, 0, f1 - 0.14, 0, { walkableTop: true });
-  c.addBox('concrete_raw', W - 0.6, 0.42, D - 5.2, 0, f2 - 0.21, -2.6, { walkableTop: true });
-  c.addBox('concrete_raw', W - 4.0, 0.42, D - 7.0, 0, f3 - 0.21, -3.5, { walkableTop: true });
+  c.addSlabWithCutout('concrete_raw', W - 0.6, 0.42, D - 5.2, 0, f2 - 0.21, -2.6, { minX: -9.2, maxX: 1.4, minZ: 0.1, maxZ: 3.5 });
+  c.addSlabWithCutout('concrete_raw', W - 4.0, 0.42, D - 7.0, 0, f3 - 0.21, -3.5, { minX: 1.2, maxX: 11.2, minZ: -4.9, maxZ: -1.5 });
   c.addBox('concrete_raw', W - 4.0, 0.42, D - 7.0, 0, roof - 0.21, -3.5, { walkableTop: true });
 
   // Ground floor brick outer shell with giant open glazed arch entrance
@@ -1238,12 +1350,12 @@ function buildCityConcreteHospital(): ModernBuildingPrototype {
   );
   c.addEntrySteps('concrete_light', 'concrete_raw', 0, D * 0.5 + 1.8, D * 0.5 + 3.8, 0, f1, 9.6, 4);
 
-  // Empty structural slabs
+  // Empty structural slabs with open stairwell cutouts all the way to the rooftop helipad!
   c.addBox('concrete_light', W - 0.4, 0.25, D - 0.4, 0, f1 - 0.125, 0, { walkableTop: true });
-  c.addBox('concrete_light', W - 0.6, 0.4, D - 4.6, 0, f2 - 0.2, -2.3, { walkableTop: true });
-  c.addBox('concrete_light', W - 2.0, 0.4, D - 4.6, -1.0, f3 - 0.2, -2.3, { walkableTop: true });
-  c.addBox('concrete_light', W - 3.0, 0.4, D - 6.0, -1.5, f4 - 0.2, -3.0, { walkableTop: true });
-  c.addBox('concrete_light', W - 3.0, 0.45, D - 6.0, -1.5, roof - 0.22, -3.0, { walkableTop: true });
+  c.addSlabWithCutout('concrete_light', W - 0.6, 0.4, D - 4.6, 0, f2 - 0.2, -2.3, { minX: -8.7, maxX: 0.7, minZ: -7.4, maxZ: -4.2 });
+  c.addSlabWithCutout('concrete_light', W - 2.0, 0.4, D - 4.6, -1.0, f3 - 0.2, -2.3, { minX: 0.2, maxX: 9.2, minZ: -7.4, maxZ: -4.2 });
+  c.addSlabWithCutout('concrete_light', W - 3.0, 0.4, D - 6.0, -1.5, f4 - 0.2, -3.0, { minX: 0.2, maxX: 9.2, minZ: -7.4, maxZ: -4.2 });
+  c.addSlabWithCutout('concrete_light', W - 3.0, 0.45, D - 6.0, -1.5, roof - 0.22, -3.0, { minX: -8.7, maxX: 0.7, minZ: -7.4, maxZ: -4.2 });
 
   // Ground floor emergency wood-soffit cantilevered canopy (Ref IMG 4!)
   c.addBox('concrete_light', 14.5, 0.9, 5.4, 0, f1 + 4.2, D * 0.5 + 2.4);
@@ -1370,13 +1482,13 @@ function buildNexusBasaltOffice(): ModernBuildingPrototype {
   );
   c.addEntrySteps('granite_dark', 'metal_gunmetal', 0, D * 0.5 + 1.8, D * 0.5 + 4.2, 0, f1, 10.0, 5);
 
-  // Empty structural slabs
+  // Empty structural slabs with open stairwell cutouts all the way to the roof
   c.addBox('granite_dark', W - 0.4, 0.25, D - 0.4, 0, f1 - 0.125, 0, { walkableTop: true });
-  c.addBox('concrete_raw', W - 0.8, 0.4, D - 4.4, 0, f2 - 0.2, -2.2, { walkableTop: true });
-  c.addBox('concrete_raw', W - 2.4, 0.4, D - 4.8, 0, f3 - 0.2, -2.4, { walkableTop: true });
-  c.addBox('concrete_raw', W - 3.6, 0.4, D - 5.4, -0.8, f4 - 0.2, -2.7, { walkableTop: true });
-  c.addBox('concrete_raw', W - 4.4, 0.4, D - 6.0, -1.2, f5 - 0.2, -3.0, { walkableTop: true });
-  c.addBox('granite_dark', W - 4.4, 0.45, D - 6.0, -1.2, roof - 0.22, -3.0, { walkableTop: true });
+  c.addSlabWithCutout('concrete_raw', W - 0.8, 0.4, D - 4.4, 0, f2 - 0.2, -2.2, { minX: -7.4, maxX: 4.4, minZ: -6.9, maxZ: -3.9 });
+  c.addSlabWithCutout('concrete_raw', W - 2.4, 0.4, D - 4.8, 0, f3 - 0.2, -2.4, { minX: -7.4, maxX: 4.4, minZ: -6.9, maxZ: -3.9 });
+  c.addSlabWithCutout('concrete_raw', W - 3.6, 0.4, D - 5.4, -0.8, f4 - 0.2, -2.7, { minX: -7.4, maxX: 4.4, minZ: -6.9, maxZ: -3.9 });
+  c.addSlabWithCutout('concrete_raw', W - 4.4, 0.4, D - 6.0, -1.2, f5 - 0.2, -3.0, { minX: -7.4, maxX: 4.4, minZ: -6.9, maxZ: -3.9 });
+  c.addSlabWithCutout('granite_dark', W - 4.4, 0.45, D - 6.0, -1.2, roof - 0.22, -3.0, { minX: -7.4, maxX: 4.4, minZ: -6.9, maxZ: -3.9 });
 
   // Heavy dark split-face basalt podium base (Floor 1-2, signature Ref IMG 6!)
   c.addWallWithDoor('granite_dark', 'metal_bronze', W, f2 - f1, 0.9, 0, f1, D * 0.5 - 0.45, 'x', 6.8, 4.0);
@@ -1402,7 +1514,12 @@ function buildNexusBasaltOffice(): ModernBuildingPrototype {
     c.addBox('metal_gunmetal', fl.fw + 0.8, 0.55, fl.fd + 0.8, fl.ox, fl.yb + 0.12, fl.oz);
     c.addBox('led_warm', fl.fw + 0.5, 0.08, 0.12, fl.ox, fl.yb - 0.18, fl.oz + fl.fd * 0.5 + 0.25);
     c.addBox('glass_dark', fl.fw, h - 0.55, 0.24, fl.ox, cy + 0.15, fl.oz + fl.fd * 0.5);
-    c.addBox('glass_dark', 0.24, h - 0.55, fl.fd, fl.ox + fl.fw * 0.5, cy + 0.15, fl.oz);
+    if (i === 0) {
+      // Open doorway on Floor 2 +X wall aligned with top landing of exterior granite staircase (z = -3.1)!
+      c.addWallWithDoor('glass_dark', 'metal_gunmetal', fl.fd, h - 0.55, 0.26, fl.ox + fl.fw * 0.5, fl.yb + 0.4, -3.1, 'z', 3.4, 3.3, 'glass_sliding');
+    } else {
+      c.addBox('glass_dark', 0.24, h - 0.55, fl.fd, fl.ox + fl.fw * 0.5, cy + 0.15, fl.oz);
+    }
     c.addBox('granite_dark', fl.fw, h, 0.55, fl.ox, cy, fl.oz - fl.fd * 0.5, { solid: true });
     c.addBox('metal_gunmetal', 0.55, h, fl.fd, fl.ox - fl.fw * 0.5, cy, fl.oz, { solid: true });
     // Perforated bronze accent screen strip on alternating sides
@@ -1514,12 +1631,13 @@ function buildAurelianGoldHotel(): ModernBuildingPrototype {
     { y: f5, w: W - 3.6, d: D - 3.2 },
     { y: roof, w: W - 4.2, d: D - 3.8 },
   ];
+  const hotelStairHole = { minX: -6.7, maxX: 4.4, minZ: -6.8, maxZ: -4.0 };
   levels.forEach((lv, i) => {
-    c.addRoundedSlab('marble_white', lv.w, lv.d, 3.4, 0.62, lv.y - 0.55, 0, 0, 0.12);
-    c.addRoundedSlab('metal_gold', lv.w + 0.24, lv.d + 0.24, 3.5, 0.14, lv.y - 0.62, 0, 0, 0.25);
-    c.addRoundedSlab('led_warm', lv.w - 0.8, lv.d - 0.8, 2.9, 0.08, lv.y - 0.7, 0, 0, 0.2);
-    // Walkable interior empty slab
-    c.addBox('marble_white', lv.w - 2.6, 0.22, lv.d - 5.2, 0, lv.y - 0.11, -1.8, { walkableTop: true });
+    c.addRoundedSlab('marble_white', lv.w, lv.d, 3.4, 0.62, lv.y - 0.55, 0, 0, 0.12, hotelStairHole);
+    c.addRoundedSlab('metal_gold', lv.w + 0.24, lv.d + 0.24, 3.5, 0.14, lv.y - 0.62, 0, 0, 0.25, hotelStairHole);
+    c.addRoundedSlab('led_warm', lv.w - 0.8, lv.d - 0.8, 2.9, 0.08, lv.y - 0.7, 0, 0, 0.2, hotelStairHole);
+    // Walkable interior empty slab with open stairwell cutout directly over the interior stair!
+    c.addSlabWithCutout('marble_white', lv.w - 2.6, 0.22, lv.d - 5.2, 0, lv.y - 0.11, -1.8, hotelStairHole);
     if (i < levels.length - 1) {
       const nextY = levels[i + 1].y;
       const h = nextY - lv.y - 0.5;
@@ -1598,9 +1716,9 @@ function buildIronOakWorkshop(): ModernBuildingPrototype {
   );
   c.addEntrySteps('wood_weathered', 'metal_steel', -2.5, D * 0.5 + 1.4, D * 0.5 + 3.2, 0, f1, 6.2, 3);
 
-  // Empty floor slabs
+  // Empty floor slabs with open stairwell cutout on Floor 2
   c.addBox('concrete_raw', W - 0.4, 0.24, D - 0.4, 0, f1 - 0.12, 0, { walkableTop: true });
-  c.addBox('wood_weathered', W - 0.6, 0.36, D - 4.8, 0, f2 - 0.18, -2.4, { walkableTop: true });
+  c.addSlabWithCutout('wood_weathered', W - 0.6, 0.36, D - 4.8, 0, f2 - 0.18, -2.4, { minX: -7.7, maxX: 1.7, minZ: -6.6, maxZ: -3.8 });
   c.addBox('concrete_raw', W - 0.4, 0.42, D - 0.4, 0, roof - 0.21, 0, { walkableTop: true });
 
   // Heavy weathered oak + riveted steel facade (flush inside corner steel buttresses!)
@@ -1624,17 +1742,16 @@ function buildIronOakWorkshop(): ModernBuildingPrototype {
   }
   c.addBox('led_warm', 17.8, 0.09, 0.14, 0, f1 + 3.85, D * 0.5 + 1.0);
 
-  // Upper floor weathered timber + riveted steel corner buttresses
+  // Upper floor weathered timber + doorway aligned with +X exterior stair landing (z = -3.2)!
   c.addBox('wood_weathered', W - 0.8, roof - f2, 0.5, 0, (f2 + roof) * 0.5, -D * 0.5 + 0.25, { solid: true });
   c.addBox('metal_steel', 0.5, roof - f2, D - 0.8, -W * 0.5 + 0.25, (f2 + roof) * 0.5, 0, { solid: true });
-  c.addBox('metal_steel', 0.5, roof - f2, D - 0.8, W * 0.5 - 0.25, (f2 + roof) * 0.5, 0, { solid: true });
+  c.addWallWithDoor('metal_steel', 'wood_warm', D - 0.8, roof - f2, 0.5, W * 0.5 - 0.25, f2, -3.2, 'z', 3.4, 3.2, 'metal_double');
   c.addWallWithDoor('wood_weathered', 'metal_steel', W - 0.8, roof - f2, 0.5, 0, f2, D * 0.5 - 0.25, 'x', 4.6, 3.2);
 
-  // Heavy industrial riveted corner buttress stacks
-  for (const sx of [-1, 1] as const) {
-    c.addBox('metal_steel', 2.4, roof + 1.2, 2.6, sx * (W * 0.5 - 0.9), (roof + 1.2) * 0.5, -D * 0.5 + 1.0, { solid: true });
-    c.addBox('metal_steel', 1.8, roof + 0.5, 1.8, sx * (W * 0.5 - 0.7), (roof + 0.5) * 0.5, D * 0.5 - 0.7, { solid: true });
-  }
+  // Heavy industrial riveted corner buttress stacks (back +X shifted inward slightly to leave roof stair exit clear!)
+  c.addBox('metal_steel', 2.4, roof + 1.2, 2.6, -(W * 0.5 - 0.9), (roof + 1.2) * 0.5, -D * 0.5 + 1.0, { solid: true });
+  c.addBox('metal_steel', 1.8, roof + 0.5, 1.8, -(W * 0.5 - 0.7), (roof + 0.5) * 0.5, D * 0.5 - 0.7, { solid: true });
+  c.addBox('metal_steel', 1.8, roof + 0.5, 1.8, W * 0.5 - 0.7, (roof + 0.5) * 0.5, D * 0.5 - 0.7, { solid: true });
   // Rooftop industrial bulkhead & vent stack
   c.addBox('metal_steel', 6.4, 3.0, 5.2, -5.2, roof + 1.5, -3.2, { solid: true });
   c.addCyl('metal_gunmetal', 0.42, 0.52, 4.4, -7.2, roof + 4.4, -4.4, 10);
@@ -1732,11 +1849,8 @@ function buildNovaGlassTower(): ModernBuildingPrototype {
     const fw = W - 2.0 - (i > 3 ? 1.4 : 0);
     const fd = D - 2.6 - (i > 3 ? 1.4 : 0);
 
-    // Concrete block frame slab (walkable interior floor)
-    c.addBox('concrete_light', fw + 0.8, 0.48, fd + 0.8, ox, yb - 0.24, oz, {
-      walkableTop: true,
-      uvScale: 0.18,
-    });
+    // Concrete block frame slab with open stairwell cutout directly over the scissor stair
+    c.addSlabWithCutout('concrete_light', fw + 0.8, 0.48, fd + 0.8, ox, yb - 0.24, oz, { minX: -6.7, maxX: 4.7, minZ: -6.2, maxZ: -3.4 }, 0.18);
     c.addBox('led_cyan', fw + 0.2, 0.08, 0.12, ox, yb - 0.5, oz + fd * 0.5 + 0.25);
 
     // Glass cube sides (hollow inside!)
@@ -1751,8 +1865,8 @@ function buildNovaGlassTower(): ModernBuildingPrototype {
     c.addPlanter('concrete_light', 5.2, 0.55, 1.4, -screenX * 0.6, yb, oz + fd * 0.5 + 0.9);
   }
 
-  // Rooftop sky deck + steel pergola frame + glass parapet
-  c.addBox('concrete_light', W - 2.6, 0.48, D - 3.2, 0, roof - 0.24, -0.4, { walkableTop: true });
+  // Rooftop sky deck with open stairwell cutout + steel pergola frame + glass parapet
+  c.addSlabWithCutout('concrete_light', W - 2.6, 0.48, D - 3.2, 0, roof - 0.24, -0.4, { minX: -6.7, maxX: 4.7, minZ: -6.2, maxZ: -3.4 });
   c.addRailingRun('metal_gunmetal', 'glass_blue', -W * 0.5 + 1.6, D * 0.5 - 2.2, W * 0.5 - 1.6, D * 0.5 - 2.2, roof, 1.15, true);
   c.addRailingRun('metal_gunmetal', 'glass_blue', -W * 0.5 + 1.6, -D * 0.5 + 1.4, W * 0.5 - 1.6, -D * 0.5 + 1.4, roof, 1.15, true);
   // Roof pergola slats
@@ -1865,11 +1979,11 @@ export function buildHuntersGuildLandmark(): ModernBuildingPrototype {
     c.addBox('led_cyan', 0.24, 0.12, 4.2, sx, f1 - 0.04, D * 0.5 + 4.0);
   }
 
-  // Hollow bare interior floor slabs (zero furniture — ready for future interior phase)
+  // Hollow bare interior floor slabs with open stairwell cutouts up to the observatory deck!
   c.addBox('marble_dark', W - 0.8, 0.26, D - 0.8, 0, f1 - 0.13, 0, { walkableTop: true });
-  c.addBox('concrete_raw', W - 1.2, 0.44, D - 6.0, 0, f2 - 0.22, -3.0, { walkableTop: true });
-  c.addBox('concrete_raw', W - 4.4, 0.44, D - 8.4, 0, f3 - 0.22, -4.2, { walkableTop: true });
-  c.addBox('granite_dark', W - 4.0, 0.48, D - 8.0, 0, roof - 0.24, -4.0, { walkableTop: true });
+  c.addSlabWithCutout('concrete_raw', W - 1.2, 0.44, D - 6.0, 0, f2 - 0.22, -3.0, { minX: -8.6, maxX: 6.6, minZ: -7.5, maxZ: -4.1 });
+  c.addSlabWithCutout('concrete_raw', W - 4.4, 0.44, D - 8.4, 0, f3 - 0.22, -4.2, { minX: -8.6, maxX: 6.6, minZ: -7.5, maxZ: -4.1 });
+  c.addSlabWithCutout('granite_dark', W - 4.0, 0.48, D - 8.0, 0, roof - 0.24, -4.0, { minX: -8.6, maxX: 6.6, minZ: -7.5, maxZ: -4.1 });
 
   // Monumental ground-floor enclosure with 10m open grand portal doorway
   c.addWallWithDoor('marble_dark', 'metal_gold', W, f2 - f1, 0.72, 0, f1, D * 0.5 - 0.36, 'x', 10.0, 5.2);
@@ -1910,21 +2024,25 @@ export function buildHuntersGuildLandmark(): ModernBuildingPrototype {
     c.addBox('metal_gold', 7.8, 0.65, 9.4, tx, roof + 2.8, D * 0.5 - 4.4);
   }
 
-  // Upper cantilevered marble & gold cornice slabs
-  c.addRoundedSlab('marble_dark', W + 3.2, D + 2.2, 3.0, 1.05, f2 - 0.5, 0, 0.2, 0.14);
-  c.addRoundedSlab('metal_gold', W + 3.5, D + 2.5, 3.1, 0.16, f2 - 0.62, 0, 0.2, 0.24);
-  c.addRoundedSlab('led_cyan', W + 2.4, D + 1.4, 2.6, 0.1, f2 - 0.72, 0, 0.2, 0.2);
+  // Upper cantilevered marble & gold cornice slabs (with open interior scissor-stair cutout!)
+  const guildStairHole = { minX: -8.6, maxX: 6.6, minZ: -7.4, maxZ: -4.2 };
+  c.addRoundedSlab('marble_dark', W + 3.2, D + 2.2, 3.0, 1.05, f2 - 0.5, 0, 0.2, 0.14, guildStairHole);
+  c.addRoundedSlab('metal_gold', W + 3.5, D + 2.5, 3.1, 0.16, f2 - 0.62, 0, 0.2, 0.24, guildStairHole);
+  c.addRoundedSlab('led_cyan', W + 2.4, D + 1.4, 2.6, 0.1, f2 - 0.72, 0, 0.2, 0.2, guildStairHole);
 
-  c.addRoundedSlab('marble_dark', W - 1.4, D - 1.4, 3.0, 0.95, f3 - 0.45, 0, -0.6, 0.14);
-  c.addRoundedSlab('metal_gold', W - 1.1, D - 1.1, 3.1, 0.16, f3 - 0.58, 0, -0.6, 0.24);
-  c.addRoundedSlab('led_warm', W - 2.0, D - 2.0, 2.6, 0.1, f3 - 0.66, 0, -0.6, 0.2);
+  c.addRoundedSlab('marble_dark', W - 1.4, D - 1.4, 3.0, 0.95, f3 - 0.45, 0, -0.6, 0.14, guildStairHole);
+  c.addRoundedSlab('metal_gold', W - 1.1, D - 1.1, 3.1, 0.16, f3 - 0.58, 0, -0.6, 0.24, guildStairHole);
+  c.addRoundedSlab('led_warm', W - 2.0, D - 2.0, 2.6, 0.1, f3 - 0.66, 0, -0.6, 0.2, guildStairHole);
 
   // Upper hollow hall sapphire glass walls
   c.addBox('glass_blue', W - 15.0, f3 - f2, 0.28, 0, (f2 + f3) * 0.5, D * 0.5 - 1.4);
   c.addBox('glass_blue', W - 14.0, roof - f3, 0.28, 0, (f3 + roof) * 0.5, D * 0.5 - 2.4);
   c.addBox('marble_dark', W - 2.0, roof - f2, 0.6, 0, (f2 + roof) * 0.5, -D * 0.5 + 0.5, { solid: true });
-  c.addBox('glass_dark', 0.28, roof - f2, D - 6.0, -W * 0.5 + 0.8, (f2 + roof) * 0.5, -1.5);
-  c.addBox('glass_dark', 0.28, roof - f2, D - 6.0, W * 0.5 - 0.8, (f2 + roof) * 0.5, -1.5);
+  // Upper hall side walls with grand doorways aligned dead-center with BOTH exterior flank stair landings (z = -4.3)!
+  c.addWallWithDoor('glass_dark', 'metal_gold', D - 6.0, f3 - f2, 0.28, -W * 0.5 + 0.8, f2, -4.0, 'z', 3.6, 3.6, 'bronze_grand');
+  c.addWallWithDoor('glass_dark', 'metal_gold', D - 6.0, f3 - f2, 0.28, W * 0.5 - 0.8, f2, -4.0, 'z', 3.6, 3.6, 'bronze_grand');
+  c.addBox('glass_dark', 0.28, roof - f3, D - 6.0, -W * 0.5 + 0.8, (f3 + roof) * 0.5, -1.5);
+  c.addBox('glass_dark', 0.28, roof - f3, D - 6.0, W * 0.5 - 0.8, (f3 + roof) * 0.5, -1.5);
 
   // Rooftop sky parapet, glowing beacon observatory spire & gold halo rings
   c.addRailingRun('metal_gold', 'glass_blue', -W * 0.5 + 2.4, D * 0.5 - 4.2, W * 0.5 - 2.4, D * 0.5 - 4.2, roof, 1.25, true);

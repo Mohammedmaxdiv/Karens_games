@@ -2122,6 +2122,29 @@ export function CharacterTestArenaView({
           syncCurrentChunkInfo(true);
         },
         getBuildings: () => openWorld.buildingsSystem.getStats(),
+        getGates: () => openWorld.buildingsSystem.gates,
+        getDoorsNear: (x: number, z: number, radius = 12) =>
+          openWorld.buildingsSystem.getDoorStatesNear(x, z, radius),
+        teleportToGate: (dir: 'north' | 'south' | 'east' | 'west', cityId = 'karin_central') => {
+          const g = openWorld.buildingsSystem.gates.find((it) => it.cityId === cityId && it.dir === dir);
+          if (!g) return null;
+          const dist = 26;
+          const tx = g.x + (dir === 'east' ? -dist : dir === 'west' ? dist : 0);
+          const tz = g.z + (dir === 'south' ? -dist : dir === 'north' ? dist : 0);
+          const gy = openWorld.getGroundHeight(tx, tz);
+          playerPos.set(tx, gy, tz);
+          playerHolder.position.copy(playerPos);
+          verticalVel = 0;
+          isGrounded = true;
+          openWorld.snapToPlayer(playerPos);
+          const yaw = dir === 'north' ? 0 : dir === 'south' ? Math.PI : dir === 'east' ? Math.PI * 0.5 : -Math.PI * 0.5;
+          camYawRef.current = yaw;
+          camPitchRef.current = 0.16;
+          camDistanceRef.current = 18;
+          openWorld.buildingsSystem.updateVisibility(camera, playerPos, 16, true);
+          syncCurrentChunkInfo(true);
+          return g;
+        },
         getPlayerState: () => ({
           x: Number(playerPos.x.toFixed(3)),
           y: Number(playerPos.y.toFixed(3)),

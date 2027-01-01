@@ -924,7 +924,7 @@ export function buildOpenWorldTerrain(
 
   // Bright, clear daytime urban sky blending smoothly into distant city blocks
   const horizonHex = '#9ec4e6';
-  const fogDensity = isSoftwareGl ? 0.0024 : 0.0020;
+  const fogDensity = isSoftwareGl ? 0.0019 : 0.0016;
   scene.background = new THREE.Color(horizonHex);
   scene.fog = new THREE.FogExp2(horizonHex, fogDensity);
 
@@ -1307,8 +1307,8 @@ export function buildOpenWorldTerrain(
     if (scene.fog instanceof THREE.FogExp2) {
       scene.fog.color.copy(_mixFog);
       scene.fog.density = THREE.MathUtils.lerp(
-        isSoftwareGl ? 0.0028 : 0.0024,
-        isSoftwareGl ? 0.0024 : 0.002,
+        isSoftwareGl ? 0.0023 : 0.002,
+        isSoftwareGl ? 0.0019 : 0.0016,
         dayFactor,
       );
     }
@@ -1415,6 +1415,8 @@ export function buildOpenWorldTerrain(
         keyLight.position.set(snapX + sunX, gy + sunY, snapZ + 22);
       }
     }
+
+    buildingsSystem.updateDoors(playerPos, dt);
 
     if (camera) {
       buildingsSystem.updateVisibility(camera, playerPos, dt * 1000);

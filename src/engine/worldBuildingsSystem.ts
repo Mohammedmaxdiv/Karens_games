@@ -17,6 +17,16 @@ import {
   VisibilityCuller,
   type CityId,
 } from './worldCitySystem';
+import {
+  buildRealCityDistricts,
+  type CityGateInfo,
+  type RealCityDistrictsStats,
+  type WorldDoorEntry,
+} from './realCityDistricts';
+import {
+  createInteractiveDoorsSystem,
+  type InteractiveDoorsStats,
+} from './interactiveDoorsSystem';
 
 /**
  * Organized InstancedMesh Modern City Building System for KARINS Open World.
@@ -76,6 +86,8 @@ export interface WorldBuildingsStats {
   lodScale: number;
   huntersGuildLocation: { x: number; z: number };
   byType: Record<ModernBuildingTypeId, number>;
+  districts: RealCityDistrictsStats;
+  doors: InteractiveDoorsStats;
 }
 
 export interface WorldBuildingsSystem {
@@ -84,7 +96,9 @@ export interface WorldBuildingsSystem {
   huntersGuildPrototype: ModernBuildingPrototype;
   instances: readonly PlacedBuildingInstance[];
   prototypes: Record<ModernBuildingTypeId, ModernBuildingPrototype>;
+  gates: readonly CityGateInfo[];
   setDayFactor: (dayFactor: number) => void;
+  updateDoors: (playerPos: THREE.Vector3, dt: number) => void;
   updateVisibility: (
     camera: THREE.PerspectiveCamera,
     playerPos: THREE.Vector3,
@@ -92,6 +106,11 @@ export interface WorldBuildingsSystem {
     force?: boolean,
   ) => void;
   getStats: () => WorldBuildingsStats;
+  getDoorStatesNear: (
+    x: number,
+    z: number,
+    radius: number,
+  ) => Array<{ id: string; x: number; z: number; y: number; isGate: boolean; openAmount: number }>;
   getNearbyInstances: (x: number, z: number, radius: number) => PlacedBuildingInstance[];
   getWalkableHeight: (
     x: number,
@@ -190,7 +209,7 @@ function buildCityPlacements(
         }
 
         const rDist = Math.hypot(lx, lz);
-        if (rDist > 245) continue;
+        if (rDist > 272) continue;
 
         let typeId: ModernBuildingTypeId;
         let sizeTier: BuildingSizeTier;
@@ -414,6 +433,43 @@ export function buildWorldBuildingsSystem(
   for (const inst of instances) addToCell(inst);
   addToCell(huntersGuildRecord);
 
+  // 3) Real-city urban fabric (attached row blocks, corner turns, alley bridges, lamps, trees, benches, perimeter walls & gates)
+  const districts = buildRealCityDistricts(scene, matLib, isSoftwareGl, sampleGroundY);
+
+  // 4) Collect ALL automatic proximity/touch doors across the 8 buildings, Hunters' Guild, attached blocks & 12 grand city gates!
+  const allDoors: WorldDoorEntry[] = [];
+  const pushDoorsForBuilding = (b: PlacedBuildingInstance) => {
+    const proto = getProtoForRecord(b);
+    for (let i = 0; i < proto.doors.length; i++) {
+      const d = proto.doors[i];
+      const wx = b.x + (d.x * b.cosY + d.z * b.sinY) * b.scale;
+      const wz = b.z + (-d.x * b.sinY + d.z * b.cosY) * b.scale;
+      allDoors.push({
+        id: `${b.id}_d${i}`,
+        cityId: b.cityId,
+        x: wx,
+        yBottom: b.y + d.yBottom * b.scale,
+        z: wz,
+        rotY: b.rotY,
+        cosY: b.cosY,
+        sinY: b.sinY,
+        width: d.width * b.scale,
+        height: d.height * b.scale,
+        thickness: d.thickness * b.scale,
+        axis: d.axis,
+        style: d.style,
+        triggerRadius: Math.max(3.1, d.width * b.scale * 0.56),
+        closeRadius: Math.max(4.8, d.width * b.scale * 0.85),
+      });
+    }
+  };
+  for (const inst of instances) pushDoorsForBuilding(inst);
+  pushDoorsForBuilding(huntersGuildRecord);
+  allDoors.push(...districts.getFabricDoors());
+  allDoors.push(...districts.wallDoors);
+
+  const doorsSystem = createInteractiveDoorsSystem(scene, matLib, allDoors);
+
   // Progressive Frustum + Distance visibility culler
   const culler = new VisibilityCuller();
   const lodController = new BuildingLodController();
@@ -445,7 +501,8 @@ export function buildWorldBuildingsSystem(
     culler.updateCamera(camera);
     culler.setOccluders([]);
 
-    const maxDrawDist = isSoftwareGl ? 320 : 390;
+    const maxDrawDist = isSoftwareGl ? 360 : 440;
+    districts.updateVisibility(_camPos);
     let visCount = 0;
     let culledCount = 0;
 
@@ -592,7 +649,7 @@ export function buildWorldBuildingsSystem(
       }
     }
 
-    return bestY;
+    return Math.max(bestY, districts.getWalkableHeight(x, z, currentY, baseGroundY));
   };
 
   const resolveHorizontalCollision = (pos: THREE.Vector3, radius: number): void => {
@@ -661,6 +718,9 @@ export function buildWorldBuildingsSystem(
         }
       }
     }
+
+    districts.resolveCollision(pos, radius);
+    doorsSystem.resolveCollision(pos, radius);
   };
 
   const clampCameraRay = (origin: THREE.Vector3, desired: THREE.Vector3, pad = 0.35): void => {
@@ -695,7 +755,9 @@ export function buildWorldBuildingsSystem(
     huntersGuildPrototype,
     instances,
     prototypes,
+    gates: districts.gates,
     setDayFactor: (dayFactor: number) => matLib.setDayFactor(dayFactor),
+    updateDoors: (playerPos: THREE.Vector3, dt: number) => doorsSystem.update(playerPos, dt),
     updateVisibility,
     getStats: () => ({
       totalBuildings: instances.length,
@@ -711,12 +773,17 @@ export function buildWorldBuildingsSystem(
         z: HUNTERS_GUILD_WORLD_POS.z,
       },
       byType: byTypeCount,
+      districts: districts.getStats(),
+      doors: doorsSystem.getStats(),
     }),
+    getDoorStatesNear: (x, z, radius) => doorsSystem.getDoorStatesNear(x, z, radius),
     getNearbyInstances,
     getWalkableHeight,
     resolveHorizontalCollision,
     clampCameraRay,
     dispose: () => {
+      doorsSystem.dispose();
+      districts.dispose();
       for (const m of allInstancedMeshes) {
         group.remove(m);
         m.dispose();
